@@ -1,0 +1,420 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------- Design tokens (the only place colours and sizes are defined) */
+:root {
+  /* Navy, blue and cyan come from the logo. Vessel is the blue of the tanks in the site photos. */
+  --navy: #02366b;
+  --deep: #011b38;
+  --blue: #0a56a4;
+  --cyan: #38b6ee;
+  --green: #1f7a3a;
+  --stage: #dfeaf4;
+  --tide: #d0e1f0;
+  --mist: #eef4f9;
+  --ink: #0d2136;
+  --slate: #43566a;
+  --line: #c3d3e1;
+  --control: #6f8698;
+  --sky: #bcd6ec;
+  --navy-line: #2a5a8c;
+  --error: #b42318;
+  --error-soft: #fdf0ee;
+  --warning: #8a5a00;
+  --warning-soft: #fff6e0;
+  --success-soft: #e9f6ec;
+
+  --ease-flow: cubic-bezier(0.2, 0, 0, 1);
+  --container: 86rem;
+  /* The vw limit leaves room for words when someone doubles their text size on a phone. */
+  --gutter: min(1.25rem, 6vw);
+  /* Client logos grow with the screen. */
+  --logo-scale: 0.62;
+  @media (min-width: 48rem) {
+    --gutter: 2rem;
+    --logo-scale: 0.88;
+  }
+  @media (min-width: 80rem) {
+    --gutter: 3rem;
+    --logo-scale: 1;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-encode), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-encode), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: var(--navy);
+  --color-deep: var(--deep);
+  --color-blue: var(--blue);
+  --color-cyan: var(--cyan);
+  --color-green: var(--green);
+  --color-stage: var(--stage);
+  --color-tide: var(--tide);
+  --color-mist: var(--mist);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-sky: var(--sky);
+  --color-navy-line: var(--navy-line);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success-soft: var(--success-soft);
+
+  /* Names shadcn/ui components expect, mapped to the brand. */
+  --color-background: #ffffff;
+  --color-foreground: var(--ink);
+  --color-primary: var(--blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--mist);
+  --color-secondary-foreground: var(--navy);
+  --color-muted: var(--mist);
+  --color-muted-foreground: var(--slate);
+  --color-destructive: var(--error);
+  --color-border: var(--line);
+  --color-input: var(--control);
+  --color-ring: var(--blue);
+
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --shadow-raised: 0 10px 30px rgb(1 27 56 / 0.18);
+
+  /* The vw limits keep headings on the screen when someone doubles their text size on a phone. */
+  --text-h1-home: min(10.2vw, clamp(2.25rem, 1.6rem + 2.4vw, 3.75rem));
+  --text-h1: min(11vw, clamp(2rem, 1.45rem + 2.15vw, 3.25rem));
+  --text-h2: min(10vw, clamp(1.75rem, 1.45rem + 1.15vw, 2.5rem));
+  --text-section: min(10.5vw, clamp(2rem, 1.55rem + 1.75vw, 3rem));
+  --text-body-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-title: min(8.5vw, clamp(1.4375rem, 1.25rem + 0.85vw, 1.9375rem));
+  /* Trust strip only. */
+  --text-fact: min(7.2vw, clamp(1.625rem, 1.4rem + 0.96vw, 2.1875rem));
+  --text-card: min(7.5vw, clamp(1.3125rem, 1.2rem + 0.35vw, 1.5rem));
+  --text-h3: min(7vw, clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem));
+  --text-lede: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+    /* Phones: anchors and focused fields also stay clear of the Call and WhatsApp bar. */
+    @media (width < 48rem) {
+      scroll-padding-block: 5rem;
+    }
+  }
+  body {
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 80rem) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+    color: var(--navy);
+    font-stretch: 95%;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  h3 {
+    letter-spacing: -0.005em;
+    line-height: 1.25;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Long words and large text wrap inside their column instead of widening it. */
+  .grid > * {
+    min-width: 0;
+  }
+  ::selection {
+    background: var(--blue);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .on-navy :focus-visible {
+    outline-color: #fff;
+  }
+  .on-navy :is(h1, h2, h3) {
+    color: #fff;
+  }
+  button,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@utility page-width {
+  margin-inline: auto;
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+}
+
+/* For half-and-half sections that run to the screen edge: the text half still lines up with the page.
+   The section needs the "@container" class so that 100cqw is its own width. */
+@utility pad-page-start {
+  padding-inline-start: max(var(--gutter), calc((100cqw - var(--container)) / 2 + var(--gutter)));
+}
+@utility pad-page-end {
+  padding-inline-end: max(var(--gutter), calc((100cqw - var(--container)) / 2 + var(--gutter)));
+}
+
+@utility section-space {
+  padding-block: 2.75rem;
+  @media (min-width: 48rem) {
+    padding-block: 5rem;
+  }
+  @media (min-width: 80rem) {
+    padding-block: 5.75rem;
+  }
+}
+
+/* Numbers and units: narrow, firm and aligned. */
+@utility figures {
+  font-stretch: 92%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@utility text-link {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  &:hover {
+    color: var(--navy);
+    text-decoration-thickness: 3px;
+  }
+  .on-navy & {
+    color: #fff;
+  }
+}
+
+/* Product pictures with a white background sit on the pale blue stage as if cut out. */
+@utility on-stage {
+  mix-blend-mode: multiply;
+}
+
+/* ---------------------------------------------------------------- Capacity slider */
+/* Phones: 56px high with a 44px marker, so a thumb finds it easily. From 768: 48 and 40. --at is its position. */
+@utility flow-range {
+  --area: 3.5rem;
+  --marker: 2.75rem;
+  @media (min-width: 48rem) {
+    --area: 3rem;
+    --marker: 2.5rem;
+  }
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  display: block;
+  height: var(--area);
+  /* The marker's centre, not its edge, has to reach both ends of the scale. */
+  margin-inline: calc(var(--marker) / -2);
+  width: calc(100% + var(--marker));
+  touch-action: pan-y;
+  &:active {
+    cursor: grabbing;
+  }
+  &::-webkit-slider-runnable-track {
+    background:
+      linear-gradient(#fff, #fff) left calc(var(--marker) / 2) center /
+        calc((100% - var(--marker)) * var(--at) / 100) 0.5rem no-repeat,
+      linear-gradient(var(--navy-line), var(--navy-line)) center / calc(100% - var(--marker)) 0.5rem no-repeat;
+    height: var(--area);
+  }
+  &::-moz-range-track {
+    background: linear-gradient(to right, #fff calc(var(--at) * 1%), var(--navy-line) 0);
+    height: 0.5rem;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--cyan);
+    border: 8px solid #fff;
+    border-radius: 50%;
+    height: var(--marker);
+    margin-top: calc((var(--area) - var(--marker)) / 2);
+    width: var(--marker);
+  }
+  &::-moz-range-thumb {
+    background: var(--cyan);
+    border: 8px solid #fff;
+    border-radius: 50%;
+    box-sizing: border-box;
+    height: var(--marker);
+    width: var(--marker);
+  }
+}
+
+@media (scripting: none) {
+  .needs-js {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Motion. All of it sits inside "no-preference". */
+@media (prefers-reduced-motion: no-preference) {
+  /* Homepage opening: the photo fills from the bottom like a tank, then its labels are drawn. */
+  .hero-fill {
+    animation: hero-fill 1000ms cubic-bezier(0.3, 0, 0.1, 1) both;
+  }
+  .hero-labels {
+    animation: appear 400ms 850ms both;
+  }
+
+  /* InViewObserver marks these blocks. Only the drawing moves; words are never hidden. */
+  [data-animate="waiting"] .capacity-bar {
+    transform: scaleX(0);
+  }
+  [data-animate="shown"] .capacity-bar {
+    transition: transform 800ms var(--ease-flow) calc(var(--row, 0) * 90ms);
+  }
+  .pipe-water {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  [data-animate="waiting"] .pipe-water {
+    stroke-dashoffset: 1;
+  }
+  [data-animate="shown"] .pipe-water {
+    transition: stroke-dashoffset 600ms linear calc(var(--step, 0) * 600ms);
+  }
+  [data-animate="waiting"] .pipe-level {
+    transform: scaleY(0);
+  }
+  [data-animate="shown"] .pipe-level {
+    transition: transform 700ms var(--ease-flow) calc(var(--step, 0) * 600ms + 300ms);
+  }
+  [data-animate="waiting"] .pipe-drop {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  [data-animate="shown"] .pipe-drop {
+    transition:
+      opacity 150ms 200ms,
+      transform 500ms ease-in 200ms;
+  }
+  .pipe-tick {
+    stroke-dasharray: 1;
+  }
+  [data-animate="waiting"] .pipe-tick {
+    stroke-dashoffset: 1;
+  }
+  [data-animate="shown"] .pipe-tick {
+    transition: stroke-dashoffset 400ms linear calc(var(--step, 0) * 600ms + 300ms);
+  }
+  [data-animate="waiting"] .pipe-rise {
+    transform: translateY(26px);
+  }
+  [data-animate="shown"] .pipe-rise {
+    transition: transform 700ms var(--ease-flow) calc(var(--step, 0) * 600ms + 300ms);
+  }
+
+  /* Accordion rows open smoothly where the browser can do it; elsewhere they simply open. */
+  @supports (interpolate-size: allow-keywords) {
+    .disclosure {
+      interpolate-size: allow-keywords;
+    }
+    .disclosure::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 250ms var(--ease-flow),
+        content-visibility 250ms allow-discrete;
+    }
+    .disclosure[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  .photo-zoom img {
+    transition: scale 400ms var(--ease-flow);
+  }
+  :is(a, button):hover .photo-zoom img,
+  :is(a, button).photo-zoom:hover img {
+    scale: 1.035;
+  }
+
+  .contact-bar {
+    transition:
+      translate 200ms var(--ease-flow),
+      visibility 200ms;
+  }
+  .menu-panel {
+    animation: menu-open 200ms var(--ease-flow);
+  }
+  .status-in {
+    animation: menu-open 250ms var(--ease-flow);
+  }
+  dialog[open] {
+    animation: dialog-open 200ms var(--ease-flow);
+  }
+}
+
+.capacity-bar {
+  transform-origin: left;
+}
+.pipe-level {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+/* The Call and WhatsApp bar on phones. The footer leaves room for it, so it never covers the last lines. */
+body:has([data-hide-contact-bar]) .contact-bar,
+body:has(#mobile-menu) .contact-bar,
+body:has(:is(input:not([type="range"]), textarea, select):focus) .contact-bar {
+  display: none;
+}
+/* It steps aside while a form is on the screen (see in-view-observer.tsx). */
+body[data-form-in-view] .contact-bar {
+  translate: 0 100%;
+  visibility: hidden;
+}
+@media (width < 48rem) {
+  body:not(:has([data-hide-contact-bar])) .contact-space {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes hero-fill {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes dialog-open {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}

@@ -1,0 +1,81 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { isActivePath } from "@/components/layout/main-nav";
+import { CallButton, QuoteButton } from "@/components/shared/contact-buttons";
+import { Button } from "@/components/ui/button";
+import { MAIN_NAV } from "@/config/navigation";
+
+export function MobileMenu() {
+  const pathname = usePathname();
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  /** The menu belongs to the page it was opened on, so moving to another page closes it. */
+  const isOpen = openOn === pathname;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpenOn(null);
+      buttonRef.current?.focus();
+    }
+    function onPointerDown(event: PointerEvent) {
+      if (!wrapperRef.current?.contains(event.target as Node)) setOpenOn(null);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div ref={wrapperRef} className="lg:hidden">
+      <Button
+        ref={buttonRef}
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="max-md:size-12 [&_svg]:size-6 max-md:[&_svg]:size-7 [&_svg.lucide]:stroke-2"
+        aria-expanded={isOpen}
+        aria-controls="mobile-menu"
+        aria-label={isOpen ? "Close menu" : "Open menu"}
+        onClick={() => setOpenOn(isOpen ? null : pathname)}
+      >
+        {isOpen ? <X aria-hidden /> : <Menu aria-hidden />}
+      </Button>
+      {isOpen && (
+        <nav
+          id="mobile-menu"
+          aria-label="Main"
+          className="menu-panel on-navy absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)] overflow-y-auto bg-navy text-white shadow-raised"
+        >
+          <ul className="page-width divide-y divide-navy-line py-3">
+            {MAIN_NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                  onClick={() => setOpenOn(null)}
+                  className="flex min-h-14 items-center text-xl font-semibold [font-stretch:95%] aria-[current=page]:text-cyan"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li className="grid gap-3 py-5">
+              <QuoteButton size="lg" variant="inverse" className="w-full" />
+              <CallButton size="lg" variant="outline-inverse" className="w-full" />
+            </li>
+          </ul>
+        </nav>
+      )}
+    </div>
+  );
+}

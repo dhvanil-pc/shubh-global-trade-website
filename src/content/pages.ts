@@ -1,0 +1,121 @@
+/** Wording for the inner pages and the footer. {phone} and {email} are filled in from the central settings. */
+export const pageContent = {
+  about: {
+    h1: "Water treatment in Gujarat since 2009",
+    lead: "Shubh Global Trade supplies, installs and services water treatment systems from Sargasan, Gandhinagar.",
+    storyHeading: "Who we are",
+    story: [
+      "Shubh Global Trade has more than 15 years of experience in water treatment. We have served over 500 clients in Gandhinagar, Ahmedabad and across Gujarat.",
+      "We work with homes, offices, hospitals, schools, hotels, commercial units and industry. Our range covers residential, commercial and industrial RO systems, water softening plants and pressure pumps.",
+      "Our technicians size and install each system on site. We also provide repairs, spare parts, filter changes and annual maintenance contracts (AMC).",
+    ],
+    mission:
+      "To provide innovative, reliable, and sustainable water treatment solutions that enhance the quality of life for our customers and protect the environment.",
+    vision:
+      "To be the leading water purification company recognised for excellence in service, innovation, and commitment to clean water accessibility.",
+    values: [
+      {
+        title: "Quality commitment",
+        text: "We test water for hardness before we size a softener.",
+      },
+      {
+        title: "Customer focus",
+        text: "We ask how much water you use before we suggest a size.",
+      },
+    ],
+  },
+  /** Shown under every table of figures. */
+  specNote:
+    "These figures are a guide. The final specification depends on your water and your site, and is given in your quote.",
+  products: {
+    h1: "RO plants and water softeners by capacity",
+    intro:
+      "Systems for homes, businesses and industry, from 10 to 50,000 LPH. LPH means litres per hour, the amount of water a system treats in one hour.",
+    helpHeading: "Not sure which capacity you need?",
+    helpText:
+      "Tell us where the system will be used and roughly how much water you need. We will help you choose a size.",
+  },
+  services: {
+    h1: "RO and water softener services in Gujarat",
+    intro:
+      "Sales, installation, repair and maintenance for RO systems, water softeners and pressure pumps. Annual maintenance contracts (AMC) are available for RO systems and softeners.",
+    support: [
+      {
+        title: "Professional installation",
+        text: "Sizing, plumbing and commissioning on site.",
+      },
+      {
+        title: "AMC and maintenance",
+        text: "Annual maintenance contracts for servicing, filter changes and preventive checks.",
+      },
+      {
+        title: "Repairs and spares",
+        text: "Fault finding, repairs and spare parts for RO systems, softeners and pumps.",
+      },
+    ],
+  },
+  projects: {
+    h1: "Completed RO and water softener projects",
+    intro:
+      "RO systems, water coolers, a water softener and filters from our own jobs. Capacity is shown in LPH (litres per hour) where we have it.",
+  },
+  contact: {
+    h1: "Contact Shubh Global Trade",
+    intro:
+      "Call, message us on WhatsApp or send the form. You can also visit our shop in Sargasan, Gandhinagar.",
+    formHeading: "Send us a message",
+    hoursHeading: "When we are open",
+    mapHeading: "See our shop on the map",
+    mapNote: 'Our location appears on Google Maps as "Shubh Aqua Service".',
+  },
+  quote: {
+    h1: "Enquire or request a quote",
+    intro: "Tell us what you need and where you need it. We may call you to confirm the details.",
+    afterHeading: "What happens next",
+    afterSteps: [
+      "We read your request and contact you if we need more details.",
+      "We arrange a site survey or water test if the system needs one.",
+      "We prepare a quote. Price, installation time and warranty depend on the product and your site.",
+    ],
+    privacyNote: "We use these details only to respond to your enquiry. Read our privacy policy.",
+    helper: {
+      heading: "How to estimate your capacity",
+      text: "Divide the litres you need in a day by the hours the system will run. For example, 2,000 litres over 10 hours is 200 LPH. If you are not sure, leave it blank and we will help you choose a size.",
+    },
+  },
+  privacy: {
+    h1: "Privacy policy",
+    intro: "This page explains what happens to the details you send through this website.",
+    sections: [
+      {
+        heading: "What the forms collect",
+        body: "The forms ask for your name, phone number and what you need. The quote form also asks for the location. You can add your email address, company name and the capacity you want. To limit spam, the server keeps your connection's address in memory for a few minutes.",
+      },
+      {
+        heading: "Why we collect it",
+        body: "We use your details to answer your enquiry, prepare a quote and arrange a visit if you ask for one.",
+      },
+      {
+        heading: "How your message reaches us",
+        body: "Form messages are sent to our business inbox by Resend, an email delivery provider. Resend processes the details in your message to deliver it.",
+      },
+      {
+        heading: "Website content and staff login",
+        body: "We use Supabase to store website content and manage staff login. Visitors do not need an account.",
+      },
+      {
+        heading: "Tracking and maps",
+        body: "This website does not use advertising trackers or analytics. The Google map on the contact page loads only if you press the button to show it. Google then receives your connection details.",
+      },
+      {
+        heading: "Correcting or deleting your details",
+        body: "To ask for a copy, correction or deletion of your details, email {email} or call {phone}. Tell us the name and phone number or email address you used in the form.",
+      },
+    ],
+  },
+  notFound: {
+    h1: "Page not found",
+    text: "The page may have moved, or the address may be wrong. Go to our products or contact us for help.",
+  },
+  footer: "RO plants, water softeners and pressure pumps for Gandhinagar, Ahmedabad and Gujarat.",
+};
