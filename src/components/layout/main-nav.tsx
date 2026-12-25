@@ -15,11 +15,13 @@ export function MainNav() {
         {MAIN_NAV.map((item) => (
           <li key={item.href} className="h-full">
             <Link
+              prefetch
               href={item.href}
               aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
-              className="relative flex h-full items-center text-[min(1.125rem,1.76vw)] font-semibold text-navy after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-blue after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:text-blue aria-[current=page]:after:scale-x-100 motion-reduce:after:transition-none"
+              className="flex h-full items-center text-[min(1.125rem,1.76vw)] font-semibold text-navy"
             >
-              {item.label}
+              {/* The colour belongs to the words, so it shows only while the pointer is on them. */}
+              <span className="transition-colors duration-150 hover:text-blue">{item.label}</span>
             </Link>
           </li>
         ))}

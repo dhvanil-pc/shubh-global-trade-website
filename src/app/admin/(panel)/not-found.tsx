@@ -4,11 +4,12 @@ import { ROUTES } from "@/config/routes";
 
 export default function PanelNotFound() {
   return (
-    <>
-      <h1 className="text-h2">This item no longer exists</h1>
-      <Button asChild variant="outline" className="mt-5">
-        <Link href={ROUTES.adminProducts}>Back to products</Link>
+    <div className="rounded-card bg-white p-6 md:p-9">
+      <h1 className="text-title">This item no longer exists</h1>
+      <p className="mt-2 max-w-[60ch]">It may have been deleted. Your other items are not affected.</p>
+      <Button asChild className="mt-6">
+        <Link href={ROUTES.admin}>Go to the dashboard</Link>
       </Button>
-    </>
+    </div>
   );
 }

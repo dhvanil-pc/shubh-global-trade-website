@@ -54,9 +54,3 @@ export interface Catalog {
   products: Product[];
   services: Service[];
 }
-
-export type CatalogSource = "database" | "fallback-not-configured" | "fallback-unavailable";
-
-export interface CatalogResult extends Catalog {
-  source: CatalogSource;
-}

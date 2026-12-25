@@ -18,12 +18,14 @@ interface ProductSheetProps {
 export function ProductSheet({ product, nameAs: Name = "h3", nameId, isFlipped }: ProductSheetProps) {
   return (
     <article
+      data-reveal=""
       className={cn(
         "grid gap-4 md:gap-6 lg:gap-14 xl:gap-20",
         isFlipped ? "lg:grid-cols-[1fr_1.15fr]" : "lg:grid-cols-[1.15fr_1fr]",
       )}
     >
       <Link
+        prefetch
         href={productPath(product.slug)}
         tabIndex={-1}
         aria-hidden
@@ -39,7 +41,7 @@ export function ProductSheet({ product, nameAs: Name = "h3", nameId, isFlipped }
       </Link>
       <div className="flex flex-col justify-center">
         <Name id={nameId} className="text-title">
-          <Link href={productPath(product.slug)} className="underline-offset-4 hover:underline">
+          <Link prefetch href={productPath(product.slug)} className="underline-offset-4 hover:underline">
             {product.name}
           </Link>
         </Name>

@@ -1,24 +1,26 @@
 "use client";
 
 import { FormFooter } from "@/components/forms/form-footer";
-import { FormStatus } from "@/components/forms/form-status";
+import { FormStatus, type FormContact } from "@/components/forms/form-status";
 import { useInquiryForm } from "@/components/forms/use-inquiry-form";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formContent } from "@/content/form";
 import { submitContact } from "@/lib/inquiry/actions";
-import { contactSchema, type ContactInput } from "@/schemas/inquiry";
+import { rulesFrom } from "@/lib/form-rules";
+import type { ContactInput } from "@/schemas/inquiry";
 
+const rules = rulesFrom(() => import("@/schemas/inquiry").then((module) => module.contactSchema));
 const EMPTY: ContactInput = { name: "", phone: "", email: "", message: "", website: "", startedAt: 0 };
 
-export function ContactForm() {
-  const { form, onSubmit, status, statusRef, isReady } = useInquiryForm(contactSchema, EMPTY, submitContact);
+export function ContactForm({ phone, help }: FormContact) {
+  const { form, onSubmit, status, statusRef, isReady } = useInquiryForm(rules, EMPTY, submitContact);
   const { register, formState } = form;
   const { errors, isSubmitting } = formState;
   const { labels } = formContent;
 
-  if (status === "sent") return <FormStatus status={status} ref={statusRef} />;
+  if (status === "sent") return <FormStatus status={status} phone={phone} help={help} ref={statusRef} />;
 
   return (
     <form method="post" noValidate onSubmit={onSubmit} className="relative space-y-5">
@@ -36,9 +38,10 @@ export function ContactForm() {
       <Field id="contact-message" label={labels.message} error={errors.message?.message}>
         {(control) => <Textarea {...control} rows={5} {...register("message")} />}
       </Field>
-      <FormStatus status={status} ref={statusRef} />
+      <FormStatus status={status} phone={phone} help={help} ref={statusRef} />
       <FormFooter
         label={formContent.submit.contact}
+        phone={phone}
         isSending={isSubmitting}
         isReady={isReady}
         honeypot={register("website")}

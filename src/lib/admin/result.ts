@@ -4,7 +4,7 @@ export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; m
 export const failure = (message: string): { ok: false; message: string } => ({ ok: false, message });
 
 const POSTGRES_MESSAGES: Record<string, string> = {
-  "23505": "That web address is already used by another item. Choose a different one.",
+  "23505": "Another item already uses this page address. Change it under Google and page address.",
   "23503": "This item is still used elsewhere. Move or remove those items first.",
   "23514": "One of the values is not allowed. Check the form and try again.",
   "42501": "You do not have permission to make this change.",

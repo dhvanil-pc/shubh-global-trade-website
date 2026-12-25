@@ -3,6 +3,7 @@ import { LoginForm } from "@/components/admin/login-form";
 import { SetupScreen } from "@/components/admin/setup-screen";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { Alert } from "@/components/ui/alert";
+import { ADMIN_NAME } from "@/config/navigation";
 import { getSupabaseSettings } from "@/config/server-settings";
 
 interface PageProps {
@@ -13,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
   if (!getSupabaseSettings()) return <SetupScreen />;
   const { problem } = await searchParams;
   return (
-    <AuthCard title="Admin login">
+    <AuthCard title={ADMIN_NAME} intro="Sign in to manage your website and answer enquiries.">
       {problem === "not-admin" && (
         <Alert variant="warning" className="mb-6">
           <p>

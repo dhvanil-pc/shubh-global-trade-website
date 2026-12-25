@@ -20,7 +20,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
                 <span aria-current="page">{crumb.label}</span>
               ) : (
                 <>
-                  <Link href={crumb.href} className="text-link inline-block py-3">
+                  <Link prefetch href={crumb.href} className="text-link inline-block py-3">
                     {crumb.label}
                   </Link>
                   <span aria-hidden>/</span>

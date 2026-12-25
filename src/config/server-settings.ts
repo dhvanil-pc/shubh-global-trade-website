@@ -27,19 +27,36 @@ export function getSupabaseSettings(): SupabaseSettings | null {
 }
 
 export interface EmailSettings {
+  apiUrl: string;
   apiKey: string;
   from: string;
-  to: string[];
 }
 
-/** Returns null unless the key, sender and recipient are all present. */
+/** Returns null unless the key and the sender are both present. Who gets the emails is set in the admin panel. */
 export function getEmailSettings(): EmailSettings | null {
   const apiKey = read("RESEND_API_KEY");
   const from = read("INQUIRY_EMAIL_FROM");
-  const to = (read("INQUIRY_EMAIL_TO") ?? "")
-    .split(",")
-    .map((address) => address.trim())
-    .filter(Boolean);
-  if (!apiKey || !from || to.length === 0) return null;
-  return { apiKey, from, to };
+  if (!apiKey || !from) return null;
+  // The tests use a stand-in.
+  const apiUrl = read("RESEND_BASE_URL") ?? "https://api.resend.com";
+  return { apiUrl, apiKey, from };
 }
+
+export const hasEmail = () => getEmailSettings() !== null;
+
+export interface AiSettings {
+  apiUrl: string;
+  apiKey: string;
+  model: string;
+}
+
+/** Returns null without a key. Then "Write with AI" does not show in the admin panel. */
+export function getAiSettings(): AiSettings | null {
+  const apiKey = read("GEMINI_API_KEY");
+  if (!apiKey) return null;
+  // The tests use a stand-in.
+  const apiUrl = read("GEMINI_BASE_URL") ?? "https://generativelanguage.googleapis.com";
+  return { apiUrl, apiKey, model: read("GEMINI_MODEL") ?? "gemini-3.5-flash-lite" };
+}
+
+export const hasAiKey = () => getAiSettings() !== null;

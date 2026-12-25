@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { CallButton, phoneRow, phoneRowButton, QuoteButton } from "@/components/shared/contact-buttons";
+import { CallButton } from "@/components/shared/call-buttons";
+import { phoneRow, phoneRowButton, QuoteButton } from "@/components/shared/contact-buttons";
 import { homeContent } from "@/content/home";
 import { cn } from "@/lib/utils";
 

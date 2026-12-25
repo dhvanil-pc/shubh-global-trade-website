@@ -1,30 +1,51 @@
-import Link from "next/link";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, ExternalLink, Plus } from "lucide-react";
+import { AdminLink } from "@/components/admin/admin-link";
 import { Button } from "@/components/ui/button";
 
 interface AdminHeadingProps {
   title: string;
+  /** One sentence saying what the page is for. */
+  intro?: string;
   back?: { label: string; href: string };
   action?: { label: string; href: string };
+  /** The public page of an item that visitors can already see. */
+  publicHref?: string;
+  /** The main button, when it opens something on this page instead of another page. */
+  children?: React.ReactNode;
 }
 
-export function AdminHeading({ title, back, action }: AdminHeadingProps) {
+export function AdminHeading({ title, intro, back, action, publicHref, children }: AdminHeadingProps) {
   return (
-    <div className="mb-6">
+    <div className="mb-6 lg:mb-8">
       {back && (
-        <Link href={back.href} className="text-link mb-2 inline-flex min-h-11 items-center gap-2">
+        <AdminLink
+          href={back.href}
+          className="mb-1 inline-flex min-h-11 items-center gap-2 font-semibold text-blue underline-offset-4 hover:underline"
+        >
           <ArrowLeft aria-hidden className="size-5" />
           {back.label}
-        </Link>
+        </AdminLink>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-h2">{title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="text-h2">{title}</h1>
+          {intro && <p className="mt-2 max-w-[60ch]">{intro}</p>}
+        </div>
         {action && (
-          <Button asChild>
-            <Link href={action.href}>
+          <Button asChild className="max-sm:w-full">
+            <AdminLink href={action.href}>
               <Plus aria-hidden />
               {action.label}
-            </Link>
+            </AdminLink>
+          </Button>
+        )}
+        {children}
+        {publicHref && (
+          <Button asChild variant="outline">
+            <a href={publicHref} target="_blank" rel="noopener">
+              <ExternalLink aria-hidden />
+              See it on the website
+            </a>
           </Button>
         )}
       </div>

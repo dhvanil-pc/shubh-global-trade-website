@@ -22,7 +22,6 @@
 ## Products
 
 - Water softener salt use is published as 0.3 to 0.5 kg per litre. This looks high per litre of water; it may mean per litre of resin.
-- Do you still offer STP & ETP maintenance and UV purifiers? They are saved as drafts.
 - Gas geysers appear only inside an old banner picture. Do you sell them?
 - Pressure pumps have no specifications anywhere on the old site.
 - The commercial RO picture carries another maker's name ("WaTech") on the unit. Is that a brand you sell?

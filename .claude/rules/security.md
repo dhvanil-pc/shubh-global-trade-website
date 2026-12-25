@@ -3,4 +3,8 @@
 - Every admin page and every admin server action calls `requireAdmin()`. The proxy is a convenience redirect, not the check.
 - Row level security is the last line of defence; do not use the service role key in the app.
 - No Supabase means a setup screen, never an open admin.
-- Form handlers validate again on the server and never report success unless the email service accepted the message.
+- Form handlers validate again on the server and never report success unless the enquiry was stored in the database or the email service accepted it.
+- Visitors may only insert an enquiry, and only the columns of the form. Enquiries hold personal details: never log them, never cache them, never show them outside the admin panel.
+- The AI (Google Gemini, free plan) may read and keep what it is sent. Only the website texts listed in `requestSchema` of `src/lib/admin/ai-actions.ts` go to it, never anything about an enquiry or a visitor. It is called from the server only, and its texts are never logged.
+- A new table gets row level security and explicit grants in the same migration, and the same SQL goes into `supabase/1_schema.sql`.
+- Changing the password asks for the current one first and signs out other devices.

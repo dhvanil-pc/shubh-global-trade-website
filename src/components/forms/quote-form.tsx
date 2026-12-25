@@ -1,7 +1,7 @@
 "use client";
 
 import { FormFooter } from "@/components/forms/form-footer";
-import { FormStatus } from "@/components/forms/form-status";
+import { FormStatus, type FormContact } from "@/components/forms/form-status";
 import { useInquiryForm } from "@/components/forms/use-inquiry-form";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -9,20 +9,22 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { formContent } from "@/content/form";
 import { submitQuote } from "@/lib/inquiry/actions";
-import { quoteSchema, type QuoteInput } from "@/schemas/inquiry";
+import { rulesFrom } from "@/lib/form-rules";
+import type { QuoteInput } from "@/schemas/inquiry";
 
 export interface QuoteOptionGroup {
   label: string;
   options: string[];
 }
 
-interface QuoteFormProps {
+interface QuoteFormProps extends FormContact {
   groups: QuoteOptionGroup[];
   selected: string;
   /** Filled in when the visitor came from the capacity chart. */
   capacity: string;
 }
 
+const rules = rulesFrom(() => import("@/schemas/inquiry").then((module) => module.quoteSchema));
 const EMPTY: QuoteInput = {
   item: "",
   capacity: "",
@@ -36,9 +38,9 @@ const EMPTY: QuoteInput = {
   startedAt: 0,
 };
 
-export function QuoteForm({ groups, selected, capacity }: QuoteFormProps) {
+export function QuoteForm({ groups, selected, capacity, phone, help }: QuoteFormProps) {
   const { form, onSubmit, status, statusRef, isReady } = useInquiryForm(
-    quoteSchema,
+    rules,
     { ...EMPTY, item: selected, capacity },
     submitQuote,
   );
@@ -46,7 +48,7 @@ export function QuoteForm({ groups, selected, capacity }: QuoteFormProps) {
   const { errors, isSubmitting } = formState;
   const { labels, hints, placeholders } = formContent;
 
-  if (status === "sent") return <FormStatus status={status} ref={statusRef} />;
+  if (status === "sent") return <FormStatus status={status} phone={phone} help={help} ref={statusRef} />;
 
   return (
     <form method="post" noValidate onSubmit={onSubmit} className="relative space-y-5 md:space-y-6">
@@ -99,9 +101,10 @@ export function QuoteForm({ groups, selected, capacity }: QuoteFormProps) {
       <Field id="quote-message" label={labels.details} error={errors.message?.message}>
         {(control) => <Textarea {...control} rows={4} {...register("message")} />}
       </Field>
-      <FormStatus status={status} ref={statusRef} />
+      <FormStatus status={status} phone={phone} help={help} ref={statusRef} />
       <FormFooter
         label={formContent.submit.quote}
+        phone={phone}
         isSending={isSubmitting}
         isReady={isReady}
         honeypot={register("website")}

@@ -3,10 +3,30 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+function watch(kind: "animate" | "reveal", bottomMargin: string) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        (entry.target as HTMLElement).dataset[kind] = "shown";
+        observer.unobserve(entry.target);
+      }
+    },
+    { rootMargin: `0px 0px ${bottomMargin} 0px` },
+  );
+  for (const element of document.querySelectorAll<HTMLElement>(`[data-${kind}]`)) {
+    if (element.dataset[kind] === "shown") continue;
+    if (element.getBoundingClientRect().top < window.innerHeight) continue;
+    element.dataset[kind] = "waiting";
+    observer.observe(element);
+  }
+  return observer;
+}
+
 /**
- * Starts the drawings marked with `data-animate` (capacity bars, the pipe) when they come into view.
- * Only drawings still below the screen are reset, and only once this code is running,
- * so without JavaScript or with reduced motion they are simply shown finished.
+ * Starts what is marked when it comes into view: the drawings with `data-animate` (capacity bars, the pipe)
+ * and the blocks with `data-reveal`, which rise into place. Only what is still below the screen is reset,
+ * and only once this code is running, so without JavaScript or with reduced motion everything is simply there.
  */
 export function InViewObserver() {
   const pathname = usePathname();
@@ -14,24 +34,9 @@ export function InViewObserver() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          (entry.target as HTMLElement).dataset.animate = "shown";
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -35% 0px" },
-    );
-
-    for (const element of document.querySelectorAll<HTMLElement>("[data-animate]")) {
-      if (element.dataset.animate === "shown") continue;
-      if (element.getBoundingClientRect().top < window.innerHeight) continue;
-      element.dataset.animate = "waiting";
-      observer.observe(element);
-    }
-    return () => observer.disconnect();
+    // A drawing starts when it is well on the screen; a block as soon as its edge shows.
+    const observers = [watch("animate", "-35%"), watch("reveal", "-6%")];
+    return () => observers.forEach((observer) => observer.disconnect());
   }, [pathname]);
 
   /** On phones the Call and WhatsApp bar steps aside while a form is on the screen, so it covers no field. */

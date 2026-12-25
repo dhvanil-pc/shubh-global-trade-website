@@ -33,10 +33,18 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"], qualities: [75], ...supabaseImages() },
+  // The round button of the development server covered the side menu. Errors are still shown.
+  devIndicators: false,
+  images: {
+    // AVIF took up to nine times longer to prepare for a few KB less, which slowed the first visit to a page.
+    formats: ["image/webp"],
+    qualities: [75],
+    // Kept for 31 days. A changed photo needs a new file name; uploads get one by themselves.
+    minimumCacheTTL: 2678400,
+    ...supabaseImages(),
+  },
   experimental: {
     serverActions: { bodySizeLimit: "6mb" },
-    optimizePackageImports: ["radix-ui"],
   },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

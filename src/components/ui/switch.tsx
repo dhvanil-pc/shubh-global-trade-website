@@ -1,21 +1,26 @@
-"use client";
-
-import * as React from "react";
-import { Switch as SwitchPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
-function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+interface SwitchProps extends Omit<React.ComponentProps<"button">, "onClick" | "onChange"> {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+function Switch({ checked, onCheckedChange, className, ...props }: SwitchProps) {
   return (
-    <SwitchPrimitive.Root
+    <button
+      type="button"
+      role="switch"
       data-slot="switch"
+      aria-checked={checked}
+      onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-control bg-white transition-colors duration-150 after:absolute after:-inset-2 disabled:opacity-60 data-[state=checked]:border-green data-[state=checked]:bg-green",
+        "group/switch relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-control bg-white transition-colors duration-150 after:absolute after:-inset-2 disabled:opacity-60 aria-checked:border-blue aria-checked:bg-blue",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="block size-5 translate-x-1 rounded-full bg-control transition-transform duration-150 data-[state=checked]:translate-x-[1.4rem] data-[state=checked]:bg-white" />
-    </SwitchPrimitive.Root>
+      <span className="block size-5 translate-x-1 rounded-full bg-control transition-transform duration-150 group-aria-checked/switch:translate-x-[1.4rem] group-aria-checked/switch:bg-white" />
+    </button>
   );
 }
 

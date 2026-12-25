@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import { Industries } from "@/components/home/industries";
@@ -12,19 +11,18 @@ import { ClientLogos } from "@/components/shared/client-logos";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ROUTES } from "@/config/routes";
-import { pageMeta } from "@/content/page-meta";
 import { getCatalog } from "@/lib/catalog";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { localBusinessData } from "@/lib/seo/structured-data";
+import { getSettings } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = buildMetadata({ ...pageMeta["/"], path: ROUTES.home });
+export const generateMetadata = () => pageMetadata(ROUTES.home);
 
 export default async function HomePage() {
-  const { products, services } = await getCatalog();
+  const [{ products, services }, settings] = await Promise.all([getCatalog(), getSettings()]);
   return (
     <>
-      <JsonLd data={localBusinessData()} />
+      <JsonLd data={localBusinessData(settings)} />
       <Hero />
       <KeyFacts />
       <ProductsOverview products={products} />

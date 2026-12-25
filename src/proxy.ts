@@ -23,7 +23,8 @@ export async function proxy(request: NextRequest) {
       },
       cookieOptions: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" },
     });
-    await client.auth.getUser();
+    // Renews the cookies when the login is about to expire; otherwise nothing is sent to Supabase.
+    await client.auth.getClaims();
   } catch (error) {
     console.error(
       "[proxy] The admin session could not be refreshed.",

@@ -1,0 +1,105 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { z } from "zod";
+import { ROUTES } from "@/config/routes";
+import { picturesIn, removeUnusedImages } from "@/lib/admin/images";
+import type { ItemTable } from "@/lib/admin/queries";
+import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
+import { GONE, idSchema, INVALID, itemTableSchema, saveItem } from "@/lib/admin/save-item";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { productToRow, serviceToRow } from "@/lib/catalog/rows";
+import { clientToRow, faqToRow, projectToRow } from "@/lib/site/rows";
+import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
+import { productSchema, serviceSchema } from "@/schemas/catalog";
+import { clientSchema, faqSchema, projectSchema } from "@/schemas/site";
+
+/** Products, services, projects, clients and questions: saving, showing, ordering and deleting. */
+
+export async function saveProduct(id: string | null, input: unknown) {
+  const admin = await requireAdmin();
+  const { data } = productSchema.safeParse(input);
+  return data ? saveItem(admin, "products", id, productToRow(data)) : failure(INVALID);
+}
+
+export async function saveService(id: string | null, input: unknown) {
+  const admin = await requireAdmin();
+  const { data } = serviceSchema.safeParse(input);
+  return data ? saveItem(admin, "services", id, serviceToRow(data)) : failure(INVALID);
+}
+
+export async function saveProject(id: string | null, input: unknown) {
+  const admin = await requireAdmin();
+  const { data } = projectSchema.safeParse(input);
+  return data ? saveItem(admin, "projects", id, projectToRow(data)) : failure(INVALID);
+}
+
+export async function saveClient(id: string | null, input: unknown) {
+  const admin = await requireAdmin();
+  const { data } = clientSchema.safeParse(input);
+  if (!data) return failure(INVALID);
+  const logo = { ...data.logo, alt: `${data.name} logo` };
+  return saveItem(admin, "clients", id, clientToRow({ ...data, logo }));
+}
+
+export async function saveFaq(id: string | null, input: unknown) {
+  const admin = await requireAdmin();
+  const { data } = faqSchema.safeParse(input);
+  return data ? saveItem(admin, "faqs", id, faqToRow(data)) : failure(INVALID);
+}
+
+export async function setPublished(table: string, id: string, isPublished: boolean): Promise<ActionResult> {
+  const { client } = await requireAdmin();
+  const parsed = z
+    .object({ table: itemTableSchema, id: idSchema, isPublished: z.boolean() })
+    .safeParse({ table, id, isPublished });
+  if (!parsed.success) return failure(INVALID);
+  const { data, error } = await client
+    .from(parsed.data.table)
+    .update({ is_published: parsed.data.isPublished })
+    .eq("id", parsed.data.id)
+    .select("id");
+  if (error) return databaseFailure(error);
+  if (data.length === 0) return failure(GONE);
+  updateTag(CONTENT_TAG);
+  return { ok: true, data: undefined };
+}
+
+const LIST_PATHS: Record<ItemTable, string> = {
+  products: ROUTES.adminProducts,
+  services: ROUTES.adminServices,
+  projects: ROUTES.adminProjects,
+  clients: ROUTES.adminClients,
+  faqs: ROUTES.adminFaqs,
+};
+
+/** Deletes one item from its own page, then opens the list it belonged to. */
+export async function deleteItem(table: string, id: string): Promise<ActionResult> {
+  const { client, connection } = await requireAdmin();
+  const parsed = z.object({ table: itemTableSchema, id: idSchema }).safeParse({ table, id });
+  if (!parsed.success) return failure(INVALID);
+  const { data, error } = await client.from(parsed.data.table).delete().eq("id", parsed.data.id).select("*");
+  if (error) return databaseFailure(error);
+  if (data.length === 0) return failure(GONE);
+  updateTag(CONTENT_TAG);
+  after(() => removeUnusedImages(client, connection.url, picturesIn(data[0])));
+  redirect(`${LIST_PATHS[parsed.data.table]}?deleted=1`);
+}
+
+/** Saves the order of a whole list in one step: everything gets its new place, or nothing does. */
+export async function saveOrder(table: string, ids: string[]): Promise<ActionResult> {
+  const { client } = await requireAdmin();
+  const parsed = z
+    .object({
+      list: z.enum([...itemTableSchema.options, "categories"]),
+      ids: z.array(idSchema).min(1).max(500),
+    })
+    .safeParse({ list: table, ids });
+  if (!parsed.success) return failure(INVALID);
+  const { error } = await client.rpc("save_order", parsed.data);
+  if (error) return databaseFailure(error);
+  updateTag(CONTENT_TAG);
+  return { ok: true, data: undefined };
+}

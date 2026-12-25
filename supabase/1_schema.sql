@@ -144,3 +144,332 @@ begin
   end loop;
 end;
 $$;
+
+-- ================================================================ website content and enquiries
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  headline text not null check (length(trim(headline)) between 1 and 40),
+  title text not null check (length(trim(title)) between 1 and 120),
+  group_name text not null check (length(trim(group_name)) between 1 and 60),
+  product_id uuid references public.products (id) on delete set null,
+  image jsonb not null check (jsonb_typeof(image) = 'object'),
+  focus text not null default '50% 50%' check (focus ~ '^[0-9]{1,3}% [0-9]{1,3}%$'),
+  show_on_home boolean not null default false,
+  sort_order integer not null default 100,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists projects_product_idx on public.projects (product_id);
+
+create table if not exists public.clients (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (length(trim(name)) between 1 and 80),
+  detail text check (length(detail) <= 80),
+  logo jsonb not null check (jsonb_typeof(logo) = 'object'),
+  sort_order integer not null default 100,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.faqs (
+  id uuid primary key default gen_random_uuid(),
+  question text not null check (length(trim(question)) between 1 and 160),
+  answer text not null check (length(trim(answer)) between 1 and 1000),
+  link_label text check (length(link_label) <= 80),
+  link_href text check (link_href ~ '^/[a-z0-9/-]*$' and length(link_href) <= 200),
+  sort_order integer not null default 100,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint link_complete check ((link_label is null) = (link_href is null))
+);
+
+-- One row only.
+create table if not exists public.site_settings (
+  id boolean primary key default true check (id),
+  company_name text not null check (length(trim(company_name)) between 1 and 80),
+  email text not null check (length(email) <= 200),
+  phone text not null check (length(phone) <= 20),
+  phone_secondary text check (length(phone_secondary) <= 20),
+  whatsapp_number text not null check (length(whatsapp_number) <= 20),
+  whatsapp_message text not null default '' check (length(whatsapp_message) <= 300),
+  address_street text not null check (length(address_street) <= 300),
+  address_city text not null check (length(address_city) <= 80),
+  address_region text not null check (length(address_region) <= 80),
+  address_postal_code text not null check (length(address_postal_code) <= 12),
+  -- {"Monday": {"opens": "09:30", "closes": "18:00"}, "Sunday": null}. Null or missing means closed.
+  hours jsonb not null default '{}' check (jsonb_typeof(hours) = 'object'),
+  areas_served text[] not null default '{}',
+  facebook_url text check (length(facebook_url) <= 300),
+  instagram_url text check (length(instagram_url) <= 300),
+  map_embed_url text check (map_embed_url like 'https://www.google.com/maps/embed?%' and length(map_embed_url) <= 1000),
+  updated_at timestamptz not null default now()
+);
+-- Pages of the admin panel that are left out of its menu, for example {/admin/faqs}.
+alter table public.site_settings
+  add column if not exists hidden_menus text[] not null default '{}' check (cardinality(hidden_menus) <= 20);
+-- Who gets an email for each new enquiry. Empty: the address in "email".
+alter table public.site_settings
+  add column if not exists inquiry_emails text[] not null default '{}';
+alter table public.site_settings drop constraint if exists site_settings_inquiry_emails_check;
+alter table public.site_settings
+  add constraint site_settings_inquiry_emails_check check (cardinality(inquiry_emails) <= 3);
+
+-- Title and text in Google for the fixed pages. Products and services keep their own.
+create table if not exists public.page_seo (
+  path text primary key check (path ~ '^/[a-z0-9/-]*$' and length(path) <= 80),
+  title text not null check (length(trim(title)) between 1 and 70),
+  description text not null check (length(trim(description)) between 1 and 170),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.enquiries (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('quote', 'contact')),
+  name text not null check (length(name) between 1 and 100),
+  phone text not null check (length(phone) between 1 and 25),
+  email text not null default '' check (length(email) <= 200),
+  company text not null default '' check (length(company) <= 120),
+  item text not null default '' check (length(item) <= 120),
+  capacity text not null default '' check (length(capacity) <= 80),
+  location text not null default '' check (length(location) <= 160),
+  message text not null default '' check (length(message) <= 2000),
+  status text not null default 'new' check (status in ('new', 'contacted', 'closed')),
+  note text not null default '' check (length(note) <= 2000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  -- One column to search in, with the phone number also without spaces.
+  search_text text generated always as (
+    lower(name || ' ' || phone || ' ' || regexp_replace(phone, '[^0-9]', '', 'g') || ' ' || email || ' ' || company || ' ' || item || ' ' || location)
+  ) stored
+);
+create index if not exists enquiries_created_idx on public.enquiries (created_at desc);
+create index if not exists enquiries_status_idx on public.enquiries (status, created_at desc);
+
+-- What was changed in the admin panel, for the dashboard. Written by the database itself.
+create table if not exists public.activity_log (
+  id bigint generated always as identity primary key,
+  area text not null,
+  action text not null check (action in ('added', 'changed', 'shown', 'hidden', 'deleted')),
+  item_id text,
+  item_name text not null,
+  created_at timestamptz not null default now()
+);
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['projects', 'clients', 'faqs', 'site_settings', 'page_seo', 'enquiries'] loop
+    execute format('drop trigger if exists %I on public.%I', t || '_updated_at', t);
+    execute format('create trigger %I before update on public.%I for each row execute function private.set_updated_at()', t || '_updated_at', t);
+  end loop;
+end;
+$$;
+
+-- ---------------------------------------------------------------- activity record
+create or replace function private.log_activity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  ignored constant text[] := array['sort_order', 'updated_at'];
+  was jsonb := case when tg_op = 'INSERT' then null else to_jsonb(old) end;
+  is_now jsonb := case when tg_op = 'DELETE' then null else to_jsonb(new) end;
+  item jsonb := coalesce(is_now, was);
+  what text;
+  new_id bigint;
+begin
+  -- Only changes by a signed-in person, not setup scripts.
+  if auth.uid() is null then return null; end if;
+  what := case
+    when tg_op = 'INSERT' then 'added'
+    when tg_op = 'DELETE' then 'deleted'
+    when was - ignored = is_now - ignored then null
+    when was -> 'is_published' is distinct from is_now -> 'is_published'
+      then case when (is_now ->> 'is_published')::boolean then 'shown' else 'hidden' end
+    else 'changed'
+  end;
+  if what is null then return null; end if;
+
+  insert into public.activity_log (area, action, item_id, item_name)
+  values (
+    tg_table_name,
+    what,
+    coalesce(item ->> 'path', item ->> 'id'),
+    coalesce(item ->> 'path', item ->> 'name', item ->> 'question', item ->> 'title', item ->> 'company_name', '')
+  )
+  returning id into new_id;
+  -- The last 200 are enough.
+  delete from public.activity_log where id <= new_id - 200;
+  return null;
+end;
+$$;
+revoke all on function private.log_activity() from public;
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['categories', 'services', 'products', 'projects', 'clients', 'faqs', 'site_settings', 'page_seo'] loop
+    execute format('drop trigger if exists %I on public.%I', t || '_log', t);
+    execute format('create trigger %I after insert or update or delete on public.%I for each row execute function private.log_activity()', t || '_log', t);
+  end loop;
+end;
+$$;
+
+-- ---------------------------------------------------------------- enquiries: a limit the website cannot switch off
+create or replace function private.limit_enquiries()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*) from public.enquiries where created_at > now() - interval '1 hour') >= 100 then
+    raise sqlstate 'PT429' using message = 'Too many enquiries in one hour';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.limit_enquiries() from public;
+drop trigger if exists enquiries_limit on public.enquiries;
+create trigger enquiries_limit before insert on public.enquiries
+  for each row execute function private.limit_enquiries();
+
+-- ---------------------------------------------------------------- permissions
+revoke all on public.projects, public.clients, public.faqs, public.site_settings, public.page_seo,
+  public.enquiries, public.activity_log from anon, authenticated;
+grant select on public.projects, public.clients, public.faqs, public.site_settings, public.page_seo to anon, authenticated;
+grant insert, update, delete on public.projects, public.clients, public.faqs to authenticated;
+grant insert, update on public.site_settings, public.page_seo to authenticated;
+-- Visitors can only add an enquiry, and only fill in the answers of the form. They can never read one.
+grant insert (kind, name, phone, email, company, item, capacity, location, message) on public.enquiries to anon;
+grant select, delete on public.enquiries to authenticated;
+grant update (status, note) on public.enquiries to authenticated;
+grant select on public.activity_log to authenticated;
+
+-- ---------------------------------------------------------------- row level security
+alter table public.projects enable row level security;
+alter table public.clients enable row level security;
+alter table public.faqs enable row level security;
+alter table public.site_settings enable row level security;
+alter table public.page_seo enable row level security;
+alter table public.enquiries enable row level security;
+alter table public.activity_log enable row level security;
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['projects', 'clients', 'faqs'] loop
+    execute format('drop policy if exists "Anyone can read what is published" on public.%I', t);
+    execute format('create policy "Anyone can read what is published" on public.%I for select to anon, authenticated using (is_published or (select private.is_admin()))', t);
+  end loop;
+  foreach t in array array['site_settings', 'page_seo'] loop
+    execute format('drop policy if exists "Anyone can read" on public.%I', t);
+    execute format('create policy "Anyone can read" on public.%I for select to anon, authenticated using (true)', t);
+  end loop;
+  foreach t in array array['enquiries', 'activity_log'] loop
+    execute format('drop policy if exists "Admins can read" on public.%I', t);
+    execute format('create policy "Admins can read" on public.%I for select to authenticated using ((select private.is_admin()))', t);
+  end loop;
+  foreach t in array array['projects', 'clients', 'faqs', 'site_settings', 'page_seo'] loop
+    execute format('drop policy if exists "Admins can add" on public.%I', t);
+    execute format('create policy "Admins can add" on public.%I for insert to authenticated with check ((select private.is_admin()))', t);
+  end loop;
+  foreach t in array array['projects', 'clients', 'faqs', 'site_settings', 'page_seo', 'enquiries'] loop
+    execute format('drop policy if exists "Admins can change" on public.%I', t);
+    execute format('create policy "Admins can change" on public.%I for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()))', t);
+  end loop;
+  foreach t in array array['projects', 'clients', 'faqs', 'enquiries'] loop
+    execute format('drop policy if exists "Admins can delete" on public.%I', t);
+    execute format('create policy "Admins can delete" on public.%I for delete to authenticated using ((select private.is_admin()))', t);
+  end loop;
+end;
+$$;
+
+drop policy if exists "Visitors can send an enquiry" on public.enquiries;
+create policy "Visitors can send an enquiry" on public.enquiries
+  for insert to anon with check (status = 'new' and note = '');
+
+-- ---------------------------------------------------------------- functions the admin panel calls
+-- Both run with the rights of the person who calls them, so the rules above still apply.
+
+-- Everything on the dashboard in one trip to the database.
+create or replace function public.dashboard_summary()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with month as (
+    select date_trunc('month', now() at time zone 'Asia/Kolkata') as starts_at
+  )
+  select jsonb_build_object(
+    'products', (select jsonb_build_object('total', count(*), 'visible', count(*) filter (where is_published)) from public.products),
+    'services', (select jsonb_build_object('total', count(*), 'visible', count(*) filter (where is_published)) from public.services),
+    'projects', (select jsonb_build_object('total', count(*), 'visible', count(*) filter (where is_published)) from public.projects),
+    'clients', (select jsonb_build_object('total', count(*), 'visible', count(*) filter (where is_published)) from public.clients),
+    'enquiries', (
+      select jsonb_build_object(
+        'new', count(*) filter (where status = 'new'),
+        'contacted', count(*) filter (where status = 'contacted'),
+        'total', count(*),
+        'this_month', count(*) filter (where created_at at time zone 'Asia/Kolkata' >= (select starts_at from month)),
+        'last_month', count(*) filter (
+          where created_at at time zone 'Asia/Kolkata' < (select starts_at from month)
+            and created_at at time zone 'Asia/Kolkata' >= (select starts_at from month) - interval '1 month'
+        )
+      )
+      from public.enquiries
+    ),
+    'pending', coalesce((
+      select jsonb_agg(to_jsonb(latest) order by latest.created_at desc)
+      from (
+        select id, kind, name, phone, item, location, created_at
+        from public.enquiries where status = 'new' order by created_at desc limit 5
+      ) latest
+    ), '[]'::jsonb),
+    'most_asked', coalesce((
+      select jsonb_agg(to_jsonb(top) order by top.count desc, top.item)
+      from (
+        select item, count(*) as count
+        from public.enquiries where item <> '' and created_at > now() - interval '90 days'
+        group by item order by count(*) desc, item limit 5
+      ) top
+    ), '[]'::jsonb),
+    'activity', coalesce((
+      select jsonb_agg(to_jsonb(recent) order by recent.id desc)
+      from (select id, area, action, item_id, item_name, created_at from public.activity_log order by id desc limit 8) recent
+    ), '[]'::jsonb)
+  );
+$$;
+
+-- Saves the order of a whole list at once: 10, 20, 30 and so on.
+create or replace function public.save_order(list text, ids uuid[])
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if list not in ('categories', 'services', 'products', 'projects', 'clients', 'faqs') then
+    raise exception 'Unknown list';
+  end if;
+  execute format(
+    'update public.%I as item set sort_order = place.number * 10 from unnest($1) with ordinality as place (id, number) where item.id = place.id',
+    list
+  ) using ids;
+end;
+$$;
+
+revoke all on function public.dashboard_summary() from public, anon;
+revoke all on function public.save_order(text, uuid[]) from public, anon;
+grant execute on function public.dashboard_summary() to authenticated;
+grant execute on function public.save_order(text, uuid[]) to authenticated;

@@ -1,17 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUp, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
-import { Alert } from "@/components/ui/alert";
+import { Star, Trash2 } from "lucide-react";
+import { PhotoUpload } from "@/components/admin/photo-upload";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { uploadImage } from "@/lib/admin/upload-action";
 import type { CatalogImage } from "@/types/catalog";
 
-const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_IMAGES = 6;
 
 interface ImagesFieldProps {
@@ -19,64 +16,53 @@ interface ImagesFieldProps {
   /** Error text for the description of each photo, by position. */
   altErrors: (string | undefined)[];
   onChange: (images: CatalogImage[]) => void;
+  /** Adds to whatever the list holds by then, because uploads take a moment. */
+  onAdd: (image: CatalogImage) => void;
   onBusyChange: (isBusy: boolean) => void;
 }
 
-export function ImagesField({ value, altErrors, onChange, onBusyChange }: ImagesFieldProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  async function upload(file: File | undefined) {
-    if (!file) return;
-    setProblem(null);
-    if (file.size > MAX_BYTES) {
-      setProblem("This photo is larger than 5 MB. Choose a smaller one.");
-      return;
-    }
-    setIsUploading(true);
-    onBusyChange(true);
-    try {
-      const formData = new FormData();
-      formData.set("file", file);
-      const result = await uploadImage(formData);
-      if (result.ok) onChange([...value, { src: result.data.src, alt: "", fit: "cover" }]);
-      else setProblem(result.message);
-    } catch {
-      setProblem("The photo was not uploaded. Check your connection and try again.");
-    } finally {
-      setIsUploading(false);
-      onBusyChange(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  }
+export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }: ImagesFieldProps) {
+  const room = MAX_IMAGES - value.length;
 
   const update = (index: number, change: Partial<CatalogImage>) =>
     onChange(value.map((image, position) => (position === index ? { ...image, ...change } : image)));
 
-  const moveUp = (index: number) => {
-    const next = [...value];
-    [next[index - 1], next[index]] = [next[index], next[index - 1]];
-    onChange(next);
-  };
+  const makeMain = (index: number) =>
+    onChange([value[index], ...value.filter((_, position) => position !== index)]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {value.length > 0 && (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="space-y-5">
           {value.map((image, index) => (
-            <li key={image.src} className="grid gap-4 py-4 sm:grid-cols-[7rem_1fr_auto]">
-              <div className="relative h-20 w-28 overflow-hidden rounded-control border border-line bg-white">
-                <Image
-                  src={image.src}
-                  alt=""
-                  fill
-                  sizes="112px"
-                  className={image.fit === "contain" ? "object-contain p-1" : "object-cover"}
-                />
+            <li
+              key={image.src}
+              className="grid gap-4 border-b border-line pb-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6"
+            >
+              <div>
+                <div className="relative aspect-[3/2] overflow-hidden rounded-control bg-stage">
+                  <Image
+                    src={image.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 640px) 176px, 90vw"
+                    className={image.fit === "contain" ? "on-stage object-contain p-1" : "object-cover"}
+                  />
+                </div>
+                {index === 0 && (
+                  <p className="mt-2 flex items-center gap-2 font-semibold text-blue">
+                    <Star aria-hidden className="size-5 fill-current" />
+                    Main photo
+                  </p>
+                )}
               </div>
-              <div className="grid gap-4 md:grid-cols-[1fr_13rem]">
-                <Field id={`image-alt-${index}`} label="What the photo shows" error={altErrors[index]}>
+              <div className="min-w-0 space-y-4">
+                <Field
+                  id={`image-alt-${index}`}
+                  label="What does this photo show?"
+                  hint="For example: RO system with two blue tanks"
+                  error={altErrors[index]}
+                >
                   {(control) => (
                     <Input
                       {...control}
@@ -85,66 +71,55 @@ export function ImagesField({ value, altErrors, onChange, onBusyChange }: Images
                     />
                   )}
                 </Field>
-                <Field id={`image-fit-${index}`} label="Photo fit">
+                <Field id={`image-fit-${index}`} label="How should it fit?">
                   {(control) => (
                     <NativeSelect
                       {...control}
                       value={image.fit}
                       onChange={(event) => update(index, { fit: event.target.value as CatalogImage["fit"] })}
                     >
-                      <option value="cover">Fill the frame</option>
-                      <option value="contain">Show it all</option>
+                      <option value="cover">Fill the space (edges may be cut)</option>
+                      <option value="contain">Show the whole photo</option>
                     </NativeSelect>
                   )}
                 </Field>
-              </div>
-              <div className="flex gap-1 sm:pt-7">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={index === 0}
-                  aria-label={`Move photo ${index + 1} up`}
-                  onClick={() => moveUp(index)}
-                >
-                  <ArrowUp aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove photo ${index + 1}`}
-                  onClick={() => onChange(value.filter((_, position) => position !== index))}
-                >
-                  <X aria-hidden />
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  {index > 0 && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => makeMain(index)}>
+                      <Star aria-hidden />
+                      Make main photo
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-error hover:text-error"
+                    aria-label={`Remove photo ${index + 1}`}
+                    onClick={() => onChange(value.filter((_, position) => position !== index))}
+                  >
+                    <Trash2 aria-hidden />
+                    Remove
+                  </Button>
+                </div>
               </div>
             </li>
           ))}
         </ul>
       )}
-      {problem && <Alert variant="destructive">{problem}</Alert>}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/avif"
-        aria-label="Choose a photo"
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => upload(event.target.files?.[0])}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        disabled={isUploading || value.length >= MAX_IMAGES}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload aria-hidden />
-        {isUploading ? "Uploading..." : "Upload photo"}
-      </Button>
-      <p className="text-sm text-slate">
-        JPEG, PNG, WebP or AVIF, up to 5 MB each. The first photo is the main one.
-      </p>
+      {room > 0 ? (
+        <PhotoUpload
+          label={value.length === 0 ? "Add a photo" : "Add another photo"}
+          hint={`Up to ${MAX_IMAGES} photos, JPEG or PNG. Large photos are made smaller for you.`}
+          room={room}
+          onAdd={({ src }) => onAdd({ src, alt: "", fit: "cover" })}
+          onBusyChange={onBusyChange}
+        />
+      ) : (
+        <p className="text-slate">
+          You have {MAX_IMAGES} photos, which is the most. Remove one to add another.
+        </p>
+      )}
     </div>
   );
 }

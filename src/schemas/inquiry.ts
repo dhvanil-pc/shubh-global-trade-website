@@ -17,6 +17,13 @@ export function isPhoneNumber(value: string): boolean {
   return /^[1-9]\d{9}$/.test(national);
 }
 
+/** "98988 17740" becomes "+919898817740". */
+export function toInternational(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (value.trim().startsWith("+")) return `+${digits}`;
+  return `+91${digits.replace(/^(91|0)(?=\d{10}$)/, "")}`;
+}
+
 const contactDetails = {
   name: shortText(100).min(2, messages.nameRequired),
   phone: shortText(25)

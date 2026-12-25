@@ -12,7 +12,7 @@ interface SectionHeadingProps {
 export function SectionHeading({ id, heading, intro, action, children }: SectionHeadingProps) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-x-10">
-      <div>
+      <div data-reveal="">
         <h2 id={id} className="text-section leading-[1.05]">
           {heading}
         </h2>

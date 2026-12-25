@@ -68,10 +68,6 @@
   --color-foreground: var(--ink);
   --color-primary: var(--blue);
   --color-primary-foreground: #ffffff;
-  --color-secondary: var(--mist);
-  --color-secondary-foreground: var(--navy);
-  --color-muted: var(--mist);
-  --color-muted-foreground: var(--slate);
   --color-destructive: var(--error);
   --color-border: var(--line);
   --color-input: var(--control);
@@ -143,12 +139,27 @@
     background: var(--blue);
     color: #fff;
   }
+  /* Set at all times, so that the line has its colour at once instead of fading in from black. */
+  * {
+    outline-color: var(--blue);
+  }
+  .on-navy * {
+    outline-color: #fff;
+  }
+  /* Buttons and links: one line around them. */
   :focus-visible {
-    outline: 3px solid var(--blue);
+    outline-width: 2px;
+    outline-style: solid;
     outline-offset: 2px;
   }
-  .on-navy :focus-visible {
-    outline-color: #fff;
+  /* Every box a visitor or the owner fills in: the line lies on the box's own border and follows its corners, so
+     there is one edge and never two. This is the only place for it; components add no focus style of their own. */
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    textarea,
+    select
+  ):focus-visible {
+    outline-offset: -2px;
   }
   .on-navy :is(h1, h2, h3) {
     color: #fff;
@@ -279,7 +290,43 @@
     animation: appear 400ms 850ms both;
   }
 
-  /* InViewObserver marks these blocks. Only the drawing moves; words are never hidden. */
+  /* Page change: the new page fades in over the old one, which stays put underneath. */
+  ::view-transition-old(.page) {
+    animation: hold 200ms both;
+  }
+  ::view-transition-new(.page) {
+    animation: appear 200ms var(--ease-flow) both;
+  }
+  ::view-transition-group(root),
+  ::view-transition-group(.page) {
+    animation-duration: 0s;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+
+  /* Blocks rise into place once, when they are reached. InViewObserver marks them, only below the screen. */
+  [data-reveal="waiting"] {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+  [data-reveal="shown"] {
+    transition:
+      opacity 450ms var(--ease-flow),
+      translate 450ms var(--ease-flow);
+  }
+  /* Cards beside each other follow one after the other. */
+  @media (width >= 48rem) {
+    li[data-reveal="shown"]:nth-child(3n + 2) {
+      transition-delay: 70ms;
+    }
+    li[data-reveal="shown"]:nth-child(3n) {
+      transition-delay: 140ms;
+    }
+  }
+
+  /* InViewObserver also starts these drawings. Only the drawing moves. */
   [data-animate="waiting"] .capacity-bar {
     transform: scaleX(0);
   }
@@ -368,6 +415,60 @@
   }
 }
 
+/* The line at the top while the next page loads (page-progress.tsx). Blue on pale blue, so it is seen on the navy
+   menu and on the pale page. It shows after 150ms and gives up after 30s. */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 4px;
+  overflow: hidden;
+  background: var(--sky);
+  pointer-events: none;
+  visibility: hidden;
+}
+.page-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.page-progress[data-loading] {
+  animation: progress-shown 30s 150ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-progress[data-loading]::after {
+    transform-origin: left;
+    animation: progress-fill 30s 150ms cubic-bezier(0, 0.75, 0.1, 1) both;
+  }
+}
+@keyframes progress-shown {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.96);
+  }
+}
+
+/* Clicks during a page change go to the page, not to the picture of it. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 .capacity-bar {
   transform-origin: left;
 }
@@ -404,6 +505,12 @@ body[data-form-in-view] .contact-bar {
 @keyframes appear {
   from {
     opacity: 0;
+  }
+}
+@keyframes hold {
+  from,
+  to {
+    opacity: 1;
   }
 }
 @keyframes menu-open {

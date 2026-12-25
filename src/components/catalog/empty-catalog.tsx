@@ -1,4 +1,5 @@
-import { CallButton, QuoteButton } from "@/components/shared/contact-buttons";
+import { CallButton } from "@/components/shared/call-buttons";
+import { QuoteButton } from "@/components/shared/contact-buttons";
 
 export function EmptyCatalog({ what }: { what: "products" | "services" }) {
   return (

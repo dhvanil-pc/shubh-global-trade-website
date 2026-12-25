@@ -1,6 +1,5 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CatalogImage } from "@/types/catalog";
 
 export const IMAGE_BUCKET = "catalog";
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -24,33 +23,36 @@ export function detectImageType(bytes: Uint8Array): { mime: string; extension: s
 
 const publicPrefix = (supabaseUrl: string) => `${supabaseUrl}/storage/v1/object/public/${IMAGE_BUCKET}/`;
 
-/** Pictures must ship with the site or come from this project's own bucket. */
-export function hasOnlyOwnImages(images: CatalogImage[], supabaseUrl: string): boolean {
-  return images.every(
-    (image) => image.src.startsWith("/images/") || image.src.startsWith(publicPrefix(supabaseUrl)),
-  );
+interface Picture {
+  src: string;
 }
 
-/** Deletes uploaded files that no product or service uses any more. Never blocks the change itself. */
-export async function removeUnusedImages(
-  client: SupabaseClient,
-  supabaseUrl: string,
-  candidates: CatalogImage[],
-) {
+/** The pictures of a product or service (images), a project (image) or a client (logo). */
+export function picturesIn(row: Record<string, unknown>): Picture[] {
+  return [row.images, row.image, row.logo].flat().filter((value): value is Picture => Boolean(value));
+}
+
+/** Pictures must ship with the site or come from this project's own bucket. */
+export function hasOnlyOwnImages(pictures: Picture[], supabaseUrl: string): boolean {
+  return pictures.every(({ src }) => src.startsWith("/images/") || src.startsWith(publicPrefix(supabaseUrl)));
+}
+
+/** Deletes uploaded files that nothing on the website uses any more. Never blocks the change itself. */
+export async function removeUnusedImages(client: SupabaseClient, supabaseUrl: string, candidates: Picture[]) {
   const prefix = publicPrefix(supabaseUrl);
-  const uploaded = candidates.map((image) => image.src).filter((src) => src.startsWith(prefix));
+  const uploaded = candidates.map(({ src }) => src).filter((src) => src.startsWith(prefix));
   if (uploaded.length === 0) return;
 
-  const [products, services] = await Promise.all([
+  const answers = await Promise.all([
     client.from("products").select("images"),
     client.from("services").select("images"),
+    client.from("projects").select("image"),
+    client.from("clients").select("logo"),
   ]);
-  if (products.error || services.error) return;
-  const inUse = new Set(
-    [...products.data, ...services.data].flatMap((row) =>
-      (row.images as CatalogImage[]).map((image) => image.src),
-    ),
-  );
+  // Without a complete answer it is not certain that a file is unused.
+  if (answers.some((answer) => answer.error)) return;
+  const rows = answers.flatMap((answer) => answer.data as Record<string, unknown>[]);
+  const inUse = new Set(rows.flatMap(picturesIn).map(({ src }) => src));
   const unused = uploaded.filter((src) => !inUse.has(src)).map((src) => src.slice(prefix.length));
   if (unused.length === 0) return;
   const { error } = await client.storage.from(IMAGE_BUCKET).remove(unused);

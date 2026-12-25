@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
 import { ROUTES } from "@/config/routes";
-import { formatPhone, settings } from "@/config/settings";
-import { pageMeta } from "@/content/page-meta";
 import { pageContent } from "@/content/pages";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { getSettings } from "@/lib/site";
+import { formatPhone } from "@/lib/site/contact";
 import { fill } from "@/lib/utils";
 
-export const metadata: Metadata = buildMetadata({ ...pageMeta["/privacy"], path: ROUTES.privacy });
+export const generateMetadata = () => pageMetadata(ROUTES.privacy);
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
   const content = pageContent.privacy;
-  const values = { phone: formatPhone(settings.phone), email: settings.email };
+  const { phone, email } = await getSettings();
+  const values = { phone: formatPhone(phone), email };
   return (
     <>
       <PageHeader

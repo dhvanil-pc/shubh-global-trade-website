@@ -1,10 +1,12 @@
 import Image from "next/image";
-import logo from "../../../public/images/brand/logo.png";
-import logoOnDark from "../../../public/images/brand/logo-on-dark.png";
-import { settings } from "@/config/settings";
+import logo from "../../../public/images/brand/logo.webp";
+import logoOnDark from "../../../public/images/brand/logo-on-dark.webp";
+import { savedSettings } from "@/content/site-settings";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
+  /** The company name. */
+  alt?: string;
   className?: string;
   /** In the header: loads at once, but after the main photo of the page. */
   priority?: boolean;
@@ -12,11 +14,11 @@ interface LogoProps {
   isOnDark?: boolean;
 }
 
-export function Logo({ className, priority, isOnDark }: LogoProps) {
+export function Logo({ alt = savedSettings.companyName, className, priority, isOnDark }: LogoProps) {
   return (
     <Image
       src={isOnDark ? logoOnDark : logo}
-      alt={settings.companyName}
+      alt={alt}
       sizes="210px"
       loading={priority ? "eager" : "lazy"}
       className={cn("h-12 w-auto", className)}

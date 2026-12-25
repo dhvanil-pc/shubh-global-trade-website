@@ -24,7 +24,7 @@ export function ProductsOverview({ products }: { products: Product[] }) {
           action={
             products.length > 0 && (
               <Button asChild size="lg" className="max-md:w-full">
-                <Link href={ROUTES.products}>
+                <Link prefetch href={ROUTES.products}>
                   {link}
                   <ArrowRight aria-hidden />
                 </Link>
@@ -53,7 +53,7 @@ export function ProductsOverview({ products }: { products: Product[] }) {
  */
 function ProductCard({ product }: { product: Product }) {
   return (
-    <li className="group relative flex flex-col overflow-hidden rounded-card bg-white">
+    <li data-reveal="" className="group relative flex flex-col overflow-hidden rounded-card bg-white">
       <CatalogPhoto
         image={product.images[0]}
         decorative

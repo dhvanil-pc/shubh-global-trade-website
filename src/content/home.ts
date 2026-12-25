@@ -1,4 +1,4 @@
-/** Homepage wording. {phone}, {count} and {lph} are filled in by the page. */
+/** Homepage wording. {phone}, {place}, {count} and {lph} are filled in by the page. */
 export const homeContent = {
   /**
    * One label for one action, everywhere. "Enquire now" is about the item in front of the visitor and
@@ -17,11 +17,11 @@ export const homeContent = {
       text: "1,500 litres each, from our completed projects",
     },
   },
-  /** Wording chosen by the owner, 24 December 2026. All four are published by the business itself. */
+  /** Wording chosen by the owner, 24 December 2026. All four are published by the business itself; GeM registration stated by the owner, 25 December 2026. */
   facts: [
     { icon: "clients", value: "500+", label: "Clients Served" },
     { icon: "experience", value: "15+ Years", label: "Industry Experience" },
-    { icon: "quality", value: "ISO Certified", label: "Commitment to Quality" },
+    { icon: "quality", value: "ISO Certified", label: "GeM Registered Seller" },
     { icon: "support", value: "Reliable", label: "After-Sales Support" },
   ],
   capacity: {
@@ -187,7 +187,7 @@ export const homeContent = {
   },
   why: {
     heading: "Why choose us",
-    intro: "We sell, install and look after water systems from our shop in Sargasan, Gandhinagar.",
+    intro: "We sell, install and look after water systems from our shop in {place}.",
     points: [
       {
         icon: "company",
@@ -214,56 +214,17 @@ export const homeContent = {
         title: "Quality and warranty",
         text: "ISO certified quality. Warranty is available and depends on the product.",
       },
+      {
+        icon: "government",
+        title: "GeM registered",
+        text: "We are a registered seller on GeM, the Government e-Marketplace of India.",
+      },
     ],
   },
-  /** Questions people search for. No prices, no warranty length and no times: those depend on the job. */
+  /** The questions themselves are in the database (saved copy: src/content/faqs.ts). */
   faq: {
     heading: "Questions about RO plants and water softeners",
     prompt: "Not answered here? Ask us directly.",
-    items: [
-      {
-        question: "Do I need a water softener or an RO system?",
-        answer:
-          "A softener removes calcium and magnesium, the minerals that leave scale in pipes and boilers. An RO system also reduces other dissolved salts (TDS), so it is the usual choice for drinking water. Some sites need both. We can test your water for hardness first.",
-        link: { label: "See our water softener plants", href: "/products/water-softener" },
-      },
-      {
-        question: "What RO plant capacity (LPH) do I need?",
-        answer:
-          "Divide the litres you need in a day by the hours the plant will run. For example, 2,000 litres over 10 hours is 200 LPH (litres per hour). Our commercial RO systems cover 50 to 500 LPH, and our industrial RO plants cover 500 to 50,000 LPH.",
-        link: { label: "Compare RO plants and softeners by capacity", href: "/products" },
-      },
-      {
-        question: "How much does an RO plant or water softener cost?",
-        answer:
-          "The price depends on the capacity, your water quality, the type of system and the installation work. Tell us your location and roughly how much water you use, and we will prepare a quote.",
-        link: { label: "Request a quote", href: "/request-a-quote" },
-      },
-      {
-        question: "Do you install and repair systems outside Gandhinagar?",
-        answer:
-          "Yes. Our shop is in Sargasan, Gandhinagar, and we also work in Ahmedabad and across Gujarat. For a repair, call us with your town and the type of system.",
-        link: { label: "View all services", href: "/services" },
-      },
-      {
-        question: "When should RO filters be changed?",
-        answer:
-          "Look for slow flow, a change in taste or a rise in TDS. How soon depends on your water and how much you use. Sediment and carbon filters usually need changing before the RO membrane does.",
-        link: { label: "RO repair and filter replacement", href: "/services/ro-water-purifier-service" },
-      },
-      {
-        question: "What is an AMC for an RO system or softener?",
-        answer:
-          "An AMC (annual maintenance contract) is for servicing, filter changes and preventive checks. We offer it for RO systems and water softeners. Before you agree, ask us which visits and parts are included, and whether the RO membrane is covered.",
-        link: { label: "RO plant installation and AMC", href: "/services/industrial-commercial-ro" },
-      },
-      {
-        question: "Is there a warranty?",
-        answer:
-          "Warranty is available and depends on the product. Ask for the terms with your quote, and check which parts are covered.",
-        link: { label: "Contact us", href: "/contact" },
-      },
-    ],
   },
   cta: {
     heading: "Get a quote for your water system",

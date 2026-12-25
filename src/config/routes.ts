@@ -1,4 +1,4 @@
-import { settings } from "@/config/settings";
+import { SITE_URL } from "@/config/site";
 
 export const ROUTES = {
   home: "/",
@@ -14,6 +14,13 @@ export const ROUTES = {
   adminProducts: "/admin/products",
   adminServices: "/admin/services",
   adminCategories: "/admin/categories",
+  adminEnquiries: "/admin/enquiries",
+  adminProjects: "/admin/projects",
+  adminClients: "/admin/clients",
+  adminFaqs: "/admin/faqs",
+  adminSettings: "/admin/settings",
+  adminSeo: "/admin/seo",
+  adminProfile: "/admin/profile",
 } as const;
 
 export const productPath = (slug: string) => `${ROUTES.products}/${slug}`;
@@ -27,7 +34,7 @@ export function quotePath({ item, capacity }: { item?: string; capacity?: number
   return query.size > 0 ? `${ROUTES.quote}?${query}` : ROUTES.quote;
 }
 
-export const absoluteUrl = (path: string) => (path === "/" ? settings.siteUrl : `${settings.siteUrl}${path}`);
+export const absoluteUrl = (path: string) => (path === "/" ? SITE_URL : `${SITE_URL}${path}`);
 
 /** Product addresses on the old website and where they live now. */
 export const LEGACY_PRODUCT_SLUGS: Record<string, string> = {
@@ -36,6 +43,4 @@ export const LEGACY_PRODUCT_SLUGS: Record<string, string> = {
   "water-softener": "water-softener",
   "residential-ro": "residential-ro",
   "domestic-ro": "residential-ro",
-  "stp-etp": "stp-etp-maintenance",
-  "uv-purifier": "uv-water-purifier",
 };

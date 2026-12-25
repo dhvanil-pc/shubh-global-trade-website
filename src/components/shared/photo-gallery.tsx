@@ -5,13 +5,17 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
-import type { ProjectPhoto } from "@/content/projects";
+import { SHOWCASE_PHOTOS } from "@/lib/site/projects";
 import { cn } from "@/lib/utils";
+import type { Project } from "@/types/site";
+
+/** What a visitor sees of a project. */
+export type ProjectPhoto = Pick<Project, "id" | "headline" | "title" | "image" | "focus">;
 
 interface PhotoGalleryProps {
   photos: ProjectPhoto[];
   /**
-   * "showcase" is the homepage arrangement; "rows" lines photos up at one height in their true shapes.
+   * "showcase" is the homepage arrangement, for three photos or more; "rows" lines photos up at one height in their true shapes.
    * On phones both are two columns of photos in one shape, which keeps the page short and calm.
    */
   layout: "showcase" | "rows";
@@ -19,7 +23,7 @@ interface PhotoGalleryProps {
   preload?: boolean;
 }
 
-export const captionOf = (photo: ProjectPhoto) => `${photo.headline}: ${photo.title}`;
+const captionOf = (photo: ProjectPhoto) => `${photo.headline}: ${photo.title}`;
 
 export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -37,7 +41,7 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
   }
 
   const tile: RenderTile = (item, index, options) => (
-    <PhotoTile key={item.src} photo={item} preload={preload} onOpen={() => open(index)} {...options} />
+    <PhotoTile key={item.id} photo={item} preload={preload} onOpen={() => open(index)} {...options} />
   );
 
   return (
@@ -57,7 +61,7 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
             })}
           </ul>
           <ul className="max-md:contents md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-8 lg:grid-cols-5">
-            {photos.slice(2).map((item, index) =>
+            {photos.slice(2, SHOWCASE_PHOTOS).map((item, index) =>
               tile(item, index + 2, {
                 frame: "aspect-[4/5] md:aspect-[5/8]",
                 wrapper: "max-md:last:odd:hidden md:max-lg:nth-[n+4]:hidden",
@@ -67,7 +71,7 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
           </ul>
         </div>
       ) : (
-        <JustifiedRow photos={photos} tile={tile} />
+        <JustifiedRows photos={photos} tile={tile} />
       )}
 
       <dialog
@@ -99,14 +103,14 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
             </div>
             <div className="flex min-h-0 justify-center bg-deep">
               <Image
-                key={photo.src}
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
-                sizes={`(min-width: ${photo.width}px) ${photo.width}px, 100vw`}
+                key={photo.id}
+                src={photo.image.src}
+                alt={photo.image.alt}
+                width={photo.image.width}
+                height={photo.image.height}
+                sizes={`(min-width: ${photo.image.width}px) ${photo.image.width}px, 100vw`}
                 className="h-auto w-full object-contain"
-                style={{ maxWidth: `min(${photo.width}px, ${70 * (photo.width / photo.height)}dvh)` }}
+                style={{ maxWidth: `min(${photo.image.width}px, ${70 * ratioOf(photo)}dvh)` }}
               />
             </div>
             <div className="flex items-center gap-4 p-4">
@@ -152,21 +156,40 @@ interface TileOptions {
 
 type RenderTile = (photo: ProjectPhoto, index: number, options: TileOptions) => React.ReactNode;
 
+const ratioOf = ({ image }: ProjectPhoto) => image.width / image.height;
+/** More than this in one row would make the photos too small to see. */
+const PHOTOS_PER_ROW = 4;
+/** The total width of a full row, for photos of height 1. A row with less gets an empty space at its end. */
+const FULL_ROW = 2.2;
+
 /** Each photo's width follows its own shape, so a row shares one height and nothing is cropped away. */
-function JustifiedRow({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }) {
+function JustifiedRows({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }) {
+  const rows: { photo: ProjectPhoto; index: number }[][] = [];
+  photos.forEach((photo, index) => {
+    if (index % PHOTOS_PER_ROW === 0) rows.push([]);
+    rows.at(-1)?.push({ photo, index });
+  });
   return (
-    <ul className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] items-start gap-x-3 gap-y-5 md:flex md:gap-x-6">
-      {photos.map((photo, index) => {
-        const ratio = photo.width / photo.height;
-        return tile(photo, index, {
-          /* Two photos side by side on a phone share one shape, so their captions line up. */
-          frame: ratio > 1 ? "aspect-[3/2] md:aspect-(--ratio)" : "aspect-[4/5] md:aspect-(--ratio)",
-          wrapper: cn("md:min-w-0 md:grow-(--ratio) md:basis-0", ratio > 1 && "max-md:col-span-full"),
-          style: { "--ratio": ratio } as React.CSSProperties,
-          sizes: ratio > 1 ? "(min-width: 768px) 65vw, 100vw" : "(min-width: 768px) 30vw, 50vw",
-        });
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] items-start gap-x-3 gap-y-5 md:block md:space-y-8">
+      {rows.map((row) => {
+        const empty = FULL_ROW - row.reduce((sum, { photo }) => sum + ratioOf(photo), 0);
+        return (
+          <ul key={row[0].photo.id} className="max-md:contents md:flex md:items-start md:gap-x-6">
+            {row.map(({ photo, index }) => {
+              const ratio = ratioOf(photo);
+              return tile(photo, index, {
+                /* Two photos side by side on a phone share one shape, so their captions line up. */
+                frame: ratio > 1 ? "aspect-[3/2] md:aspect-(--ratio)" : "aspect-[4/5] md:aspect-(--ratio)",
+                wrapper: cn("md:min-w-0 md:grow-(--ratio) md:basis-0", ratio > 1 && "max-md:col-span-full"),
+                style: { "--ratio": ratio } as React.CSSProperties,
+                sizes: ratio > 1 ? "(min-width: 768px) 65vw, 100vw" : "(min-width: 768px) 30vw, 50vw",
+              });
+            })}
+            {empty > 0.2 && <li aria-hidden className="max-md:hidden" style={{ flex: `${empty} 1 0%` }} />}
+          </ul>
+        );
       })}
-    </ul>
+    </div>
   );
 }
 
@@ -178,7 +201,7 @@ interface PhotoTileProps extends TileOptions {
 
 function PhotoTile({ photo, frame, wrapper, style, sizes, preload, onOpen }: PhotoTileProps) {
   return (
-    <li className={cn("flex flex-col", wrapper)} style={style}>
+    <li data-reveal="" className={cn("flex flex-col", wrapper)} style={style}>
       <button
         type="button"
         onClick={onOpen}
@@ -186,18 +209,13 @@ function PhotoTile({ photo, frame, wrapper, style, sizes, preload, onOpen }: Pho
         className={cn("photo-zoom relative block w-full overflow-hidden rounded-control bg-stage", frame)}
       >
         <Image
-          src={photo.src}
-          alt={photo.alt}
+          src={photo.image.src}
+          alt={photo.image.alt}
           fill
           preload={preload}
           sizes={sizes}
-          className="object-cover object-(--phone-focus) md:object-(--focus)"
-          style={
-            {
-              "--focus": photo.focus ?? "50% 50%",
-              "--phone-focus": photo.phoneFocus ?? photo.focus ?? "50% 50%",
-            } as React.CSSProperties
-          }
+          className="object-cover"
+          style={{ objectPosition: photo.focus }}
         />
       </button>
       <div className="mt-2 md:mt-3">

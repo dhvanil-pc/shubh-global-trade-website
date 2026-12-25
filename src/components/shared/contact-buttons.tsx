@@ -1,9 +1,6 @@
 import Link from "next/link";
-import { Phone } from "lucide-react";
-import { SiWhatsapp } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { quotePath } from "@/config/routes";
-import { formatPhone, phoneHref, settings, whatsappHref } from "@/config/settings";
 import { homeContent } from "@/content/home";
 
 /** Two buttons in one row on phones. They share the width, and drop under each other when the text is very large. */
@@ -16,7 +13,9 @@ type ButtonProps = Pick<React.ComponentProps<typeof Button>, "variant" | "size" 
 export function QuoteButton(props: ButtonProps) {
   return (
     <Button asChild {...props}>
-      <Link href={quotePath()}>{homeContent.actions.quote}</Link>
+      <Link prefetch href={quotePath()}>
+        {homeContent.actions.quote}
+      </Link>
     </Button>
   );
 }
@@ -40,60 +39,12 @@ export function EnquireButton({
 }: EnquireButtonProps) {
   return (
     <Button asChild {...props}>
-      <Link href={quotePath({ item, capacity })}>
+      <Link prefetch href={quotePath({ item, capacity })}>
         <span>
           {label}
           {name && <span className="sr-only"> about {name}</span>}
         </span>
       </Link>
-    </Button>
-  );
-}
-
-interface CallButtonProps extends ButtonProps {
-  /** Leaves out the number where buttons share a row: always, or only on phones. */
-  isShort?: boolean | "phone";
-}
-
-export function CallButton({ variant = "outline", isShort, ...props }: CallButtonProps) {
-  const number = <span className="tabular-nums">{formatPhone(settings.phone)}</span>;
-  return (
-    <Button asChild variant={variant} {...props}>
-      <a href={phoneHref()}>
-        <Phone aria-hidden />
-        <span>
-          {"Call "}
-          {isShort === "phone" ? (
-            <>
-              <span className="sm:hidden">
-                us<span className="sr-only"> on {number}</span>
-              </span>
-              <span className="max-sm:hidden">{number}</span>
-            </>
-          ) : isShort ? (
-            "us"
-          ) : (
-            number
-          )}
-        </span>
-      </a>
-    </Button>
-  );
-}
-
-export function WhatsAppButton({
-  message,
-  variant = "outline",
-  ...props
-}: ButtonProps & { message?: string }) {
-  return (
-    <Button asChild variant={variant} {...props}>
-      <a href={whatsappHref(message)} target="_blank" rel="noopener noreferrer">
-        <SiWhatsapp aria-hidden className={variant === "outline" ? "text-green" : undefined} />
-        <span>
-          WhatsApp us<span className="sr-only"> (opens WhatsApp)</span>
-        </span>
-      </a>
     </Button>
   );
 }

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { settings } from "@/config/settings";
+import { Suspense } from "react";
+import { PageProgress } from "@/components/shared/page-progress";
+import { SITE_URL } from "@/config/site";
+import { savedSettings } from "@/content/site-settings";
 import "./globals.css";
 
 /** One family for everything. Its width axis gives headings and figures a tighter, sturdier cut. */
@@ -13,9 +16,9 @@ const encodeSans = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(settings.siteUrl),
-  title: settings.companyName,
-  applicationName: settings.companyName,
+  metadataBase: new URL(SITE_URL),
+  title: savedSettings.companyName,
+  applicationName: savedSettings.companyName,
   formatDetection: { telephone: false },
 };
 
@@ -24,7 +27,12 @@ export const viewport: Viewport = { themeColor: "#02366b" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${encodeSans.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        <Suspense>
+          <PageProgress />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

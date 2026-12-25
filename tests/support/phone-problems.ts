@@ -1,0 +1,35 @@
+import type { Page } from "@playwright/test";
+
+/** Everything on the page that is too wide, too small to read or too small to press. */
+export function findProblems(page: Page) {
+  return page.evaluate(() => {
+    const problems: string[] = [];
+    const isShown = (element: Element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return width > 1 && height > 1 && getComputedStyle(element).visibility !== "hidden";
+    };
+    const nameOf = (element: Element) =>
+      (element.getAttribute("aria-label") ?? element.textContent ?? "").trim().slice(0, 40);
+
+    if (document.documentElement.scrollWidth > window.innerWidth) problems.push("scrolls sideways");
+
+    // Links in running text and names that repeat a button are exempt; everything else needs 44px.
+    const isExempt = (element: Element) =>
+      element.closest("p, h2, h3, .sr-only, [aria-hidden=true]") || element.classList.contains("sr-only");
+    for (const control of document.querySelectorAll("a, button, summary, input, select, textarea")) {
+      if (!isShown(control) || isExempt(control)) continue;
+      const { height } = (control.closest("label") ?? control).getBoundingClientRect();
+      if (height < 43.5) problems.push(`hard to press (${Math.round(height)}px): ${nameOf(control)}`);
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const parent = walker.currentNode.parentElement!;
+      if (!walker.currentNode.textContent!.trim() || !isShown(parent)) continue;
+      if (parent.closest("svg, script, style, noscript, .sr-only")) continue;
+      const size = parseFloat(getComputedStyle(parent).fontSize);
+      if (size < 13.9) problems.push(`hard to read (${size}px): ${nameOf(parent)}`);
+    }
+    return [...new Set(problems)];
+  });
+}

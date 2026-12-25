@@ -3,15 +3,16 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Run `npm run build` first. Three small servers start by themselves:
  *  - 3100: the site with nothing configured (saved product data, locked admin)
- *  - 3101: the site connected to stand-ins for Supabase and Resend
- *  - 3999: those stand-ins. No real database or email service is ever contacted.
+ *  - 3101: the site connected to stand-ins for Supabase, Resend and Google Gemini
+ *  - 3999: those stand-ins. No real database, email service or AI is ever contacted.
  */
 const BLANK = {
   SUPABASE_URL: "",
   SUPABASE_PUBLISHABLE_KEY: "",
   RESEND_API_KEY: "",
   INQUIRY_EMAIL_FROM: "",
-  INQUIRY_EMAIL_TO: "",
+  GEMINI_API_KEY: "",
+  GEMINI_MODEL: "",
 };
 const STUB = "http://127.0.0.1:3999";
 
@@ -37,7 +38,8 @@ export default defineConfig({
         RESEND_API_KEY: "re_stub",
         RESEND_BASE_URL: STUB,
         INQUIRY_EMAIL_FROM: "Website <website@example.com>",
-        INQUIRY_EMAIL_TO: "inbox@example.com",
+        GEMINI_API_KEY: "ai-stub",
+        GEMINI_BASE_URL: STUB,
       },
     },
   ],

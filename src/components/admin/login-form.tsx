@@ -1,19 +1,22 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { PasswordInput } from "@/components/admin/password-input";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { signIn } from "@/lib/admin/auth-actions";
-import { loginSchema, type LoginValues } from "@/schemas/catalog";
+import { rulesFrom } from "@/lib/form-rules";
+import type { LoginValues } from "@/schemas/catalog";
+
+const rules = rulesFrom(() => import("@/schemas/catalog").then((module) => module.loginSchema));
 
 export function LoginForm() {
   const [problem, setProblem] = useState<string | null>(null);
   const { register, handleSubmit, formState } = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: rules,
     defaultValues: { email: "", password: "" },
   });
   const { errors, isSubmitting } = formState;
@@ -31,11 +34,11 @@ export function LoginForm() {
       </Field>
       <Field id="login-password" label="Password" error={errors.password?.message}>
         {(control) => (
-          <Input {...control} type="password" autoComplete="current-password" {...register("password")} />
+          <PasswordInput {...control} autoComplete="current-password" {...register("password")} />
         )}
       </Field>
       {problem && <Alert variant="destructive">{problem}</Alert>}
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" isBusy={isSubmitting} className="w-full">
         {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
     </form>

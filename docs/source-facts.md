@@ -20,6 +20,8 @@ Source: https://shubhglobaltrade.com (pages plus JavaScript bundle), read 24 Dec
 15+ years experience; since 2009; 500+ happy clients / clients served; "ISO Certified Quality"; "#1 Trusted & Certified"; 100% Quality Assured; same-day response with on-site service available when required; every system checked for quality, pressure and long-term performance; upfront quotes with no hidden costs, including installation and AMC; certified and trained technicians; 24/7 customer support; comprehensive warranty coverage; customised solutions.
 Checked again on 24 December 2026 for the trust strip: the business's own homepage states "500+ Clients Served", "15+ Years Experience", "since 2009" and "ISO Certified Quality". No outside source confirms the client count or the ISO certificate. Directory listings give other founding years: Justdial 2010, TradeIndia 2026.
 
+Stated by the owner in chat on 25 December 2026: the business is GeM registered (seller on the Government e-Marketplace, gem.gov.in). No seller ID or certificate has been given yet, so none is shown, and the GeM logo is not used.
+
 Mission: "To provide innovative, reliable, and sustainable water treatment solutions that enhance the quality of life for our customers and protect the environment."
 Vision: "To be the leading water purification company recognized for excellence in service, innovation, and commitment to clean water accessibility."
 
@@ -46,11 +48,6 @@ Features
 - Industrial: fully automated control systems, real-time monitoring and alerts, customisable configurations, high recovery rate up to 85%, robust stainless steel construction, PLC-based automation, remote monitoring capability.
 - Softener: ion exchange, removes calcium and magnesium ions, prevents scale formation in pipes, extends equipment lifespan, automatic regeneration cycles, low operating and maintenance cost, digital control valve, salt-saving technology.
 - Residential: multiple stages (RO+UV+UF), under-counter option, storage tank included (8-12 litres), TDS controller for mineral adjustment, elegant faucet design, auto-shutoff when tank is full, filter change indicators, space-saving compact design.
-
-## In the code but not listed in the site's product menu (seeded as drafts)
-
-- STP & ETP Maintenance: 10-1000 KLD; BOD removal 95-98%; COD 90-95%; TSS 95-99%; warranty 2 years; install 2-4 weeks.
-- UV Water Purifiers: 10-100 LPM; 30,000 uW/cm2; lamp life 9,000-12,000 hours; 25-40 W; warranty 1 year; install 1-2 hours; 99.99% bacteria elimination.
 
 ## Completed projects (captions as published)
 

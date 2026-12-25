@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { clients } from "../../src/content/clients";
-import { projectCount } from "../../src/content/projects";
+import { savedClients } from "../../src/content/clients";
+import { savedProjects } from "../../src/content/projects";
 
 const PAGES = [
   "/",
@@ -122,7 +122,7 @@ test("four trust points sit under the hero, two by two on phones", async ({ page
   const points = [
     ["500+", "Clients Served"],
     ["15+ Years", "Industry Experience"],
-    ["ISO Certified", "Commitment to Quality"],
+    ["ISO Certified", "GeM Registered Seller"],
     ["Reliable", "After-Sales Support"],
   ];
   for (const [width, perRow] of [
@@ -182,13 +182,31 @@ test("industries and questions open and close, by mouse and keyboard", async ({ 
   await page.goto("/");
   const faq = page.getByRole("region", { name: "Questions about RO plants" });
   await expect(faq.locator("details")).toHaveCount(7);
+  await expect(faq.getByText("For drinking water, usually an RO system.")).toBeVisible();
   await faq.locator("summary", { hasText: "Is there a warranty?" }).focus();
   await page.keyboard.press("Enter");
-  await expect(faq.getByText("Warranty is available and depends on the product. Ask")).toBeVisible();
+  await expect(faq.getByText("Warranty is available and depends on the product.")).toBeVisible();
+  // One question is open at a time, and pressing it again closes it.
+  await expect(faq.getByText("For drinking water, usually an RO system.")).toBeHidden();
+  await expect(faq.locator("details[open]")).toHaveCount(1);
   await page.keyboard.press("Enter");
-  await expect(faq.getByText("Warranty is available and depends on the product. Ask")).toBeHidden();
+  await expect(faq.getByText("Warranty is available and depends on the product.")).toBeHidden();
+  await expect(faq.locator("details[open]")).toHaveCount(0);
 
-  // On a phone the rows above stay open, so the page does not jump.
+  // On a phone the pressed question stays under the finger while the one above it closes.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await faq.locator("summary").first().click();
+  await expect(faq.getByText("We can test your water for hardness first.")).toBeVisible();
+  await page.waitForTimeout(400);
+  const second = faq.locator("summary").nth(1);
+  await second.evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().top - 120));
+  const before = (await second.boundingBox())!.y;
+  await second.click();
+  await expect(faq.getByText("We can test your water for hardness first.")).toBeHidden();
+  await page.waitForTimeout(400);
+  expect(Math.abs((await second.boundingBox())!.y - before)).toBeLessThan(4);
+
+  // In the list of places the rows above stay open on a phone.
   await page.setViewportSize({ width: 390, height: 844 });
   await industries.getByRole("heading", { name: "Schools and colleges" }).click();
   await expect(industries.locator("details[open]")).toHaveCount(2);
@@ -221,7 +239,7 @@ test("all nine clients are visible with their names", async ({ page }) => {
       const section = page.getByRole("region", { name: "Our Clients" });
       await section.scrollIntoViewIfNeeded();
       await expect(section.getByRole("listitem")).toHaveCount(9);
-      for (const client of clients) {
+      for (const client of savedClients) {
         await expect(section.getByText(client.name, { exact: true })).toBeVisible();
         const logo = section.getByAltText(`${client.name} logo`);
         await logo.scrollIntoViewIfNeeded();
@@ -250,7 +268,7 @@ test("menu works on a phone", async ({ page }) => {
 
 test("project photos open, move and close by keyboard", async ({ page }) => {
   await page.goto("/projects");
-  await expect(page.getByRole("button", { name: /View larger photo/ })).toHaveCount(projectCount);
+  await expect(page.getByRole("button", { name: /View larger photo/ })).toHaveCount(savedProjects.length);
   const first = page.getByRole("button", { name: /View larger photo/ }).first();
   await first.click();
   const dialog = page.getByRole("dialog");
@@ -291,6 +309,49 @@ test("everything is readable without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
+test("a menu name turns blue only under the pointer, and never has a line", async ({ page }) => {
+  const NAVY = "rgb(2, 54, 107)";
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/services");
+  const menu = page.getByRole("navigation", { name: "Main", exact: true });
+  await expect(menu.getByRole("link", { name: "Services" })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByText("Services")).toHaveCSS("color", NAVY);
+
+  const name = menu.getByText("Products");
+  const box = (await name.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y - 14);
+  await expect(name).toHaveCSS("color", NAVY);
+  await name.hover();
+  await expect(name).toHaveCSS("color", "rgb(10, 86, 164)");
+  for (const link of await menu.getByRole("link").all())
+    expect(await link.evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
+});
+
+test("blocks rise into place when reached, also after a page change", async ({ page }) => {
+  const waiting = page.locator('[data-reveal="waiting"]');
+  const heading = page.getByRole("heading", { level: 1 });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(waiting.first()).toBeAttached();
+  await page
+    .getByRole("navigation", { name: "Main", exact: true })
+    .getByRole("link", { name: "About" })
+    .click();
+  await expect(page).toHaveURL("/about");
+  await expect(heading).toHaveCount(1);
+  await expect(waiting.first()).toBeAttached();
+  const last = page.locator("[data-reveal]").last();
+  await last.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect(last).toHaveAttribute("data-reveal", "shown");
+  await expect(last).toHaveCSS("opacity", "1");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-reveal]").first()).toBeAttached();
+  await expect(waiting).toHaveCount(0);
+});
+
 test("drawings run on scroll, and are simply finished under reduced motion", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('[data-animate="waiting"]').first()).toBeAttached();
@@ -311,17 +372,16 @@ test("old addresses, sitemap, robots and 404", async ({ request }) => {
   };
   expect(await redirectOf("/product/commercial-ro")).toEqual([308, "/products/commercial-ro"]);
   expect(await redirectOf("/product/domestic-ro")).toEqual([308, "/products/residential-ro"]);
-  expect(await redirectOf("/product/stp-etp")).toEqual([307, "/products"]);
+  expect(await redirectOf("/product/no-longer-sold")).toEqual([307, "/products"]);
   expect(await redirectOf("/products?category=water-softener")).toEqual([308, "/products/water-softener"]);
   expect(await redirectOf("/products?category=pressure-pump")).toEqual([
     308,
     "/services/pressure-pump-service",
   ]);
-  expect((await request.get("/products/stp-etp-maintenance")).status()).toBe(404);
+  expect((await request.get("/products/no-longer-sold")).status()).toBe(404);
   expect((await request.get("/does-not-exist")).status()).toBe(404);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap.match(/<loc>/g)).toHaveLength(PAGES.length);
-  expect(sitemap).not.toContain("stp-etp");
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /admin");
 });

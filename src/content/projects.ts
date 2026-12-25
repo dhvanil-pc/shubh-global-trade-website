@@ -1,113 +1,178 @@
-export interface ProjectPhoto {
-  src: string;
-  width: number;
-  height: number;
-  /** First line, shown large: the published capacity, or the kind of system when none was published. */
-  headline: string;
-  /** What was installed, as published on the original site. */
-  title: string;
-  alt: string;
-  /** Part to keep when the photo is cropped, as a CSS object-position. */
-  focus?: string;
-  /** The same for phones, where every photo has one shape. */
-  phoneFocus?: string;
-}
+import type { Project } from "@/types/site";
 
-export interface ProjectGroup {
-  heading: string;
-  /** The product of the same kind. */
-  link: { label: string; href: string };
-  photos: ProjectPhoto[];
-}
-
-const photo = (
-  file: string,
-  width: number,
-  height: number,
-  details: Pick<ProjectPhoto, "headline" | "title" | "alt" | "focus" | "phoneFocus">,
-) => ({
-  src: `/images/projects/${file}.webp`,
-  width,
-  height,
-  ...details,
-});
-
-const softener = photo("softener-and-carbon-filter", 1600, 1200, {
-  headline: "1,500 litres",
-  title: "Water softener and media carbon filter",
-  alt: "Two blue vessels with white pipework beside a white storage tank",
-});
-const poolFilter = photo("pool-filter-valves", 885, 590, {
-  headline: "Pool filter",
-  title: "Swimming pool filter vessels and valve pipework",
-  alt: "Red pool filter vessels with white pipework and red valve handles",
-});
-const ro50 = photo("ro-50-lph-cooler-80-litre", 900, 1200, {
-  headline: "50 LPH",
-  title: "RO system with 80 litre water cooler",
-  alt: "Wall-mounted RO system above a steel water cooler",
-  focus: "50% 30%",
-});
-const ro100 = photo("ro-100-lph", 480, 864, {
-  headline: "100 LPH",
-  title: "RO system with 150 litre water cooler",
-  alt: "RO system with three blue filter housings in a steel frame",
-});
-const ro120 = photo("ro-120-lph-cooler-150-litre", 480, 864, {
-  headline: "120 LPH",
-  title: "RO system with 150 litre water cooler",
-  alt: "Steel water cooler below a wall-mounted RO system",
-  phoneFocus: "50% 0%",
-});
-const ro25 = photo("ro-25-lph-cooler-40-litre", 480, 864, {
-  headline: "25 LPH",
-  title: "RO system with 40 litre water cooler and automation",
-  alt: "Steel water cooler with two taps below an RO system",
-});
-const utcWall = photo("utc-ro-system", 900, 1200, {
-  headline: "Wall-mounted RO",
-  title: "RO unit with storage tank",
-  alt: "White RO unit with a round storage tank on a wall",
-});
-const utcTable = photo("utc-ro-under-table", 480, 864, {
-  headline: "Under-table RO",
-  title: "RO system for a modern kitchen",
-  alt: "RO unit and storage tank inside the cabinet below a kitchen sink",
-});
-const roUnit = photo("ro-25-lph-unit", 480, 864, {
-  headline: "RO unit",
-  title: "With automation",
-  alt: "RO unit with three filter housings and pressure gauges on a blue frame",
-});
-const roOnSite = photo("frame-mounted-ro-on-site", 480, 864, {
-  headline: "Frame-mounted",
-  title: "RO system on site",
-  alt: "RO system with two blue vessels and a control panel under a roof",
-});
-/** Homepage selection: one wide photo, one medium, then a row of tall ones. */
-export const homeProjects = {
-  wide: softener,
-  medium: ro50,
-  tall: [ro100, ro120, utcTable, roOnSite, ro25],
-};
-
-/** All photos of completed work. The tall ones are stills from the videos on the original site. */
-export const projectGroups: ProjectGroup[] = [
+/**
+ * Photos of completed work. The tall ones are stills from the videos on the original site.
+ * The saved copy: the start content of the database, and what visitors see when it cannot be reached.
+ */
+export const savedProjects: Project[] = [
   {
-    heading: "Vessels and filters",
-    link: { label: "Water softener plants", href: "/products/water-softener" },
-    photos: [softener, poolFilter],
+    id: "00000000-0000-4000-8000-000000001001",
+    headline: "1,500 litres",
+    title: "Water softener and media carbon filter",
+    groupName: "Vessels and filters",
+    productId: "00000000-0000-4000-8000-000000000033",
+    image: {
+      src: "/images/projects/softener-and-carbon-filter.webp",
+      alt: "Two blue vessels with white pipework beside a white storage tank",
+      width: 1600,
+      height: 1200,
+    },
+    focus: "50% 50%",
+    showOnHome: true,
+    sortOrder: 10,
+    isPublished: true,
   },
   {
-    heading: "RO systems with water coolers",
-    link: { label: "Commercial RO systems", href: "/products/commercial-ro" },
-    photos: [ro50, ro100, ro120, ro25],
+    id: "00000000-0000-4000-8000-000000001002",
+    headline: "Pool filter",
+    title: "Swimming pool filter vessels and valve pipework",
+    groupName: "Vessels and filters",
+    productId: "00000000-0000-4000-8000-000000000033",
+    image: {
+      src: "/images/projects/pool-filter-valves.webp",
+      alt: "Red pool filter vessels with white pipework and red valve handles",
+      width: 885,
+      height: 590,
+    },
+    focus: "50% 50%",
+    showOnHome: false,
+    sortOrder: 20,
+    isPublished: true,
   },
   {
-    heading: "RO units and plants",
-    link: { label: "Home RO systems", href: "/products/residential-ro" },
-    photos: [utcWall, utcTable, roUnit, roOnSite],
+    id: "00000000-0000-4000-8000-000000001003",
+    headline: "50 LPH",
+    title: "RO system with 80 litre water cooler",
+    groupName: "RO systems with water coolers",
+    productId: "00000000-0000-4000-8000-000000000031",
+    image: {
+      src: "/images/projects/ro-50-lph-cooler-80-litre.webp",
+      alt: "Wall-mounted RO system above a steel water cooler",
+      width: 900,
+      height: 1200,
+    },
+    focus: "50% 30%",
+    showOnHome: true,
+    sortOrder: 30,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001004",
+    headline: "100 LPH",
+    title: "RO system with 150 litre water cooler",
+    groupName: "RO systems with water coolers",
+    productId: "00000000-0000-4000-8000-000000000031",
+    image: {
+      src: "/images/projects/ro-100-lph.webp",
+      alt: "RO system with three blue filter housings in a steel frame",
+      width: 480,
+      height: 864,
+    },
+    focus: "50% 50%",
+    showOnHome: true,
+    sortOrder: 40,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001005",
+    headline: "120 LPH",
+    title: "RO system with 150 litre water cooler",
+    groupName: "RO systems with water coolers",
+    productId: "00000000-0000-4000-8000-000000000031",
+    image: {
+      src: "/images/projects/ro-120-lph-cooler-150-litre.webp",
+      alt: "Steel water cooler below a wall-mounted RO system",
+      width: 480,
+      height: 864,
+    },
+    focus: "50% 0%",
+    showOnHome: true,
+    sortOrder: 50,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001006",
+    headline: "25 LPH",
+    title: "RO system with 40 litre water cooler and automation",
+    groupName: "RO systems with water coolers",
+    productId: "00000000-0000-4000-8000-000000000031",
+    image: {
+      src: "/images/projects/ro-25-lph-cooler-40-litre.webp",
+      alt: "Steel water cooler with two taps below an RO system",
+      width: 480,
+      height: 864,
+    },
+    focus: "50% 50%",
+    showOnHome: true,
+    sortOrder: 60,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001007",
+    headline: "Wall-mounted RO",
+    title: "RO unit with storage tank",
+    groupName: "RO units and plants",
+    productId: "00000000-0000-4000-8000-000000000034",
+    image: {
+      src: "/images/projects/utc-ro-system.webp",
+      alt: "White RO unit with a round storage tank on a wall",
+      width: 900,
+      height: 1200,
+    },
+    focus: "50% 50%",
+    showOnHome: false,
+    sortOrder: 70,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001008",
+    headline: "Under-table RO",
+    title: "RO system for a modern kitchen",
+    groupName: "RO units and plants",
+    productId: "00000000-0000-4000-8000-000000000034",
+    image: {
+      src: "/images/projects/utc-ro-under-table.webp",
+      alt: "RO unit and storage tank inside the cabinet below a kitchen sink",
+      width: 480,
+      height: 864,
+    },
+    focus: "50% 50%",
+    showOnHome: true,
+    sortOrder: 80,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001009",
+    headline: "RO unit",
+    title: "With automation",
+    groupName: "RO units and plants",
+    productId: "00000000-0000-4000-8000-000000000034",
+    image: {
+      src: "/images/projects/ro-25-lph-unit.webp",
+      alt: "RO unit with three filter housings and pressure gauges on a blue frame",
+      width: 480,
+      height: 864,
+    },
+    focus: "50% 50%",
+    showOnHome: false,
+    sortOrder: 90,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000001010",
+    headline: "Frame-mounted",
+    title: "RO system on site",
+    groupName: "RO units and plants",
+    productId: "00000000-0000-4000-8000-000000000034",
+    image: {
+      src: "/images/projects/frame-mounted-ro-on-site.webp",
+      alt: "RO system with two blue vessels and a control panel under a roof",
+      width: 480,
+      height: 864,
+    },
+    focus: "50% 50%",
+    showOnHome: true,
+    sortOrder: 100,
+    isPublished: true,
   },
 ];
-
-export const projectCount = projectGroups.reduce((total, group) => total + group.photos.length, 0);

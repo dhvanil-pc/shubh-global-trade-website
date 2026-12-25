@@ -15,7 +15,7 @@ const optionalText = (max: number, message: string) =>
 const slug = z
   .string()
   .trim()
-  .min(1, "Enter a web address.")
+  .min(1, "Enter a page address, for example commercial-ro.")
   .max(80, "Use 80 characters or fewer.")
   .regex(
     /^[a-z0-9]+(-[a-z0-9]+)*$/,
@@ -33,13 +33,15 @@ const sortOrder = z
   .max(9999, "Enter 9999 or less.");
 
 /** Only pictures that ship with the site or sit in our own Supabase bucket. The server checks the exact host. */
-export const imageSchema = z.object({
-  src: z
-    .string()
-    .regex(
-      /^(\/images\/[\w./-]+|https?:\/\/[^/\s]+\/storage\/v1\/object\/public\/catalog\/[\w./-]+)$/,
-      "This picture address is not allowed.",
-    ),
+export const ownImageAddress = z
+  .string()
+  .regex(
+    /^(\/images\/[\w./-]+|https?:\/\/[^/\s]+\/storage\/v1\/object\/public\/catalog\/[\w./-]+)$/,
+    "This picture address is not allowed.",
+  );
+
+const imageSchema = z.object({
+  src: ownImageAddress,
   alt: z
     .string()
     .trim()
@@ -125,15 +127,3 @@ export type ProductValues = z.infer<typeof productSchema>;
 export type ServiceValues = z.infer<typeof serviceSchema>;
 export type CategoryValues = z.infer<typeof categorySchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
-
-/** "Commercial RO Systems" becomes "commercial-ro-systems". */
-export function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replace(/-+$/, "");
-}

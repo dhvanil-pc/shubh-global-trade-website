@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { isActivePath } from "@/components/layout/main-nav";
-import { CallButton, QuoteButton } from "@/components/shared/contact-buttons";
+import { QuoteButton } from "@/components/shared/contact-buttons";
 import { Button } from "@/components/ui/button";
 import { MAIN_NAV } from "@/config/navigation";
 
-export function MobileMenu() {
+/** The call button comes from the server, which knows the phone number. */
+export function MobileMenu({ callButton }: { callButton: React.ReactNode }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -60,6 +61,7 @@ export function MobileMenu() {
             {MAIN_NAV.map((item) => (
               <li key={item.href}>
                 <Link
+                  prefetch
                   href={item.href}
                   aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
                   onClick={() => setOpenOn(null)}
@@ -71,7 +73,7 @@ export function MobileMenu() {
             ))}
             <li className="grid gap-3 py-5">
               <QuoteButton size="lg" variant="inverse" className="w-full" />
-              <CallButton size="lg" variant="outline-inverse" className="w-full" />
+              {callButton}
             </li>
           </ul>
         </nav>

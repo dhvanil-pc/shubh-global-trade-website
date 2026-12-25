@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
 import { ProductSheet } from "@/components/catalog/product-sheet";
 import { SpecNote } from "@/components/catalog/spec-table";
@@ -7,14 +6,12 @@ import { CtaBand } from "@/components/shared/cta-band";
 import { ItemActions } from "@/components/shared/item-actions";
 import { PageHeader } from "@/components/shared/page-header";
 import { ROUTES, servicePath } from "@/config/routes";
-import { pageMeta } from "@/content/page-meta";
 import { pageContent } from "@/content/pages";
 import { getCatalog } from "@/lib/catalog";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Category, Product, Service } from "@/types/catalog";
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = buildMetadata({ ...pageMeta["/products"], path: ROUTES.products });
+export const generateMetadata = () => pageMetadata(ROUTES.products);
 
 const CRUMBS = [{ label: "Products", href: ROUTES.products }];
 /** Pumps are sold through the pump service, so an empty pump category points there. */

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { ArrowDown } from "lucide-react";
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
@@ -7,15 +6,13 @@ import { ItemActions } from "@/components/shared/item-actions";
 import { JobList } from "@/components/shared/job-list";
 import { PageHeader } from "@/components/shared/page-header";
 import { ROUTES, servicePath } from "@/config/routes";
-import { pageMeta } from "@/content/page-meta";
 import { pageContent } from "@/content/pages";
 import { getCatalog } from "@/lib/catalog";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { cn, paragraphs } from "@/lib/utils";
 import type { CatalogImage, Service } from "@/types/catalog";
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = buildMetadata({ ...pageMeta["/services"], path: ROUTES.services });
+export const generateMetadata = () => pageMetadata(ROUTES.services);
 
 const CRUMBS = [{ label: "Services", href: ROUTES.services }];
 const HEADER_IMAGE: CatalogImage = {
@@ -49,7 +46,7 @@ export default async function ServicesPage() {
       <section aria-label="With every service" className="on-navy bg-blue text-white">
         <dl className="page-width grid gap-5 py-9 md:grid-cols-3 md:gap-10 md:py-20 xl:gap-16">
           {support.map((item) => (
-            <div key={item.title}>
+            <div data-reveal="" key={item.title}>
               <dt className="text-h3 font-bold [font-stretch:95%]">{item.title}</dt>
               <dd className="mt-0.5 md:mt-3">{item.text}</dd>
             </div>
@@ -94,6 +91,7 @@ function ServiceMenu({ services }: { services: Service[] }) {
 function ServiceCard({ service, isFlipped }: { service: Service; isFlipped: boolean }) {
   return (
     <section
+      data-reveal=""
       id={service.slug}
       aria-labelledby={`${service.slug}-heading`}
       className="grid scroll-mt-28 overflow-hidden rounded-card bg-mist lg:grid-cols-2"

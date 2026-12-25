@@ -25,7 +25,12 @@ export function ItemActions({ slug, name, href, coversCard, className }: ItemAct
     <div className={cn("flex flex-wrap gap-2.5", className)}>
       <EnquireButton item={slug} name={name} className={cn(buttonClasses, "z-10")} />
       <Button asChild variant="outline" className={buttonClasses}>
-        <Link href={href} className={cn(coversCard && "after:absolute after:inset-0")}>
+        {/* No press effect here: a shrinking button would also shrink the area that covers the card. */}
+        <Link
+          prefetch
+          href={href}
+          className={cn(coversCard && "after:absolute after:inset-0 motion-safe:active:scale-none")}
+        >
           <span>
             {homeContent.actions.details}
             <span className="sr-only"> of {name}</span>

@@ -1,73 +1,95 @@
 "use server";
 
 import { headers } from "next/headers";
-import { getEmailSettings } from "@/config/server-settings";
-import { sendEmail } from "@/lib/email/service";
+import { after } from "next/server";
+import { getEmailSettings, getSupabaseSettings } from "@/config/server-settings";
+import { sendEmail, type EmailMessage } from "@/lib/email/service";
 import { buildInquiryEmail, type InquiryLine } from "@/lib/inquiry/email-content";
 import { createRateLimiter } from "@/lib/inquiry/rate-limit";
 import { looksAutomated } from "@/lib/inquiry/spam";
+import { getSettings } from "@/lib/site";
+import { createVisitorClient } from "@/lib/supabase/cached-reader";
 import { contactSchema, quoteSchema, type InquiryStatus } from "@/schemas/inquiry";
 
 const TEN_MINUTES = 10 * 60 * 1000;
 const allowVisitor = createRateLimiter({ limit: 5, windowMs: TEN_MINUTES });
 /** Protects the inbox even if someone sends from many addresses. */
 const allowSite = createRateLimiter({ limit: 60, windowMs: 60 * 60 * 1000 });
+/** The database has its own limit per hour, for messages that do not come through this website. */
+const TOO_MANY = "PT429";
 
-interface Inquiry {
-  subject: string;
-  email: string;
-  lines: InquiryLine[];
-  guard: { website: string; startedAt: number };
+type Answers = Record<"name" | "phone" | "email", string> &
+  Partial<Record<"company" | "item" | "capacity" | "location" | "message", string>>;
+
+const LINES: [keyof Answers, label: string][] = [
+  ["item", "Needs"],
+  ["capacity", "Capacity"],
+  ["location", "Location"],
+  ["name", "Name"],
+  ["phone", "Phone"],
+  ["email", "Email"],
+  ["company", "Company"],
+  ["message", "Message"],
+];
+
+/** Puts the enquiry on the Enquiries page of the admin panel. A visitor may add one but never read one. */
+async function store(kind: "quote" | "contact", answers: Answers) {
+  const connection = getSupabaseSettings();
+  if (!connection) return "not-configured";
+  const { error } = await createVisitorClient(connection)
+    .from("enquiries")
+    .insert({ kind, ...answers });
+  if (!error) return "stored";
+  if (error.code === TOO_MANY) return "rate-limited";
+  console.error(`[inquiry] The enquiry was not stored: ${error.code ?? ""} ${error.message}`);
+  return "failed";
 }
 
-async function deliver({ subject, email, lines, guard }: Inquiry): Promise<InquiryStatus> {
-  if (!getEmailSettings()) {
-    console.warn("[inquiry] Email is not configured, so an inquiry was not sent.");
+/** Who gets the enquiries is set in the admin panel. Without a list: the email address of the business. */
+async function notify(email: Omit<EmailMessage, "to">) {
+  const { inquiryEmails, email: businessEmail } = await getSettings();
+  return sendEmail({ ...email, to: inquiryEmails.length > 0 ? inquiryEmails : [businessEmail] });
+}
+
+/**
+ * "sent" means the enquiry is safe: stored in the database, or accepted by the email provider.
+ * Once it is stored the email is only a message that something came in, so the visitor does not wait for it.
+ */
+async function deliver(
+  kind: "quote" | "contact",
+  subject: string,
+  { website, startedAt, ...answers }: Answers & { website: string; startedAt: number },
+): Promise<InquiryStatus> {
+  if (!getSupabaseSettings() && !getEmailSettings()) {
+    console.warn("[inquiry] Neither the database nor email is configured, so an enquiry was not sent.");
     return "not-configured";
   }
-  if (looksAutomated(guard)) return "failed";
+  if (looksAutomated({ website, startedAt })) return "failed";
 
   const requestHeaders = await headers();
   const visitor = requestHeaders.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (!allowVisitor(visitor) || !allowSite("site")) return "rate-limited";
 
-  return sendEmail({ subject, replyTo: email || undefined, ...buildInquiryEmail(subject, lines) });
+  const lines = LINES.map(([key, label]): InquiryLine => [label, answers[key] ?? ""]);
+  const email = { subject, replyTo: answers.email || undefined, ...buildInquiryEmail(subject, lines) };
+
+  const stored = await store(kind, answers);
+  if (stored === "stored") {
+    after(() => notify(email));
+    return "sent";
+  }
+  if (stored === "rate-limited") return "rate-limited";
+  const emailed = await notify(email);
+  if (emailed !== "not-configured") return emailed;
+  return stored;
 }
 
 export async function submitContact(input: unknown): Promise<InquiryStatus> {
-  const parsed = contactSchema.safeParse(input);
-  if (!parsed.success) return "invalid";
-  const data = parsed.data;
-  return deliver({
-    subject: `Website message from ${data.name}`,
-    email: data.email,
-    guard: data,
-    lines: [
-      ["Name", data.name],
-      ["Phone", data.phone],
-      ["Email", data.email],
-      ["Message", data.message],
-    ],
-  });
+  const { data } = contactSchema.safeParse(input);
+  return data ? deliver("contact", `Website message from ${data.name}`, data) : "invalid";
 }
 
 export async function submitQuote(input: unknown): Promise<InquiryStatus> {
-  const parsed = quoteSchema.safeParse(input);
-  if (!parsed.success) return "invalid";
-  const data = parsed.data;
-  return deliver({
-    subject: `Enquiry: ${data.item}`,
-    email: data.email,
-    guard: data,
-    lines: [
-      ["Needs", data.item],
-      ["Capacity", data.capacity],
-      ["Location", data.location],
-      ["Name", data.name],
-      ["Phone", data.phone],
-      ["Email", data.email],
-      ["Company", data.company],
-      ["Details", data.message],
-    ],
-  });
+  const { data } = quoteSchema.safeParse(input);
+  return data ? deliver("quote", `Enquiry: ${data.item}`, data) : "invalid";
 }

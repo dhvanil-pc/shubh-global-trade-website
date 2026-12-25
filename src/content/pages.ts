@@ -1,11 +1,12 @@
-/** Wording for the inner pages and the footer. {phone} and {email} are filled in from the central settings. */
+/** Wording for the inner pages and the footer. {company}, {place}, {phone} and {email} come from Website Settings in the admin panel. */
 export const pageContent = {
   about: {
     h1: "Water treatment in Gujarat since 2009",
-    lead: "Shubh Global Trade supplies, installs and services water treatment systems from Sargasan, Gandhinagar.",
+    lead: "{company} supplies, installs and services water treatment systems from {place}.",
     storyHeading: "Who we are",
     story: [
-      "Shubh Global Trade has more than 15 years of experience in water treatment. We have served over 500 clients in Gandhinagar, Ahmedabad and across Gujarat.",
+      "{company} has more than 15 years of experience in water treatment. We have served over 500 clients in Gandhinagar, Ahmedabad and across Gujarat.",
+      "{company} is a registered seller on GeM, the Government e-Marketplace of India.",
       "We work with homes, offices, hospitals, schools, hotels, commercial units and industry. Our range covers residential, commercial and industrial RO systems, water softening plants and pressure pumps.",
       "Our technicians size and install each system on site. We also provide repairs, spare parts, filter changes and annual maintenance contracts (AMC).",
     ],
@@ -60,9 +61,8 @@ export const pageContent = {
       "RO systems, water coolers, a water softener and filters from our own jobs. Capacity is shown in LPH (litres per hour) where we have it.",
   },
   contact: {
-    h1: "Contact Shubh Global Trade",
-    intro:
-      "Call, message us on WhatsApp or send the form. You can also visit our shop in Sargasan, Gandhinagar.",
+    h1: "Contact {company}",
+    intro: "Call, message us on WhatsApp or send the form. You can also visit our shop in {place}.",
     formHeading: "Send us a message",
     hoursHeading: "When we are open",
     mapHeading: "See our shop on the map",
@@ -97,11 +97,11 @@ export const pageContent = {
       },
       {
         heading: "How your message reaches us",
-        body: "Form messages are sent to our business inbox by Resend, an email delivery provider. Resend processes the details in your message to deliver it.",
+        body: "Form messages are stored in our database, which is run by Supabase, a hosting provider. Only our staff can read them there. A copy can also be sent to our business inbox by Resend, an email delivery provider. Both process the details in your message only to store or deliver it.",
       },
       {
         heading: "Website content and staff login",
-        body: "We use Supabase to store website content and manage staff login. Visitors do not need an account.",
+        body: "Supabase also stores the content of this website and manages the login of our staff. Visitors do not need an account.",
       },
       {
         heading: "Tracking and maps",
@@ -117,5 +117,6 @@ export const pageContent = {
     h1: "Page not found",
     text: "The page may have moved, or the address may be wrong. Go to our products or contact us for help.",
   },
-  footer: "RO plants, water softeners and pressure pumps for Gandhinagar, Ahmedabad and Gujarat.",
+  footer:
+    "RO plants, water softeners and pressure pumps for Gandhinagar, Ahmedabad and Gujarat. GeM registered seller.",
 };

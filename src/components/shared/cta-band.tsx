@@ -1,7 +1,9 @@
-import { SiWhatsapp } from "react-icons/si";
-import { CallButton, EnquireButton, QuoteButton } from "@/components/shared/contact-buttons";
-import { whatsappHref } from "@/config/settings";
+import { WhatsAppIcon } from "@/components/shared/brand-icons";
+import { CallButton } from "@/components/shared/call-buttons";
+import { EnquireButton, QuoteButton } from "@/components/shared/contact-buttons";
 import { homeContent } from "@/content/home";
+import { getSettings } from "@/lib/site";
+import { whatsappHref } from "@/lib/site/contact";
 import { fill } from "@/lib/utils";
 
 interface CtaBandProps {
@@ -10,12 +12,13 @@ interface CtaBandProps {
 }
 
 /** The last thing on a page: one question and the ways to answer it. */
-export function CtaBand({ item }: CtaBandProps) {
+export async function CtaBand({ item }: CtaBandProps) {
+  const { whatsappNumber, whatsappMessage } = await getSettings();
   const { heading, itemHeading, itemText, text, whatsapp } = homeContent.cta;
   return (
     <section aria-labelledby="cta-heading" className="on-navy bg-navy text-white">
       <div className="page-width grid gap-x-14 gap-y-5 py-10 md:gap-y-8 md:py-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center xl:py-20">
-        <div>
+        <div data-reveal="">
           <h2 id="cta-heading" className="max-w-[20ch] text-section leading-[1.05] lg:max-w-[22ch]">
             {item ? fill(itemHeading, { name: item.name }) : heading}
           </h2>
@@ -23,7 +26,7 @@ export function CtaBand({ item }: CtaBandProps) {
             {item ? itemText : text}
           </p>
         </div>
-        <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[auto_auto] sm:justify-start">
+        <div data-reveal="" className="flex flex-col gap-3 sm:grid sm:grid-cols-[auto_auto] sm:justify-start">
           {item ? (
             <EnquireButton
               size="xl"
@@ -37,12 +40,12 @@ export function CtaBand({ item }: CtaBandProps) {
           )}
           <CallButton size="xl" variant="outline-inverse" />
           <a
-            href={whatsappHref()}
+            href={whatsappHref(whatsappNumber, whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
             className="text-link inline-flex min-h-11 items-center sm:col-span-2 sm:justify-self-start gap-2.5 max-sm:justify-center"
           >
-            <SiWhatsapp aria-hidden className="size-5 shrink-0" />
+            <WhatsAppIcon aria-hidden className="size-5 shrink-0" />
             {whatsapp}
           </a>
         </div>

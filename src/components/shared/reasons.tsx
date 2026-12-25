@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarDays, HardHat, Ruler, Store } from "lucide-react";
+import { BadgeCheck, CalendarDays, HardHat, Landmark, Ruler, Store } from "lucide-react";
 import { homeContent } from "@/content/home";
 import { cn } from "@/lib/utils";
 
@@ -8,12 +8,13 @@ const ICONS: Record<string, typeof Store> = {
   sizing: Ruler,
   technicians: HardHat,
   quality: BadgeCheck,
+  government: Landmark,
 };
 
 /** The benefits as one calm list. Shared by the homepage and the About page. */
 export function Reasons({ className }: { className?: string }) {
   return (
-    <ul className={cn("divide-y divide-line border-y border-line", className)}>
+    <ul data-reveal="" className={cn("divide-y divide-line border-y border-line", className)}>
       {homeContent.why.points.map((point) => {
         const Icon = ICONS[point.icon] ?? BadgeCheck;
         return (

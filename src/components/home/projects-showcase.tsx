@@ -5,11 +5,15 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 import { homeContent } from "@/content/home";
-import { homeProjects } from "@/content/projects";
+import { getSiteContent } from "@/lib/site";
+import { SHOWCASE_PHOTOS, toPhotos } from "@/lib/site/projects";
 
-export function ProjectsShowcase() {
+/** The projects marked for the homepage. Without any, the section is left out. */
+export async function ProjectsShowcase() {
+  const { projects } = await getSiteContent();
+  const shown = projects.filter((project) => project.showOnHome).slice(0, SHOWCASE_PHOTOS);
+  if (shown.length === 0) return null;
   const { heading, intro, link } = homeContent.projects;
-  const { wide, medium, tall } = homeProjects;
   return (
     <section aria-labelledby="projects-heading" className="bg-mist">
       <div className="page-width section-space">
@@ -19,14 +23,14 @@ export function ProjectsShowcase() {
           intro={intro}
           action={
             <Button asChild size="lg" className="max-md:w-full">
-              <Link href={ROUTES.projects}>
+              <Link prefetch href={ROUTES.projects}>
                 {link}
                 <ArrowRight aria-hidden />
               </Link>
             </Button>
           }
         >
-          <PhotoGallery photos={[wide, medium, ...tall]} layout="showcase" />
+          <PhotoGallery photos={toPhotos(shown)} layout={shown.length > 2 ? "showcase" : "rows"} />
         </SectionHeading>
       </div>
     </section>

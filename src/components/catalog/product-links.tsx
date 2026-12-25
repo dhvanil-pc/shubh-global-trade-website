@@ -9,6 +9,7 @@ export function ProductLinks({ products }: { products: Product[] }) {
       {products.map((product) => (
         <li key={product.id} className="border-b border-line">
           <Link
+            prefetch
             href={productPath(product.slug)}
             className="group flex min-h-16 flex-wrap items-center justify-between gap-x-6 py-3 text-navy"
           >

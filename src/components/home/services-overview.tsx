@@ -22,7 +22,7 @@ export function ServicesOverview({ services }: { services: Service[] }) {
           action={
             services.length > 0 && (
               <Button asChild size="lg" className="max-md:w-full">
-                <Link href={ROUTES.services}>
+                <Link prefetch href={ROUTES.services}>
                   {link}
                   <ArrowRight aria-hidden />
                 </Link>
@@ -52,7 +52,10 @@ export function ServicesOverview({ services }: { services: Service[] }) {
  */
 function ServiceCard({ service }: { service: Service }) {
   return (
-    <li className="group relative flex flex-wrap items-stretch overflow-hidden rounded-card bg-mist max-sm:grid max-sm:grid-cols-[min(5.5rem,22vw)_minmax(0,1fr)] max-sm:gap-x-[min(0.875rem,3.5vw)] max-sm:p-[min(1rem,4.5vw)]">
+    <li
+      data-reveal=""
+      className="group relative flex flex-wrap items-stretch overflow-hidden rounded-card bg-mist max-sm:grid max-sm:grid-cols-[min(5.5rem,22vw)_minmax(0,1fr)] max-sm:gap-x-[min(0.875rem,3.5vw)] max-sm:p-[min(1rem,4.5vw)]"
+    >
       <CatalogPhoto
         image={service.images.at(-1)}
         decorative

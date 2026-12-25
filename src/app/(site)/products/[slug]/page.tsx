@@ -6,20 +6,20 @@ import { ProductLinks } from "@/components/catalog/product-links";
 import { RuledList } from "@/components/catalog/ruled-list";
 import { SpecTable } from "@/components/catalog/spec-table";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { WhatsAppButton } from "@/components/shared/call-buttons";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
-import { EnquireButton, WhatsAppButton, phoneRow, phoneRowButton } from "@/components/shared/contact-buttons";
+import { EnquireButton, phoneRow, phoneRowButton } from "@/components/shared/contact-buttons";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JsonLd } from "@/components/shared/json-ld";
 import { productPath, ROUTES, servicePath } from "@/config/routes";
-import { settings } from "@/config/settings";
 import { getCatalog, getProduct } from "@/lib/catalog";
 import { byCapacity } from "@/lib/catalog/specs";
-import { buildCatalogMetadata } from "@/lib/seo/metadata";
+import { catalogMetadata } from "@/lib/seo/metadata";
 import { breadcrumbData } from "@/lib/seo/structured-data";
+import { getSettings } from "@/lib/site";
+import { areasText } from "@/lib/site/contact";
 import { cn, paragraphs } from "@/lib/utils";
 import type { CatalogImage, Product } from "@/types/catalog";
-
-export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -28,14 +28,14 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  return buildCatalogMetadata(product, productPath(product.slug));
+  return catalogMetadata(product, productPath(product.slug));
 }
 
 export default async function ProductPage({ params }: PageProps) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
 
-  const { products, services } = await getCatalog();
+  const [{ products, services }, settings] = await Promise.all([getCatalog(), getSettings()]);
   const service = services.find((entry) => entry.id === product.serviceId);
   const others = byCapacity(products).filter((entry) => entry.id !== product.id);
   const morePhotos = product.images.slice(1);
@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: PageProps) {
 
       <div className="page-width section-space grid gap-9 md:gap-14 lg:grid-cols-2 xl:gap-20">
         {product.specifications.length > 0 && (
-          <section aria-labelledby="specs-heading">
+          <section data-reveal="" aria-labelledby="specs-heading">
             <h2 id="specs-heading" className="mb-4 text-h2 md:mb-6">
               Specifications
             </h2>
@@ -55,7 +55,7 @@ export default async function ProductPage({ params }: PageProps) {
           </section>
         )}
         {product.features.length > 0 && (
-          <section aria-labelledby="features-heading">
+          <section data-reveal="" aria-labelledby="features-heading">
             <h2 id="features-heading" className="mb-4 text-h2 md:mb-6">
               Features
             </h2>
@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: PageProps) {
             morePhotos.length === 0 && "lg:col-span-2 lg:grid-cols-2 xl:gap-20",
           )}
         >
-          <section aria-labelledby="about-heading">
+          <section data-reveal="" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-4 text-h2 md:mb-6">
               About this system
             </h2>
@@ -80,14 +80,11 @@ export default async function ProductPage({ params }: PageProps) {
               {paragraphs(product.description).map((text) => (
                 <p key={text}>{text}</p>
               ))}
-              <p>
-                We work in {settings.areasServed.slice(0, -1).join(", ")} and across{" "}
-                {settings.areasServed.at(-1)}.
-              </p>
+              <p>{areasText(settings.areasServed)}</p>
               {service && (
                 <p>
                   For installation, maintenance and annual contracts, see{" "}
-                  <Link href={servicePath(service.slug)} className="text-link">
+                  <Link prefetch href={servicePath(service.slug)} className="text-link">
                     {service.name}
                   </Link>
                   .
@@ -96,7 +93,7 @@ export default async function ProductPage({ params }: PageProps) {
             </div>
           </section>
           {product.applications.length > 0 && (
-            <section aria-labelledby="applications-heading">
+            <section data-reveal="" aria-labelledby="applications-heading">
               <h2 id="applications-heading" className="mb-4 text-h2 md:mb-6">
                 Where it is used
               </h2>

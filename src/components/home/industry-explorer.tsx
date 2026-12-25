@@ -64,7 +64,10 @@ export function IndustryExplorer({ industries }: { industries: Industry[] }) {
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_29rem] xl:gap-x-18">
+    <div
+      data-reveal=""
+      className="lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_29rem] xl:gap-x-18"
+    >
       <div>
         {industries.map((industry, index) => (
           <Disclosure
@@ -152,6 +155,7 @@ function IndustryDetails({ industry }: { industry: Industry }) {
               {systems.map((system) => (
                 <li key={system.slug}>
                   <Link
+                    prefetch
                     href={system.href}
                     className="text-link inline-flex min-h-11 items-center text-[1.0625rem] lg:min-h-9"
                   >

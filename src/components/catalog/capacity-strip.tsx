@@ -35,6 +35,7 @@ export function CapacityStrip({ product }: { product: Product }) {
           <CapacityScale className="mt-2 h-6 md:text-[0.9375rem] md:text-sky" />
         </div>
         <Link
+          prefetch
           href={ROUTES.products}
           className="text-link inline-flex min-h-11 items-center text-lg max-md:text-base"
         >

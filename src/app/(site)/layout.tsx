@@ -2,6 +2,10 @@ import { MobileContactBar } from "@/components/layout/mobile-contact-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { InViewObserver } from "@/components/shared/in-view-observer";
+import { PageTransition } from "@/components/shared/page-transition";
+
+/** Every page shows the business details from the database, so pages are drawn on request from the cached copy. */
+export const dynamic = "force-dynamic";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -13,9 +17,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" className="grow">
-        {children}
-      </main>
+      <PageTransition>
+        <main id="main" className="grow bg-white">
+          {children}
+        </main>
+      </PageTransition>
       <SiteFooter />
       <MobileContactBar />
       <InViewObserver />

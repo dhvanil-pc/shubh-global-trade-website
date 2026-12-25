@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
-import { CallButton } from "@/components/shared/contact-buttons";
 import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/config/routes";
 
 export default function SiteError({
   error,
@@ -26,7 +27,9 @@ export default function SiteError({
           <Button type="button" variant="inverse" onClick={reset}>
             Try again
           </Button>
-          <CallButton variant="outline-inverse" />
+          <Button asChild variant="outline-inverse">
+            <Link href={ROUTES.contact}>Contact us</Link>
+          </Button>
         </div>
       </div>
     </div>

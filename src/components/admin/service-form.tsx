@@ -1,18 +1,21 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
+import { CardPreview } from "@/components/admin/card-preview";
 import { FormSection } from "@/components/admin/form-section";
+import { ItemForm } from "@/components/admin/item-form";
 import { LinesField } from "@/components/admin/lines-field";
-import { SaveBar } from "@/components/admin/save-bar";
 import { BasicFields, PhotoFields, SearchFields } from "@/components/admin/shared-item-fields";
 import { useSaveItem } from "@/components/admin/use-save-item";
 import { ROUTES } from "@/config/routes";
-import { saveService } from "@/lib/admin/catalog-actions";
-import { serviceSchema, type ServiceValues } from "@/schemas/catalog";
+import { saveService } from "@/lib/admin/item-actions";
+import { rulesFrom } from "@/lib/form-rules";
+import type { serviceSchema, ServiceValues } from "@/schemas/catalog";
 import type { Service } from "@/types/catalog";
+
+const rules = rulesFrom(() => import("@/schemas/catalog").then((module) => module.serviceSchema));
 
 const EMPTY: Omit<Service, "id"> = {
   name: "",
@@ -29,44 +32,60 @@ const EMPTY: Omit<Service, "id"> = {
 };
 
 const LISTS = [
-  { name: "includes", label: "What we do" },
-  { name: "suitedFor", label: "Suitable for" },
+  { name: "includes", label: "What we do", example: "Filter and membrane change" },
+  { name: "suitedFor", label: "Suitable for", example: "Homes and flats" },
 ] as const;
 
-export function ServiceForm({ service }: { service: Service | null }) {
+interface ServiceFormProps {
+  service: Service | null;
+  /** The place of a new service: after all the others. */
+  nextOrder: number;
+  hasAi: boolean;
+}
+
+export function ServiceForm({ service, nextOrder, hasAi }: ServiceFormProps) {
   const [isUploading, setIsUploading] = useState(false);
   const form = useForm<z.input<typeof serviceSchema>, unknown, ServiceValues>({
-    resolver: zodResolver(serviceSchema),
-    defaultValues: service ?? EMPTY,
+    resolver: rules,
+    defaultValues: service ?? { ...EMPTY, sortOrder: nextOrder },
   });
-  const { message, onValid, onInvalid } = useSaveItem(service?.id ?? null, ROUTES.adminServices, saveService);
+  const saving = useSaveItem<ServiceValues>({
+    id: service?.id ?? null,
+    listPath: ROUTES.adminServices,
+    save: saveService,
+    onSaved: (values) => form.reset(values),
+  });
 
   return (
-    <FormProvider {...form}>
-      <form method="post" noValidate onSubmit={form.handleSubmit(onValid, onInvalid)} className="space-y-6">
-        <BasicFields isNew={!service} pathPrefix={ROUTES.services} />
-        <PhotoFields onBusyChange={setIsUploading} />
-        <FormSection title="Service details">
-          {LISTS.map((list) => (
-            <Controller
-              key={list.name}
-              control={form.control}
-              name={list.name}
-              render={({ field, fieldState }) => (
-                <LinesField
-                  id={list.name}
-                  label={list.label}
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={fieldState.error && "Use up to 30 lines of up to 200 characters."}
-                />
-              )}
-            />
-          ))}
-        </FormSection>
-        <SearchFields />
-        <SaveBar message={message} isBusy={isUploading} />
-      </form>
-    </FormProvider>
+    <ItemForm
+      form={form}
+      saving={saving}
+      label={service ? "Save changes" : "Add service"}
+      isBusy={isUploading}
+      preview={<CardPreview kind="service" />}
+    >
+      <BasicFields isNew={!service} noun="service" nameExample="Water softener service" hasAi={hasAi} />
+      <PhotoFields onBusyChange={setIsUploading} />
+      <FormSection title="What the service covers (optional)">
+        {LISTS.map((list) => (
+          <Controller
+            key={list.name}
+            control={form.control}
+            name={list.name}
+            render={({ field, fieldState }) => (
+              <LinesField
+                id={list.name}
+                label={list.label}
+                example={list.example}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error && "Use up to 30 lines of up to 200 letters."}
+              />
+            )}
+          />
+        ))}
+      </FormSection>
+      <SearchFields isNew={!service} pathPrefix={ROUTES.services} />
+    </ItemForm>
   );
 }

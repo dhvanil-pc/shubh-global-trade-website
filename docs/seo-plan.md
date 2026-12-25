@@ -46,8 +46,6 @@ Sources are pages that appeared for the topic; they show wording, not volume.
 | `/about`, `/contact`                  | brand name, Sargasan address            | Shubh Aqua Service                                                          | Verify, call, visit                 | https://www.facebook.com/p/Shubh-Global-Trade-61583208881678/                                  |
 | `/request-a-quote`, `/privacy`        | none                                    | none                                                                        | Convert; legal                      | not applicable                                                                                 |
 
-Drafts, not targeted until published: `/products/stp-etp-maintenance` (STP ETP maintenance), `/products/uv-water-purifier` (UV water purifier).
-
 ## 4. Keep product and service pages apart
 
 - **Product page answers "which one do I need?"** Capacity, pressure, recovery, power, applications. Title and h1 name the equipment and LPH. Main button: Request a quote.
@@ -61,18 +59,18 @@ Drafts, not targeted until published: `/products/stp-etp-maintenance` (STP ETP m
 
 Use permanent redirects (`permanent: true` gives 308), one hop, to the preferred host. The site is set to `https://shubhglobaltrade.com` in `NEXT_PUBLIC_SITE_URL`. Search results currently show the `www` version, so at launch choose one host, redirect the other to it, and set the same address in the environment file (canonicals and the sitemap follow it).
 
-| Old                                                                       | New                                              | Type          |
-| ------------------------------------------------------------------------- | ------------------------------------------------ | ------------- |
-| `/`, `/about`, `/services`, `/products`, `/contact`                       | same path                                        | none          |
-| `/product/commercial-ro`                                                  | `/products/commercial-ro`                        | 308           |
-| `/product/industrial-ro`                                                  | `/products/industrial-ro`                        | 308           |
-| `/product/water-softener`                                                 | `/products/water-softener`                       | 308           |
-| `/product/residential-ro`, `/product/domestic-ro`                         | `/products/residential-ro`                       | 308           |
-| `/product/stp-etp`, `/product/uv-purifier` (handled in `src/app/product`) | `/products` while draft; own page once published | 307, then 308 |
-| `/products?category=water-softener`                                       | `/products/water-softener`                       | 308           |
-| `/products?category=pressure-pump`                                        | `/services/pressure-pump-service`                | 308           |
-| `/products?category=ro-water-purifier`                                    | no redirect; canonical to `/products`            | none          |
-| `/testimonials`                                                           | normal 404 (placeholder content, no replacement) | 404           |
+| Old                                                             | New                                              | Type |
+| --------------------------------------------------------------- | ------------------------------------------------ | ---- |
+| `/`, `/about`, `/services`, `/products`, `/contact`             | same path                                        | none |
+| `/product/commercial-ro`                                        | `/products/commercial-ro`                        | 308  |
+| `/product/industrial-ro`                                        | `/products/industrial-ro`                        | 308  |
+| `/product/water-softener`                                       | `/products/water-softener`                       | 308  |
+| `/product/residential-ro`, `/product/domestic-ro`               | `/products/residential-ro`                       | 308  |
+| any other `/product/...` address (handled in `src/app/product`) | `/products`                                      | 307  |
+| `/products?category=water-softener`                             | `/products/water-softener`                       | 308  |
+| `/products?category=pressure-pump`                              | `/services/pressure-pump-service`                | 308  |
+| `/products?category=ro-water-purifier`                          | no redirect; canonical to `/products`            | none |
+| `/testimonials`                                                 | normal 404 (placeholder content, no replacement) | 404  |
 
 **Loop risk:** Next.js passes the query string on to the destination. Redirecting `/products?category=ro-water-purifier` to `/products` in `next.config.ts` would match itself again. For the other two, the leftover query is harmless because the canonical has none.
 

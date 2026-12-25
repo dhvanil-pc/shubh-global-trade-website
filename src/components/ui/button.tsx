@@ -1,10 +1,10 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-base font-semibold sm:whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg.lucide]:stroke-[1.75]",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-base font-semibold sm:whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg.lucide]:stroke-[1.75]",
   {
     variants: {
       variant: {
@@ -32,15 +32,41 @@ const buttonVariants = cva(
   },
 );
 
+interface ButtonProps extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
+  /** Gives the look of a button to the one element inside, for example a link. */
+  asChild?: boolean;
+  /** Something is being saved or sent: shows the loader and cannot be pressed again. */
+  isBusy?: boolean;
+}
+
 function Button({
   className,
   variant,
   size,
   asChild = false,
+  isBusy = false,
+  disabled,
+  children,
   ...props
-}: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
-  return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+}: ButtonProps) {
+  const look = cn(buttonVariants({ variant, size, className }));
+  if (!asChild) {
+    return (
+      <button
+        data-slot="button"
+        className={look}
+        disabled={disabled || isBusy}
+        aria-busy={isBusy || undefined}
+        {...props}
+      >
+        {isBusy && <LoaderCircle aria-hidden className="motion-safe:animate-spin" />}
+        {children}
+      </button>
+    );
+  }
+  const child = React.Children.only(children) as React.ReactElement<{ className?: string }>;
+  const childProps = { "data-slot": "button", ...props, className: cn(look, child.props.className) };
+  return React.cloneElement(child, childProps);
 }
 
 export { Button, buttonVariants };

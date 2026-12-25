@@ -1,6 +1,4 @@
-import { CallButton, WhatsAppButton } from "@/components/shared/contact-buttons";
 import { Alert } from "@/components/ui/alert";
-import { formatPhone, settings } from "@/config/settings";
 import { formContent } from "@/content/form";
 import { fill } from "@/lib/utils";
 import type { InquiryStatus } from "@/schemas/inquiry";
@@ -12,15 +10,23 @@ const MESSAGES: Record<Exclude<InquiryStatus, "sent">, { heading: string; text: 
   "rate-limited": { heading: formContent.errorNotConfigured.heading, text: formContent.rateLimited },
 };
 
-interface FormStatusProps {
+/** What the server hands to a form, because only it knows the business details. */
+export interface FormContact {
+  /** The phone number as people read it. */
+  phone: string;
+  /** Call and WhatsApp buttons, for when sending fails. */
+  help: React.ReactNode;
+}
+
+interface FormStatusProps extends FormContact {
   status: InquiryStatus | null;
   ref: React.Ref<HTMLDivElement>;
 }
 
 /** Outcome of sending a form. Failure always offers another way to reach the business. */
-export function FormStatus({ status, ref }: FormStatusProps) {
+export function FormStatus({ status, phone, help, ref }: FormStatusProps) {
   if (!status) return null;
-  const values = { phone: formatPhone(settings.phone) };
+  const values = { phone };
 
   if (status === "sent") {
     return (
@@ -36,12 +42,7 @@ export function FormStatus({ status, ref }: FormStatusProps) {
     <Alert ref={ref} tabIndex={-1} variant="destructive" className="status-in p-5">
       <p className="font-semibold">{message.heading}</p>
       <p className="mt-1 text-ink">{fill(message.text, values)}</p>
-      {status !== "invalid" && (
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <CallButton />
-          <WhatsAppButton />
-        </div>
-      )}
+      {status !== "invalid" && <div className="mt-4 flex flex-col gap-3 sm:flex-row">{help}</div>}
     </Alert>
   );
 }

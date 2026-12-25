@@ -1,16 +1,13 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, type DefaultValues, type FieldValues, type Resolver } from "react-hook-form";
-import type { z } from "zod";
+import { useIsReady } from "@/components/shared/use-is-ready";
 import type { InquiryStatus } from "@/schemas/inquiry";
-
-const subscribeToNothing = () => () => {};
 
 /** Shared behaviour of the inquiry forms: validation, sending, status and focus. */
 export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
-  schema: z.ZodType<T, T>,
+  rules: Resolver<T, unknown, T>,
   defaultValues: DefaultValues<T>,
   submit: (input: T) => Promise<InquiryStatus>,
 ) {
@@ -18,15 +15,13 @@ export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
   const statusRef = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
   /** False until the page's code is running, so an early press cannot send the details in the page address. */
-  const isReady = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
-  const form = useForm<T>({ resolver: zodResolver(schema) as Resolver<T>, defaultValues });
+  const isReady = useIsReady();
+  const form = useForm<T, unknown, T>({ resolver: rules, defaultValues });
 
   useEffect(() => {
     openedAt.current = Date.now();
+    // The rules arrive while the visitor types, so that opening the page does not wait for them.
+    void import("@/schemas/inquiry").catch(() => {});
   }, []);
 
   useEffect(() => {

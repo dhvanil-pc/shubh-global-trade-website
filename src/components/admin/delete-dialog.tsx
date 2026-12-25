@@ -1,81 +1,82 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useId, useRef, useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/admin/result";
 
 interface DeleteDialogProps {
+  /** "product", "service" or "category". */
+  noun: string;
   name: string;
   onDelete: () => Promise<ActionResult>;
+  onDeleted?: () => void;
 }
 
 /** Asks before deleting and names the item. Stays open and explains if the deletion fails. */
-export function DeleteDialog({ name, onDelete }: DeleteDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function DeleteDialog({ noun, name, onDelete, onDeleted }: DeleteDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const id = useId();
   const [problem, setProblem] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const close = () => dialogRef.current?.close();
 
   function confirm() {
     startTransition(async () => {
-      const result = await onDelete().catch(() => ({
-        ok: false as const,
-        message: "The item was not deleted. Try again.",
-      }));
-      if (result.ok) setIsOpen(false);
-      else setProblem(result.message);
+      try {
+        const result = await onDelete();
+        if (!result.ok) return setProblem(result.message);
+        close();
+        onDeleted?.();
+      } catch (error) {
+        // An item with its own page opens the list after deleting, and Next.js does that by throwing.
+        unstable_rethrow(error);
+        setProblem(`The ${noun} was not deleted. Check your connection and try again.`);
+      }
     });
   }
 
   return (
-    <AlertDialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        setIsOpen(open);
-        setProblem(null);
-      }}
-    >
-      <AlertDialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={`Delete ${name}`}
-          className="text-error hover:text-error"
-        >
-          <Trash2 aria-hidden />
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
-        <AlertDialogDescription>
-          This cannot be undone. To hide it from the website for now, unpublish it instead.
-        </AlertDialogDescription>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        className="border-error text-error hover:bg-error-soft hover:text-error"
+        onClick={() => dialogRef.current?.showModal()}
+      >
+        <Trash2 aria-hidden />
+        Delete {noun}
+      </Button>
+      <dialog
+        ref={dialogRef}
+        role="alertdialog"
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-text`}
+        onClose={() => setProblem(null)}
+        className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-card bg-white p-6 text-ink shadow-raised backdrop:bg-deep/60"
+      >
+        <h2 id={`${id}-title`} className="text-h3 wrap-anywhere">
+          Delete {name}?
+        </h2>
+        <p id={`${id}-text`} className="mt-2 text-slate">
+          It will be gone for good. This cannot be undone.
+        </p>
         {problem && (
           <Alert variant="destructive" className="mt-4">
             {problem}
           </Alert>
         )}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <AlertDialogCancel asChild>
-            <Button type="button" variant="outline">
-              Keep it
-            </Button>
-          </AlertDialogCancel>
-          <Button type="button" variant="destructive" disabled={isPending} onClick={confirm}>
-            {isPending ? "Deleting..." : "Delete"}
+          <Button type="button" variant="outline" onClick={close}>
+            Keep it
+          </Button>
+          <Button type="button" variant="destructive" isBusy={isPending} onClick={confirm}>
+            {isPending ? "Deleting..." : "Yes, delete it"}
           </Button>
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      </dialog>
+    </>
   );
 }
