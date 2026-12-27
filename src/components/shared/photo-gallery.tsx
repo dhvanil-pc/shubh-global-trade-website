@@ -23,7 +23,7 @@ interface PhotoGalleryProps {
    * number, four to a row on computers. Phones show two columns, which keeps the page short and calm.
    */
   layout: "showcase" | "grid";
-  /** Load these photos first. For the first gallery on a page only. */
+  /** The first row is loaded early. For the first gallery on a page only. */
   preload?: boolean;
 }
 
@@ -45,7 +45,13 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
   }
 
   const tile: RenderTile = (item, index, options) => (
-    <PhotoTile key={item.id} photo={item} preload={preload} onOpen={() => open(index)} {...options} />
+    <PhotoTile
+      key={item.id}
+      photo={item}
+      preload={preload && index < 2}
+      onOpen={() => open(index)}
+      {...options}
+    />
   );
 
   return (
@@ -219,6 +225,7 @@ function PhotoTile({ photo, frame, wrapper, sizes, preload, onOpen }: PhotoTileP
           alt={photo.image.alt}
           fill
           preload={preload}
+          fetchPriority={preload ? "high" : undefined}
           sizes={sizes}
           className="object-cover"
           style={{ objectPosition: photo.focus }}

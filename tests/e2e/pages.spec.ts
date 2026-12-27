@@ -134,19 +134,31 @@ test("the jump buttons mark the part being viewed and never cover its name", asy
   }
 });
 
-test("only the picture on the first screen of a list is loaded early", async ({ page }) => {
+test("only the pictures on the first screen of a list are loaded early", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 740 });
-  for (const path of ["/products", "/services"]) {
+  /* Project photos stand two beside each other. */
+  for (const [path, early] of [
+    ["/products", 1],
+    ["/services", 1],
+    ["/projects", 2],
+  ] as const) {
     await page.goto(path);
     const pictures = await page
       .locator("main img")
       .evaluateAll((all: HTMLImageElement[]) =>
         all.map(({ loading, fetchPriority }) => [loading, fetchPriority]),
       );
-    expect(pictures[0], path).toEqual(["auto", "high"]);
     expect(pictures.length, path).toBeGreaterThan(3);
-    for (const picture of pictures.slice(1)) expect(picture, path).toEqual(["lazy", "auto"]);
+    for (const [index, picture] of pictures.entries())
+      expect(picture, `${path}, picture ${index + 1}`).toEqual(
+        index < early ? ["auto", "high"] : ["lazy", "auto"],
+      );
   }
+  // The picture beside the words on Contact is not there on a phone, so a phone does not load it.
+  const loaded: string[] = [];
+  page.on("request", (request) => loaded.push(request.url()));
+  await page.goto("/contact", { waitUntil: "networkidle" });
+  expect(loaded.filter((url) => url.includes("phone-enquiry-office-desk"))).toEqual([]);
 });
 
 test("homepage names its products and services and leads to all of them", async ({ page }) => {
