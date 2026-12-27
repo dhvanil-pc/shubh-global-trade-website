@@ -49,7 +49,7 @@ export function PageHeader(props: PageHeaderProps) {
             image={image}
             priority={isImageBeside ? "where-shown" : true}
             stage
-            sizes={isImageBeside ? "(min-width: 1024px) 42vw, 100vw" : "(min-width: 1024px) 48vw, 100vw"}
+            sizes={isImageBeside ? "(min-width: 1024px) 40vw, 100vw" : "(min-width: 1024px) 46.5vw, 100vw"}
             className={cn(
               isImageBeside
                 ? "max-lg:hidden"

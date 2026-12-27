@@ -30,6 +30,9 @@ const ICONS: Record<string, LucideIcon> = {
 /** A little longer than the opening in globals.css. */
 const OPENING_MS = 270;
 
+/** Below this width the tall photos are not on the page. */
+const isPhotoBeside = () => window.matchMedia("(min-width: 64rem)").matches;
+
 interface IndustryPhoto {
   src: string;
   alt: string;
@@ -69,12 +72,15 @@ interface IndustryExplorerProps {
 export function IndustryExplorer({ heading, industries }: IndustryExplorerProps) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const [shown, setShown] = useState(0);
+  /** The other tall photos load when the pointer or the keyboard reaches the list, so they are there in time. */
+  const [isReached, setIsReached] = useState(false);
+  const reach = () => isPhotoBeside() && setIsReached(true);
 
   function toggle(event: React.MouseEvent<HTMLElement>, index: number) {
     event.preventDefault();
     const row = event.currentTarget;
     setShown(index);
-    const isBeside = window.matchMedia("(min-width: 64rem)").matches;
+    const isBeside = isPhotoBeside();
     /** On phones closing a row above would move the page, so rows stay open until they are pressed again. */
     const next = new Set(isBeside ? [] : open);
     if (open.has(index)) next.delete(index);
@@ -88,7 +94,7 @@ export function IndustryExplorer({ heading, industries }: IndustryExplorerProps)
     <div className="lg:grid lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-x-10 xl:gap-x-14">
       <div>
         {heading}
-        <div data-reveal="" className="mt-6 md:mt-8">
+        <div data-reveal="" onPointerEnter={reach} onFocus={reach} className="mt-6 md:mt-8">
           {industries.map((industry, index) => (
             <Disclosure
               key={industry.name}
@@ -120,17 +126,19 @@ export function IndustryExplorer({ heading, industries }: IndustryExplorerProps)
               index !== shown && "opacity-0",
             )}
           >
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes={tallSizes(photo)}
-              className={cn(
-                "object-cover motion-safe:transition-[scale] motion-safe:duration-500",
-                index !== shown && "motion-safe:scale-105",
-              )}
-              style={{ objectPosition: photo.position }}
-            />
+            {(index === shown || isReached) && (
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes={tallSizes(photo)}
+                className={cn(
+                  "object-cover motion-safe:transition-[scale] motion-safe:duration-500",
+                  index !== shown && "motion-safe:scale-105",
+                )}
+                style={{ objectPosition: photo.position }}
+              />
+            )}
             <figcaption className="absolute bottom-5 left-5 max-w-[calc(100%-2.5rem)] rounded-control bg-white px-3.5 py-2 text-[0.9375rem] leading-snug font-medium text-navy">
               {photo.caption}
             </figcaption>

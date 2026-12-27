@@ -39,7 +39,7 @@ export function ProductGallery({ images }: { images: CatalogImage[] }) {
                   index === current ? "border-blue" : "border-line opacity-70 hover:opacity-100",
                 )}
               >
-                <WholePhoto image={item} sizes="128px" />
+                <WholePhoto image={item} sizes="(min-width: 640px) 128px, 20vw" />
               </button>
             </li>
           ))}

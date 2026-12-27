@@ -38,7 +38,7 @@ export function OverviewCard({
       <CatalogPhoto
         image={image}
         stage
-        sizes={`(min-width: 1280px) ${wideFrom?.xl ? "640px" : "400px"}, (min-width: 768px) ${wideFrom?.md ? "92vw" : "46vw"}, 100vw`}
+        sizes={`(min-width: 1280px) ${wideFrom?.xl ? "640px" : "400px"}, (min-width: 768px) ${wideFrom?.md ? "92vw" : "46vw"}, 92vw`}
         className={cn(
           "photo-zoom aspect-[3/2] [&_img]:object-[var(--focus,50%)_62%] [&_img.on-stage]:p-[3%]",
           wideFrom?.md ? "md:max-xl:aspect-[16/9]" : "md:max-xl:aspect-square",

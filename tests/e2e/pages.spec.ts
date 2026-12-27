@@ -161,6 +161,22 @@ test("only the pictures on the first screen of a list are loaded early", async (
   expect(loaded.filter((url) => url.includes("phone-enquiry-office-desk"))).toEqual([]);
 });
 
+test("the tall photos of the industries wait until their list is reached", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const loaded = new Set<string>();
+  page.on("request", (request) => {
+    const file = /images%2Findustries%2F([\w-]+)/.exec(request.url())?.[1];
+    if (file) loaded.add(file);
+  });
+  await page.goto("/");
+  const industries = page.getByRole("region", { name: "Industries we serve" });
+  await industries.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(loaded.size).toBe(1);
+  await industries.locator("summary").nth(2).hover();
+  await expect.poll(() => loaded.size).toBe(6);
+});
+
 test("homepage names its products and services and leads to all of them", async ({ page }) => {
   await page.goto("/");
   const products = page.getByRole("region", { name: "Our products" });

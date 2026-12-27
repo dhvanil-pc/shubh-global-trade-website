@@ -25,31 +25,32 @@ export async function ClientLogos() {
         data-reveal=""
         className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-y-5 md:mt-9 md:gap-y-7"
       >
-        {clients.map((client) => (
-          <li
-            key={client.id}
-            className="group/client basis-1/2 px-2 text-center md:basis-1/3 md:px-4 lg:basis-1/5"
-          >
-            {/* Same box for every logo: centred inside, so the names below start on one line. */}
-            <div className="flex h-16 items-center justify-center lg:h-20">
-              <Image
-                src={client.logo.src}
-                alt={`${client.name} logo`}
-                width={client.logo.width}
-                height={client.logo.height}
-                sizes="(min-width: 768px) 170px, 110px"
-                className="h-auto max-h-full w-(--logo) max-w-full object-contain motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:group-hover/client:scale-106"
-                style={
-                  { "--logo": `calc(${logoWidth(client.logo)}px * var(--logo-scale))` } as React.CSSProperties
-                }
-              />
-            </div>
-            <p className="mt-2.5 text-[min(0.875rem,4.4vw)] leading-snug text-slate transition-colors duration-200 group-hover/client:text-navy md:text-[0.9375rem]">
-              <span>{client.name}</span>
-              {client.detail && <span className="mt-0.5 block text-sm max-md:hidden">{client.detail}</span>}
-            </p>
-          </li>
-        ))}
+        {clients.map((client) => {
+          const width = logoWidth(client.logo);
+          return (
+            <li
+              key={client.id}
+              className="group/client basis-1/2 px-2 text-center md:basis-1/3 md:px-4 lg:basis-1/5"
+            >
+              {/* Same box for every logo: centred inside, so the names below start on one line. */}
+              <div className="flex h-16 items-center justify-center lg:h-20">
+                <Image
+                  src={client.logo.src}
+                  alt={`${client.name} logo`}
+                  width={client.logo.width}
+                  height={client.logo.height}
+                  sizes={`(min-width: 768px) ${width}px, ${Math.ceil(width * 0.65)}px`}
+                  className="h-auto max-h-full w-(--logo) max-w-full object-contain motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:group-hover/client:scale-106"
+                  style={{ "--logo": `calc(${width}px * var(--logo-scale))` } as React.CSSProperties}
+                />
+              </div>
+              <p className="mt-2.5 text-[min(0.875rem,4.4vw)] leading-snug text-slate transition-colors duration-200 group-hover/client:text-navy md:text-[0.9375rem]">
+                <span>{client.name}</span>
+                {client.detail && <span className="mt-0.5 block text-sm max-md:hidden">{client.detail}</span>}
+              </p>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
