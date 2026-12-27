@@ -41,7 +41,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       }
     >
       <PageTransition>
-        <main className="min-w-0 bg-canvas px-4 pt-4 pb-28 group-has-data-save-bar/panel:pb-0 sm:px-5 md:px-8 lg:pt-6 lg:pb-10">
+        <main className="min-w-0 bg-canvas px-4 pt-4 pb-28 group-has-data-save-bar/panel:pb-0 sm:px-5 md:px-8 lg:px-6 lg:pt-6 lg:pb-10 2xl:px-8">
           <div className="mx-auto max-w-[82rem]">{children}</div>
         </main>
       </PageTransition>

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { findProblems } from "../support/phone-problems";
 
 /** The site connected to the stand-in database, which holds one published product. */
@@ -338,6 +338,16 @@ test("the sizes of the side menu, wide and small", async ({ page }) => {
   await expect(heading).toHaveCSS("text-transform", "uppercase");
   await expect(heading).toHaveCSS("font-size", "12px");
   await expect(heading).toHaveCSS("letter-spacing", "0.8px");
+
+  // The menu leaves the page enough room: on a small computer the search and its menus stay in one line.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`${SITE}/sgtadmin/enquiries`);
+  const main = page.getByRole("main");
+  const top = async (box: Locator) => (await box.boundingBox())!.y;
+  const search = await top(main.getByPlaceholder("Name, phone or product"));
+  for (const name of ["Received", "Sort enquiries"])
+    expect(await top(main.getByRole("combobox", { name })), name).toBeCloseTo(search, 0);
+
   await page.getByRole("button", { name: "Make the menu small" }).click();
   await expect.poll(width).toBe(72);
 });

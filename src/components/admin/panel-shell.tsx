@@ -25,7 +25,7 @@ export function PanelShell({ startsSmall, header, children }: PanelShellProps) {
   return (
     <div
       data-small={isSmall ? "" : undefined}
-      className="group/panel [--menu:15.75rem] data-small:[--menu:4.5rem] lg:grid lg:min-h-dvh lg:grid-cols-[var(--menu)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 motion-reduce:transition-none"
+      className="group/panel [--menu:15.625rem] data-small:[--menu:4.5rem] lg:grid lg:min-h-dvh lg:grid-cols-[var(--menu)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 motion-reduce:transition-none"
     >
       <header className="on-navy side-menu bg-navy text-white lg:sticky lg:top-0 lg:z-30 lg:flex lg:h-dvh lg:min-w-0 lg:flex-col">
         {header}
