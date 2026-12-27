@@ -522,9 +522,11 @@ export const catalogSeed: Catalog = {
         "We test your water for hardness, size the softener to your daily use, and install and commission it.\n\nIf scale is coming back, the softener may need salt, a service or new resin. We service softeners, replace resin and provide annual maintenance contracts (AMC).",
       images: [
         {
-          src: "/images/services/water-hardness-test-softener-service.webp",
-          alt: "Technician testing water hardness in a small glass vial, beside a blue softener vessel",
+          src: "/images/services/water-softener-plant-valve-service.webp",
+          alt: "Water softener with two blue vessels, control valves and a white salt tank, and a technician at the valve",
           fit: "cover",
+          // Keeps the salt tank and both vessels in view where a frame is narrower than the photo.
+          focus: "left",
         },
       ],
       includes: [

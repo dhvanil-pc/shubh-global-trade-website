@@ -19,12 +19,18 @@ import {
   shopPlace,
 } from "@/lib/site/contact";
 import { cn, fill } from "@/lib/utils";
+import type { CatalogImage } from "@/types/catalog";
 
 export const generateMetadata = () => pageMetadata(ROUTES.contact);
 
 /** 44px high for a thumb on phones; the negative margin keeps that height out of the spacing. */
 const DETAIL_LINK =
-  "inline-flex items-center text-lede font-semibold text-navy hover:text-blue max-md:-my-2 max-md:min-h-11";
+  "inline-flex items-center text-lede font-semibold text-navy transition-colors duration-150 hover:text-blue max-md:-my-2 max-md:min-h-11";
+const HEADER_IMAGE: CatalogImage = {
+  src: "/images/pages/phone-enquiry-office-desk.webp",
+  alt: "Woman at an office desk talking on the phone and writing in a notebook",
+  fit: "cover",
+};
 const CRUMBS = [{ label: "Contact", href: ROUTES.contact }];
 
 export default async function ContactPage() {
@@ -38,6 +44,9 @@ export default async function ContactPage() {
         title={fill(content.h1, { company: settings.companyName })}
         intro={fill(content.intro, { place: shopPlace(settings) })}
         crumbs={CRUMBS}
+        image={HEADER_IMAGE}
+        isImageBeside
+        imageClassName="[&_img]:object-[50%_22%]"
       >
         <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
           <CallButton size="lg" variant="inverse" isShort="phone" className="max-sm:flex-1 max-sm:px-3" />
@@ -45,7 +54,7 @@ export default async function ContactPage() {
         </div>
       </PageHeader>
 
-      <div className="page-width section-space grid items-start gap-9 md:gap-12 lg:grid-cols-[1.35fr_1fr] xl:gap-16">
+      <div className="page-width section-space grid items-start md:pb-14! xl:pb-16! gap-9 md:gap-12 lg:grid-cols-[1.35fr_1fr] xl:gap-16">
         <section aria-labelledby="form-heading" data-clear-contact-bar="">
           <h2 id="form-heading" className="mb-4 text-h2 md:mb-6">
             {content.formHeading}
@@ -98,7 +107,7 @@ export default async function ContactPage() {
       </div>
 
       {settings.mapEmbedUrl && (
-        <section data-reveal="" aria-label="Map">
+        <section data-reveal="" aria-label="Map" className="page-width pb-11 md:pb-16 xl:pb-20">
           <MapEmbed
             src={settings.mapEmbedUrl}
             title={`Map showing ${settings.companyName}`}
@@ -119,7 +128,7 @@ interface DetailProps {
 
 function Detail({ icon: Icon, name, children }: DetailProps) {
   return (
-    <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3.5 py-4">
+    <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3.5 py-4 md:py-5">
       <dt className="contents">
         <Icon aria-hidden className="size-7 stroke-[1.6] text-blue" />
         <span className="text-lg leading-7 font-semibold text-navy">{name}</span>

@@ -19,8 +19,8 @@ const CRUMBS = [{ label: "About", href: ROUTES.about }];
 /** In the order they are shown: mission, vision, quality, customers. */
 const BELIEF_ICONS = [Target, Eye, BadgeCheck, Users];
 const HEADER_IMAGE: CatalogImage = {
-  src: "/images/projects/pool-filter-valves.webp",
-  alt: "White pipework with red valve handles in front of red pool filter vessels",
+  src: "/images/pages/ro-plant-inspection-two-technicians.webp",
+  alt: "Two technicians in white helmets going through a checklist in front of an RO plant with blue vessels",
   fit: "cover",
 };
 
@@ -53,7 +53,7 @@ export default async function AboutPage() {
             <h2 id="why-heading" className="text-h2">
               {homeContent.why.heading}
             </h2>
-            <CompanyFigures className="mt-4 md:mt-5 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" />
+            <CompanyFigures className="mt-4 md:mt-5 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-[repeat(4,auto)] xl:justify-between" />
           </div>
           <BenefitList className="mt-4 md:mt-6" />
         </section>
@@ -63,11 +63,11 @@ export default async function AboutPage() {
         <div className="grid lg:grid-cols-2">
           <div className="relative aspect-[3/2] md:aspect-[4/3] lg:aspect-auto lg:min-h-[30rem]">
             <Image
-              src="/images/projects/ro-50-lph-cooler-80-litre.webp"
-              alt="Wall-mounted RO system above a water cooler in a canteen"
+              src="/images/pages/water-sample-vial-softener-vessels.webp"
+              alt="Gloved hand holding a small glass vial of blue test water, with blue softener vessels behind"
               fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover object-[50%_45%]"
+              sizes="(min-width: 1024px) max(50vw, 760px), 100vw"
+              className="object-cover"
             />
           </div>
           <div className="pad-page-end flex flex-col justify-center gap-5 py-9 md:gap-7 max-lg:pl-(--gutter) md:py-16 lg:pl-14 xl:pl-20">

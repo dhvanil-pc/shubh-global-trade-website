@@ -11,18 +11,30 @@ interface PageHeaderProps {
   crumbs: Crumb[];
   /** Runs to the right edge on wide screens. Cut-out products stand on the pale blue stage. */
   image?: CatalogImage;
+  /** Only beside the words, from 1024 up: below that it would push down the form the visitor came for. */
+  isImageBeside?: boolean;
+  /** The part of the photo to keep in view, as a class for its image. */
+  imageClassName?: string;
   children?: React.ReactNode;
 }
 
-export function PageHeader({ title, intro, crumbs, image, children }: PageHeaderProps) {
+export function PageHeader(props: PageHeaderProps) {
+  const { title, intro, crumbs, image, isImageBeside, imageClassName, children } = props;
   return (
     <div className="on-navy bg-navy text-white @container">
       <JsonLd data={breadcrumbData(crumbs)} />
-      <div className={cn(image && "grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]")}>
+      <div
+        className={cn(
+          image && "grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]",
+          /* A narrower photo leaves the title on one line, so the form below starts where it did without one. */
+          image && isImageBeside && "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
+        )}
+      >
         <div
           className={cn(
             "pt-3 pb-6 md:py-10 xl:pt-8",
-            image ? "pad-page-start pr-(--gutter) xl:pr-16 xl:pb-14" : "page-width",
+            image ? "pad-page-start pr-(--gutter) xl:pr-16" : "page-width",
+            image && !isImageBeside && "xl:pb-14",
           )}
         >
           <Breadcrumbs items={crumbs} />
@@ -35,10 +47,15 @@ export function PageHeader({ title, intro, crumbs, image, children }: PageHeader
         {image && (
           <CatalogPhoto
             image={image}
-            priority
+            priority={isImageBeside ? "where-shown" : true}
             stage
-            sizes="(min-width: 1024px) 48vw, 100vw"
-            className="aspect-[2/1] md:aspect-[16/10] lg:aspect-auto lg:min-h-[24rem]"
+            sizes={isImageBeside ? "(min-width: 1024px) 42vw, 100vw" : "(min-width: 1024px) 48vw, 100vw"}
+            className={cn(
+              isImageBeside
+                ? "max-lg:hidden"
+                : "aspect-[2/1] md:aspect-[16/10] lg:aspect-auto lg:min-h-[clamp(24rem,28vw,30rem)]",
+              imageClassName,
+            )}
           />
         )}
       </div>

@@ -9,7 +9,11 @@ interface CatalogPhotoProps {
   image: CatalogImage | undefined;
   sizes: string;
   className?: string;
-  priority?: boolean;
+  /**
+   * For the picture on the first screen: true loads it before everything else. "where-shown" does the same for a
+   * picture that is left out on small screens, which then do not load it at all.
+   */
+  priority?: boolean | "where-shown";
   /** Set when the product name is already next to the photo in the same link. */
   decorative?: boolean;
   /** Puts a cut-out product on the pale blue stage instead of white. */
@@ -27,7 +31,7 @@ export function CatalogPhoto({ image, sizes, className, priority, decorative, st
           alt={decorative ? "" : image.alt}
           fill
           sizes={sizes}
-          preload={priority}
+          preload={priority === true}
           fetchPriority={priority ? "high" : undefined}
           style={image.focus && ({ "--focus": FOCUS[image.focus] } as React.CSSProperties)}
           className={cn(
