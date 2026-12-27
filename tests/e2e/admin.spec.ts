@@ -372,6 +372,50 @@ test("the number of new enquiries follows every change, and is gone at zero", as
   }
 });
 
+test("an old number in the menu is read again on its own, without its page", async ({ page, request }) => {
+  await request.post(CONTROL, { data: { keepsChanges: true } });
+  try {
+    await signIn(page);
+    const menu = page.getByRole("navigation", { name: "Admin" });
+    const enquiries = menu.getByRole("link", { name: /^Enquiries/ });
+    await expect(enquiries).toHaveText(/^Enquiries1 new$/);
+    // The enquiry is answered in another window.
+    const other = await page.context().newPage();
+    await other.goto(`${SITE}/sgtadmin/enquiries?status=new`);
+    await other
+      .getByRole("main")
+      .getByRole("combobox", { name: /status/i })
+      .first()
+      .selectOption("contacted");
+    await expect(other.getByRole("navigation", { name: "Admin" }).getByText(/^\d+ new$/)).toHaveCount(0);
+    await other.close();
+    await page.bringToFront();
+    let asked: string[] = [];
+    page.on("request", (sent) => {
+      const { pathname } = new URL(sent.url());
+      if (/^\/sgtadmin(\/(enquiries|products))?$/.test(pathname)) asked.push(`${sent.method()} ${pathname}`);
+    });
+    // Within the minute the number stays as it is; after it the number changes with the next page.
+    await menu.getByRole("link", { name: "FAQs" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "FAQs" })).toBeVisible();
+    await expect(enquiries).toHaveText(/^Enquiries1 new$/);
+    await page.waitForLoadState("networkidle");
+    asked = [];
+    await page.evaluate(() => {
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + 61_000;
+    });
+    await menu.getByRole("link", { name: "Clients" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Clients" })).toBeVisible();
+    await expect(enquiries).toHaveText(/^Enquiries$/);
+    await page.waitForLoadState("networkidle");
+    // The pages that were loaded ahead are still there: none of them was asked for again.
+    expect(asked).toEqual([]);
+  } finally {
+    await request.post(CONTROL, { data: { keepsChanges: false } });
+  }
+});
+
 test("the menu has every page, also on a phone", async ({ page }) => {
   await signIn(page);
   const pages = [

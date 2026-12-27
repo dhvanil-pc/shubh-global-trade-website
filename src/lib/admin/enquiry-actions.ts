@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ADMIN_ROUTES } from "@/config/admin";
+import { countNewEnquiries } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { idSchema, INVALID } from "@/lib/admin/save-item";
 import { requireAdmin } from "@/lib/auth/require-admin";
@@ -19,6 +20,12 @@ const changeSchema = z.object({
   follow_up_note: z.string().trim().max(500).optional(),
 });
 const noteSchema = z.string().trim().min(1).max(2000);
+
+/** The number in the menu on its own, for a menu that has stood there for a while. */
+export async function readNewEnquiries(): Promise<number> {
+  const [count] = await Promise.all([countNewEnquiries(), requireAdmin()]);
+  return count;
+}
 
 async function change(id: string, values: z.input<typeof changeSchema>): Promise<ActionResult> {
   const { client } = await requireAdmin();

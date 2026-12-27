@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   CircleQuestionMark,
@@ -25,6 +25,7 @@ import { AdminLink } from "@/components/admin/admin-link";
 import { AdminAccount, type AccountProps } from "@/components/admin/admin-account";
 import { resetList } from "@/components/admin/lists/use-list-state";
 import { MenuTip, useMenuTip } from "@/components/admin/menu-tip";
+import { useNewEnquiries } from "@/components/admin/new-enquiries";
 import { SignOutButton, SignOutIconButton } from "@/components/admin/sign-out-button";
 import { isActivePath } from "@/components/layout/main-nav";
 import { ROUTES } from "@/config/routes";
@@ -51,7 +52,6 @@ const ICONS: Record<string, LucideIcon> = {
 const DAILY: string[] = [ADMIN_ROUTES.home, ADMIN_ROUTES.enquiries, ADMIN_ROUTES.products];
 
 interface NavLinkProps extends AdminNavItem {
-  newEnquiries: number;
   isAhead?: boolean;
   /** Takes the place of the open menu in the history of the browser. */
   replace?: boolean;
@@ -65,7 +65,6 @@ interface NavLinkProps extends AdminNavItem {
 function NavLink({
   href,
   label,
-  newEnquiries,
   isAhead = DAILY.includes(href),
   replace,
   className,
@@ -75,6 +74,7 @@ function NavLink({
   onClick,
 }: NavLinkProps) {
   const pathname = usePathname();
+  const newEnquiries = useNewEnquiries();
   const Icon = ICONS[href];
   const isActive = href === ADMIN_ROUTES.home ? pathname === href : isActivePath(pathname, href);
   return (
@@ -119,7 +119,6 @@ const TAB =
   "relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-sm leading-none font-semibold text-slate before:absolute before:inset-x-3 before:top-0 before:h-[3px] aria-[current=page]:text-blue aria-[current=page]:before:bg-blue";
 
 interface AdminMenuProps {
-  newEnquiries: number;
   /** Turned off under Website Settings. The pages themselves keep working. */
   hiddenMenus: string[];
   account: AccountProps;
@@ -136,48 +135,12 @@ function inGroups(menus: AdminNavItem[]) {
 }
 
 /**
- * The menu stays in place while pages change, so the number of new enquiries would stay as it was read first. It is
- * read again on opening a page and on coming back to the tab, when it is older than a minute (15 seconds on the
- * pages that are about enquiries). Never while a form with a save bar is open.
- */
-function useFreshNumber(account: AccountProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const readAt = useRef(0);
-
-  /* The server sends a new `account` every time the menu was read. */
-  useEffect(() => {
-    readAt.current = Date.now();
-  }, [account]);
-
-  useEffect(() => {
-    const isAboutEnquiries = pathname === ADMIN_ROUTES.home || isActivePath(pathname, ADMIN_ROUTES.enquiries);
-    function refreshIfOld() {
-      const isOld = Date.now() - readAt.current > (isAboutEnquiries ? 15_000 : 60_000);
-      if (!isOld || document.visibilityState !== "visible" || document.querySelector("[data-save-bar]"))
-        return;
-      readAt.current = Date.now();
-      router.refresh();
-    }
-    refreshIfOld();
-    // These pages have KeepFresh, which asks for everything again on coming back.
-    if (isAboutEnquiries) return;
-    window.addEventListener("focus", refreshIfOld);
-    document.addEventListener("visibilitychange", refreshIfOld);
-    return () => {
-      window.removeEventListener("focus", refreshIfOld);
-      document.removeEventListener("visibilitychange", refreshIfOld);
-    };
-  }, [pathname, router]);
-}
-
-/**
  * Computers: the pages in the navy side panel, under small headings. On a very low window only this list
  * scrolls, and the page on screen is always brought into view. Product Range is folded away until the arrow
  * beside Products is pressed; it shows by itself while it is the page on screen, and always in the small menu,
  * which has no arrows but shows the name of an icon beside it.
  */
-export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) {
+export function SideNav({ hiddenMenus, account }: AdminMenuProps) {
   const pathname = usePathname();
   const menus = shownMenus(hiddenMenus);
   const sub = menus.find((item) => item.isSub);
@@ -193,7 +156,6 @@ export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) 
   const isOpen = !parent || unfolded.isOpen;
   const listRef = useRef<HTMLElement>(null);
   const [tip, tipProps] = useMenuTip();
-  useFreshNumber(account);
 
   useEffect(() => {
     listRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
@@ -230,7 +192,6 @@ export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) 
                 >
                   <NavLink
                     {...item}
-                    newEnquiries={newEnquiries}
                     className={cn("peer", SIDE_ROW, item.isSub && "gap-2.5 px-2.5")}
                     labelClassName="whitespace-nowrap group-data-small/panel:sr-only"
                     iconClassName={ROW_ICON}
@@ -272,7 +233,7 @@ export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) 
  * Phones and tablets: the daily pages and a menu with all of them, in reach of the thumb. It steps
  * aside on a page with a save bar, so that saving is the only thing down there.
  */
-export function BottomNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) {
+export function BottomNav({ hiddenMenus, account }: AdminMenuProps) {
   const menus = shownMenus(hiddenMenus);
   const menuRef = useRef<HTMLDialogElement>(null);
   const [isMenuUsed, setIsMenuUsed] = useState(false);
@@ -317,7 +278,6 @@ export function BottomNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps
             <li key={item.href}>
               <NavLink
                 {...item}
-                newEnquiries={newEnquiries}
                 className={TAB}
                 iconClassName="size-6 shrink-0 stroke-[1.75]"
                 badgeClassName="absolute top-1.5 left-1/2 ml-1.5 text-sm"
@@ -360,7 +320,6 @@ export function BottomNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps
                   <li key={item.href} className="relative">
                     <NavLink
                       {...item}
-                      newEnquiries={newEnquiries}
                       className={MENU_ROW}
                       iconClassName={ROW_ICON}
                       badgeClassName="ml-auto text-sm"
