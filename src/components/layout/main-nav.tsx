@@ -18,10 +18,13 @@ export function MainNav() {
               prefetch
               href={item.href}
               aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
-              className="flex h-full items-center text-[min(1.125rem,1.76vw)] font-semibold text-navy"
+              className="group isolate flex h-full items-center text-[min(1.125rem,1.76vw)] font-semibold text-navy"
             >
-              {/* The colour belongs to the words, so it shows only while the pointer is on them. */}
-              <span className="transition-colors duration-150 hover:text-blue">{item.label}</span>
+              {/* The colour belongs to the words, so it shows only while the pointer is on them. The page you are
+                  on is blue on a pale ground, which takes no room, so the names never move. */}
+              <span className="relative transition-colors duration-150 before:pointer-events-none before:absolute before:-inset-x-2.5 before:-inset-y-1.5 before:-z-10 before:rounded-control group-aria-[current=page]:text-blue group-aria-[current=page]:before:bg-mist hover:text-blue xl:before:-inset-x-3.5 xl:before:-inset-y-2">
+                {item.label}
+              </span>
             </Link>
           </li>
         ))}

@@ -117,6 +117,13 @@
     @media (width < 48rem) {
       scroll-padding-block: 5rem;
     }
+    /* The line of jump buttons (jump-nav.tsx) stands under the header, and may cover nothing either. */
+    &:has([data-jump-nav]) {
+      scroll-padding-top: 9rem;
+      @media (width < 48rem) {
+        scroll-padding-top: 7.75rem;
+      }
+    }
   }
   body {
     background: #fff;
@@ -249,6 +256,42 @@
 }
 
 /*
+ * The side menu of the panel on computers. Its sizes take a step down on a lower window, so that every page (also
+ * with Product Range unfolded), "View Website" and the account fit from 620px up without scrolling. Below that
+ * only the list of pages scrolls.
+ */
+@utility side-menu {
+  --brand: 4rem;
+  --row: 2.75rem;
+  --account: 3rem;
+  --group-space: 1.125rem;
+  --heading-space: 0.375rem;
+  --menu-pad: 0.75rem;
+  @media (height < 52rem) {
+    --brand: 3.75rem;
+    --row: 2.5rem;
+    --account: 2.75rem;
+    --group-space: 0.875rem;
+    --menu-pad: 0.5rem;
+  }
+  @media (height < 47rem) {
+    --brand: 3.5rem;
+    --row: 2.25rem;
+    --account: 2.5rem;
+    --group-space: 0.75rem;
+    --heading-space: 0.25rem;
+    --menu-pad: 0.375rem;
+  }
+  @media (height < 42rem) {
+    --row: 2rem;
+    --account: 2.375rem;
+    --group-space: 0.625rem;
+    --heading-space: 0.1875rem;
+    --menu-pad: 0.375rem;
+  }
+}
+
+/*
  * The bar with Save. Browsers that know when it is stuck to the edge of the screen take its lower corners and line
  * away. Only colour and corners: a change of height would unstick it again, and it would tremble.
  */
@@ -276,6 +319,50 @@
     &:hover {
       color: var(--sky);
     }
+  }
+}
+
+/* A part that a button folds away opens and closes smoothly, where the browser can do it. Use it with
+   "motion-safe:", with "hidden" while it is closed, and with data-unfolded while it is open. */
+@utility unfold {
+  @supports (interpolate-size: allow-keywords) {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    /* Room for the line around a link that has the focus. */
+    overflow-clip-margin: 4px;
+    transition:
+      block-size 200ms var(--ease-flow),
+      opacity 200ms,
+      display 200ms allow-discrete;
+    &:not([data-unfolded]) {
+      block-size: 0;
+      opacity: 0;
+    }
+    &[data-unfolded] {
+      @starting-style {
+        block-size: 0;
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* A card that leads somewhere. Under the pointer a thin line appears around it, and its photo grows a little. */
+@utility card-line {
+  position: relative;
+  &::before {
+    border: 1px solid var(--control);
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity 200ms;
+    z-index: 1;
+  }
+  &:hover::before {
+    opacity: 0.6;
   }
 }
 
@@ -443,19 +530,22 @@
     .disclosure::details-content {
       block-size: 0;
       overflow: clip;
+      opacity: 0;
       transition:
         block-size 250ms var(--ease-flow),
+        opacity 200ms,
         content-visibility 250ms allow-discrete;
     }
     .disclosure[open]::details-content {
       block-size: auto;
+      opacity: 1;
     }
   }
 
   .photo-zoom img {
-    transition: scale 400ms var(--ease-flow);
+    transition: scale 250ms var(--ease-flow);
   }
-  :is(a, button):hover .photo-zoom img,
+  :is(a, button, .card-line):hover .photo-zoom img,
   :is(a, button).photo-zoom:hover img {
     scale: 1.035;
   }
@@ -471,11 +561,45 @@
   .status-in {
     animation: menu-open 250ms var(--ease-flow);
   }
-  dialog[open] {
-    animation: dialog-open 200ms var(--ease-flow);
-  }
-  dialog.drawer[open] {
-    animation: drawer-open 200ms var(--ease-flow);
+  /* Every window fades in and out. While it goes, presses already reach the page behind it. */
+  dialog {
+    --from: scale(0.98);
+    transition:
+      opacity 180ms var(--ease-flow),
+      transform 180ms var(--ease-flow),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+    &::backdrop {
+      transition:
+        opacity 180ms,
+        overlay 180ms allow-discrete,
+        display 180ms allow-discrete;
+    }
+    &:not([open]),
+    &:not([open])::backdrop {
+      opacity: 0;
+      pointer-events: none;
+    }
+    &:not([open]) {
+      transform: var(--from);
+    }
+    &[open] {
+      @starting-style {
+        opacity: 0;
+        transform: var(--from);
+      }
+    }
+    &[open]::backdrop {
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    &.drawer {
+      --from: translateX(2rem);
+    }
+    &.sheet {
+      --from: translateY(3rem);
+    }
   }
 }
 
@@ -581,18 +705,6 @@ body[data-form-in-view] .contact-bar {
   from {
     opacity: 0;
     transform: translateY(-6px);
-  }
-}
-@keyframes drawer-open {
-  from {
-    opacity: 0;
-    transform: translateX(2rem);
-  }
-}
-@keyframes dialog-open {
-  from {
-    opacity: 0;
-    transform: scale(0.98);
   }
 }
 

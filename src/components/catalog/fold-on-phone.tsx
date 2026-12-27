@@ -45,8 +45,12 @@ export function FoldOnPhone({ id, title, children }: FoldOnPhoneProps) {
           title
         )}
       </h2>
-      <div id={contentId} className={cn("max-md:pb-4", isReady && !isOpen && "max-md:hidden")}>
-        {children}
+      <div
+        id={contentId}
+        data-unfolded={isOpen ? "" : undefined}
+        className={cn(isReady && "motion-safe:max-md:unfold", isReady && !isOpen && "max-md:hidden")}
+      >
+        <div className="max-md:pb-4">{children}</div>
       </div>
     </section>
   );

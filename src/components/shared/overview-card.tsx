@@ -31,19 +31,22 @@ export function OverviewCard({
   className,
 }: OverviewCardProps) {
   return (
-    <li data-reveal="" className={cn("group relative flex flex-col overflow-hidden rounded-card", className)}>
+    <li
+      data-reveal=""
+      className={cn("group card-line flex flex-col overflow-hidden rounded-card", className)}
+    >
       <CatalogPhoto
         image={image}
         stage
         sizes={`(min-width: 1280px) ${wideFrom?.xl ? "640px" : "400px"}, (min-width: 768px) ${wideFrom?.md ? "92vw" : "46vw"}, 100vw`}
         className={cn(
-          "photo-zoom aspect-[3/2] sm:max-md:aspect-[2/1] [&_img]:object-[var(--focus,50%)_62%] [&_img.on-stage]:p-[3%]",
-          wideFrom?.md ? "md:max-xl:aspect-[16/9]" : "md:max-lg:aspect-[4/5] lg:max-xl:aspect-square",
+          "photo-zoom aspect-[3/2] [&_img]:object-[var(--focus,50%)_62%] [&_img.on-stage]:p-[3%]",
+          wideFrom?.md ? "md:max-xl:aspect-[16/9]" : "md:max-xl:aspect-square",
           wideFrom?.xl ? "xl:aspect-[16/9]" : "xl:aspect-square",
         )}
       />
       <div className="flex grow flex-col p-[min(1rem,4.5vw)] md:max-lg:p-4 lg:p-6">
-        <h3 className="text-card group-hover:text-blue">{name}</h3>
+        <h3 className="text-card transition-colors duration-150 group-hover:text-blue">{name}</h3>
         {capacity && <p className="figures mt-1.5 text-xl text-blue max-md:mt-0.5">{capacity}</p>}
         <p className="mt-2.5 mb-6 text-ink max-md:mt-2 max-md:mb-4 max-md:min-h-[3lh] max-md:leading-normal">
           {text}

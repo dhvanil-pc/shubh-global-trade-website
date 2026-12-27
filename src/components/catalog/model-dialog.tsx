@@ -46,7 +46,7 @@ export function ModelDialog({ label, name, className, size, children }: ModelDia
             type="button"
             aria-label="Close"
             onClick={close}
-            className="grid size-11 shrink-0 place-items-center rounded-control text-navy hover:bg-mist"
+            className="grid size-11 shrink-0 place-items-center rounded-control text-navy transition-colors duration-150 hover:bg-mist"
           >
             <X aria-hidden className="size-6" />
           </button>

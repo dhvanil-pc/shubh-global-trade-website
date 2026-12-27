@@ -44,6 +44,8 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
       // Stops the browser and the router from leaving the page.
       event.preventDefault();
       openedFrom.current = { link, path: location.pathname, scroll: window.scrollY };
+      // After sending, the next opening starts with an empty form. Otherwise what was typed is kept.
+      if (!dialogRef.current?.querySelector("form")) setRound((value) => value + 1);
       const choice = choices[url.searchParams.get("item") ?? ""];
       setRequest({
         selected: choice?.item ?? "",
@@ -63,8 +65,6 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
   }, [pathname]);
 
   function onClose() {
-    // After sending, the next opening starts with an empty form. Otherwise what was typed is kept.
-    if (!dialogRef.current?.querySelector("form")) setRound((value) => value + 1);
     const from = openedFrom.current;
     if (!from || from.path !== location.pathname) return;
     window.scrollTo({ top: from.scroll, behavior: "instant" });
@@ -81,7 +81,7 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
       aria-labelledby="quote-window-heading"
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && dialogRef.current?.close()}
-      className="m-auto max-h-[96dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-card bg-white p-0 text-ink backdrop:bg-deep/85 max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none"
+      className="m-auto max-h-[96dvh] w-[calc(100%-2rem)] max-w-2xl scroll-pt-20 overflow-y-auto overscroll-contain rounded-card bg-white p-0 text-ink backdrop:bg-deep/85 max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white py-2 pr-2 pl-4 md:pl-6">
         <h2 id="quote-window-heading" className="text-h3">
@@ -91,14 +91,14 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
           type="button"
           aria-label="Close"
           onClick={() => dialogRef.current?.close()}
-          className="grid size-11 shrink-0 place-items-center rounded-control text-navy hover:bg-mist"
+          className="grid size-11 shrink-0 place-items-center rounded-control text-navy transition-colors duration-150 hover:bg-mist"
         >
           <X aria-hidden className="size-6" />
         </button>
       </div>
       <div className="p-4 md:px-6 md:py-5 md:[&_form]:space-y-4 md:[&_textarea]:h-20 md:[&_textarea]:min-h-0">
         {request && (
-          <Suspense fallback={<p role="status">Opening the form...</p>}>
+          <Suspense fallback={<FormLoading />}>
             <QuoteForm
               key={`${round}|${request.selected}|${request.capacity}|${request.message}`}
               groups={groups}
@@ -112,5 +112,22 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
         )}
       </div>
     </dialog>
+  );
+}
+
+/** Grey shapes where the boxes will stand, so nothing jumps when the form arrives. */
+function FormLoading() {
+  return (
+    <div role="status" className="space-y-5 md:space-y-4">
+      <span className="sr-only">Opening the form...</span>
+      <div aria-hidden className="grid gap-5 motion-safe:animate-pulse md:grid-cols-2 md:gap-4">
+        {["md:col-span-2", "", "", "", "", "md:col-span-2"].map((width, index) => (
+          <div key={index} className={width}>
+            <div className="h-4 w-32 rounded-control bg-stage" />
+            <div className="mt-2 h-12 rounded-control bg-mist" />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

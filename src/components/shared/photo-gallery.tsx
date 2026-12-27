@@ -59,7 +59,6 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
       <dialog
         ref={dialogRef}
         aria-label="Project photo"
-        onClose={() => setCurrent(null)}
         onClick={(event) => event.target === event.currentTarget && dialogRef.current?.close()}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") move(1);
@@ -244,8 +243,10 @@ function PhotoTile({ photo, frame, wrapper, sizes, preload, onOpen }: PhotoTileP
 function Caption({ photo }: { photo: ProjectPhoto }) {
   return (
     <p className="leading-snug">
-      <span className="figures block text-h3 leading-tight text-navy">{photo.headline}</span>
-      <span className="text-slate max-md:text-[0.9375rem]">{photo.title}</span>
+      <span className="figures block text-card leading-tight font-semibold text-navy max-md:text-[min(1.1875rem,7vw)]">
+        {photo.headline}
+      </span>
+      <span className="mt-0.5 block text-ink max-md:text-[0.9375rem]">{photo.title}</span>
     </p>
   );
 }

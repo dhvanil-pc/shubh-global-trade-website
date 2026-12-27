@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { formContent } from "@/content/form";
 import { fill } from "@/lib/utils";
@@ -30,19 +31,31 @@ export function FormStatus({ status, phone, help, ref }: FormStatusProps) {
 
   if (status === "sent") {
     return (
-      <Alert ref={ref} tabIndex={-1} role="status" variant="success" className="status-in p-6">
-        <h2 className="text-h3">{formContent.success.heading}</h2>
-        <p className="mt-2">{fill(formContent.success.text, values)}</p>
+      <Alert
+        ref={ref}
+        tabIndex={-1}
+        role="status"
+        variant="success"
+        className="status-in flex gap-3.5 p-5 md:p-6"
+      >
+        <CircleCheck aria-hidden className="size-7 shrink-0 stroke-[1.75] text-green" />
+        <div className="min-w-0">
+          <h2 className="text-h3">{formContent.success.heading}</h2>
+          <p className="mt-1.5">{fill(formContent.success.text, values)}</p>
+        </div>
       </Alert>
     );
   }
 
   const message = MESSAGES[status];
   return (
-    <Alert ref={ref} tabIndex={-1} variant="destructive" className="status-in p-5">
-      <p className="font-semibold">{message.heading}</p>
-      <p className="mt-1 text-ink">{fill(message.text, values)}</p>
-      {status !== "invalid" && <div className="mt-4 flex flex-col gap-3 sm:flex-row">{help}</div>}
+    <Alert ref={ref} tabIndex={-1} variant="destructive" className="status-in flex gap-3 p-4 md:p-5">
+      <CircleAlert aria-hidden className="mt-px size-6 shrink-0 stroke-[1.75]" />
+      <div className="min-w-0 grow">
+        <p className="font-semibold">{message.heading}</p>
+        <p className="mt-1 text-ink">{fill(message.text, values)}</p>
+        {status !== "invalid" && <div className="mt-4 flex flex-col gap-3 sm:flex-row">{help}</div>}
+      </div>
     </Alert>
   );
 }

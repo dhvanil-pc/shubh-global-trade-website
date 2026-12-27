@@ -8,6 +8,7 @@ interface ProductSheetProps {
   nameAs?: "h2" | "h3";
   nameId?: string;
   isFlipped?: boolean;
+  isFirst?: boolean;
 }
 
 /** One product as a catalogue entry: large picture, capacity, and the figures buyers compare. */
