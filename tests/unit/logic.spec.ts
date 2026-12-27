@@ -7,7 +7,17 @@ import { savedFaqs } from "../../src/content/faqs";
 import { savedPages } from "../../src/content/page-meta";
 import { savedProjects } from "../../src/content/projects";
 import { savedSettings } from "../../src/content/site-settings";
+import { toCsv } from "../../src/lib/admin/csv";
+import {
+  ALL_ENQUIRIES,
+  dateRange,
+  enquiriesFilePath,
+  enquiriesPath,
+  viewFrom,
+} from "../../src/lib/admin/enquiry-view";
+import { itemEntry, pageEntry, remarksOn } from "../../src/lib/admin/seo-entries";
 import { findUnsupported, hasContactDetails } from "../../src/lib/ai/instructions";
+import { keepFacts } from "../../src/lib/ai/keep-facts";
 import { capacityBar, covers, lphAt, SIZE_STEPS, stepSize, toPercent } from "../../src/lib/catalog/capacity";
 import { buildInquiryEmail } from "../../src/lib/inquiry/email-content";
 import { createRateLimiter } from "../../src/lib/inquiry/rate-limit";
@@ -292,4 +302,98 @@ test("the date and time of a follow-up are Indian time, wherever the browser is"
   expect(fromFields("2026-12-28", "")).toBeNull();
   const now = new Date("2026-12-27T12:00:00Z");
   expect(formatWhen("2026-12-28T04:30:00Z", now)).toBe("Tomorrow, 10:00 AM");
+});
+
+test("the AI keeps to what it was told: other sizes and certificates are left out, sentences are marked", () => {
+  const { texts, check, leftOut } = keepFacts(
+    {
+      shortDescription: "RO plant for hotels, 500 LPH.",
+      description: "It has a 2-year warranty.",
+      capacity: "750 LPH",
+      features: ["Steel frame", "ISO 9001 certified"],
+      specifications: [
+        { label: "Output", value: "500 LPH" },
+        { label: "Recovery", value: "75%" },
+      ],
+    },
+    "RO plant for hotels, 500 LPH, steel frame",
+  );
+  expect(texts).toEqual({
+    shortDescription: "RO plant for hotels, 500 LPH.",
+    description: "It has a 2-year warranty.",
+    capacity: "",
+    features: ["Steel frame"],
+    specifications: [{ label: "Output", value: "500 LPH" }],
+  });
+  expect(Object.keys(check)).toEqual(["description"]);
+  expect(check.description).toContain("2-year");
+  expect(leftOut.join(" ")).toMatch(/750.*75%|75%.*750/);
+});
+
+test("the list of enquiries stands in its address, and nonsense in it is ignored", () => {
+  expect(enquiriesPath(ALL_ENQUIRIES)).toBe("/sgtadmin/enquiries");
+  const view = viewFrom({ status: "follow_up", q: " asha ", date: "custom", from: "2026-12-01", page: "3" });
+  expect(view).toMatchObject({ status: "follow_up", query: "asha", from: "2026-12-01", to: "", sort: "due" });
+  expect(viewFrom(Object.fromEntries(new URL(enquiriesPath(view), "https://x.in").searchParams))).toEqual(
+    view,
+  );
+  // The file holds all pages.
+  expect(enquiriesFilePath({ ...view, open: "1" })).toBe(
+    "/sgtadmin/enquiries/export?status=follow_up&q=asha&date=custom&from=2026-12-01",
+  );
+  const nonsense = { status: "x", date: "soon", from: "2026-99-99", sort: "size", page: "-4", q: ["a", "b"] };
+  expect(viewFrom(nonsense)).toEqual(ALL_ENQUIRIES);
+});
+
+test("the dates of the enquiry list are days in India", () => {
+  // Half past one at night in India, still the day before in London.
+  const now = new Date("2026-12-26T20:00:00Z");
+  const range = (dates: "" | "today" | "7" | "month" | "custom", from = "", to = "") =>
+    dateRange({ dates, from, to }, now);
+  const time = (iso: string | null) => iso && new Date(iso).toISOString();
+  expect(range("")).toEqual({ from: null, before: null });
+  expect(time(range("today").from)).toBe("2026-12-26T18:30:00.000Z");
+  expect(time(range("7").from)).toBe("2026-12-20T18:30:00.000Z");
+  expect(time(range("month").from)).toBe("2026-11-30T18:30:00.000Z");
+  const own = range("custom", "2026-12-05", "2026-12-03");
+  expect([own.from, own.before].map(time)).toEqual(["2026-12-02T18:30:00.000Z", "2026-12-05T18:30:00.000Z"]);
+});
+
+test("the enquiry file opens safely in Excel", () => {
+  const cells = [
+    "+91 98765 43210",
+    '=HYPERLINK("x")',
+    "@name",
+    "Sargasan, Gandhinagar",
+    'He said "hi"',
+    "હોટલ",
+  ];
+  expect(toCsv([cells])).toBe(
+    `\uFEFF+91 98765 43210,"'=HYPERLINK(""x"")",'@name,"Sargasan, Gandhinagar","He said ""hi""",હોટલ\r\n`,
+  );
+});
+
+test("SEO Settings names missing and double words, and says where the usual ones come from", () => {
+  const page = (path: string, title: string, description: string) =>
+    pageEntry({ path, name: path, title, description });
+  const item = {
+    id: "1",
+    name: "RO plant",
+    slug: "ro",
+    subtitle: "For hotels.",
+    image: null,
+    isPublished: true,
+  };
+  const product = itemEntry("products", { ...item, title: null, description: null }, "Company");
+  const [about, contact, empty] = [
+    page("/about", "Same title", "One text."),
+    page("/contact", "same title ", "Other text."),
+    page("/faqs", "", "x".repeat(171)),
+  ];
+  const all = [about, contact, empty, product];
+  const words = (entry: typeof about) => remarksOn(entry, all).map(({ text }) => text);
+  expect(words(about)).toEqual(["Same title as /contact"]);
+  expect(words(empty)).toEqual(["No title", "Long text"]);
+  expect(words(product)).toEqual(["Uses name and subtitle"]);
+  expect(remarksOn(product, all).some(({ isProblem }) => isProblem)).toBe(false);
 });

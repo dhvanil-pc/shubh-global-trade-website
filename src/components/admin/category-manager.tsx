@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowUpDown, ListChecks, Pencil, Plus } from "lucide-react";
+import { ArrowUpDown, Plus } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
-import { ADMIN_ROUTES } from "@/config/admin";
 import { AdminHeading } from "@/components/admin/admin-heading";
-import { AdminLink } from "@/components/admin/admin-link";
+import { CategoryCard } from "@/components/admin/category-card";
 import { CategoryForm } from "@/components/admin/category-form";
+import { EmptyList } from "@/components/admin/lists/list-tools";
 import { Notice, type NoticeContent } from "@/components/admin/notice";
 import { OrderList } from "@/components/admin/order-list";
 import { Panel } from "@/components/admin/panel";
@@ -85,18 +85,32 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
     <>
       <AdminHeading
         title="Categories"
-        intro="Categories are the groups your products are listed under on the Products page."
+        intro="The groups on your Products page. A product can be in one group."
       >
         {open?.kind !== "order" && (
-          <Button
-            type="button"
-            disabled={open !== null}
-            onClick={() => setOpen({ kind: "new" })}
-            className="max-sm:w-full"
-          >
-            <Plus aria-hidden />
-            Add category
-          </Button>
+          <div className="flex flex-wrap gap-2.5 max-sm:w-full">
+            {categories.length > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={open !== null}
+                onClick={() => setOpen({ kind: "order" })}
+                className="px-4 max-sm:grow"
+              >
+                <ArrowUpDown aria-hidden />
+                Change order
+              </Button>
+            )}
+            <Button
+              type="button"
+              disabled={open !== null}
+              onClick={() => setOpen({ kind: "new" })}
+              className="px-5 max-sm:grow"
+            >
+              <Plus aria-hidden />
+              Add category
+            </Button>
+          </div>
         )}
       </AdminHeading>
 
@@ -104,7 +118,6 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
         <OrderList
           table="categories"
           items={categories}
-          hasPhotos={false}
           hint="Visitors see the categories in this order on the Products page."
           onClose={(result) => {
             setOpen(null);
@@ -112,29 +125,27 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
           }}
         />
       ) : (
-        <div className="space-y-3 md:space-y-5">
+        <div className="space-y-3 md:space-y-4">
           {open?.kind === "new" && (
-            <Panel title="New category" hint="Give it a name. You choose its products after that.">
+            <Panel title="New category" hint="You choose its products after adding it.">
               <CategoryForm category={null} productCount={0} nextOrder={nextOrder} onClose={closeForm} />
             </Panel>
           )}
 
           {categories.length === 0 && open?.kind !== "new" && (
-            <p className="admin-card p-6 text-lg">
-              You have no categories yet. Press Add category to create the first one.
-            </p>
+            <EmptyList>You have no categories yet. Press Add category to create the first one.</EmptyList>
           )}
 
           {loose.length > 0 && categories.length > 0 && (
             <Panel
               title={`${count(loose.length)} without a category`}
-              hint="Choose a category for each one, so visitors find it in the right group."
+              hint="Choose where each one belongs, so visitors find it in the right group."
             >
-              <ul className="divide-y divide-line border-t-2 border-navy">
+              <ul className="-my-1 divide-y divide-line">
                 {loose.map((product) => (
-                  <li key={product.id} className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-3">
+                  <li key={product.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
                     <ProductName product={product} />
-                    <div className="max-sm:w-full">
+                    <div className="max-sm:w-full sm:w-64">
                       <NativeSelect
                         aria-label={`Category for ${product.name}`}
                         value=""
@@ -162,95 +173,42 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
             </Panel>
           )}
 
-          {categories.length > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-x-6">
-              <p>Visitors see your categories in this order.</p>
-              <Button
-                type="button"
-                variant="ghost"
-                className="px-3 hover:bg-stage max-sm:-ml-3"
-                disabled={open !== null}
-                onClick={() => setOpen({ kind: "order" })}
-              >
-                <ArrowUpDown aria-hidden />
-                Change order
-              </Button>
-            </div>
-          )}
-
           {categories.map((category) => {
             const inside = current.filter((product) => product.categoryId === category.id);
             const isOpen = open !== null && "id" in open && open.id === category.id ? open.kind : null;
             return (
-              <Panel
+              <CategoryCard
                 key={category.id}
-                title={category.name}
-                hint={[count(inside.length), category.description].filter(Boolean).join(". ")}
-                action={
-                  !isOpen && (
-                    <div className="flex gap-2 max-sm:w-full">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="px-4 max-sm:grow"
-                        aria-label={`Choose products for ${category.name}`}
-                        disabled={open !== null}
-                        onClick={() => setOpen({ kind: "products", id: category.id })}
-                      >
-                        <ListChecks aria-hidden />
-                        Choose products
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="px-4"
-                        aria-label={`Edit ${category.name}`}
-                        disabled={open !== null}
-                        onClick={() => setOpen({ kind: "edit", id: category.id })}
-                      >
-                        <Pencil aria-hidden />
-                        Edit
-                      </Button>
-                    </div>
+                category={category}
+                products={inside}
+                isLocked={open !== null}
+                onEdit={() => setOpen({ kind: "edit", id: category.id })}
+                onManage={() => setOpen({ kind: "products", id: category.id })}
+                onRemove={(product) =>
+                  move(
+                    [{ productId: product.id, categoryId: null }],
+                    `${product.name} is no longer in ${category.name}.`,
                   )
                 }
-              >
-                {isOpen === "edit" ? (
-                  <CategoryForm
-                    category={category}
-                    productCount={inside.length}
-                    nextOrder={nextOrder}
-                    onClose={closeForm}
-                  />
-                ) : isOpen === "products" ? (
-                  <ProductPicker
-                    category={category}
-                    products={current}
-                    categoryNames={names}
-                    onSave={(chosen) => saveProducts(category, chosen)}
-                    onCancel={() => setOpen(null)}
-                  />
-                ) : inside.length === 0 ? (
-                  <p className="rounded-control border border-dashed border-control px-4 py-5">
-                    No products here yet. Press Choose products to add some.
-                  </p>
-                ) : (
-                  <ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-                    {inside.map((product) => (
-                      <li key={product.id}>
-                        <AdminLink
-                          href={`${ADMIN_ROUTES.products}/${product.id}`}
-                          className="group flex h-full items-center gap-3 rounded-control bg-mist p-2 pr-3 transition-colors duration-150 hover:bg-stage"
-                        >
-                          <ProductName product={product} />
-                        </AdminLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Panel>
+                editor={
+                  isOpen === "edit" ? (
+                    <CategoryForm
+                      category={category}
+                      productCount={inside.length}
+                      nextOrder={nextOrder}
+                      onClose={closeForm}
+                    />
+                  ) : isOpen === "products" ? (
+                    <ProductPicker
+                      category={category}
+                      products={current}
+                      categoryNames={names}
+                      onSave={(chosen) => saveProducts(category, chosen)}
+                      onCancel={() => setOpen(null)}
+                    />
+                  ) : null
+                }
+              />
             );
           })}
         </div>

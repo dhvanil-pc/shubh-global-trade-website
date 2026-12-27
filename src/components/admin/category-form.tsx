@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { DeleteDialog } from "@/components/admin/delete-dialog";
+import { FieldRow } from "@/components/admin/form-section";
 import { UnsavedGuard } from "@/components/admin/unsaved-guard";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -43,35 +44,40 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
   }
 
   return (
-    <form method="post" noValidate onSubmit={handleSubmit(save)} className="space-y-5">
+    <form method="post" noValidate onSubmit={handleSubmit(save)} className="space-y-4 pt-1">
       <UnsavedGuard isDirty={isDirty && !isSubmitting} />
-      <Field
-        id={`${prefix}-name`}
-        label="Name of the category"
-        hint="Example: RO Systems"
-        error={errors.name?.message}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            {...register("name", {
-              // The link name of a new category is made for you. Later it stays, so old links keep working.
-              onChange: (event) =>
-                !category && setValue("slug", slugify(event.target.value) || `category-${nextOrder}`),
-            })}
-          />
-        )}
-      </Field>
-      <Field
-        id={`${prefix}-description`}
-        label="Description (optional)"
-        hint="Visitors see it above the products. Example: RO systems for homes, offices and factories."
-        error={errors.description?.message}
-      >
-        {(control) => <Input {...control} {...register("description")} />}
-      </Field>
+      <FieldRow>
+        <Field id={`${prefix}-name`} label="Name of the category" error={errors.name?.message} isRequired>
+          {(control) => (
+            <Input
+              {...control}
+              autoFocus
+              placeholder="Example: RO Systems"
+              {...register("name", {
+                // The link name of a new category is made for you. Later it stays, so old links keep working.
+                onChange: (event) =>
+                  !category && setValue("slug", slugify(event.target.value) || `category-${nextOrder}`),
+              })}
+            />
+          )}
+        </Field>
+        <Field
+          id={`${prefix}-description`}
+          label="Description"
+          hint="Visitors see it above the products."
+          error={errors.description?.message}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              placeholder="Example: RO systems for homes, offices and factories"
+              {...register("description")}
+            />
+          )}
+        </Field>
+      </FieldRow>
       {problem && <Alert variant="destructive">{problem}</Alert>}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2.5">
         <Button type="submit" isBusy={isSubmitting}>
           {isSubmitting ? "Saving..." : category ? "Save changes" : "Add category"}
         </Button>
@@ -91,7 +97,7 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
       </div>
       {category && productCount > 0 && (
         <p className="text-slate">
-          To delete this category, first move its{" "}
+          This category can be deleted once it is empty. First move its{" "}
           {productCount === 1 ? "product" : `${productCount} products`} to another one.
         </p>
       )}

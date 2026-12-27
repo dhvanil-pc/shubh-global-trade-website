@@ -33,7 +33,7 @@ export function EmailsField({ value, errors, max, onChange }: EmailsFieldProps) 
               <Input
                 {...control}
                 type="email"
-                placeholder="sales@example.com"
+                placeholder="Example: sales@example.com"
                 autoFocus={hasAdded && index === value.length - 1}
                 value={address}
                 onChange={(event) => onChange(value.with(index, event.target.value))}

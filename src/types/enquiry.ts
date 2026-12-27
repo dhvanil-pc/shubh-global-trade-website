@@ -22,7 +22,17 @@ export interface Enquiry {
 
 export type EnquirySummary = Pick<
   Enquiry,
-  "id" | "kind" | "name" | "phone" | "item" | "location" | "status" | "followUpAt" | "createdAt"
+  | "id"
+  | "kind"
+  | "name"
+  | "phone"
+  | "email"
+  | "item"
+  | "capacity"
+  | "location"
+  | "status"
+  | "followUpAt"
+  | "createdAt"
 >;
 
 /** Only the admin sees these. */

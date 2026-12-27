@@ -151,7 +151,7 @@ export default async function DashboardPage() {
             label="Monthly Enquiries"
             value={enquiries.this_month}
             detail={`${enquiries.last_month} last month`}
-            href={ADMIN_ROUTES.enquiries}
+            href={`${ADMIN_ROUTES.enquiries}?date=month`}
             className="max-md:order-first"
           />
           <KpiCard
@@ -196,7 +196,7 @@ export default async function DashboardPage() {
                   id: enquiry.id,
                   name: enquiry.name,
                   about: <AboutEnquiry enquiry={enquiry} />,
-                  contact: <EnquiryContact enquiry={enquiry} companyName={companyName} isCompact />,
+                  contact: <EnquiryContact enquiry={enquiry} companyName={companyName} />,
                 }))}
                 emptyText={
                   enquiries.total > 0

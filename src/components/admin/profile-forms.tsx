@@ -52,8 +52,8 @@ export function NameForm({ name }: { name: string }) {
     >
       <Field
         id="displayName"
-        label="Your name (optional)"
-        hint="The Dashboard greets you with it. Visitors never see it."
+        label="Your name"
+        hint="Shown in the menu of this panel. Visitors never see it."
         error={errors.displayName?.message}
       >
         {(control) => <Input {...control} autoComplete="name" {...register("displayName")} />}

@@ -63,7 +63,7 @@ const picture = {
   width: 885,
   height: 590,
 };
-const listed = { sort_order: 1, is_published: true };
+const listed = { sort_order: 1, is_published: true, created_at: "2026-11-01T08:00:00.000Z" };
 const product = {
   id: "00000000-0000-4000-8000-0000000000aa",
   slug: "database-only-product",
@@ -229,22 +229,47 @@ const isWanted = (row, [column, filter]) => {
   const value = String(row[column]);
   if (filter.startsWith("eq.")) return value === filter.slice(3);
   if (filter.startsWith("ilike.")) return value.includes(filter.slice(6).replaceAll("%", ""));
+  if (filter.startsWith("gte.")) return value >= new Date(filter.slice(4)).toISOString();
+  if (filter.startsWith("lt.")) return value < new Date(filter.slice(3)).toISOString();
   if (filter.startsWith("in.(")) return filter.slice(4, -1).replaceAll('"', "").split(",").includes(value);
   return true;
 };
 
-/** The short forms the lists ask for: the first photo, and the name of the product or category it belongs to. */
+/** The short forms the lists ask for: the first photo, the models, and what an item belongs to. */
 function withNames(table, row) {
+  const short = { image: row.images?.[0] ?? null, ...row };
   if (table === "products") {
     const category = state.categories.find(({ id }) => id === row.category_id);
-    return { image: row.images[0] ?? null, category: category ? { name: category.name } : null, ...row };
+    const models = tables.product_models.filter(({ product_id }) => product_id === row.id);
+    return {
+      ...short,
+      category: category ? { name: category.name } : null,
+      models: models.map((model) => ({ ...model, image: model.images[0] ?? null })),
+    };
   }
-  if (table === "services") return { image: row.images[0] ?? null, ...row };
+  if (table === "services") return short;
   if (table === "product_models") {
     const parent = tables.products.find(({ id }) => id === row.product_id);
-    return { products: parent ? { name: parent.name } : null, ...row };
+    return { ...short, product: parent ? { name: parent.name } : null };
   }
   return row;
+}
+
+/** "follow_up_at.asc.nullslast,created_at.desc" as the real database understands it. */
+function inOrder(rows, order) {
+  if (!order) return rows;
+  const rules = order.split(",").map((rule) => rule.split("."));
+  return rows.toSorted((one, other) => {
+    for (const [column, direction] of rules) {
+      const [first, second] = [one[column] ?? null, other[column] ?? null];
+      if (first === second) continue;
+      if (first === null) return 1;
+      if (second === null) return -1;
+      const difference = typeof first === "number" ? first - second : String(first).localeCompare(second);
+      if (difference !== 0) return direction === "desc" ? -difference : difference;
+    }
+    return 0;
+  });
 }
 
 /** The figures of the dashboard follow the rows only while changes are kept. */
@@ -450,14 +475,11 @@ createServer(async (request, response) => {
       .filter((row) => !isVisitor || row.is_published !== false)
       .filter((row) => [...searchParams].every((filter) => isWanted(row, filter)))
       .map((row) => withNames(table, row));
-    if (searchParams.get("order")?.startsWith("sort_order")) {
-      found.sort(byPlace);
-      if (searchParams.get("order").startsWith("sort_order.desc")) found.reverse();
-    }
-    if (searchParams.get("order") === "created_at.desc")
-      found.sort((one, other) => other.created_at.localeCompare(one.created_at));
     const first = Number(searchParams.get("offset") ?? 0);
-    const rows = found.slice(first, first + Number(searchParams.get("limit") ?? found.length));
+    const rows = inOrder(found, searchParams.get("order")).slice(
+      first,
+      first + Number(searchParams.get("limit") ?? found.length),
+    );
     if (request.headers.accept?.includes("vnd.pgrst.object")) return reply(200, rows[0] ?? tables[table][0]);
     const range = rows.length > 0 ? `${first}-${first + rows.length - 1}` : "*";
     return reply(200, rows, { "content-range": `${range}/${found.length}` });
@@ -469,6 +491,8 @@ createServer(async (request, response) => {
   }
   if (pathname.startsWith("/storage/v1/object/") && request.method === "POST" && state.keepsChanges)
     uploads.set(pathname.slice("/storage/v1/object".length), bytes);
+  if (pathname.startsWith("/storage/v1/object/") && request.method === "DELETE")
+    remember("photos", JSON.parse(body).prefixes);
   if (pathname.startsWith("/storage/v1/object/")) return reply(200, { Key: pathname, Id: "stub" });
   if (pathname === "/auth/v1/.well-known/jwks.json") return reply(200, keySet);
   if (pathname === "/auth/v1/token") {

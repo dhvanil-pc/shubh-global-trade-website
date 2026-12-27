@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { SearchBox } from "@/components/admin/lists/list-tools";
 import { ProductName, type CategoryProduct } from "@/components/admin/product-name";
 import { Button } from "@/components/ui/button";
 import type { Category } from "@/types/catalog";
+
+/** A longer list gets a search box. */
+const SEARCH_FROM = 9;
 
 interface ProductPickerProps {
   category: Category;
@@ -19,6 +23,9 @@ export function ProductPicker({ category, products, categoryNames, onSave, onCan
     () => new Set(products.filter((item) => item.categoryId === category.id).map((item) => item.id)),
   );
 
+  const [words, setWords] = useState("");
+  const found = products.filter(({ name }) => name.toLowerCase().includes(words.toLowerCase()));
+
   function toggle(id: string) {
     const next = new Set(chosen);
     if (!next.delete(id)) next.add(id);
@@ -33,26 +40,29 @@ export function ProductPicker({ category, products, categoryNames, onSave, onCan
 
   return (
     <fieldset>
-      <legend className="mb-3 max-w-[60ch]">
-        Tick the products that belong in {category.name}. A product can be in one category only, so ticking it
-        moves it here.
+      <legend className="mb-3 max-w-[80ch] text-slate">
+        Tick the products that belong in {category.name}. Ticking one takes it out of its old category.
       </legend>
-      <ul className="grid gap-2 md:grid-cols-2">
-        {products.map((product) => (
+      {products.length > SEARCH_FROM && (
+        <SearchBox label="Search products" value={words} onSearch={setWords} className="mb-3 max-w-sm" />
+      )}
+      {found.length === 0 && <p className="text-slate">No product has &quot;{words}&quot; in its name.</p>}
+      <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {found.map((product) => (
           <li key={product.id}>
-            <label className="flex h-full cursor-pointer items-center gap-3 rounded-control border border-line p-2 pl-3.5 transition-colors duration-150 hover:border-blue has-checked:border-blue has-checked:bg-mist">
+            <label className="flex h-full cursor-pointer items-center gap-3 rounded-control border border-line p-2 pl-3 transition-colors duration-150 hover:border-blue has-checked:border-blue has-checked:bg-mist">
               <input
                 type="checkbox"
                 checked={chosen.has(product.id)}
                 onChange={() => toggle(product.id)}
-                className="size-6 shrink-0 cursor-pointer accent-blue"
+                className="size-5 shrink-0 cursor-pointer accent-blue"
               />
               <ProductName product={product} note={where(product)} />
             </label>
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <Button type="button" onClick={() => onSave(chosen)}>
           Save products
         </Button>

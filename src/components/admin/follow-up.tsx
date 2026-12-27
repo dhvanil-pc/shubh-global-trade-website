@@ -148,7 +148,7 @@ export function FollowUp({ id, at, note, isOverdue, today }: FollowUpProps) {
           {problem}
         </p>
       )}
-      <Field id="follow-up-note" label="Note (optional)">
+      <Field id="follow-up-note" label="Note">
         {(control) => (
           <Input
             {...control}

@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { dateRange, type EnquiryView } from "@/lib/admin/enquiry-view";
 import { requireAdmin, requireLogin } from "@/lib/auth/require-admin";
 import { categoryFromRow, modelFromRow, productFromRow, serviceFromRow } from "@/lib/catalog/rows";
 import {
@@ -11,7 +12,13 @@ import {
   websiteSeoFromRow,
 } from "@/lib/site/rows";
 import type { CatalogImage, Category } from "@/types/catalog";
-import type { Enquiry, EnquiryDetails, EnquiryStatus, EnquirySummary } from "@/types/enquiry";
+import {
+  ENQUIRY_STATUSES,
+  type Enquiry,
+  type EnquiryDetails,
+  type EnquiryStatus,
+  type EnquirySummary,
+} from "@/types/enquiry";
 import type { PageSeo, SiteSettings, SizedImage, WebsiteSeo } from "@/types/site";
 
 /**
@@ -59,13 +66,18 @@ export interface ItemSummary<Image = CatalogImage> {
   name: string;
   isPublished: boolean;
   image: Image | null;
+  createdAt: string;
 }
+
+type Row = Record<string, never>;
 
 export interface ProductSummary extends ItemSummary {
   slug: string;
   capacityLabel: string | null;
   categoryId: string | null;
   categoryName: string | null;
+  /** All its models, also the hidden ones. */
+  modelCount: number;
 }
 
 export async function listProducts(): Promise<ProductSummary[]> {
@@ -73,10 +85,10 @@ export async function listProducts(): Promise<ProductSummary[]> {
     "products",
     inOrder(
       "products",
-      "id, name, slug, image:images->0, capacity_label, category_id, category:categories(name), is_published",
+      "id, name, slug, image:images->0, capacity_label, category_id, category:categories(name), models:product_models(id), is_published, created_at",
     ),
   );
-  return data.map((row: Record<string, never>) => ({
+  return data.map((row: Row) => ({
     id: row.id,
     name: row.name,
     slug: row.slug,
@@ -84,7 +96,9 @@ export async function listProducts(): Promise<ProductSummary[]> {
     capacityLabel: row.capacity_label,
     categoryId: row.category_id,
     categoryName: (row.category as { name: string } | null)?.name ?? null,
+    modelCount: ((row.models ?? []) as unknown[]).length,
     isPublished: row.is_published,
+    createdAt: row.created_at,
   }));
 }
 
@@ -96,15 +110,16 @@ export interface ServiceSummary extends ItemSummary {
 export async function listServices(): Promise<ServiceSummary[]> {
   const { data } = await read(
     "services",
-    inOrder("services", "id, name, slug, image:images->0, short_description, is_published"),
+    inOrder("services", "id, name, slug, image:images->0, short_description, is_published, created_at"),
   );
-  return data.map((row: Record<string, never>) => ({
+  return data.map((row: Row) => ({
     id: row.id,
     name: row.name,
     slug: row.slug,
     image: row.image ?? null,
     shortDescription: row.short_description,
     isPublished: row.is_published,
+    createdAt: row.created_at,
   }));
 }
 
@@ -115,6 +130,7 @@ export async function listCategories(): Promise<Category[]> {
 
 export interface ProjectSummary extends ItemSummary<SizedImage> {
   headline: string;
+  title: string;
   groupName: string;
   showOnHome: boolean;
 }
@@ -122,44 +138,61 @@ export interface ProjectSummary extends ItemSummary<SizedImage> {
 export async function listProjects(): Promise<ProjectSummary[]> {
   const { data } = await read(
     "projects",
-    inOrder("projects", "id, title, headline, group_name, image, show_on_home, is_published", "created_at"),
+    inOrder(
+      "projects",
+      "id, title, headline, group_name, image, show_on_home, is_published, created_at",
+      "created_at",
+    ),
   );
-  return data.map((row: Record<string, never>) => ({
+  return data.map((row: Row) => ({
     id: row.id,
-    name: row.title,
+    // Some projects have the same words and differ only in size.
+    name: `${row.headline}: ${row.title}`,
     headline: row.headline,
+    title: row.title,
     groupName: row.group_name,
     image: row.image,
     showOnHome: row.show_on_home,
     isPublished: row.is_published,
+    createdAt: row.created_at,
   }));
 }
 
-export async function listClients(): Promise<(ItemSummary<SizedImage> & { detail: string | null })[]> {
+export interface ClientSummary extends ItemSummary<SizedImage> {
+  detail: string | null;
+}
+
+export async function listClients(): Promise<ClientSummary[]> {
   const { data } = await read(
     "clients",
-    inOrder("clients", "id, name, detail, logo, is_published", "created_at"),
+    inOrder("clients", "id, name, detail, logo, is_published, created_at", "created_at"),
   );
-  return data.map((row: Record<string, never>) => ({
+  return data.map((row: Row) => ({
     id: row.id,
     name: row.name,
     detail: row.detail,
     image: row.logo,
     isPublished: row.is_published,
+    createdAt: row.created_at,
   }));
 }
 
-export async function listFaqs(): Promise<(ItemSummary & { answer: string })[]> {
+export interface FaqSummary extends ItemSummary {
+  answer: string;
+}
+
+export async function listFaqs(): Promise<FaqSummary[]> {
   const { data } = await read(
     "questions",
-    inOrder("faqs", "id, question, answer, is_published", "created_at"),
+    inOrder("faqs", "id, question, answer, is_published, created_at", "created_at"),
   );
-  return data.map((row: Record<string, never>) => ({
+  return data.map((row: Row) => ({
     id: row.id,
     name: row.question,
     answer: row.answer,
     image: null,
     isPublished: row.is_published,
+    createdAt: row.created_at,
   }));
 }
 
@@ -168,6 +201,19 @@ export async function listNames(
   table: "categories" | "services" | "products",
 ): Promise<{ id: string; name: string }[]> {
   return (await read(table, inOrder(table, "id, name"))).data;
+}
+
+/** The products of a model form, with what its link to the website needs. */
+export async function listProductNames(): Promise<
+  { id: string; name: string; slug: string; isPublished: boolean }[]
+> {
+  const { data } = await read("products", inOrder("products", "id, name, slug, is_published"));
+  return data.map((row: Row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    isPublished: row.is_published,
+  }));
 }
 
 /** Addresses on the website that a question can link to. */
@@ -205,16 +251,44 @@ const findIn =
 
 /** Products and services have a short name of their own, so their addresses in the panel use it. An ID still works. */
 const findByName =
-  <T>(table: ItemTable, convert: (row: unknown) => T) =>
+  <T>(table: ItemTable, convert: (row: unknown) => T, columns = "*") =>
   async (nameOrId: string): Promise<T | null> => {
     const column = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(nameOrId) ? "id" : "slug";
     const { data } = await read("the item", (client) =>
-      client.from(table).select("*").eq(column, nameOrId).maybeSingle(),
+      client.from(table).select(columns).eq(column, nameOrId).maybeSingle(),
     );
     return data ? convert(data) : null;
   };
 
-export const findProduct = findByName("products", productFromRow);
+/** A model as its product's own page in the panel lists it. */
+export interface OwnModel {
+  id: string;
+  name: string;
+  capacity: string | null;
+  image: CatalogImage | null;
+  isPublished: boolean;
+}
+
+/** A product with its models, also the hidden ones, in one trip to the database. */
+export const findProductWithModels = findByName(
+  "products",
+  (row) => {
+    const models = (row as { models?: Row[] }).models ?? [];
+    return {
+      product: productFromRow(row),
+      models: models
+        .toSorted((one, other) => one.sort_order - other.sort_order)
+        .map((model): OwnModel => ({
+          id: model.id,
+          name: model.name,
+          capacity: model.capacity,
+          image: model.image ?? null,
+          isPublished: model.is_published,
+        })),
+    };
+  },
+  "*, models:product_models(id, name, capacity, image:images->0, is_published, sort_order)",
+);
 export const findService = findByName("services", serviceFromRow);
 export const findProject = findIn("projects", projectFromRow);
 export const findClient = findIn("clients", clientFromRow);
@@ -243,6 +317,8 @@ export async function readWebsiteSeo(): Promise<WebsiteSeo> {
 
 /** A product or service with its words in Google. */
 export interface ItemSeo {
+  /** The main photo, which is also the picture beside a shared link. */
+  image: CatalogImage | null;
   id: string;
   slug: string;
   name: string;
@@ -255,7 +331,10 @@ export interface ItemSeo {
 export async function listItemSeo(table: "products" | "services"): Promise<ItemSeo[]> {
   const { data } = await read(
     table,
-    inOrder(table, "id, slug, name, short_description, seo_title, seo_description, is_published"),
+    inOrder(
+      table,
+      "id, slug, name, short_description, image:images->0, seo_title, seo_description, is_published",
+    ),
   );
   return data.map((row: Record<string, never>) => ({
     id: row.id,
@@ -264,37 +343,37 @@ export async function listItemSeo(table: "products" | "services"): Promise<ItemS
     subtitle: row.short_description,
     title: row.seo_title,
     description: row.seo_description,
+    image: row.image ?? null,
     isPublished: row.is_published,
   }));
 }
 
+export interface ModelSummary extends ItemSummary {
+  capacity: string | null;
+  price: string | null;
+  productId: string;
+  productName: string;
+}
+
 /** Every model with the name of its product, in the order visitors see them. */
-export async function listModels(): Promise<
-  {
-    id: string;
-    name: string;
-    capacity: string | null;
-    price: string | null;
-    image: CatalogImage | null;
-    isPublished: boolean;
-    productName: string;
-  }[]
-> {
-  const { data } = await read("the models", (client) =>
-    client
-      .from("product_models")
-      .select("id, name, capacity, price, images, is_published, products(name)")
-      .order("sort_order")
-      .order("name"),
+export async function listModels(): Promise<ModelSummary[]> {
+  const { data } = await read(
+    "the models",
+    inOrder(
+      "product_models",
+      "id, name, capacity, price, image:images->0, is_published, created_at, product_id, product:products(name)",
+    ),
   );
-  return (data ?? []).map((row: Record<string, never>) => ({
-    id: row.id as string,
-    name: row.name as string,
-    capacity: row.capacity as string | null,
-    price: row.price as string | null,
-    image: ((row.images ?? []) as CatalogImage[])[0] ?? null,
-    isPublished: row.is_published as boolean,
-    productName: (row.products as { name: string } | null)?.name ?? "No product",
+  return (data ?? []).map((row: Row) => ({
+    id: row.id,
+    name: row.name,
+    capacity: row.capacity,
+    price: row.price,
+    image: row.image ?? null,
+    isPublished: row.is_published,
+    createdAt: row.created_at,
+    productId: row.product_id,
+    productName: (row.product as { name: string } | null)?.name ?? "No product",
   }));
 }
 
@@ -317,40 +396,96 @@ function searchWords(query: string): string[] {
     .slice(0, 6);
 }
 
-export async function listEnquiries({
-  status,
-  query,
-  page,
-}: {
-  status: EnquiryStatus | null;
-  query: string;
-  page: number;
-}): Promise<{ items: EnquirySummary[]; total: number; readAt: number }> {
-  const first = (page - 1) * ENQUIRIES_PER_PAGE;
-  const { data, count } = await read("enquiries", async (client) => {
-    const list = (hasFollowUps: boolean) => {
-      const columns = "id, kind, name, phone, item, location, status, created_at";
-      let request = client
-        .from("enquiries")
-        .select(hasFollowUps ? `${columns}, follow_up_at` : columns, { count: "exact" });
-      if (status) request = request.eq("status", status);
-      for (const word of searchWords(query)) request = request.ilike("search_text", `%${word}%`);
-      // Follow-ups: what is due first stands first.
-      if (status === "follow_up" && hasFollowUps) request = request.order("follow_up_at");
-      return request.order("created_at", { ascending: false }).range(first, first + ENQUIRIES_PER_PAGE - 1);
-    };
-    const answer = await list(true);
-    return NOT_THERE_YET.includes(answer.error?.code ?? "") ? list(false) : answer;
-  });
+const ENQUIRY_COLUMNS = "id, kind, name, phone, email, item, capacity, location, status, created_at";
+
+/** The enquiries a view shows, without the order. */
+function filtered(client: AdminClient, view: EnquiryView, columns: string, options?: { head: boolean }) {
+  const { from, before } = dateRange(view);
+  let request = client.from("enquiries").select(columns, options && { count: "exact", ...options });
+  for (const word of searchWords(view.query)) request = request.ilike("search_text", `%${word}%`);
+  if (from) request = request.gte("created_at", from);
+  if (before) request = request.lt("created_at", before);
+  return request;
+}
+
+/** The rows of a view from one place to another, in its order. */
+async function enquiryRows(
+  client: AdminClient,
+  view: EnquiryView,
+  columns: string,
+  from: number,
+  to: number,
+) {
+  const rows = (hasFollowUps: boolean) => {
+    let request = filtered(client, view, hasFollowUps ? `${columns}, follow_up_at` : columns);
+    if (view.status) request = request.eq("status", view.status);
+    if (view.sort === "due" && hasFollowUps) request = request.order("follow_up_at", { nullsFirst: false });
+    if (view.sort === "name") request = request.order("name");
+    // The id decides between two of the same moment, so no enquiry is left out between two pages.
+    return request
+      .order("created_at", { ascending: view.sort === "oldest" })
+      .order("id")
+      .range(from, to);
+  };
+  const answer = await rows(true);
+  return NOT_THERE_YET.includes(answer.error?.code ?? "") ? rows(false) : answer;
+}
+
+/** Holds only the columns that were asked for. */
+const enquiryFromRow = (row: Row) =>
+  ({ ...row, followUpAt: row.follow_up_at ?? null, createdAt: row.created_at }) as unknown as Enquiry;
+
+/** One page of enquiries. */
+export async function listEnquiries(
+  view: EnquiryView,
+): Promise<{ items: EnquirySummary[]; hasFollowUps: boolean; readAt: number }> {
+  const first = (view.page - 1) * ENQUIRIES_PER_PAGE;
+  const { data } = await read("enquiries", (client) =>
+    enquiryRows(client, view, ENQUIRY_COLUMNS, first, first + ENQUIRIES_PER_PAGE - 1),
+  );
+  const rows: Row[] = data ?? [];
   return {
-    items: (data ?? []).map((row: Record<string, never>) => ({
-      ...row,
-      followUpAt: row.follow_up_at ?? null,
-      createdAt: row.created_at,
-    })),
-    total: count ?? 0,
+    items: rows.map(enquiryFromRow),
+    hasFollowUps: rows.length === 0 || "follow_up_at" in rows[0],
     readAt: Date.now(),
   };
+}
+
+/** How many there are of each status, within the search and the dates. Only numbers travel, no rows. */
+export async function countEnquiries(view: EnquiryView): Promise<Record<EnquiryStatus, number>> {
+  const counts = await Promise.all(
+    ENQUIRY_STATUSES.map(async (status) => {
+      const { count } = await read("the number of enquiries", (client) =>
+        filtered(client, view, "id", { head: true }).eq("status", status),
+      );
+      return [status, count ?? 0] as const;
+    }),
+  );
+  return Object.fromEntries(counts) as Record<EnquiryStatus, number>;
+}
+
+/** What one trip to the database may bring. */
+const ROWS_PER_TRIP = 1000;
+/** More than the owner will ever have, and a stop for a mistake. */
+const MOST_ROWS = 50_000;
+
+/** Everything a view shows, on all its pages, for the file. */
+export async function allEnquiries(view: EnquiryView): Promise<Omit<Enquiry, "followUpNote">[]> {
+  const found: Omit<Enquiry, "followUpNote">[] = [];
+  while (found.length < MOST_ROWS) {
+    const { data } = await read("enquiries", (client) =>
+      enquiryRows(
+        client,
+        view,
+        `${ENQUIRY_COLUMNS}, company, message`,
+        found.length,
+        found.length + ROWS_PER_TRIP - 1,
+      ),
+    );
+    found.push(...(data ?? []).map(enquiryFromRow));
+    if ((data ?? []).length < ROWS_PER_TRIP) break;
+  }
+  return found;
 }
 
 /** One enquiry with its notes, its history and the ones beside it, in one trip to the database. */

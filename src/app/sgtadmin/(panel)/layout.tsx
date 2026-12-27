@@ -26,7 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link
             href={ADMIN_ROUTES.home}
             aria-label={`${ADMIN_NAME}, go to the dashboard`}
-            className="flex min-h-17 shrink-0 items-center gap-3 overflow-hidden px-5 group-data-small/panel:lg:px-2 lg:gap-2.5 lg:border-b lg:border-navy-line lg:px-4"
+            className="flex min-h-15 shrink-0 items-center gap-3 overflow-hidden px-5 group-data-small/panel:lg:px-2 lg:gap-2.5 lg:border-b lg:border-navy-line lg:px-4"
           >
             <Logo
               isOnDark
@@ -42,8 +42,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       }
     >
       <PageTransition>
-        <main className="min-w-0 bg-canvas px-5 pt-5 pb-28 group-has-data-save-bar/panel:pb-10 md:px-8 lg:px-9 lg:pt-7 lg:pb-14">
-          <div className="mx-auto max-w-[75rem]">{children}</div>
+        <main className="min-w-0 bg-canvas px-4 pt-4 pb-28 group-has-data-save-bar/panel:pb-0 sm:px-5 md:px-8 lg:pt-6 lg:pb-10">
+          <div className="mx-auto max-w-[82rem]">{children}</div>
         </main>
       </PageTransition>
       <BottomNav {...menu} />

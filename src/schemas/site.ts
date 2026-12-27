@@ -172,14 +172,18 @@ const sharePicture = sizedPicture(text(200, "Describe the photo in a few words."
   .nullish()
   .transform((value) => value ?? null);
 
+/** Far above what Google shows. The form gives advice about a good length, which is never a limit. */
+const SEO_TITLE_MAX = 200;
+const SEO_TEXT_MAX = 400;
+
 export const pageSeoSchema = z.object({
-  title: text(70, "Enter a title."),
-  description: text(170, "Enter a text."),
+  title: text(SEO_TITLE_MAX, "Enter a title."),
+  description: text(SEO_TEXT_MAX, "Enter a text."),
   shareImage: sharePicture,
 });
 
 /** Words in Google of a product or a service. Empty: its name and subtitle. */
-export const itemSeoSchema = z.object({ title: optional(70), description: optional(170) });
+export const itemSeoSchema = z.object({ title: optional(SEO_TITLE_MAX), description: optional(SEO_TEXT_MAX) });
 
 /** Google and Bing give a whole line of code to copy. The code itself is taken out of it. */
 const searchCode = (tagName: string, shape: RegExp, message: string) =>

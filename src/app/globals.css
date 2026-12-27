@@ -222,10 +222,23 @@
   letter-spacing: -0.01em;
 }
 
-/* Admin panel: lighter lines and rounder cards than the website, set once around every page of the panel. */
+/* Admin panel: lighter lines, rounder cards and smaller controls than the website, set once around every page of
+   the panel. Buttons and fields read these heights; without them they keep the size of the website. Phones keep
+   16px text (a smaller field makes iPhones zoom in) and 44px for the finger. */
 @utility admin-look {
   --line: #e2e8f0;
+  --control: #8496a7;
   --card-radius: 14px;
+  --field-height: 2.875rem;
+  --button-height: 2.75rem;
+  --button-height-sm: 2.75rem;
+  @media (min-width: 64rem) {
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --field-height: 2.625rem;
+    --button-height: 2.625rem;
+    --button-height-sm: 2.5rem;
+  }
 }
 /* Every white card of the admin panel. */
 @utility admin-card {
@@ -233,6 +246,21 @@
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   box-shadow: 0 1px 2px rgb(1 27 56 / 0.05);
+}
+
+/*
+ * The bar with Save. Browsers that know when it is stuck to the edge of the screen take its lower corners and line
+ * away. Only colour and corners: a change of height would unstick it again, and it would tremble.
+ */
+@utility save-bar {
+  container-type: scroll-state;
+  > div {
+    @container scroll-state(stuck: bottom) {
+      border-bottom-color: #fff;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
 }
 
 @utility text-link {
@@ -446,6 +474,9 @@
   dialog[open] {
     animation: dialog-open 200ms var(--ease-flow);
   }
+  dialog.drawer[open] {
+    animation: drawer-open 200ms var(--ease-flow);
+  }
 }
 
 /* The line at the top while the next page loads (page-progress.tsx). Blue on pale blue, so it is seen on the navy
@@ -552,6 +583,12 @@ body[data-form-in-view] .contact-bar {
     transform: translateY(-6px);
   }
 }
+@keyframes drawer-open {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
 @keyframes dialog-open {
   from {
     opacity: 0;
@@ -565,5 +602,14 @@ html:has(dialog:modal) {
   /* Computers keep the place of the scrollbar, so nothing jumps sideways. */
   @media (width >= 48rem) {
     scrollbar-gutter: stable;
+  }
+}
+
+/* The panel at the side reaches the edge of the screen, so the place of the scrollbar cannot stay empty beside it.
+   The page keeps its width (--scrollbar, see EnquiryDrawer). */
+html:has(dialog.drawer:modal) {
+  scrollbar-gutter: auto;
+  body {
+    padding-right: var(--scrollbar, 0);
   }
 }

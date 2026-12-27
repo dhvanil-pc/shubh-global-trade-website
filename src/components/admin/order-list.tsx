@@ -1,43 +1,66 @@
 "use client";
 
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GripVertical } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import type { NoticeContent } from "@/components/admin/notice";
+import { StickyBar } from "@/components/admin/sticky-bar";
 import { UnsavedGuard } from "@/components/admin/unsaved-guard";
+import { useDragOrder } from "@/components/admin/use-drag-order";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { saveOrder } from "@/lib/admin/item-actions";
 import type { ItemTable } from "@/lib/admin/queries";
+import { cn } from "@/lib/utils";
 import type { CatalogImage } from "@/types/catalog";
+import type { SizedImage } from "@/types/site";
+
+interface OrderItem {
+  id: string;
+  name: string;
+  image?: CatalogImage | SizedImage | null;
+}
 
 interface OrderListProps {
   table: ItemTable | "categories";
-  items: { id: string; name: string; image?: CatalogImage | null }[];
-  hasPhotos?: boolean;
+  items: OrderItem[];
+  /** Rows, or a grid of photos or logos that looks like the website. */
+  look?: "rows" | "photos" | "logos";
   hint: string;
   onClose: (notice: NoticeContent | null) => void;
 }
 
-/** Moves items up and down. Nothing changes on the website until "Save order" is pressed. */
-export function OrderList({ table, items, hasPhotos = true, hint, onClose }: OrderListProps) {
+/**
+ * Items are dragged by their handle, or moved one place with the two buttons, which also work without a mouse.
+ * Nothing changes on the website until "Save order" is pressed.
+ */
+export function OrderList({ table, items, look = "rows", hint, onClose }: OrderListProps) {
   const [order, setOrder] = useState(items);
   const [spoken, setSpoken] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const listRef = useRef<HTMLOListElement>(null);
+  const isGrid = look !== "rows";
+  const hasPhotos = items.some(({ image }) => image !== undefined && image !== null);
+
+  function place(from: number, to: number) {
+    setOrder((now) => {
+      const next = [...now];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    });
+  }
+  const { draggedId, handleProps } = useDragOrder({ listRef, isGrid, order, onMove: place });
 
   function move(index: number, step: 1 | -1) {
     const target = index + step;
-    const next = [...order];
-    [next[index], next[target]] = [next[target], next[index]];
     flushSync(() => {
-      setOrder(next);
-      setSpoken(`${next[target].name} is now number ${target + 1} of ${next.length}.`);
+      place(index, target);
+      setSpoken(`${order[index].name} is now number ${target + 1} of ${order.length}.`);
     });
-    // The buttons travel with the row, so keyboard users stay on the item they are moving.
-    const buttons = listRef.current?.children[target].querySelectorAll("button");
+    // The buttons travel with the item, so keyboard users stay on the one they are moving.
+    const buttons = listRef.current?.children[target].querySelectorAll<HTMLButtonElement>("[data-step]");
     const pressed = buttons?.[step === -1 ? 0 : 1];
     (pressed?.disabled ? buttons?.[step === -1 ? 1 : 0] : pressed)?.focus();
   }
@@ -55,45 +78,86 @@ export function OrderList({ table, items, hasPhotos = true, hint, onClose }: Ord
     });
   }
 
+  const isChanged = order.some((item, index) => item.id !== items[index]?.id);
+
   return (
     <div data-save-bar="">
-      <UnsavedGuard isDirty={!isPending && order.some((item, index) => item !== items[index])} />
-      <h2 className="text-h3">Change the order</h2>
-      <p className="mt-1 mb-4 max-w-[60ch]">{hint}</p>
-      <ol ref={listRef} className="space-y-2">
+      <UnsavedGuard isDirty={!isPending && isChanged} />
+      <h2 className="text-panel">Change the order</h2>
+      <p className="mt-0.5 mb-3.5 max-w-[80ch] text-slate">
+        {hint} Drag an item by its handle, or use the arrows.
+      </p>
+      <ol
+        ref={listRef}
+        className={cn(
+          isGrid
+            ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+            : "admin-card divide-y divide-line overflow-hidden",
+        )}
+      >
         {order.map((item, index) => (
-          <li key={item.id} className="flex items-center gap-3 admin-card p-2.5 md:gap-4 md:pr-4">
-            <span className="figures w-7 shrink-0 text-center text-lg text-blue">{index + 1}</span>
-            {hasPhotos && (
-              <CatalogPhoto
-                image={item.image ?? undefined}
-                decorative
-                stage
-                sizes="56px"
-                className="size-14 shrink-0 rounded-control max-[23rem]:hidden [&_p]:hidden"
-              />
+          <li
+            key={item.id}
+            className={cn(
+              "flex transition-colors duration-150",
+              isGrid ? "admin-card flex-col overflow-hidden" : "items-center gap-2 py-2 pr-3 pl-1 md:gap-3",
+              draggedId === item.id && "bg-blue-soft shadow-raised",
+              draggedId === item.id && isGrid && "outline-2 outline-blue",
             )}
-            <span className="min-w-0 grow leading-snug font-semibold text-navy">{item.name}</span>
-            <div className="flex shrink-0 gap-1">
+          >
+            {!isGrid && <Handle {...handleProps(item.id)} />}
+            {!isGrid && <Place value={index + 1} />}
+            {hasPhotos && (
+              <div className={cn("relative shrink-0", isGrid ? "p-2.5 pb-0" : "max-[23rem]:hidden")}>
+                <CatalogPhoto
+                  image={
+                    item.image ? { fit: look === "rows" ? "cover" : "contain", ...item.image } : undefined
+                  }
+                  decorative
+                  stage={look !== "logos"}
+                  sizes={isGrid ? "260px" : "48px"}
+                  className={cn(
+                    "pointer-events-none rounded-control [&_p]:hidden",
+                    look === "rows" && "size-12",
+                    look === "photos" && "aspect-[4/3]",
+                    look === "logos" && "h-20",
+                  )}
+                />
+              </div>
+            )}
+            <span
+              className={cn(
+                "min-w-0 grow leading-snug font-semibold text-navy",
+                isGrid && "px-3 pt-2 text-[0.9375rem]",
+              )}
+            >
+              {item.name}
+            </span>
+            <div className={cn("flex shrink-0 items-center gap-1", isGrid && "px-1.5 pt-1 pb-1.5")}>
+              {isGrid && <Handle {...handleProps(item.id)} />}
+              {isGrid && <Place value={index + 1} />}
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon"
+                data-step=""
+                className={cn(isGrid && "ml-auto")}
                 disabled={index === 0}
                 aria-label={`Move ${item.name} up`}
                 onClick={() => move(index, -1)}
               >
-                <ArrowUp aria-hidden />
+                {isGrid ? <ArrowLeft aria-hidden /> : <ArrowUp aria-hidden />}
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon"
+                data-step=""
                 disabled={index === order.length - 1}
                 aria-label={`Move ${item.name} down`}
                 onClick={() => move(index, 1)}
               >
-                <ArrowDown aria-hidden />
+                {isGrid ? <ArrowRight aria-hidden /> : <ArrowDown aria-hidden />}
               </Button>
             </div>
           </li>
@@ -102,21 +166,48 @@ export function OrderList({ table, items, hasPhotos = true, hint, onClose }: Ord
       <p role="status" className="sr-only">
         {spoken}
       </p>
-      <div className="sticky bottom-0 z-20 -mx-5 mt-5 border-t border-line bg-white px-5 py-3 md:mx-0 md:rounded-t-card md:border-x">
+      <StickyBar className="mt-4">
         {problem && (
-          <Alert variant="destructive" className="mb-3">
+          <Alert variant="destructive" className="mb-2.5">
             {problem}
           </Alert>
         )}
-        <div className="flex gap-3">
-          <Button type="button" isBusy={isPending} onClick={save} className="max-md:grow">
-            {isPending ? "Saving..." : "Save order"}
-          </Button>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onClose(null)}>
+        <div className="flex items-center justify-end gap-2.5">
+          <p className="mr-auto text-slate max-sm:hidden">
+            {isChanged ? "Not saved yet." : "Nothing changed yet."}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onClose(null)}
+            className="max-sm:grow"
+          >
             Cancel
           </Button>
+          <Button type="button" isBusy={isPending} onClick={save} className="max-sm:grow">
+            {isPending ? "Saving..." : "Save order"}
+          </Button>
         </div>
-      </div>
+      </StickyBar>
     </div>
+  );
+}
+
+const Place = ({ value }: { value: number }) => (
+  <span className="figures w-6 shrink-0 text-center text-blue">{value}</span>
+);
+
+/** Only for the pointer and the finger. The two buttons do the same for everyone else. */
+function Handle(props: React.ComponentProps<"span">) {
+  return (
+    <span
+      {...props}
+      aria-hidden
+      title="Drag to move"
+      className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-control text-control transition-colors duration-150 select-none hover:bg-mist hover:text-blue active:cursor-grabbing lg:h-10 lg:w-8"
+    >
+      <GripVertical className="size-5" />
+    </span>
   );
 }

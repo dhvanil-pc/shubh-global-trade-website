@@ -70,8 +70,8 @@ create table if not exists public.services (
   images jsonb not null default '[]' check (jsonb_typeof(images) = 'array'),
   includes text[] not null default '{}',
   suited_for text[] not null default '{}',
-  seo_title text check (length(seo_title) <= 70),
-  seo_description text check (length(seo_description) <= 170),
+  seo_title text check (length(seo_title) <= 200),
+  seo_description text check (length(seo_description) <= 400),
   sort_order integer not null default 100,
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -93,8 +93,8 @@ create table if not exists public.products (
   features text[] not null default '{}',
   specifications jsonb not null default '[]' check (jsonb_typeof(specifications) = 'array'),
   applications text[] not null default '{}',
-  seo_title text check (length(seo_title) <= 70),
-  seo_description text check (length(seo_description) <= 170),
+  seo_title text check (length(seo_title) <= 200),
+  seo_description text check (length(seo_description) <= 400),
   sort_order integer not null default 100,
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -240,10 +240,28 @@ alter table public.site_settings
 -- Title and text in Google for the fixed pages. Products and services keep their own.
 create table if not exists public.page_seo (
   path text primary key check (path ~ '^/[a-z0-9/-]*$' and length(path) <= 80),
-  title text not null check (length(trim(title)) between 1 and 70),
-  description text not null check (length(trim(description)) between 1 and 170),
+  title text not null check (length(trim(title)) between 1 and 200),
+  description text not null check (length(trim(description)) between 1 and 400),
   updated_at timestamptz not null default now()
 );
+
+-- The panel says which length suits Google, so the database only stops what cannot be meant.
+-- Older databases allowed 70 and 170 letters.
+alter table public.products
+  drop constraint if exists products_seo_title_check,
+  drop constraint if exists products_seo_description_check,
+  add constraint products_seo_title_check check (length(seo_title) <= 200),
+  add constraint products_seo_description_check check (length(seo_description) <= 400);
+alter table public.services
+  drop constraint if exists services_seo_title_check,
+  drop constraint if exists services_seo_description_check,
+  add constraint services_seo_title_check check (length(seo_title) <= 200),
+  add constraint services_seo_description_check check (length(seo_description) <= 400);
+alter table public.page_seo
+  drop constraint if exists page_seo_title_check,
+  drop constraint if exists page_seo_description_check,
+  add constraint page_seo_title_check check (length(trim(title)) between 1 and 200),
+  add constraint page_seo_description_check check (length(trim(description)) between 1 and 400);
 
 -- The picture beside a shared link, and the codes that prove to Google and Bing that the website is yours.
 alter table public.page_seo

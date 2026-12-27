@@ -1,15 +1,21 @@
 "use client";
 
+import { ListChecks } from "lucide-react";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
 import type { z } from "zod";
-import { ADMIN_ROUTES } from "@/config/admin";
 import { CardPreview } from "@/components/admin/card-preview";
-import { FormSection } from "@/components/admin/form-section";
+import { countOf, FormSection } from "@/components/admin/form-section";
 import { ItemForm } from "@/components/admin/item-form";
 import { LinesField } from "@/components/admin/lines-field";
-import { AddressField, BasicFields, PhotoFields } from "@/components/admin/shared-item-fields";
+import {
+  AddressField,
+  BasicFields,
+  DescriptionField,
+  PhotoFields,
+} from "@/components/admin/shared-item-fields";
 import { useSaveItem } from "@/components/admin/use-save-item";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { ROUTES } from "@/config/routes";
 import { saveService } from "@/lib/admin/item-actions";
 import { rulesFrom } from "@/lib/form-rules";
@@ -40,12 +46,14 @@ interface ServiceFormProps {
   /** The place of a new service: after all the others. */
   nextOrder: number;
   hasAi: boolean;
+  companyName: string;
 }
 
-export function ServiceForm({ service, nextOrder, hasAi }: ServiceFormProps) {
+export function ServiceForm({ service, nextOrder, hasAi, companyName }: ServiceFormProps) {
   const [isUploading, setIsUploading] = useState(false);
   const form = useForm<z.input<typeof serviceSchema>, unknown, ServiceValues>({
     resolver: rules,
+    shouldFocusError: false,
     defaultValues: service ?? { ...EMPTY, sortOrder: nextOrder },
   });
   const saving = useSaveItem<ServiceValues>({
@@ -54,41 +62,60 @@ export function ServiceForm({ service, nextOrder, hasAi }: ServiceFormProps) {
     save: saveService,
     onSaved: (values) => form.reset(values),
   });
+  const isNew = !service;
 
   return (
     <ItemForm
       form={form}
       saving={saving}
-      label={service ? "Save changes" : "Add service"}
+      label={isNew ? "Add service" : "Save changes"}
+      isNew={isNew}
       isBusy={isUploading}
-      preview={<CardPreview kind="service" />}
+      listHref={ADMIN_ROUTES.services}
+      preview={<CardPreview kind="service" isNew={isNew} />}
     >
-      <BasicFields isNew={!service} noun="service" nameExample="Water softener service" hasAi={hasAi} />
+      <BasicFields isNew={isNew} noun="service" hasAi={hasAi} />
       <PhotoFields noun="service" onBusyChange={setIsUploading} />
-      <FormSection
-        title="What the service covers (optional)"
-        hint="What you do, and who it is for."
-        isCollapsible
-      >
-        {LISTS.map((list) => (
-          <Controller
-            key={list.name}
-            control={form.control}
-            name={list.name}
-            render={({ field, fieldState }) => (
-              <LinesField
-                id={list.name}
-                label={list.label}
-                example={list.example}
-                value={field.value}
-                onChange={field.onChange}
-                error={fieldState.error && "Use up to 30 lines of up to 200 letters."}
-              />
-            )}
-          />
-        ))}
-      </FormSection>
-      <AddressField isNew={!service} pathPrefix={ROUTES.services} />
+      <DescriptionField noun="service" />
+      <Coverage />
+      <AddressField
+        noun="service"
+        isNew={isNew}
+        pathPrefix={ROUTES.services}
+        companyName={companyName}
+        seo={service && { id: service.id, title: service.seoTitle, description: service.seoDescription }}
+      />
     </ItemForm>
+  );
+}
+
+function Coverage() {
+  const { control } = useFormContext<ServiceValues>();
+  const [includes, suitedFor] = useWatch({ control, name: ["includes", "suitedFor"] });
+  return (
+    <FormSection
+      title="What the Service Covers"
+      icon={ListChecks}
+      summary={`${countOf(includes.length, "job", "No jobs")}, ${countOf(suitedFor.length, "place", "no places")}`}
+      isCollapsible
+    >
+      {LISTS.map((list) => (
+        <Controller
+          key={list.name}
+          control={control}
+          name={list.name}
+          render={({ field, fieldState }) => (
+            <LinesField
+              id={list.name}
+              label={list.label}
+              placeholder={`Example: ${list.example}`}
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error && "Use up to 30 lines of up to 200 letters."}
+            />
+          )}
+        />
+      ))}
+    </FormSection>
   );
 }

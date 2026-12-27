@@ -12,7 +12,7 @@ export function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, "t
       <button
         type="button"
         onClick={() => setIsShown(!isShown)}
-        className="absolute inset-y-0.5 right-0.5 rounded-control px-4 font-semibold text-blue hover:bg-mist"
+        className="absolute inset-y-px right-px rounded-control px-4 font-semibold text-blue hover:bg-mist"
       >
         {isShown ? "Hide" : "Show"}
         <span className="sr-only"> what I typed</span>
