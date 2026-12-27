@@ -204,7 +204,7 @@ test("the menu has every page, also on a phone", async ({ page }) => {
 
 test("the side menu fits a low window and nothing overlaps", async ({ page }) => {
   await signIn(page);
-  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.setViewportSize({ width: 1280, height: 620 });
   const side = page.getByRole("navigation", { name: "Admin" });
   const brand = (await page.getByRole("link", { name: "SGT Admin, go to the dashboard" }).boundingBox())!;
   const first = (await side.getByRole("link", { name: "Dashboard" }).boundingBox())!;
@@ -279,13 +279,13 @@ test("enquiries: pages, filter, search, status with Undo, and a note", async ({ 
   await expect(page.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText('This enquiry is now marked "New".')).toBeVisible();
-  await main.getByRole("textbox", { name: "Your notes" }).fill("Call back on Monday");
-  await main.getByRole("button", { name: "Save note" }).click();
-  await expect(main.getByText("Your note is saved.")).toBeVisible();
+  await main.getByRole("textbox", { name: "New note" }).fill("Call back on Monday");
+  await main.getByRole("button", { name: "Save Note" }).click();
+  await expect(page.getByText("Your note is saved.")).toBeVisible();
   expect((await readWrites(request)).map((write) => write.body)).toEqual([
     { status: "contacted" },
     { status: "new" },
-    { note: "Call back on Monday" },
+    { enquiry_id: ENQUIRY.split("/").at(-1), text: "Call back on Monday" },
   ]);
 });
 
@@ -300,12 +300,12 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
   for (const part of [
     main.getByRole("link", { name: "Call" }),
     status,
-    main.getByText("Needs", { exact: true }),
+    main.getByText("Database Only Product").first(),
   ]) {
     const box = (await part.boundingBox())!;
     expect(box.y + box.height).toBeLessThan(bar.y);
   }
-  await expect(main.getByRole("link", { name: "visitor@example.com" })).toHaveAttribute(
+  await expect(main.getByRole("link", { name: "Email", exact: true })).toHaveAttribute(
     "href",
     /^mailto:visitor@example\.com\?subject=Your%20enquiry/,
   );
@@ -318,8 +318,47 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
   await status.getByRole("button", { name: "Closed" }).click();
   const message = page.getByText('This enquiry is now marked "Closed".');
   await expect(message).toBeVisible();
-  await main.getByRole("textbox", { name: "Your notes" }).focus();
+  await main.getByRole("textbox", { name: "New note" }).focus();
   await expect(message).toBeHidden();
+});
+
+test("one enquiry: copying, the ones beside it, and an answer that is missing", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: SITE });
+  await signIn(page);
+  const main = page.getByRole("main");
+  await page.goto(`${SITE}${ENQUIRY}`);
+  await main.getByRole("button", { name: "Copy phone number" }).click();
+  await expect(main.getByText("The phone number is copied.")).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("+91 98765 43200");
+  await main.getByRole("button", { name: "Copy email address" }).click();
+  await expect(main.getByText("The email address is copied.")).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("visitor@example.com");
+
+  // The newest is the first one. "Next" goes down the list.
+  await expect(main.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await main.getByRole("link", { name: "Next enquiry, from Visitor 02" }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Visitor 02");
+  // This one came from the contact form, without a product: no empty line for it.
+  await expect(main.getByText("Product or service")).toHaveCount(0);
+  await expect(main.getByText("Earlier changes to this enquiry were not recorded.")).toBeVisible();
+  await main.getByRole("link", { name: "Previous enquiry, from Visitor 01" }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Visitor 01");
+});
+
+test("enquiries keep working with a database that is not updated yet", async ({ page, request }) => {
+  await signIn(page);
+  await request.post(CONTROL, { data: { isOldDatabase: true } });
+  try {
+    await page.goto(`${SITE}/sgtadmin/enquiries`);
+    await expect(page.getByText("1 to 20 of 23")).toBeVisible();
+    await page.goto(`${SITE}${ENQUIRY}`);
+    await expect(page.getByRole("link", { name: "Call" })).toBeVisible();
+    const status = page.getByRole("group", { name: "Status" });
+    await expect(status.getByRole("button")).toHaveText(["New", "Contacted", "Closed"]);
+    await expect(page.getByRole("heading", { name: "Internal Notes" })).toHaveCount(0);
+  } finally {
+    await request.post(CONTROL, { data: { isOldDatabase: false } });
+  }
 });
 
 test("people can be called and written to from the lists", async ({ page }) => {

@@ -100,7 +100,7 @@ function NavLink({
 const ROW =
   "group/link flex w-full items-center rounded-control text-white transition-colors duration-150 hover:bg-navy-line aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-navy";
 /** Computers: compact, so that all pages fit without scrolling. In the small menu only the icon is left. */
-const SIDE_ROW = `${ROW} min-h-10 gap-3 px-3 text-[0.9375rem] font-medium group-data-small/panel:justify-center group-data-small/panel:px-0 [@media(max-height:50rem)]:min-h-8.5`;
+const SIDE_ROW = `${ROW} min-h-10 gap-3 px-3 text-[0.9375rem] font-medium group-data-small/panel:justify-center group-data-small/panel:px-0 [@media(max-height:50rem)]:min-h-8.5 [@media(max-height:42rem)]:min-h-7.5`;
 /** Phones: a full 44px for the finger. */
 const MENU_ROW = `${ROW} min-h-11 gap-2.5 px-2.5 text-base leading-tight font-medium`;
 const ROW_ICON = "size-5 shrink-0 stroke-[1.75] text-sky group-aria-[current=page]/link:text-blue";
@@ -141,14 +141,21 @@ export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) 
     <>
       <nav
         aria-label="Admin"
-        className="min-h-0 grow [scrollbar-width:thin] [scrollbar-color:var(--navy-line)_transparent] overflow-x-hidden overflow-y-auto px-3 py-3 max-lg:hidden"
+        className="min-h-0 grow [scrollbar-width:thin] [scrollbar-color:var(--navy-line)_transparent] overflow-x-hidden overflow-y-auto px-3 py-3 max-lg:hidden [@media(max-height:42rem)]:py-1.5"
       >
         {inGroups(menus).map(({ group, pages }) => (
           <div
             key={group}
-            className="not-first:mt-3 group-data-small/panel:not-first:mt-2 group-data-small/panel:not-first:border-t group-data-small/panel:not-first:border-navy-line group-data-small/panel:not-first:pt-2"
+            className="not-first:mt-3 [@media(max-height:42rem)]:not-first:mt-1.5 group-data-small/panel:not-first:mt-2 group-data-small/panel:not-first:border-t group-data-small/panel:not-first:border-navy-line group-data-small/panel:not-first:pt-2"
           >
-            <p className={cn(HEADING, "pb-1.5 group-data-small/panel:sr-only")}>{group}</p>
+            <p
+              className={cn(
+                HEADING,
+                "pb-1.5 [@media(max-height:42rem)]:pb-0.5 group-data-small/panel:sr-only",
+              )}
+            >
+              {group}
+            </p>
             <ul className="space-y-0.5">
               {pages.map((item) => (
                 <li
@@ -184,7 +191,7 @@ export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) 
           </div>
         ))}
       </nav>
-      <div className="shrink-0 space-y-1 border-t border-navy-line px-3 py-2.5 max-lg:hidden">
+      <div className="shrink-0 space-y-1 border-t border-navy-line px-3 py-2.5 max-lg:hidden [@media(max-height:42rem)]:py-1">
         <WebsiteLink className={SIDE_ROW} labelClassName="group-data-small/panel:sr-only" />
         <AdminAccount {...account} />
       </div>

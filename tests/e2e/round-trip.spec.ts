@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -293,12 +294,99 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   await page.getByRole("link", { name: "Round Trip Person", exact: true }).click();
   await page.getByRole("button", { name: "Contacted" }).click();
   await expect(page.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
-  await page.getByRole("textbox", { name: "Your notes" }).fill("Call on Monday");
-  await page.getByRole("button", { name: "Save note" }).click();
-  await expect(page.getByText("Your note is saved.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Admin" }).getByText("1 new")).toBeAttached();
+
+  // Notes: two of them, the newest first, one changed and one deleted.
+  const draft = page.getByRole("textbox", { name: "New note" });
+  const notes = page.getByRole("list", { name: "Saved notes" }).getByRole("listitem");
+  for (const words of ["Wants 500 LPH", "Call on Monday"]) {
+    await draft.fill(words);
+    await page.getByRole("button", { name: "Save Note" }).click();
+    await expect(notes.first()).toContainText(words);
+    await expect(draft).toHaveValue("");
+  }
+  await expect(notes).toHaveCount(2);
+  await notes.first().getByRole("button", { name: "Edit note" }).click();
+  await page.getByRole("textbox", { name: "Change note" }).fill("Call on Tuesday");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(notes.first()).toContainText(/Call on Tuesday.*\(edited\)/);
+  await notes.last().getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("button", { name: "Keep it" }).click();
+  await expect(notes).toHaveCount(2);
+  await notes.last().getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("button", { name: "Yes, delete it" }).click();
+  await expect(notes).toHaveCount(1);
+
+  // Follow-up: a time that has passed is refused, then it is set, moved, removed and put back.
+  const date = page.getByLabel("Date", { exact: true });
+  await date.fill("2020-01-01");
+  await page.getByRole("button", { name: "Schedule Follow-up" }).click();
+  await expect(page.getByText("This time has passed. Choose a later one.")).toBeVisible();
+  await date.fill("2099-03-05");
+  await page.getByLabel("Time", { exact: true }).fill("16:30");
+  await page.getByLabel("Note (optional)").fill("Ask about the site visit");
+  // Two forms hold words now. Leaving asks once, not twice.
+  await draft.fill("Not saved");
+  await page.getByRole("link", { name: "Back to Enquiries" }).click();
+  await expect(page.getByRole("alertdialog", { name: "Leave without saving?" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Stay on this page" }).click();
+  await draft.fill("");
+  await page.getByRole("button", { name: "Schedule Follow-up" }).click();
+  const followUp = page.getByRole("region", { name: "Schedule Follow-up" });
+  await expect(followUp.getByText("5 Mar 2099, 4:30 PM")).toBeVisible();
+  await expect(followUp.getByText("Ask about the site visit")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Follow-up", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Reschedule" }).click();
+  await date.fill("2099-03-06");
+  await page.getByRole("button", { name: "Save Follow-up" }).click();
+  await expect(followUp.getByText("6 Mar 2099, 4:30 PM")).toBeVisible();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("The follow-up is removed.")).toBeVisible();
+  await expect(date).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(followUp.getByText("6 Mar 2099, 4:30 PM")).toBeVisible();
+
+  const history = page.getByRole("region", { name: "Activity History" }).getByRole("listitem");
+  const lines = [
+    "Enquiry received",
+    "Status updated to Contacted",
+    "Status updated to New",
+    "Status updated to Contacted",
+    "Note added",
+    "Note added",
+    "Note edited",
+    "Note deleted",
+    "Follow-up scheduled for 5 Mar 2099, 4:30 PM",
+    "Follow-up rescheduled to 6 Mar 2099, 4:30 PM",
+    "Follow-up removed",
+    "Follow-up scheduled for 6 Mar 2099, 4:30 PM",
+  ];
+  await expect(history).toHaveText(lines.map((line) => new RegExp(`^${line}`)));
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+
+  // It is all there after loading again, and in the list, where a time that has passed stands out.
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Your notes" })).toHaveValue("Call on Monday");
-  await expect(page.getByRole("button", { name: "Contacted" })).toHaveAttribute("aria-pressed", "true");
+  await expect(history).toHaveCount(lines.length);
+  await expect(notes).toHaveCount(1);
+  const address = page.url();
+  await page.goto(`${SITE}/sgtadmin/enquiries?status=follow_up`);
+  await expect(page.getByText("Follow-up: 6 Mar 2099, 4:30 PM")).toBeVisible();
+  const { enquiries } = (await (await page.request.get(`${CONTROL}?rows=enquiries`)).json()).tables;
+  const late = enquiries.map((row: { name: string }) =>
+    row.name === "Round Trip Person" ? { ...row, follow_up_at: "2026-01-05T05:00:00Z" } : row,
+  );
+  await page.request.post(CONTROL, { data: { rows: { enquiries: late } } });
+  await page.reload();
+  await expect(page.getByText(/^Follow-up overdue: 5 Jan/)).toBeVisible();
+  await page.goto(address);
+  await expect(followUp.getByText(/Overdue: 5 Jan/)).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  await page.getByRole("button", { name: "Closed", exact: true }).click();
+  await expect(followUp.getByText(/Overdue/)).toHaveCount(0);
+  await expect(history.last()).toContainText("Enquiry closed");
   await deleteHere(page, "enquiry");
   await expect(page.getByText("The enquiry was deleted.")).toBeVisible();
   await expect(page.getByText("Round Trip Person")).toHaveCount(0);

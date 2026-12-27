@@ -11,7 +11,7 @@ import {
   websiteSeoFromRow,
 } from "@/lib/site/rows";
 import type { CatalogImage, Category } from "@/types/catalog";
-import type { Enquiry, EnquiryStatus, EnquirySummary } from "@/types/enquiry";
+import type { Enquiry, EnquiryDetails, EnquiryStatus, EnquirySummary } from "@/types/enquiry";
 import type { PageSeo, SiteSettings, SizedImage, WebsiteSeo } from "@/types/site";
 
 /**
@@ -31,6 +31,8 @@ interface Answer {
 const NOT_AN_ID = "22P02";
 /** The page asked for lies after the last one. */
 const PAST_THE_END = "PGRST103";
+/** A column or function that the database gets with the newest version of supabase/1_schema.sql. */
+const NOT_THERE_YET = ["42703", "PGRST202"];
 
 /**
  * The admin check and the read run side by side to save a trip to the database. Nothing is returned unless
@@ -325,32 +327,58 @@ export async function listEnquiries({
   page: number;
 }): Promise<{ items: EnquirySummary[]; total: number; readAt: number }> {
   const first = (page - 1) * ENQUIRIES_PER_PAGE;
-  const { data, count } = await read("enquiries", (client) => {
-    let request = client
-      .from("enquiries")
-      .select("id, kind, name, phone, item, location, status, created_at", { count: "exact" });
-    if (status) request = request.eq("status", status);
-    for (const word of searchWords(query)) request = request.ilike("search_text", `%${word}%`);
-    return request.order("created_at", { ascending: false }).range(first, first + ENQUIRIES_PER_PAGE - 1);
+  const { data, count } = await read("enquiries", async (client) => {
+    const list = (hasFollowUps: boolean) => {
+      const columns = "id, kind, name, phone, item, location, status, created_at";
+      let request = client
+        .from("enquiries")
+        .select(hasFollowUps ? `${columns}, follow_up_at` : columns, { count: "exact" });
+      if (status) request = request.eq("status", status);
+      for (const word of searchWords(query)) request = request.ilike("search_text", `%${word}%`);
+      // Follow-ups: what is due first stands first.
+      if (status === "follow_up" && hasFollowUps) request = request.order("follow_up_at");
+      return request.order("created_at", { ascending: false }).range(first, first + ENQUIRIES_PER_PAGE - 1);
+    };
+    const answer = await list(true);
+    return NOT_THERE_YET.includes(answer.error?.code ?? "") ? list(false) : answer;
   });
   return {
-    items: (data ?? []).map((row: Record<string, never>) => ({ ...row, createdAt: row.created_at })),
+    items: (data ?? []).map((row: Record<string, never>) => ({
+      ...row,
+      followUpAt: row.follow_up_at ?? null,
+      createdAt: row.created_at,
+    })),
     total: count ?? 0,
     readAt: Date.now(),
   };
 }
 
-export async function findEnquiry(id: string): Promise<Enquiry | null> {
-  const { data } = await read("the enquiry", (client) =>
-    client
+/** One enquiry with its notes, its history and the ones beside it, in one trip to the database. */
+export async function findEnquiry(id: string): Promise<(EnquiryDetails & { readAt: number }) | null> {
+  const { data } = await read("the enquiry", async (client) => {
+    const answer = await client.rpc("enquiry_details", { enquiry: id });
+    if (!NOT_THERE_YET.includes(answer.error?.code ?? "")) return answer;
+    const { data: enquiry, error } = await client
       .from("enquiries")
-      .select(
-        "id, kind, name, phone, email, company, item, capacity, location, message, status, note, created_at",
-      )
+      .select("id, kind, name, phone, email, company, item, capacity, location, message, status, created_at")
       .eq("id", id)
-      .maybeSingle(),
-  );
-  return data ? { ...data, createdAt: data.created_at } : null;
+      .maybeSingle();
+    return { data: enquiry && { enquiry }, error };
+  });
+  if (!data) return null;
+  const { enquiry: row, notes, events, previous, next } = data;
+  return {
+    enquiry: {
+      ...row,
+      followUpAt: row.follow_up_at ?? null,
+      followUpNote: row.follow_up_note ?? "",
+      createdAt: row.created_at,
+    },
+    previous: previous ?? null,
+    next: next ?? null,
+    record: notes ? { notes, events } : null,
+    readAt: Date.now(),
+  };
 }
 
 /** For the number in the menu and on the "New" tab, read once. The menu must keep working when this fails. */

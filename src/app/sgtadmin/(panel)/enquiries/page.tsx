@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Form from "next/form";
 import { redirect } from "next/navigation";
 import { ADMIN_ROUTES } from "@/config/admin";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { formatWhen } from "@/lib/admin/dates";
 import { countNewEnquiries, ENQUIRIES_PER_PAGE, listEnquiries } from "@/lib/admin/queries";
 import { getSettings } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { ENQUIRY_STATUSES, type EnquiryStatus, type EnquirySummary } from "@/types/enquiry";
 
 export const metadata = { title: "Enquiries" };
@@ -74,7 +75,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps) {
               key={status ?? "all"}
               href={pathFor({ ...view, status, page: 1 })}
               aria-current={status === view.status ? "true" : undefined}
-              className="flex min-h-11 items-center justify-center rounded-[4px] px-3 font-semibold text-navy hover:bg-mist aria-[current=true]:bg-navy aria-[current=true]:text-white max-sm:grow max-sm:px-1.5 max-sm:text-[0.9375rem] md:px-4"
+              className="flex min-h-11 items-center justify-center rounded-[4px] px-3 font-semibold text-navy hover:bg-mist aria-[current=true]:bg-navy aria-[current=true]:text-white max-sm:grow max-sm:px-1.5 max-sm:text-[0.9375rem] max-[25rem]:px-0.5 max-[25rem]:text-sm"
             >
               {status ? STATUS_LABELS[status] : "All"}
               {status === "new" && newEnquiries > 0 && !view.query && (
@@ -132,7 +133,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps) {
           )}
           <ul className="space-y-3">
             {items.map((enquiry) => (
-              <EnquiryRow key={enquiry.id} enquiry={enquiry} companyName={companyName} />
+              <EnquiryRow key={enquiry.id} enquiry={enquiry} companyName={companyName} readAt={readAt} />
             ))}
           </ul>
           {total > ENQUIRIES_PER_PAGE && (
@@ -189,8 +190,16 @@ function NothingHere({ view }: { view: View }) {
   );
 }
 
+interface EnquiryRowProps {
+  enquiry: EnquirySummary;
+  companyName: string;
+  readAt: number;
+}
+
 /** The whole row opens the enquiry. Call and WhatsApp sit above that and work on their own. */
-function EnquiryRow({ enquiry, companyName }: { enquiry: EnquirySummary; companyName: string }) {
+function EnquiryRow({ enquiry, companyName, readAt }: EnquiryRowProps) {
+  const followUpAt = enquiry.status === "follow_up" ? enquiry.followUpAt : null;
+  const isOverdue = followUpAt !== null && new Date(followUpAt).getTime() < readAt;
   const about = [enquiry.item || "Contact form", enquiry.location].filter(Boolean).join(", ");
   return (
     <li className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 admin-card p-3.5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--stage),white_55%)] md:gap-x-6 md:p-4 xl:grid-cols-[minmax(0,1fr)_10rem_6rem_auto]">
@@ -204,6 +213,18 @@ function EnquiryRow({ enquiry, companyName }: { enquiry: EnquirySummary; company
           </AdminLink>
         </h2>
         <p className="mt-0.5 wrap-anywhere">{about}</p>
+        {followUpAt && (
+          <p
+            className={cn(
+              "mt-1 flex items-center gap-1.5 text-[0.9375rem] font-semibold",
+              isOverdue ? "text-error" : "text-purple",
+            )}
+          >
+            <CalendarClock aria-hidden className="size-4.5 shrink-0 stroke-[1.75]" />
+            {isOverdue ? "Follow-up overdue: " : "Follow-up: "}
+            {formatWhen(followUpAt)}
+          </p>
+        )}
       </div>
       <div className="flex items-center gap-3 max-xl:order-last max-xl:col-span-2 xl:contents">
         <p className="text-slate max-md:text-[0.9375rem]">{formatWhen(enquiry.createdAt)}</p>

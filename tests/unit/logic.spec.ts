@@ -1,6 +1,6 @@
 import { plainRupees } from "../../src/lib/seo/structured-data";
 import { expect, test } from "@playwright/test";
-import { formatAgo, formatToday } from "@/lib/admin/dates";
+import { formatAgo, formatToday, formatWhen, fromFields, toFields } from "@/lib/admin/dates";
 import { catalogSeed } from "../../src/content/catalog-seed";
 import { savedClients } from "../../src/content/clients";
 import { savedFaqs } from "../../src/content/faqs";
@@ -282,4 +282,14 @@ test("inquiry emails escape what visitors type", () => {
   ]);
   expect(html).not.toContain("<img");
   expect(text).not.toContain("Email");
+});
+
+test("the date and time of a follow-up are Indian time, wherever the browser is", () => {
+  expect(fromFields("2026-12-28", "10:00")).toBe("2026-12-28T04:30:00.000Z");
+  // Just after midnight in India it is still the day before in London.
+  expect(toFields("2026-12-27T18:45:00Z")).toEqual({ date: "2026-12-28", time: "00:15" });
+  expect(fromFields("", "10:00")).toBeNull();
+  expect(fromFields("2026-12-28", "")).toBeNull();
+  const now = new Date("2026-12-27T12:00:00Z");
+  expect(formatWhen("2026-12-28T04:30:00Z", now)).toBe("Tomorrow, 10:00 AM");
 });

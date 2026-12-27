@@ -26,7 +26,7 @@ export function AdminAccount({ name, email, hasSignOut = true, onClick }: AdminA
       <AdminLink
         href={ADMIN_ROUTES.profile}
         onClick={onClick}
-        title="Admin Profile"
+        title={email}
         aria-current={isActive ? "page" : undefined}
         className="group/link flex min-h-12 min-w-0 grow items-center gap-2.5 rounded-control px-2 text-white transition-colors duration-150 hover:bg-navy-line aria-[current=page]:bg-white aria-[current=page]:text-navy group-data-small/panel:lg:px-1"
       >
@@ -36,11 +36,10 @@ export function AdminAccount({ name, email, hasSignOut = true, onClick }: AdminA
         >
           {shownName.charAt(0).toUpperCase()}
         </span>
-        <span className="sr-only">Admin Profile</span>
-        <span className="min-w-0 leading-tight group-data-small/panel:lg:hidden">
+        <span className="min-w-0 leading-tight group-data-small/panel:lg:sr-only">
           <span className="block truncate text-[0.9375rem] font-semibold">{shownName}</span>
           <span className="block truncate text-sm text-sky group-aria-[current=page]/link:text-slate">
-            {email}
+            Admin Profile
           </span>
         </span>
       </AdminLink>
