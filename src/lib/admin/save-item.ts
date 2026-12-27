@@ -2,10 +2,10 @@ import "server-only";
 import { updateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
-import { hasOnlyOwnImages, picturesIn, removeUnusedImages } from "@/lib/admin/images";
+import { hasOnlyOwnImages, picturesIn, removeUnusedImages, type Picture } from "@/lib/admin/images";
 import type { ItemTable } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
-import type { requireAdmin } from "@/lib/auth/require-admin";
+import { requireLogin, type requireAdmin } from "@/lib/auth/require-admin";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
 
 export const INVALID = "Some fields need attention. Check the form and try again.";
@@ -21,12 +21,32 @@ export const itemTableSchema = z.enum([
   "product_models",
 ]);
 
+const PICTURE_COLUMN = {
+  products: "images",
+  services: "images",
+  product_models: "images",
+  projects: "image",
+  clients: "logo",
+};
+
+/**
+ * The pictures of an item before it is saved. Ask for them beside requireAdmin(), never without it: saving
+ * then does not wait for one more trip to the database.
+ */
+export async function oldPictures(table: keyof typeof PICTURE_COLUMN, id: string | null): Promise<Picture[]> {
+  const { client } = await requireLogin();
+  if (!idSchema.safeParse(id).success) return [];
+  const { data } = await client.from(table).select(PICTURE_COLUMN[table]).eq("id", id).maybeSingle();
+  return picturesIn((data as Record<string, unknown> | null) ?? {});
+}
+
 /** Creates (id is null) or updates one item. The caller has already checked the admin and the values. */
 export async function saveItem(
   { client, connection }: Awaited<ReturnType<typeof requireAdmin>>,
   table: ItemTable,
   id: string | null,
   row: Record<string, unknown>,
+  before: Picture[] = [],
 ): Promise<ActionResult<{ id: string }>> {
   if (id !== null && !idSchema.safeParse(id).success) return failure(GONE);
   if (!hasOnlyOwnImages(picturesIn(row), connection.url))
@@ -39,12 +59,11 @@ export async function saveItem(
     return { ok: true, data: { id: data.id } };
   }
 
-  const { data: before } = await client.from(table).select("*").eq("id", id).maybeSingle();
   const { data, error } = await client.from(table).update(row).eq("id", id).select("id").maybeSingle();
   if (error) return databaseFailure(error);
   if (!data) return failure(GONE);
   updateTag(CONTENT_TAG);
   // Photo clean-up runs after the reply, so the person saving does not wait for it.
-  after(() => removeUnusedImages(client, connection.url, picturesIn(before ?? {})));
+  after(() => removeUnusedImages(client, connection.url, before));
   return { ok: true, data: { id: data.id } };
 }

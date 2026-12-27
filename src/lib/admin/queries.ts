@@ -295,7 +295,7 @@ export const findClient = findIn("clients", clientFromRow);
 export const findFaq = findIn("faqs", faqFromRow);
 export const findModel = findIn("product_models", modelFromRow);
 
-/** Null only while the table is empty. */
+/** For the form that changes them. Pages that only show the name use getSettings(). Null while the table is empty. */
 export async function readSettings(): Promise<SiteSettings | null> {
   const { data } = await read("the settings", (client) =>
     client.from("site_settings").select("*").maybeSingle(),

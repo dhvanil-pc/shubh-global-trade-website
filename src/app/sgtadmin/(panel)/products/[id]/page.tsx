@@ -7,18 +7,18 @@ import { SendOn } from "@/components/admin/send-on";
 import { productPath } from "@/config/routes";
 import { hasAiKey } from "@/config/server-settings";
 import { deleteItem } from "@/lib/admin/item-actions";
-import { savedSettings } from "@/content/site-settings";
-import { findProductWithModels, listNames, readSettings } from "@/lib/admin/queries";
+import { findProductWithModels, listNames } from "@/lib/admin/queries";
+import { getSettings } from "@/lib/site";
 
 export const metadata = { title: "Edit product" };
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [found, categories, services, settings] = await Promise.all([
+  const [found, categories, services, { companyName }] = await Promise.all([
     findProductWithModels(id),
     listNames("categories"),
     listNames("services"),
-    readSettings(),
+    getSettings(),
   ]);
   if (!found) return <ItemGone />;
   const { product, models } = found;
@@ -40,7 +40,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         services={services}
         nextOrder={product.sortOrder}
         hasAi={hasAiKey()}
-        companyName={(settings ?? savedSettings).companyName}
+        companyName={companyName}
       />
       <DeleteSection
         noun="product"

@@ -22,7 +22,7 @@ export function detectImageType(bytes: Uint8Array): { mime: string; extension: s
 
 const publicPrefix = (supabaseUrl: string) => `${supabaseUrl}/storage/v1/object/public/${IMAGE_BUCKET}/`;
 
-interface Picture {
+export interface Picture {
   src: string;
 }
 

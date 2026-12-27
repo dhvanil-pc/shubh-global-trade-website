@@ -8,7 +8,7 @@ import { ADMIN_ROUTES } from "@/config/admin";
 import { picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import type { ItemTable } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
-import { GONE, idSchema, INVALID, itemTableSchema, saveItem } from "@/lib/admin/save-item";
+import { GONE, idSchema, INVALID, itemTableSchema, oldPictures, saveItem } from "@/lib/admin/save-item";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { modelToRow, productToRow, serviceToRow } from "@/lib/catalog/rows";
 import { clientToRow, faqToRow, projectToRow } from "@/lib/site/rows";
@@ -19,35 +19,35 @@ import { clientSchema, faqSchema, projectSchema } from "@/schemas/site";
 /** Products, services, projects, clients and questions: saving, showing, ordering and deleting. */
 
 export async function saveProduct(id: string | null, input: unknown) {
-  const admin = await requireAdmin();
+  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("products", id)]);
   const { data } = productSchema.safeParse(input);
-  return data ? saveItem(admin, "products", id, productToRow(data)) : failure(INVALID);
+  return data ? saveItem(admin, "products", id, productToRow(data), before) : failure(INVALID);
 }
 
 export async function saveModel(id: string | null, input: unknown) {
-  const admin = await requireAdmin();
+  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("product_models", id)]);
   const { data } = modelSchema.safeParse(input);
-  return data ? saveItem(admin, "product_models", id, modelToRow(data)) : failure(INVALID);
+  return data ? saveItem(admin, "product_models", id, modelToRow(data), before) : failure(INVALID);
 }
 
 export async function saveService(id: string | null, input: unknown) {
-  const admin = await requireAdmin();
+  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("services", id)]);
   const { data } = serviceSchema.safeParse(input);
-  return data ? saveItem(admin, "services", id, serviceToRow(data)) : failure(INVALID);
+  return data ? saveItem(admin, "services", id, serviceToRow(data), before) : failure(INVALID);
 }
 
 export async function saveProject(id: string | null, input: unknown) {
-  const admin = await requireAdmin();
+  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("projects", id)]);
   const { data } = projectSchema.safeParse(input);
-  return data ? saveItem(admin, "projects", id, projectToRow(data)) : failure(INVALID);
+  return data ? saveItem(admin, "projects", id, projectToRow(data), before) : failure(INVALID);
 }
 
 export async function saveClient(id: string | null, input: unknown) {
-  const admin = await requireAdmin();
+  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("clients", id)]);
   const { data } = clientSchema.safeParse(input);
   if (!data) return failure(INVALID);
   const logo = { ...data.logo, alt: `${data.name} logo` };
-  return saveItem(admin, "clients", id, clientToRow({ ...data, logo }));
+  return saveItem(admin, "clients", id, clientToRow({ ...data, logo }), before);
 }
 
 export async function saveFaq(id: string | null, input: unknown) {

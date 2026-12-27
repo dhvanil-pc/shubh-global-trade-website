@@ -7,14 +7,14 @@ import { SendOn } from "@/components/admin/send-on";
 import { servicePath } from "@/config/routes";
 import { hasAiKey } from "@/config/server-settings";
 import { deleteItem } from "@/lib/admin/item-actions";
-import { savedSettings } from "@/content/site-settings";
-import { findService, readSettings } from "@/lib/admin/queries";
+import { findService } from "@/lib/admin/queries";
+import { getSettings } from "@/lib/site";
 
 export const metadata = { title: "Edit service" };
 
 export default async function EditServicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [service, settings] = await Promise.all([findService(id), readSettings()]);
+  const [service, { companyName }] = await Promise.all([findService(id), getSettings()]);
   if (!service) return <ItemGone />;
   /* Links that carry the ID end up on the short address. */
   if (id !== service.slug) return <SendOn href={`${ADMIN_ROUTES.services}/${service.slug}`} />;
@@ -31,7 +31,7 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
         service={service}
         nextOrder={service.sortOrder}
         hasAi={hasAiKey()}
-        companyName={(settings ?? savedSettings).companyName}
+        companyName={companyName}
       />
       <DeleteSection
         noun="service"
