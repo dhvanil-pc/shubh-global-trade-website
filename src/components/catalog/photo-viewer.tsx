@@ -103,7 +103,8 @@ export function usePhotoViewer(images: CatalogImage[]) {
               key={image.src}
               image={image}
               sizes={isZoomed ? "1536px" : "(min-width: 930px) 896px, 100vw"}
-              className={isZoomed ? "w-[200%]" : "max-h-[68dvh]"}
+              /* The photo uses the whole window, on the same pale ground at both sides. */
+              className={cn("[&_img]:p-0", isZoomed ? "w-[200%]" : "max-h-[68dvh] w-full")}
             />
           </div>
           <div className="flex items-center gap-4 p-4">
