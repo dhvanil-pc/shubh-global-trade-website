@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-/** Everything on the page that is too wide, too small to read or too small to press. */
+/** Everything on the page that is too wide, cut off, too small to read or too small to press. */
 export function findProblems(page: Page) {
   return page.evaluate(() => {
     const problems: string[] = [];
@@ -20,6 +20,18 @@ export function findProblems(page: Page) {
       if (!isShown(control) || isExempt(control)) continue;
       const { height } = (control.closest("label") ?? control).getBoundingClientRect();
       if (height < 43.5) problems.push(`hard to press (${Math.round(height)}px): ${nameOf(control)}`);
+    }
+
+    // A card that hides what is too wide makes the page look fine while its last button is cut.
+    for (const control of document.querySelectorAll("a, button, select")) {
+      if (!isShown(control) || isExempt(control)) continue;
+      const { right } = control.getBoundingClientRect();
+      for (let box = control.parentElement; box && box !== document.body; box = box.parentElement) {
+        const { overflowX } = getComputedStyle(box);
+        if (overflowX === "auto" || overflowX === "scroll") break;
+        if (overflowX !== "visible" && right > box.getBoundingClientRect().right + 1)
+          problems.push(`cut off at the right: ${nameOf(control)}`);
+      }
     }
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

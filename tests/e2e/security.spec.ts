@@ -20,7 +20,9 @@ const PAGES = [
   "/services/new",
   "/categories",
   "/enquiries",
+  "/enquiries?open=00000000-0000-4000-8000-000000000101",
   "/enquiries/00000000-0000-4000-8000-000000000101",
+  "/enquiries/export",
   "/projects",
   "/projects/new",
   `/projects/${ID}b1`,
@@ -137,6 +139,37 @@ test("no action of the panel runs for someone who is not an admin", async ({ req
     }
   const { writes, aiRequests } = await (await request.get(`${STUB}/control`)).json();
   expect({ writes, aiRequests }).toEqual({ writes: [], aiRequests: [] });
+});
+
+test("photos are added and removed only by an admin, and only from the panel", async ({ request }) => {
+  const photo = {
+    name: "photo.webp",
+    mimeType: "image/webp",
+    buffer: readFileSync("public/images/projects/pool-filter-valves.webp"),
+  };
+  await request.post(`${STUB}/control`, { data: { writes: [] } });
+  const attempts = Object.entries(await intruders(request)).map(([who, cookie]) => ({
+    who,
+    cookie,
+    origin: SITE,
+    status: 401,
+  }));
+  // A page of someone else that uses the login of an admin who visits it.
+  const admin = cookieFor(await loginOf(request, "admin@example.com"));
+  attempts.push({ who: "from another website", cookie: admin, origin: "https://evil.example", status: 403 });
+  for (const { who, cookie, origin, status } of attempts) {
+    const headers = { origin, ...(cookie && { cookie }) };
+    const added = await request.post(`${SITE}/sgtadmin/uploads`, {
+      headers,
+      multipart: { file: photo },
+      maxRedirects: 0,
+    });
+    expect(added.status(), `adding ${who}`).toBe(status);
+    const src = ["http://127.0.0.1:3999/storage/v1/object/public/site-images/a.webp"];
+    const removed = await request.delete(`${SITE}/sgtadmin/uploads`, { headers, data: { src } });
+    expect(removed.status(), `removing ${who}`).toBe(status);
+  }
+  expect((await (await request.get(`${STUB}/control`)).json()).writes).toEqual([]);
 });
 
 test("signing out ends the login, and the login itself is out of reach of scripts", async ({ page }) => {

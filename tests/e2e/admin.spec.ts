@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { findProblems } from "../support/phone-problems";
@@ -32,6 +33,8 @@ const SCREENS = [
   `/sgtadmin/faqs/${ID}b3`,
   "/sgtadmin/settings",
   "/sgtadmin/seo",
+  `/sgtadmin/seo?part=products&edit=${ID}aa`,
+  "/sgtadmin/seo?part=website",
   "/sgtadmin/profile",
 ];
 
@@ -43,7 +46,7 @@ async function signIn(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
 }
 
-/** Website Settings starts with every section closed. */
+/** Long forms start with their sections closed, except the first ones. */
 async function openSections(page: Page) {
   await expect(page.locator("form fieldset").first()).toBeEnabled();
   for (let left = await page.locator("form details:not([open])").count(); left > 0; left--) {
@@ -52,11 +55,20 @@ async function openSections(page: Page) {
   await expect(page.locator("form details:not([open])")).toHaveCount(0);
 }
 
+/** Some tests bring their own rows. The usual ones come back also when a test fails half way. */
+test.afterEach(({ request }) => request.post(CONTROL, { data: { rows: "first", categories: [] } }));
+
+/** The usual product with a few things changed. */
+async function likeTheProduct(request: APIRequestContext, changes: object[]) {
+  const { tables } = await (await request.get(`${CONTROL}?rows=products`)).json();
+  return changes.map((change) => ({ ...tables.products[0], ...change }));
+}
+
 const forgetWrites = (request: APIRequestContext) => request.post(CONTROL, { data: { writes: [] } });
 const readWrites = async (request: APIRequestContext) =>
   (await (await request.get(CONTROL)).json()).writes as { method: string; table: string; body: unknown }[];
 
-test("every admin screen works on phones and is accessible", async ({ page }) => {
+test("every admin screen works on phones and tablets and is accessible", async ({ page }) => {
   test.setTimeout(240_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page);
@@ -66,15 +78,15 @@ test("every admin screen works on phones and is accessible", async ({ page }) =>
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((violation) => `${path}: ${violation.id}`)).toEqual([]);
-    for (const width of [320, 390]) {
+    for (const width of [320, 390, 768]) {
       await page.setViewportSize({ width, height: 740 });
       expect(await findProblems(page), `${path} at ${width}px`).toEqual([]);
     }
-    if (path === "/sgtadmin/settings") {
+    if ((await page.locator("form details:not([open])").count()) > 0) {
       await openSections(page);
       const opened = await new AxeBuilder({ page }).analyze();
       expect(opened.violations.map((violation) => `${path} open: ${violation.id}`)).toEqual([]);
-      for (const width of [320, 390]) {
+      for (const width of [320, 390, 768]) {
         await page.setViewportSize({ width, height: 740 });
         expect(await findProblems(page), `${path} open at ${width}px`).toEqual([]);
       }
@@ -94,6 +106,142 @@ test("the switch hides a product at once and Undo shows it again", async ({ page
     { is_published: false },
     { is_published: true },
   ]);
+});
+
+test("a list is searched, narrowed and sorted, and stays so after editing", async ({ page, request }) => {
+  const names = ["Alpha plant", "Beta plant", "Gamma filter"];
+  const products = await likeTheProduct(
+    request,
+    names.map((name, index) => ({
+      id: `00000000-0000-4000-8000-0000000003${index}0`,
+      slug: name.toLowerCase().replace(" ", "-"),
+      name,
+      sort_order: 10 - index,
+      is_published: index !== 1,
+      created_at: `2026-12-0${index + 1}T08:00:00.000Z`,
+    })),
+  );
+  await request.post(CONTROL, { data: { rows: { products } } });
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/products`);
+  const rows = page.getByRole("main").getByRole("heading", { level: 2 });
+  const show = page.getByRole("group", { name: "Show products" });
+  await expect(rows).toHaveText(["Gamma filter", "Beta plant", "Alpha plant"]);
+  await expect(show.getByRole("button")).toHaveText(["All (3)", "On website (2)", "Hidden (1)"]);
+  await page.getByLabel("Search products").fill("plant");
+  await expect(rows).toHaveText(["Beta plant", "Alpha plant"]);
+  await expect(show.getByRole("button")).toHaveText(["All (2)", "On website (1)", "Hidden (1)"]);
+  await page.getByLabel("Sort products").selectOption("Name, A to Z");
+  await expect(rows).toHaveText(["Alpha plant", "Beta plant"]);
+  await show.getByRole("button", { name: "Hidden" }).click();
+  await expect(rows).toHaveText(["Beta plant"]);
+
+  await page.getByRole("link", { name: "Edit Beta plant" }).click();
+  await page.getByRole("link", { name: "All products" }).click();
+  await expect(rows).toHaveText(["Beta plant"]);
+  await expect(page.getByLabel("Search products")).toHaveValue("plant");
+  await expect(show.getByRole("button", { name: "Hidden" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Search products").fill("nothing like this");
+  await page.getByRole("button", { name: "Show all products" }).click();
+  await expect(rows).toHaveCount(3);
+});
+
+test("the order is changed by dragging and with the arrows, and Cancel changes nothing", async ({
+  page,
+  request,
+}) => {
+  const ids = [1, 2, 3].map((number) => `00000000-0000-4000-8000-0000000004${number}0`);
+  const faqs = ids.map((id, index) => ({
+    id,
+    question: `Question ${index + 1}?`,
+    answer: "Yes.",
+    link_label: null,
+    link_href: null,
+    sort_order: index + 1,
+    is_published: true,
+    created_at: "2026-12-01T08:00:00.000Z",
+  }));
+  await request.post(CONTROL, { data: { rows: { faqs } } });
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/faqs`);
+  await forgetWrites(request);
+  const items = page.getByRole("main").getByRole("listitem");
+  const start = () => page.getByRole("button", { name: "Change order" }).click();
+  const drag = async (from: number, to: number) => {
+    const handle = (await items.nth(from).getByTitle("Drag to move").boundingBox())!;
+    const target = (await items.nth(to).boundingBox())!;
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2, target.y + target.height / 2 + 5, { steps: 8 });
+    await page.mouse.up();
+  };
+  await start();
+  await drag(0, 2);
+  await expect(items).toContainText(["Question 2?", "Question 3?", "Question 1?"]);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  const names = page.getByRole("main").getByRole("heading", { level: 2 });
+  await expect(names).toHaveText(["Question 1?", "Question 2?", "Question 3?"]);
+  expect(await readWrites(request)).toEqual([]);
+
+  await start();
+  await drag(0, 2);
+  const up = page.getByRole("button", { name: "Move Question 1? up" });
+  await up.press("Enter");
+  await expect(up).toBeFocused();
+  await expect(page.getByText("Question 1? is now number 2 of 3.")).toBeAttached();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  await page.getByRole("button", { name: "Save order" }).click();
+  await expect(page.getByText("The new order is saved.")).toBeVisible();
+  expect(JSON.stringify(await readWrites(request))).toContain(
+    JSON.stringify([ids[1], ids[0], ids[2]]).slice(1, -1),
+  );
+});
+
+test("photos: dropped or chosen, refused with a reason, and never left behind", async ({ page, request }) => {
+  await signIn(page);
+  await forgetWrites(request);
+  await page.goto(`${SITE}/sgtadmin/projects/new`);
+  await expect(page.getByRole("button", { name: "Add a photo" })).toBeEnabled();
+  const input = page.locator('input[type="file"]');
+  await input.setInputFiles("package.json");
+  await expect(page.getByText(/^package\.json cannot be used\. Choose a JPEG, PNG/)).toBeVisible();
+
+  // Dropped from a folder of the computer, on a slow line: how far it is stands beside the photo.
+  await page.route("**/sgtadmin/uploads", async (route) => {
+    await new Promise((done) => setTimeout(done, 700));
+    await route.continue();
+  });
+  const photo = readFileSync("public/images/projects/pool-filter-valves.webp").toString("base64");
+  const files = await page.evaluateHandle(async (data) => {
+    const transfer = new DataTransfer();
+    const bytes = await (await fetch(`data:image/webp;base64,${data}`).catch(() => null))?.arrayBuffer();
+    const binary = bytes ?? Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0)).buffer;
+    transfer.items.add(new File([binary], "dropped.webp", { type: "image/webp" }));
+    return transfer;
+  }, photo);
+  await page.getByRole("button", { name: "Add a photo" }).dispatchEvent("drop", { dataTransfer: files });
+  await expect(page.getByRole("progressbar", { name: "Adding dropped.webp" })).toBeVisible();
+  // Saving waits for the photo.
+  await expect(page.getByRole("button", { name: "Adding photo..." })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Replace photo", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Live Preview" }).locator("img")).toBeVisible();
+
+  // Left without saving: the file is taken out of the storage again.
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
+  await expect.poll(async () => (await readWrites(request)).map(({ table }) => table)).toEqual(["photos"]);
+});
+
+test("an item opens by its ID on its short address, and one that is gone says so", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`${SITE}${EDIT}`);
+  await expect(page.getByRole("heading", { level: 1, name: PRODUCT })).toBeVisible();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/products/database-only-product`);
+  for (const path of ["products/nonsense", "services/nonsense", `faqs/${ID}ff`, `enquiries/${ID}ff`]) {
+    await page.goto(`${SITE}/sgtadmin/${path}`);
+    await expect(page.getByRole("heading", { level: 1, name: "This item no longer exists" })).toBeVisible();
+  }
 });
 
 test("the dashboard shows enquiries, recent changes and no warnings", async ({ page }) => {
@@ -204,7 +352,7 @@ test("the menu has every page, also on a phone", async ({ page }) => {
 
 test("the side menu fits a low window and nothing overlaps", async ({ page }) => {
   await signIn(page);
-  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.setViewportSize({ width: 1280, height: 620 });
   const side = page.getByRole("navigation", { name: "Admin" });
   const brand = (await page.getByRole("link", { name: "SGT Admin, go to the dashboard" }).boundingBox())!;
   const first = (await side.getByRole("link", { name: "Dashboard" }).boundingBox())!;
@@ -219,6 +367,7 @@ test("the side menu fits a low window and nothing overlaps", async ({ page }) =>
 test("fields have one edge when they are used", async ({ page }) => {
   await signIn(page);
   await page.goto(`${SITE}/sgtadmin/products/new`);
+  await openSections(page);
   for (const css of ["input[name=name]", "textarea[name=shortDescription]", "select[name=categoryId]"]) {
     const field = page.locator(css);
     // A form is locked until the page is ready, and a locked field cannot take the focus.
@@ -234,7 +383,7 @@ test("fields have one edge when they are used", async ({ page }) => {
 
 test("a line shows that the next page is loading", async ({ page }) => {
   await signIn(page);
-  await page.goto(`${SITE}/sgtadmin/enquiries`);
+  await page.goto(`${SITE}/sgtadmin/products`);
   await page.waitForLoadState("networkidle");
   const line = page.locator(".page-progress");
   await expect(line).toBeHidden();
@@ -242,34 +391,169 @@ test("a line shows that the next page is loading", async ({ page }) => {
     if (route.request().headers().rsc) await new Promise((done) => setTimeout(done, 1200));
     await route.continue();
   });
-  await page.getByRole("main").getByRole("link", { name: "Closed", exact: true }).click();
+  await page.getByRole("link", { name: `Edit ${PRODUCT}` }).click();
   await expect(line).toBeVisible();
-  await page.waitForURL(/status=closed/);
+  await expect(page.getByRole("heading", { level: 1, name: PRODUCT })).toBeVisible();
   await expect(line).toBeHidden();
 });
 
-test("enquiries: pages, filter, search, status with Undo, and a note", async ({ page, request }) => {
+test("enquiries: pages, filters with numbers, search while typing, dates and order", async ({ page }) => {
   await signIn(page);
   const main = page.getByRole("main");
+  const names = main.getByRole("table", { name: "Enquiries" }).getByRole("heading", { level: 2 });
+  const tabs = main.getByRole("group", { name: "Show enquiries" });
   await page.goto(`${SITE}/sgtadmin/enquiries`);
   await expect(main.getByText("1 to 20 of 23")).toBeVisible();
-  await main.getByRole("link", { name: "Older" }).click();
+  await main.getByRole("button", { name: "Next" }).click();
   await expect(main.getByText("21 to 23 of 23")).toBeVisible();
-  await main.getByRole("link", { name: "New (1)", exact: true }).click();
-  const names = main.getByRole("heading", { level: 2 });
+  await tabs.getByRole("button", { name: "New (1)" }).click();
   await expect(names).toHaveText(["Visitor 01"]);
-  await main.getByRole("link", { name: "All", exact: true }).click();
-  await expect(main.getByText("1 to 20 of 23")).toBeVisible();
-  await main.getByLabel("Search enquiries").fill("98765 43207");
-  await page.keyboard.press("Enter");
-  await expect(main.getByText('1 found for "98765 43207"')).toBeVisible();
-  await expect(names).toHaveText(["Visitor 08"]);
-  await main.getByLabel("Search enquiries").fill("Visitor 23");
-  await main.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(names).toHaveText(["Visitor 23"]);
-  await main.getByRole("link", { name: "Show all enquiries" }).click();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/enquiries?status=new`);
+  await tabs.getByRole("button", { name: "All (23)" }).click();
   await expect(main.getByText("1 to 20 of 23")).toBeVisible();
 
+  // Without pressing Enter. The numbers on the filters follow the search.
+  const search = main.getByLabel("Search enquiries");
+  await search.fill("98765 43207");
+  await expect(names).toHaveText(["Visitor 08"]);
+  await expect(tabs.getByRole("button", { name: "All (1)" })).toBeVisible();
+  await search.fill("nobody");
+  await expect(main.getByText('No enquiry matches "nobody".')).toBeVisible();
+  await main.getByRole("button", { name: "Show all enquiries" }).click();
+  await expect(main.getByText("1 to 20 of 23")).toBeVisible();
+  await expect(search).toHaveValue("");
+
+  // One day in India, which starts five and a half hours before the day in London.
+  await main.getByLabel("Received").selectOption("Choose dates");
+  await main.getByLabel("From", { exact: true }).fill("2026-11-23");
+  await main.getByLabel("To", { exact: true }).fill("2026-11-23");
+  await expect(names).toHaveText([1, 2, 3, 4, 5, 6].map((number) => `Visitor 0${number}`));
+  await main.getByLabel("Sort enquiries").selectOption("Oldest");
+  await expect(names.first()).toHaveText("Visitor 06");
+  // All of it stands in the address, so it is there again after loading the page and after the way back.
+  await page.reload();
+  await expect(names).toHaveCount(6);
+  await expect(names.first()).toHaveText("Visitor 06");
+  await page.goto(`${SITE}${ENQUIRY}`);
+  await main.getByRole("link", { name: "Back to Enquiries" }).click();
+  await expect(names).toHaveCount(6);
+});
+
+test("enquiries: the file holds what the list shows, and never the notes", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/enquiries?q=visitor`);
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Export CSV" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toMatch(/^enquiries-\d{4}-\d\d-\d\d\.csv$/);
+  const lines = readFileSync(await file.path(), "utf8")
+    .trimEnd()
+    .split("\r\n");
+  // All pages of the list, not only the first.
+  expect(lines).toHaveLength(24);
+  expect(lines[0]).toBe(
+    "\uFEFFReceived,Name,Phone,Email,Company,Product or service,Capacity,Location,Message,Status,Follow-up",
+  );
+  expect(lines[1]).toBe(
+    `2026-11-23 05:30,Visitor 01,+91 98765 43200,visitor@example.com,,${PRODUCT},250 LPH,Sargasan,Please call me in the evening.,New,`,
+  );
+  const answer = await page.request.get(`${SITE}/sgtadmin/enquiries/export?status=new`);
+  expect(answer.headers()["cache-control"]).toContain("no-store");
+  expect((await answer.text()).trim().split("\r\n")).toHaveLength(2);
+});
+
+test("enquiries: the status is changed in the list, with Undo", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/enquiries`);
+  await forgetWrites(request);
+  await page.getByLabel("Status of Visitor 01").selectOption("Contacted");
+  await expect(page.getByText('Visitor 01 is now marked "Contacted".')).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText('Visitor 01 is now marked "New".')).toBeVisible();
+  expect((await readWrites(request)).map((write) => write.body)).toEqual([
+    { status: "contacted" },
+    { status: "new" },
+  ]);
+});
+
+test("enquiries: one opens beside the list and closes without losing the place", async ({
+  page,
+  request,
+}) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/enquiries?q=visitor`);
+  await forgetWrites(request);
+  const list = `${SITE}/sgtadmin/enquiries?q=visitor`;
+  const drawer = page.getByRole("dialog", { name: "Visitor 01" });
+  const row = page.getByRole("link", { name: "Visitor 01", exact: true });
+  const question = page.getByRole("alertdialog", { name: "Leave without saving?" });
+  const problems = async () => (await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id);
+
+  await row.click();
+  await expect(drawer.getByRole("heading", { name: "Internal Notes" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+919876543200");
+  await expect(drawer.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+    "href",
+    /wa\.me\/919876543200/,
+  );
+  await expect(drawer.getByText("Please call me in the evening.")).toBeVisible();
+  await drawer.evaluate((node) => Promise.all(node.getAnimations().map(({ finished }) => finished)));
+  expect(await problems()).toEqual([]);
+  // It stands at the right edge, and the list stays where it was.
+  const box = (await drawer.boundingBox())!;
+  expect(Math.round(box.x + box.width)).toBe(page.viewportSize()!.width);
+
+  await drawer.getByRole("button", { name: "Contacted" }).click();
+  await expect(drawer.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
+  await drawer.getByRole("button", { name: "Undo" }).click();
+  await expect(drawer.getByText('This enquiry is now marked "New".')).toBeVisible();
+  expect((await readWrites(request)).map((write) => write.body)).toEqual([
+    { status: "contacted" },
+    { status: "new" },
+  ]);
+
+  // Escape, the back button and Close all lead to the same list.
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(list);
+  await row.click();
+  await expect(page).toHaveURL(/open=/);
+  await page.goBack();
+  await expect(drawer).toBeHidden();
+  await row.click();
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(list);
+
+  // Words that are not saved are asked about first.
+  await row.click();
+  await drawer.getByRole("textbox", { name: "New note" }).fill("Half a note");
+  await page.keyboard.press("Escape");
+  await question.getByRole("button", { name: "Stay on this page" }).click();
+  await expect(drawer.getByRole("textbox", { name: "New note" })).toHaveValue("Half a note");
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await question.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(drawer).toBeHidden();
+
+  // The address of an open enquiry works by itself. On a phone it fills the screen.
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto(`${SITE}/sgtadmin/enquiries?open=${ENQUIRY.split("/").at(-1)}`);
+  await expect(drawer.getByRole("heading", { name: "Internal Notes" })).toBeVisible();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    expect(await findProblems(page), `the drawer at ${width}px`).toEqual([]);
+    expect(Math.round((await drawer.boundingBox())!.width)).toBe(width);
+  }
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/enquiries`);
+  await page.goto(`${SITE}/sgtadmin/enquiries?open=${ID}ff`);
+  await expect(page.getByText("This enquiry no longer exists.")).toBeVisible();
+});
+
+test("one enquiry on its own page: status with Undo, and a note", async ({ page, request }) => {
+  await signIn(page);
+  const main = page.getByRole("main");
   await page.goto(`${SITE}${ENQUIRY}`);
   await forgetWrites(request);
   await expect(main.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+919876543200");
@@ -279,13 +563,13 @@ test("enquiries: pages, filter, search, status with Undo, and a note", async ({ 
   await expect(page.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText('This enquiry is now marked "New".')).toBeVisible();
-  await main.getByRole("textbox", { name: "Your notes" }).fill("Call back on Monday");
-  await main.getByRole("button", { name: "Save note" }).click();
-  await expect(main.getByText("Your note is saved.")).toBeVisible();
+  await main.getByRole("textbox", { name: "New note" }).fill("Call back on Monday");
+  await main.getByRole("button", { name: "Save Note" }).click();
+  await expect(page.getByText("Your note is saved.")).toBeVisible();
   expect((await readWrites(request)).map((write) => write.body)).toEqual([
     { status: "contacted" },
     { status: "new" },
-    { note: "Call back on Monday" },
+    { enquiry_id: ENQUIRY.split("/").at(-1), text: "Call back on Monday" },
   ]);
 });
 
@@ -300,12 +584,12 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
   for (const part of [
     main.getByRole("link", { name: "Call" }),
     status,
-    main.getByText("Needs", { exact: true }),
+    main.getByText("Database Only Product").first(),
   ]) {
     const box = (await part.boundingBox())!;
     expect(box.y + box.height).toBeLessThan(bar.y);
   }
-  await expect(main.getByRole("link", { name: "visitor@example.com" })).toHaveAttribute(
+  await expect(main.getByRole("link", { name: "Email", exact: true })).toHaveAttribute(
     "href",
     /^mailto:visitor@example\.com\?subject=Your%20enquiry/,
   );
@@ -318,8 +602,47 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
   await status.getByRole("button", { name: "Closed" }).click();
   const message = page.getByText('This enquiry is now marked "Closed".');
   await expect(message).toBeVisible();
-  await main.getByRole("textbox", { name: "Your notes" }).focus();
+  await main.getByRole("textbox", { name: "New note" }).focus();
   await expect(message).toBeHidden();
+});
+
+test("one enquiry: copying, the ones beside it, and an answer that is missing", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: SITE });
+  await signIn(page);
+  const main = page.getByRole("main");
+  await page.goto(`${SITE}${ENQUIRY}`);
+  await main.getByRole("button", { name: "Copy phone number" }).click();
+  await expect(main.getByText("The phone number is copied.")).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("+91 98765 43200");
+  await main.getByRole("button", { name: "Copy email address" }).click();
+  await expect(main.getByText("The email address is copied.")).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("visitor@example.com");
+
+  // The newest is the first one. "Next" goes down the list.
+  await expect(main.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await main.getByRole("link", { name: "Next enquiry, from Visitor 02" }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Visitor 02");
+  // This one came from the contact form, without a product: no empty line for it.
+  await expect(main.getByText("Product or service")).toHaveCount(0);
+  await expect(main.getByText("Earlier changes to this enquiry were not recorded.")).toBeVisible();
+  await main.getByRole("link", { name: "Previous enquiry, from Visitor 01" }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Visitor 01");
+});
+
+test("enquiries keep working with a database that is not updated yet", async ({ page, request }) => {
+  await signIn(page);
+  await request.post(CONTROL, { data: { isOldDatabase: true } });
+  try {
+    await page.goto(`${SITE}/sgtadmin/enquiries`);
+    await expect(page.getByText("1 to 20 of 23")).toBeVisible();
+    await page.goto(`${SITE}${ENQUIRY}`);
+    await expect(page.getByRole("link", { name: "Call" })).toBeVisible();
+    const status = page.getByRole("group", { name: "Status" });
+    await expect(status.getByRole("button")).toHaveText(["New", "Contacted", "Closed"]);
+    await expect(page.getByRole("heading", { name: "Internal Notes" })).toHaveCount(0);
+  } finally {
+    await request.post(CONTROL, { data: { isOldDatabase: false } });
+  }
 });
 
 test("people can be called and written to from the lists", async ({ page }) => {
@@ -334,21 +657,34 @@ test("people can be called and written to from the lists", async ({ page }) => {
     /wa\.me\/919876543202\?text=Hello%20Visitor%2003/,
   );
 
-  const row = main.getByRole("listitem").filter({ hasText: "Visitor 03" });
+  // Nothing in a row covers anything else, on any screen, and fingers get large buttons.
+  const row = main.getByRole("row").filter({ hasText: "Visitor 03" });
   for (const width of [320, 390, 768, 1024, 1280, 1536]) {
     await page.setViewportSize({ width, height: 800 });
-    const date = (await row.getByText(/, \d+:\d\d [AP]M/).boundingBox())!;
-    const badge = (await row.getByText("Closed", { exact: true }).boundingBox())!;
-    const button = (await call.boundingBox())!;
-    expect(Math.abs(date.y + date.height / 2 - badge.y - badge.height / 2), `${width}`).toBeLessThan(3);
-    const isBeside = badge.x + badge.width < button.x;
-    expect(isBeside || badge.y >= button.y + button.height, `${width}`).toBe(true);
-    expect(date.height, `${width}`).toBeLessThan(30);
-    expect(Math.min(button.width, button.height), `${width}`).toBeGreaterThanOrEqual(44);
+    const parts = await Promise.all(
+      [
+        row.getByRole("heading", { name: "Visitor 03" }),
+        row.getByLabel("Status of Visitor 03"),
+        call,
+        row.getByRole("link", { name: /^WhatsApp/ }),
+      ].map(async (part) => (await part.boundingBox())!),
+    );
+    for (const [index, one] of parts.entries())
+      for (const other of parts.slice(index + 1)) {
+        const isApart =
+          one.x + one.width <= other.x ||
+          other.x + other.width <= one.x ||
+          one.y + one.height <= other.y ||
+          other.y + other.height <= one.y;
+        expect(isApart, `${width}`).toBe(true);
+      }
+    const smallest = Math.min(...parts.slice(1).flatMap((part) => [part.width, part.height]));
+    expect(smallest, `${width}`).toBeGreaterThanOrEqual(width < 1024 ? 44 : 36);
   }
-  // Below the buttons the row still opens the enquiry.
-  await row.getByRole("link", { name: "Visitor 03", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Visitor 03" })).toBeVisible();
+  // Everywhere else the row opens the enquiry.
+  const whole = (await row.boundingBox())!;
+  await page.mouse.click(whole.x + 30, whole.y + whole.height - 5);
+  await expect(page.getByRole("dialog", { name: "Visitor 03" })).toBeVisible();
 
   // The person who is waiting is on the first screen of the dashboard, also on a phone with a low window.
   await page.setViewportSize({ width: 390, height: 664 });
@@ -416,15 +752,17 @@ test("settings and search texts are checked and saved", async ({ page, request }
   await forgetWrites(request);
   await page.goto(`${SITE}/sgtadmin/settings`);
   // Every section starts closed.
-  await expect(page.locator("form details")).toHaveCount(2);
+  await expect(page.locator("form details")).toHaveCount(6);
   await expect(page.locator("form details[open]")).toHaveCount(0);
   await openSections(page);
   await expect(page.getByLabel("Main phone number")).toHaveValue("+91 98000 00001");
   await page.getByLabel("Main phone number").fill("123");
-  await page.getByText("Business details", { exact: true }).click();
+  await page.getByText("Contact Details", { exact: true }).click();
   await expect(page.getByLabel("Main phone number")).toBeHidden();
   await page.getByRole("button", { name: "Save changes" }).click();
+  // The section with the mistake opens, and the box is ready to be corrected.
   await expect(page.getByText("Enter a valid phone number")).toBeVisible();
+  await expect(page.getByLabel("Main phone number")).toBeFocused();
   await page.getByLabel("Main phone number").fill("98000 00009");
   const box = (number: number) => page.getByLabel(`Email address ${number}`, { exact: true });
   const addEmail = page.getByRole("button", { name: "Add email" });
@@ -481,25 +819,32 @@ test("SEO Settings: words of a product, and the codes of Google and Bing", async
   await expect(page.getByText("There are no services yet.")).toBeVisible();
   await parts.getByRole("button", { name: "Products" }).click();
   await page.getByRole("button", { name: /^Edit / }).click();
-  await expect(parts.getByRole("button", { name: "Pages" })).toBeDisabled();
-  await page.getByLabel("Title in Google").fill("x".repeat(71));
+  const title = page.getByLabel("Title in Google");
+  const preview = page.getByRole("region", { name: "Live Preview" });
+  // A long title is allowed, with a word of advice. Only a very long one is refused.
+  await title.fill("x".repeat(71));
+  await expect(page.getByText("Long. Google may cut it off")).toBeVisible();
+  await title.fill("x".repeat(201));
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Too long. Use 70 letters or fewer.")).toBeVisible();
-  await page.getByLabel("Title in Google").fill("RO plant in Gandhinagar");
+  await expect(page.getByText("Too long. Use 200 letters or fewer.")).toBeVisible();
+  await title.fill("RO plant in Gandhinagar");
+  await expect(preview.getByText("RO plant in Gandhinagar")).toHaveCount(2);
   await page.getByLabel("Text in Google").fill("");
+  await expect(preview.getByText("Exists only in the test database.")).toHaveCount(2);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText(/ is saved\.$/)).toBeVisible();
 
   await parts.getByRole("button", { name: "Website" }).click();
-  await expect(page.getByText("No code yet")).toHaveCount(2);
-  await page.getByRole("button", { name: "Edit Website" }).click();
   await page.getByLabel("Google code").fill("not a code");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText(/This is not a Google code/)).toBeVisible();
+  // Another part of the page would lose the code, so it asks.
+  await parts.getByRole("button", { name: "Pages" }).click();
+  await page.getByRole("button", { name: "Stay on this page" }).click();
   const code = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
   await page.getByLabel("Google code").fill(`<meta name="google-site-verification" content="${code}" />`);
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Website is saved.")).toBeVisible();
+  await expect(page.getByText("Saved. New links use it now.")).toBeVisible();
 
   expect(await readWrites(request)).toMatchObject([
     { table: "products", body: { seo_title: "RO plant in Gandhinagar", seo_description: null } },
@@ -570,36 +915,35 @@ test("the password changes only with the current one", async ({ page, request })
 test("products get a category on the Categories page, with Undo", async ({ page, request }) => {
   const group = { id: "00000000-0000-4000-8000-0000000000cc", name: "Test Group", slug: "test-group" };
   await request.post(CONTROL, { data: { categories: [{ ...group, description: "", sort_order: 10 }] } });
-  try {
-    await signIn(page);
-    await page.goto(`${SITE}/sgtadmin/categories`);
-    await forgetWrites(request);
-    await page.getByLabel(`Category for ${PRODUCT}`).selectOption(group.name);
-    await expect(page.getByText(`${PRODUCT} is now in ${group.name}.`)).toBeVisible();
-    await page.getByRole("button", { name: "Undo" }).click();
-    await expect(page.getByText("Changed back.")).toBeVisible();
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/categories`);
+  await forgetWrites(request);
+  await page.getByLabel(`Category for ${PRODUCT}`).selectOption(group.name);
+  await expect(page.getByText(`${PRODUCT} is now in ${group.name}.`)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("Changed back.")).toBeVisible();
 
-    await page.getByRole("button", { name: `Choose products for ${group.name}` }).click();
-    await page.getByRole("checkbox", { name: new RegExp(PRODUCT) }).check();
-    await page.getByRole("button", { name: "Save products" }).click();
-    await expect(page.getByText(`${group.name} now has 1 product.`)).toBeVisible();
-    expect((await readWrites(request)).map((write) => write.body)).toEqual([
-      { category_id: group.id },
-      { category_id: null },
-      { category_id: group.id },
-    ]);
-  } finally {
-    await request.post(CONTROL, { data: { categories: [] } });
-  }
+  await page.getByRole("button", { name: `Manage products in ${group.name}` }).click();
+  await page.getByRole("checkbox", { name: new RegExp(PRODUCT) }).check();
+  await page.getByRole("button", { name: "Save products" }).click();
+  await expect(page.getByText(`${group.name} now has 1 product.`)).toBeVisible();
+  expect((await readWrites(request)).map((write) => write.body)).toEqual([
+    { category_id: group.id },
+    { category_id: null },
+    { category_id: group.id },
+  ]);
 });
 
 test("editing shows a preview, warns about unsaved changes and saves", async ({ page, request }) => {
   await signIn(page);
   await page.goto(`${SITE}${EDIT}`);
   await forgetWrites(request);
-  const preview = page.getByRole("region", { name: "How visitors see it" });
+  const preview = page.getByRole("region", { name: "Live Preview" });
+  await expect(preview).toContainText("On website");
   await page.getByLabel("Name of the product").fill("Renamed Product");
   await expect(preview).toContainText("Renamed Product");
+  // What is typed is not what visitors see yet, and the preview says so.
+  await expect(preview).toContainText("Not saved yet");
 
   const question = page.getByRole("alertdialog", { name: "Leave without saving?" });
   await page.getByRole("link", { name: "All products" }).click();
@@ -631,8 +975,9 @@ test("a product is deleted only after a second question", async ({ page, request
   expect(await readWrites(request)).toEqual([]);
   await page.getByRole("button", { name: "Delete product" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
-  await expect(page).toHaveURL(`${SITE}/sgtadmin/products?deleted=1`);
+  // The list says so once: the note leaves the address, so a reload does not repeat it.
   await expect(page.getByText("The product was deleted.")).toBeVisible();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/products`);
   expect(await readWrites(request)).toMatchObject([{ method: "DELETE", table: "products" }]);
 });
 
@@ -649,7 +994,10 @@ const readAiRequests = async (request: APIRequestContext) =>
     body: { input: string; model: string; store: boolean };
   }[];
 
-test("Write with AI fills the texts, names what it added, and saves nothing", async ({ page, request }) => {
+test("Write with AI shows its texts first, names what it added, and saves nothing", async ({
+  page,
+  request,
+}) => {
   await signIn(page);
   await page.goto(`${SITE}${EDIT}`);
   await forgetWrites(request);
@@ -657,8 +1005,8 @@ test("Write with AI fills the texts, names what it added, and saves nothing", as
     shortDescription: "RO plant for hotels, 500 LPH.",
     description: "Purifies 500 LPH (litres per hour).\n\n\nIt has a 2-year warranty.",
   });
-  const short = page.getByLabel("Subtitle");
-  const full = page.getByLabel("Product Overview (optional)");
+  const short = page.getByRole("textbox", { name: "Subtitle" });
+  const full = page.getByLabel("Product Overview");
 
   await page.getByRole("button", { name: "Write with AI" }).click();
   const words = page.getByLabel("Tell us about the product in a few words");
@@ -672,9 +1020,18 @@ test("Write with AI fills the texts, names what it added, and saves nothing", as
 
   await words.fill("હોટલ માટે RO plant, ૫૦૦ LPH");
   await page.getByRole("button", { name: "Write text" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "check that it is true" })).toContainText(
-    "2-year, warranty",
-  );
+  // First the owner reads. A text with something the owner did not say, or in place of another, is not ticked.
+  const review = page.getByRole("group", { name: "Choose what to use" });
+  await expect(review.getByText("Use it only if it is true: 2-year, warranty")).toBeVisible();
+  await expect(review.getByText("Now: Exists only in the test database.")).toBeVisible();
+  for (const box of await review.getByRole("checkbox").all()) await expect(box).not.toBeChecked();
+  await expect(review.getByRole("button", { name: "Use the ticked texts" })).toBeDisabled();
+  await expect(short).toHaveValue("Exists only in the test database.");
+  expect(await problems()).toEqual([]);
+  await review.getByRole("checkbox", { name: "Use the new Subtitle" }).check();
+  await review.getByRole("checkbox", { name: "Use the new Overview" }).check();
+  await review.getByRole("button", { name: "Use 2 texts" }).click();
+  await expect(page.getByText("2 texts were filled in. Read it, then save.")).toBeVisible();
   expect(await problems()).toEqual([]);
   await expect(words).toBeHidden();
   await expect(short).toHaveValue("RO plant for hotels, 500 LPH.");
@@ -706,6 +1063,7 @@ test("Write with AI answers a question, and the message goes when it is saved", 
 
   await page.getByLabel("Your answer in a few words").fill("yes, at your place");
   await page.getByRole("button", { name: "Write text" }).click();
+  await page.getByRole("button", { name: "Use this text" }).click();
   await expect(page.getByLabel("Answer", { exact: true })).toHaveValue(
     "Yes, we do.\n\nWe test the water at your place.",
   );
@@ -714,7 +1072,7 @@ test("Write with AI answers a question, and the message goes when it is saved", 
   await forgetWrites(request);
   await page.getByRole("button", { name: "Add question" }).click();
   await expect(message).toBeHidden();
-  await expect(page).toHaveURL(/sgtadmin\/faqs\?added=/);
+  await expect(page).toHaveURL(/sgtadmin\/faqs(\?added=.*)?$/);
   expect(await readWrites(request)).toMatchObject([
     { method: "POST", table: "faqs", body: { answer: "Yes, we do.\n\nWe test the water at your place." } },
   ]);
@@ -729,20 +1087,28 @@ test("Write with AI fills every box of a model it has something for", async ({ p
     capacity: "100 LPH",
     price: "",
     features: ["With water cooler", "For schools"],
-    specifications: [{ label: "Output", value: "100 LPH" }],
+    specifications: [
+      { label: "Output", value: "100 LPH" },
+      // Nobody gave these two, so they never reach the form.
+      { label: "Recovery", value: "75%" },
+      { label: "Certificate", value: "ISO 9001" },
+    ],
   });
   await page.getByRole("button", { name: "Write with AI" }).click();
   await page.getByLabel("Tell us about the model in a few words").fill("100 LPH for a school");
   await page.getByRole("button", { name: "Write text" }).click();
-  await expect(page.getByLabel("Subtitle (optional)")).toHaveValue("RO system for a school, 100 LPH.");
+  await expect(page.getByText(/^Left out, because you did not mention it: .*75%/)).toBeVisible();
+  await page.getByRole("button", { name: "Use 5 texts" }).click();
+  await expect(page.getByLabel("Subtitle")).toHaveValue("RO system for a school, 100 LPH.");
   await expect(page.getByLabel("Name of the model")).toHaveValue("100 LPH RO with cooler");
-  await expect(page.getByLabel("Capacity (optional)")).toHaveValue("100 LPH");
-  await expect(page.getByLabel("Price (optional)")).toHaveValue("");
+  await expect(page.getByLabel("Capacity", { exact: true })).toHaveValue("100 LPH");
+  await expect(page.getByLabel("Price")).toHaveValue("");
   await expect(page.getByLabel("Key Features", { exact: true })).toHaveValue(
     "With water cooler\nFor schools",
   );
   await expect(page.getByLabel("Value of detail 1")).toHaveValue("100 LPH");
-  const preview = page.getByRole("region", { name: "How visitors see it" });
+  await expect(page.getByLabel("Value of detail 2")).toHaveCount(0);
+  const preview = page.getByRole("region", { name: "Live Preview" });
   for (const words of ["100 LPH RO with cooler", "RO system for a school", "With water cooler", "Output"])
     await expect(preview).toContainText(words);
   await expect(page.getByText("Read it, then save.")).toBeVisible();
@@ -793,6 +1159,7 @@ test("a busy AI is asked again with the second free model", async ({ page, reque
   await page.getByRole("button", { name: "Write with AI" }).click();
   await page.getByLabel("Your answer in a few words").fill("yes we do");
   await page.getByRole("button", { name: "Write text" }).click();
+  await page.getByRole("button", { name: "Use this text" }).click();
   await expect(page.getByRole("textbox", { name: "Answer", exact: true })).toHaveValue("Yes, we do.");
   const models = (await readAiRequests(request)).map(({ body }) => body.model);
   expect(models).toEqual(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]);
@@ -808,7 +1175,7 @@ test("only an admin can use the AI", async ({ page, request, playwright }) => {
     page.waitForRequest((sent) => sent.method() === "POST" && Boolean(sent.headers()["next-action"])),
     page.getByRole("button", { name: "Write text" }).click(),
   ]);
-  await expect(page.getByLabel("Subtitle")).toHaveValue("A pump.");
+  await expect(page.getByRole("checkbox", { name: "Use the new Subtitle" })).toBeChecked();
   expect(await readAiRequests(request)).toHaveLength(1);
 
   // The same call from someone who is not signed in.
@@ -833,7 +1200,7 @@ test("a model goes from the admin panel to an enquiry", async ({ page, request }
   await forgetWrites(request);
   await page.getByLabel("Product", { exact: true }).selectOption({ label: PRODUCT });
   await page.getByLabel("Name of the model").fill("250 LPH Model");
-  await page.getByLabel("Capacity (optional)").fill("250 LPH");
+  await page.getByLabel("Capacity", { exact: true }).fill("250 LPH");
   await page.getByRole("switch", { name: "Show on the website" }).click();
   await page.getByRole("button", { name: "Add model" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Product Range" })).toBeVisible();

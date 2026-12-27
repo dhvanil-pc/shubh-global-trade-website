@@ -1,15 +1,24 @@
 "use client";
 
-import { Pencil } from "lucide-react";
-import Image from "next/image";
-import { useState } from "react";
+import { ChevronLeft, ExternalLink, Pencil } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { GooglePreview } from "@/components/admin/google-preview";
+import { EmptyList, FilterTabs, SearchBox } from "@/components/admin/lists/list-tools";
+import { RowList } from "@/components/admin/lists/list-row";
 import { Notice, type NoticeContent } from "@/components/admin/notice";
-import { Panel } from "@/components/admin/panel";
 import { ItemSeoForm, PageSeoForm, WebsiteSeoForm } from "@/components/admin/seo-forms";
 import { Button } from "@/components/ui/button";
-import { absoluteUrl, productPath, servicePath } from "@/config/routes";
 import type { ItemSeo } from "@/lib/admin/queries";
+import {
+  itemEntry,
+  pageEntry,
+  remarksOn,
+  textOf,
+  titleOf,
+  type SeoEntry,
+  type SeoPart,
+} from "@/lib/admin/seo-entries";
+import { cn } from "@/lib/utils";
 import type { PageSeo, WebsiteSeo } from "@/types/site";
 
 export interface NamedPage extends PageSeo {
@@ -22,178 +31,195 @@ interface SeoManagerProps {
   services: ItemSeo[];
   website: WebsiteSeo;
   companyName: string;
+  /** From the address, for example from the link on a product form. */
+  start: { part?: string; edit?: string };
 }
 
-const PARTS = [
-  { key: "pages", label: "Pages" },
-  { key: "products", label: "Products" },
-  { key: "services", label: "Services" },
-  { key: "website", label: "Website" },
-] as const;
+type Part = SeoPart | "website";
 
-const ITEM_PARTS = {
-  products: { pathOf: productPath, none: "There are no products yet." },
-  services: { pathOf: servicePath, none: "There are no services yet." },
+const LABELS: Record<Part, string> = {
+  pages: "Pages",
+  products: "Products",
+  services: "Services",
+  website: "Website",
 };
+const isPart = (value: string | undefined): value is Part => value !== undefined && value in LABELS;
 
-/** Everything search engines and shared links show, in four parts. One thing is open for editing at a time. */
-export function SeoManager({ pages, products, services, website, companyName }: SeoManagerProps) {
-  const [part, setPart] = useState<(typeof PARTS)[number]["key"]>("pages");
-  const [openKey, setOpenKey] = useState<string | null>(null);
+/** A shorter list is seen at a glance. */
+const SEARCH_FROM = 6;
+
+/** Everything search engines and shared links show, in four parts. One entry at a time is open for editing. */
+export function SeoManager({ pages, products, services, website, companyName, start }: SeoManagerProps) {
+  const entries = [
+    ...pages.map(pageEntry),
+    ...products.map((item) => itemEntry("products", item, companyName)),
+    ...services.map((item) => itemEntry("services", item, companyName)),
+  ];
+  const [part, setPart] = useState<Part>(isPart(start.part) ? start.part : "pages");
+  const [openKey, setOpenKey] = useState<string | null>(start.edit ?? null);
+  const [words, setWords] = useState("");
   const [notice, setNotice] = useState<NoticeContent | null>(null);
+  /** The row that was open last. It takes the focus again, so nobody has to look for their place. */
+  const lastKey = useRef<string | null>(null);
 
-  /** What every panel needs: is it open, and the button that opens it. */
-  const panel = (key: string, name: string) => ({
-    isOpen: openKey === key,
-    action: openKey !== key && (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="px-4"
-        aria-label={`Edit ${name}`}
-        // One form at a time, so typed words are never lost by opening another.
-        disabled={openKey !== null}
-        onClick={() => setOpenKey(key)}
-      >
-        <Pencil aria-hidden />
-        Edit
-      </Button>
-    ),
-    onClose: (isSaved: boolean) => {
-      setOpenKey(null);
-      if (isSaved) setNotice({ ok: true, text: `${name} is saved.` });
-    },
-  });
+  const own = entries.filter((entry) => entry.part === part);
+  const open = own.find((entry) => entry.key === openKey);
+  const shown = own.filter((entry) =>
+    `${entry.name} ${titleOf(entry)} ${textOf(entry)}`.toLowerCase().includes(words.toLowerCase()),
+  );
 
-  const items = part === "products" ? products : part === "services" ? services : null;
-  const websitePanel = panel("website", "Website");
+  useEffect(() => {
+    if (open || !lastKey.current) return;
+    document.getElementById(`edit-${lastKey.current}`)?.focus();
+    lastKey.current = null;
+  }, [open]);
 
+  function close(entry: SeoEntry, isSaved: boolean) {
+    lastKey.current = entry.key;
+    setOpenKey(null);
+    if (isSaved) setNotice({ ok: true, text: `${entry.name} is saved.` });
+  }
+
+  if (open) {
+    const page = pages.find(({ path }) => path === open.key);
+    const props = {
+      entry: open,
+      usualPicture: website.shareImage,
+      onClose: (isSaved: boolean) => close(open, isSaved),
+    };
+    return (
+      <>
+        <EditorHeading entry={open} part={LABELS[part]} onBack={() => close(open, false)} />
+        {page ? <PageSeoForm page={page} {...props} /> : <ItemSeoForm {...props} />}
+      </>
+    );
+  }
+
+  const count = (key: SeoPart) => entries.filter((entry) => entry.part === key).length;
+  const home = entries[0];
   return (
     <>
-      <div
-        role="group"
-        aria-label="What to change"
-        className="mb-3 flex rounded-control border border-line bg-white p-0.5 sm:w-fit md:mb-5"
-      >
-        {PARTS.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={part === key}
-            disabled={openKey !== null && part !== key}
-            onClick={() => setPart(key)}
-            className="min-h-11 grow rounded-[4px] px-1 text-[0.9375rem] font-semibold text-navy hover:bg-mist disabled:opacity-50 aria-pressed:bg-navy aria-pressed:text-white sm:px-4 sm:text-base"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-3 md:space-y-5">
-        {part === "pages" &&
-          pages.map((page) => {
-            const { isOpen, action, onClose } = panel(page.path, page.name);
-            return (
-              <Panel key={page.path} title={page.name} action={action}>
-                {isOpen ? (
-                  <PageSeoForm page={page} onClose={onClose} />
-                ) : (
-                  <GooglePreview
-                    address={absoluteUrl(page.path)}
-                    title={page.title}
-                    text={page.description}
-                  />
-                )}
-              </Panel>
-            );
-          })}
-
-        {items?.length === 0 && part !== "pages" && part !== "website" && (
-          <p className="admin-card p-6">{ITEM_PARTS[part].none}</p>
-        )}
-        {(part === "products" || part === "services") &&
-          items?.map((item) => {
-            const { isOpen, action, onClose } = panel(item.id, item.name);
-            const address = absoluteUrl(ITEM_PARTS[part].pathOf(item.slug));
-            return (
-              <Panel
-                key={item.id}
-                title={item.name}
-                hint={item.isPublished ? undefined : "Hidden now, so Google does not show it."}
-                action={action}
-              >
-                {isOpen ? (
-                  <ItemSeoForm
-                    table={part}
-                    item={item}
-                    address={address}
-                    companyName={companyName}
-                    onClose={onClose}
-                  />
-                ) : (
-                  <GooglePreview
-                    address={address}
-                    title={item.title || `${item.name} | ${companyName}`}
-                    text={item.description || item.subtitle}
-                  />
-                )}
-              </Panel>
-            );
-          })}
-
-        {part === "website" && (
-          <Panel
-            title="Whole website"
-            hint="The picture people see when a link is shared, and the codes of Google and Bing."
-            action={websitePanel.action}
-          >
-            {websitePanel.isOpen ? (
-              <WebsiteSeoForm website={website} onClose={websitePanel.onClose} />
-            ) : (
-              <WebsiteSummary website={website} />
-            )}
-          </Panel>
+      <div className="mb-3 flex flex-wrap items-center gap-2.5 md:mb-4">
+        {/* Leaving the Website form with unsaved words asks first, as a link does. */}
+        <div data-leave="" className="max-sm:w-full">
+          <FilterTabs<Part>
+            label="What to change"
+            value={part}
+            onChange={(next) => {
+              setPart(next);
+              setWords("");
+            }}
+            options={[
+              { key: "pages", label: LABELS.pages, count: count("pages") },
+              { key: "products", label: LABELS.products, count: count("products") },
+              { key: "services", label: LABELS.services, count: count("services") },
+              { key: "website", label: LABELS.website },
+            ]}
+          />
+        </div>
+        {part !== "website" && own.length >= SEARCH_FROM && (
+          <SearchBox
+            key={part}
+            label={`Search ${LABELS[part].toLowerCase()}`}
+            value={words}
+            onSearch={setWords}
+            className="sm:max-w-sm"
+          />
         )}
       </div>
+
+      {part === "website" ? (
+        <WebsiteSeoForm
+          website={website}
+          home={{ address: home.address, title: titleOf(home), text: textOf(home) }}
+        />
+      ) : own.length === 0 ? (
+        <EmptyList>There are no {LABELS[part].toLowerCase()} yet.</EmptyList>
+      ) : shown.length === 0 ? (
+        <EmptyList
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={() => setWords("")}>
+              Show all
+            </Button>
+          }
+        >
+          Nothing found for &quot;{words}&quot;.
+        </EmptyList>
+      ) : (
+        <RowList>
+          {shown.map((entry) => (
+            <EntryRow key={entry.key} entry={entry} all={entries} onEdit={() => setOpenKey(entry.key)} />
+          ))}
+        </RowList>
+      )}
       <Notice notice={notice} onClose={() => setNotice(null)} />
     </>
   );
 }
 
-function WebsiteSummary({ website }: { website: WebsiteSeo }) {
-  const { src, width, height } = website.shareImage ?? {
-    src: "/images/brand/share.jpg",
-    width: 1200,
-    height: 630,
-  };
-  const rows = [
-    { label: "Google Search Console", code: website.googleCode },
-    { label: "Bing Webmaster Tools", code: website.bingCode },
-  ];
+/** One entry of the list: its name, how it looks in Google, and what to know about it. */
+function EntryRow({ entry, all, onEdit }: { entry: SeoEntry; all: SeoEntry[]; onEdit: () => void }) {
+  const remarks = remarksOn(entry, all);
   return (
-    <div className="grid gap-5 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-7">
-      <Image
-        src={src}
-        alt="The share picture now"
-        width={width}
-        height={height}
-        sizes="(min-width: 768px) 288px, 90vw"
-        className="h-auto max-h-60 w-auto max-w-full rounded-control"
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 px-3.5 py-3 transition-colors duration-150 hover:bg-canvas md:px-4 lg:grid-cols-[13rem_minmax(0,1fr)_auto] lg:gap-x-6">
+      <div className="min-w-0 self-center lg:self-start">
+        <h2 className="text-lg leading-snug">{entry.name}</h2>
+        {remarks.length > 0 && (
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {remarks.map(({ text, isProblem }) => (
+              <li
+                key={text}
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-sm",
+                  isProblem ? "bg-orange-soft font-medium text-orange" : "bg-canvas text-slate",
+                )}
+              >
+                {text}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <GooglePreview
+        isWide
+        address={entry.address}
+        title={titleOf(entry) || "No title yet"}
+        text={textOf(entry) || "No text yet"}
+        className="max-lg:col-span-2 max-lg:row-start-2"
       />
-      <dl className="self-start border-t-2 border-navy">
-        {rows.map(({ label, code }) => (
-          <div
-            key={label}
-            className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line py-3"
-          >
-            <dt>{label}</dt>
-            <dd className={code ? "font-semibold text-blue" : "text-slate"}>
-              {code ? "Code added" : "No code yet"}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Button
+        id={`edit-${entry.key}`}
+        type="button"
+        variant="outline"
+        size="sm"
+        className="px-3.5"
+        aria-label={`Edit ${entry.name}`}
+        onClick={onEdit}
+      >
+        <Pencil aria-hidden className="size-4!" />
+        Edit
+      </Button>
+    </li>
+  );
+}
+
+function EditorHeading({ entry, part, onBack }: { entry: SeoEntry; part: string; onBack: () => void }) {
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 md:mb-4">
+      <Button type="button" variant="ghost" size="sm" data-leave="" onClick={onBack} className="-ml-3">
+        <ChevronLeft aria-hidden />
+        All {part.toLowerCase()}
+      </Button>
+      <h2 className="min-w-0 flex-1 basis-40 text-panel">{entry.name}</h2>
+      {entry.isPublished && (
+        <Button asChild variant="outline" size="sm">
+          <a href={entry.address} target="_blank" rel="noopener">
+            <ExternalLink aria-hidden className="size-4!" />
+            View page
+            <span className="sr-only"> on the website, in a new tab</span>
+          </a>
+        </Button>
+      )}
     </div>
   );
 }

@@ -7,8 +7,10 @@ import { listItemSeo, listPageSeo, readSettings, readWebsiteSeo } from "@/lib/ad
 
 export const metadata = { title: "SEO Settings" };
 
-export default async function AdminSeoPage() {
-  const [stored, products, services, website, settings] = await Promise.all([
+/** "?part=products&edit=ID" opens one entry. The product and service forms link to it. */
+export default async function AdminSeoPage({ searchParams }: PageProps<"/sgtadmin/seo">) {
+  const [{ part, edit }, stored, products, services, website, settings] = await Promise.all([
+    searchParams,
     listPageSeo(),
     listItemSeo("products"),
     listItemSeo("services"),
@@ -24,7 +26,7 @@ export default async function AdminSeoPage() {
     <>
       <AdminHeading
         title="SEO Settings"
-        intro="The words and pictures people see when Google shows your pages or someone shares a link. Google can need a few weeks to show a change."
+        intro="What people see in Google and in a shared link. Google can take weeks to show a change."
       />
       <SeoManager
         pages={pages}
@@ -32,6 +34,7 @@ export default async function AdminSeoPage() {
         services={services}
         website={website}
         companyName={(settings ?? savedSettings).companyName}
+        start={{ part: [part].flat()[0], edit: [edit].flat()[0] }}
       />
     </>
   );

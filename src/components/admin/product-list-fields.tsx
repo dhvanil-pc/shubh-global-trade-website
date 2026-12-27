@@ -15,9 +15,9 @@ export function CapacityOptionsField() {
   const { fields, append, remove } = useFieldArray({ control, name: "capacityOptions" });
 
   return (
-    <div className="space-y-4">
-      <p>Sizes you offer (optional). Example: 250 LPH, small hotel.</p>
-      <ul className="space-y-4">
+    <div className="space-y-2.5">
+      <p className="font-medium">Sizes you offer, and who each one suits</p>
+      <ul className="space-y-3 empty:hidden">
         {fields.map((field, index) => {
           const error = formState.errors.capacityOptions?.[index];
           return (
@@ -26,13 +26,13 @@ export function CapacityOptionsField() {
                 <Input
                   aria-label={`Size ${index + 1}`}
                   aria-invalid={Boolean(error?.size)}
-                  placeholder="250 LPH"
+                  placeholder="Example: 250 LPH"
                   {...register(`capacityOptions.${index}.size`)}
                 />
                 <Input
                   aria-label={`Who size ${index + 1} suits`}
                   aria-invalid={Boolean(error?.suits)}
-                  placeholder="Small hotel"
+                  placeholder="Example: Small hotel"
                   className="max-sm:col-start-1 max-sm:row-start-2"
                   {...register(`capacityOptions.${index}.suits`)}
                 />

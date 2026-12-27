@@ -22,7 +22,7 @@ export function SpecificationsField() {
             <span>Detail</span>
             <span>Value</span>
           </div>
-          <ul className="space-y-3 max-sm:space-y-4">
+          <ul className="space-y-2.5 max-sm:space-y-4">
             {fields.map((field, index) => {
               const rowError = errors?.[index]?.label?.message ?? errors?.[index]?.value?.message;
               const errorId = rowError ? `spec-error-${index}` : undefined;
@@ -33,14 +33,14 @@ export function SpecificationsField() {
                       aria-label={`Detail ${index + 1}`}
                       aria-invalid={Boolean(errors?.[index]?.label)}
                       aria-describedby={errorId}
-                      placeholder="Operating pressure"
+                      placeholder="Example: Operating pressure"
                       {...register(`specifications.${index}.label`)}
                     />
                     <Input
                       aria-label={`Value of detail ${index + 1}`}
                       aria-invalid={Boolean(errors?.[index]?.value)}
                       aria-describedby={errorId}
-                      placeholder="50 to 80 PSI"
+                      placeholder="Example: 50 to 80 PSI"
                       className="max-sm:col-start-1 max-sm:row-start-2"
                       {...register(`specifications.${index}.value`)}
                     />

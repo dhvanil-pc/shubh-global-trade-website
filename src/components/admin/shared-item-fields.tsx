@@ -1,45 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { AlignLeft, FileText, Globe, Images } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { FoldedSection, FormSection } from "@/components/admin/form-section";
-import { LetterCount } from "@/components/admin/google-preview";
+import { AdminLink } from "@/components/admin/admin-link";
+import { countOf, FormSection } from "@/components/admin/form-section";
+import { GooglePreview, LetterCount } from "@/components/admin/google-preview";
 import { ImagesField } from "@/components/admin/images-field";
 import { WriteWithAi } from "@/components/admin/write-with-ai";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { absoluteUrl } from "@/config/routes";
 import { slugify } from "@/lib/slugify";
 import type { ServiceValues } from "@/schemas/catalog";
 
 /** Fields that products and services have in common. Both forms contain every field of ServiceValues used here. */
 type SharedValues = Omit<ServiceValues, "includes" | "suitedFor">;
+type Noun = "product" | "service";
 
 interface BasicFieldsProps {
   isNew: boolean;
-  noun: "product" | "service";
-  nameExample: string;
-  /** Offers to write the two descriptions. */
+  noun: Noun;
+  /** Offers to write the texts of the page. */
   hasAi: boolean;
-  children?: React.ReactNode;
 }
 
-export function BasicFields({ isNew, noun, nameExample, hasAi, children }: BasicFieldsProps) {
-  const { register, setValue, getValues, formState } = useFormContext<SharedValues>();
+export function BasicFields({ isNew, noun, hasAi }: BasicFieldsProps) {
+  const { register, setValue, getValues, formState, control } = useFormContext<SharedValues>();
   const { errors, dirtyFields, isSubmitted } = formState;
+  const subtitle = useWatch({ control, name: "shortDescription" }) ?? "";
 
   return (
-    <FormSection title="Name and description" isCollapsible startsOpen>
-      <Field
-        id="name"
-        label={`Name of the ${noun}`}
-        hint={`Example: ${nameExample}`}
-        error={errors.name?.message}
-      >
-        {(control) => (
+    <FormSection title="Basic Information" icon={FileText} isCollapsible startsOpen>
+      <Field id="name" label={`Name of the ${noun}`} error={errors.name?.message} isRequired>
+        {(field) => (
           <Input
-            {...control}
+            {...field}
+            placeholder={
+              noun === "product" ? "Example: Commercial RO Systems" : "Example: Water softener service"
+            }
             {...register("name", {
               onChange: () => {
                 // A new item's page address follows its name until someone edits the address.
@@ -54,53 +54,65 @@ export function BasicFields({ isNew, noun, nameExample, hasAi, children }: Basic
       <Field
         id="shortDescription"
         label="Subtitle"
-        hint={
-          noun === "product"
-            ? "The line under the name. Example: RO systems for hotels and offices"
-            : "The line under the name. Example: Softener service for homes and factories"
-        }
+        hint="The line under the name."
+        aside={<LetterCount length={subtitle.length} max={200} />}
         error={errors.shortDescription?.message}
+        isRequired
       >
-        {(control) => (
-          <>
-            <Textarea {...control} rows={3} className="min-h-24" {...register("shortDescription")} />
-            <FieldLetterCount name="shortDescription" max={200} />
-          </>
+        {(field) => (
+          <Textarea
+            {...field}
+            rows={2}
+            className="min-h-20"
+            placeholder={
+              noun === "product"
+                ? "Example: RO systems for hotels and offices"
+                : "Example: Softener service for homes and factories"
+            }
+            {...register("shortDescription")}
+          />
         )}
       </Field>
-      <Field
-        id="description"
-        label={noun === "product" ? "Product Overview (optional)" : "Service Overview (optional)"}
-        hint={
-          noun === "product"
-            ? "Benefits in simple words. Example: Clean water for your staff all day."
-            : "What you do, in simple words. Example: We clean the tank and check the valve."
-        }
-        error={errors.description?.message}
-      >
-        {(control) => <Textarea {...control} rows={7} {...register("description")} />}
-      </Field>
-      {children}
     </FormSection>
   );
 }
 
-function FieldLetterCount({ name, max }: { name: "shortDescription"; max: number }) {
-  const { control } = useFormContext<SharedValues>();
-  return <LetterCount length={(useWatch({ control, name }) ?? "").length} max={max} />;
+export function DescriptionField({ noun }: { noun: Noun }) {
+  const { register, control, formState } = useFormContext<SharedValues>();
+  const text = useWatch({ control, name: "description" }) ?? "";
+  return (
+    <FormSection
+      title="Description"
+      icon={AlignLeft}
+      summary={text.trim() || "Empty"}
+      hint="An empty line starts a new paragraph."
+      isCollapsible
+    >
+      <Field
+        id="description"
+        label={noun === "product" ? "Product Overview" : "Service Overview"}
+        error={formState.errors.description?.message}
+      >
+        {(field) => <Textarea {...field} rows={7} {...register("description")} />}
+      </Field>
+    </FormSection>
+  );
 }
 
 interface PhotoFieldsProps {
-  noun: "product" | "service";
+  noun: Noun;
   onBusyChange: (isBusy: boolean) => void;
 }
 
 export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
   const { control, formState, getValues, setValue } = useFormContext<SharedValues>();
   const errors = formState.errors.images;
+  const images = useWatch({ control, name: "images" });
   return (
     <FormSection
       title="Photos"
+      icon={Images}
+      summary={countOf(images.length, "photo", "No photos yet")}
       hint={
         noun === "product"
           ? "The first photo goes at the top. The others show in the gallery."
@@ -117,6 +129,7 @@ export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
             altErrors={field.value.map(
               (_, index) => errors?.[index]?.alt?.message ?? errors?.[index]?.src?.message,
             )}
+            lastPlace={noun === "service" ? "Homepage card" : undefined}
             onChange={field.onChange}
             onAdd={(image) => setValue("images", [...getValues("images"), image], { shouldDirty: true })}
             onBusyChange={onBusyChange}
@@ -127,38 +140,71 @@ export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
   );
 }
 
-/** Made from the name, so most people never open it. The words in Google are changed in SEO Settings only. */
-export function AddressField({ isNew, pathPrefix }: { isNew: boolean; pathPrefix: string }) {
+interface AddressFieldProps {
+  noun: Noun;
+  isNew: boolean;
+  pathPrefix: string;
+  companyName: string;
+  /** The words in Google now. They are changed under SEO Settings only. */
+  seo: { id: string; title: string | null; description: string | null } | null;
+}
+
+/** The web address, made from the name so most people never open it, and how the page looks in Google. */
+export function AddressField({ noun, isNew, pathPrefix, companyName, seo }: AddressFieldProps) {
   const { register, control, formState } = useFormContext<SharedValues>();
   const { errors } = formState;
-  const slug = useWatch({ control, name: "slug" });
-  const [isOpen, setIsOpen] = useState(false);
-  // Without a name there is no address yet. That is one problem to fix, not two.
-  const slugError = errors.name ? undefined : errors.slug;
+  const [slug, name, subtitle] = useWatch({ control, name: ["slug", "name", "shortDescription"] });
+  const address = absoluteUrl(`${pathPrefix}/${slug || "..."}`);
   return (
-    <FoldedSection
-      title="Page address (optional)"
-      hint="Filled in for you from the name."
-      isOpen={isOpen || Boolean(slugError)}
-      onOpenChange={setIsOpen}
+    <FormSection
+      title="SEO and Page Address"
+      icon={Globe}
+      summary={slug ? `/${slug}` : "Made from the name"}
+      isCollapsible
     >
       <Field
         id="slug"
         label="Last part of the web address"
         hint={
           isNew
-            ? "Use small letters, numbers and dashes."
+            ? "Filled in for you from the name. Use small letters, numbers and dashes."
             : "If you change it, old links to this page stop working."
         }
-        error={slugError?.message}
+        // Without a name there is no address yet. That is one problem to fix, not two.
+        error={errors.name ? undefined : errors.slug?.message}
+        isRequired
       >
         {(field) => (
           <>
             <Input {...field} {...register("slug")} />
-            <p className="text-sm break-all text-slate">{absoluteUrl(`${pathPrefix}/${slug || "..."}`)}</p>
+            <p className="text-sm break-all text-slate">{address}</p>
           </>
         )}
       </Field>
-    </FoldedSection>
+      <div className="rounded-control border border-line p-3.5">
+        <p className="mb-2 text-sm font-medium">How it can look in Google</p>
+        <GooglePreview
+          isWide
+          address={address}
+          title={seo?.title || `${name || "Name"} | ${companyName}`}
+          text={seo?.description || subtitle || "The subtitle shows here."}
+        />
+      </div>
+      <p className="text-slate">
+        {seo ? (
+          <>
+            These words are changed in one place:{" "}
+            <AdminLink
+              href={`${ADMIN_ROUTES.seo}?part=${noun}s&edit=${seo.id}`}
+              className="text-link font-semibold"
+            >
+              open them in SEO Settings
+            </AdminLink>
+          </>
+        ) : (
+          `Google gets the name and the subtitle. After adding the ${noun} you can write other words under SEO Settings.`
+        )}
+      </p>
+    </FormSection>
   );
 }

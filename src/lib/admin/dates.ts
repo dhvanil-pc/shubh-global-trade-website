@@ -4,7 +4,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const dayOf = (date: Date) => date.toLocaleDateString("en-CA", { timeZone: ZONE });
 
-/** "Today, 3:15 PM", "Yesterday, 3:15 PM" "24 Dec, 3:15 PM", or with the year when it is not this one. */
+/** "Today, 3:15 PM", "Yesterday, 3:15 PM", "Tomorrow, 3:15 PM", "24 Dec, 3:15 PM", or with the year when it is not this one. */
 export function formatWhen(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const time = date
@@ -12,6 +12,7 @@ export function formatWhen(iso: string, now = new Date()): string {
     .toUpperCase();
   if (dayOf(date) === dayOf(now)) return `Today, ${time}`;
   if (dayOf(date) === dayOf(new Date(now.getTime() - DAY))) return `Yesterday, ${time}`;
+  if (dayOf(date) === dayOf(new Date(now.getTime() + DAY))) return `Tomorrow, ${time}`;
   const day = date.toLocaleDateString("en-IN", {
     timeZone: ZONE,
     day: "numeric",
@@ -33,6 +34,18 @@ export function formatAgo(iso: string, now = new Date()): string {
   if (passed < DAY) return ago(Math.floor(passed / HOUR), "hour");
   if (passed < 7 * DAY) return ago(Math.floor(passed / DAY), "day");
   return formatWhen(iso, now).split(",")[0];
+}
+
+/** A moment as the two boxes of a form hold it: 2026-12-31 and 15:30, in Indian time. */
+export const toFields = (iso: string) => ({
+  date: dayOf(new Date(iso)),
+  time: new Date(iso).toLocaleTimeString("en-GB", { timeZone: ZONE, hour: "2-digit", minute: "2-digit" }),
+});
+
+/** The way back. Null when the boxes do not hold a real date and time. India has one time all year. */
+export function fromFields(date: string, time: string): string | null {
+  const moment = new Date(`${date}T${time}:00+05:30`);
+  return Number.isNaN(moment.getTime()) ? null : moment.toISOString();
 }
 
 /** "Sunday, 27 December 2026" */

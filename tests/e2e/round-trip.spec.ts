@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -30,7 +31,11 @@ test.afterEach(async ({ page, request }) => {
 
 /** A visitor: another browser, without the login. */
 async function asVisitor(page: Page): Promise<Page> {
-  const context = await page.context().browser()!.newContext();
+  // An address of its own: other tests may have used up the messages one visitor may send.
+  const context = await page
+    .context()
+    .browser()!
+    .newContext({ extraHTTPHeaders: { "x-forwarded-for": "192.0.2.8" } });
   return context.newPage();
 }
 
@@ -52,7 +57,8 @@ test("a category, a product and a model, from the panel to the website and gone 
   await page.goto(`${SITE}/sgtadmin/products/new`);
   await page.getByLabel("Name of the product").fill(NAME);
   await page.getByLabel("Subtitle").fill("Made by the round trip test.");
-  await page.getByLabel("Category").selectOption("Round Trip Group");
+  await page.getByText("Category and Capacity", { exact: true }).click();
+  await page.getByLabel("Category", { exact: true }).selectOption("Round Trip Group");
   await page.getByText("Photos", { exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles(PHOTO);
   await page.getByLabel("What does this photo show?").fill("A pool filter for the test");
@@ -71,7 +77,7 @@ test("a category, a product and a model, from the panel to the website and gone 
   await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
   await page.goto(`${SITE}/sgtadmin/seo`);
-  await page.getByRole("button", { name: "Products", exact: true }).click();
+  await page.getByRole("button", { name: /^Products \(/ }).click();
   await page.getByRole("button", { name: `Edit ${NAME}` }).click();
   await page.getByLabel("Title in Google").fill("Round trip words in Google");
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -228,9 +234,8 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   const visitor = await asVisitor(page);
   await page.goto(`${SITE}/sgtadmin/settings`);
   await expect(page.locator("form fieldset").first()).toBeEnabled();
-  // Nothing is open and nothing has changed, so there is nothing to save yet.
-  await expect(page.getByRole("button", { name: "Save changes" })).toBeHidden();
-  await page.getByText("Business details", { exact: true }).click();
+  await expect(page.getByText("Everything is saved")).toBeVisible();
+  await page.getByText("Contact Details", { exact: true }).click();
   await page.getByLabel("Main phone number").fill("98000 00055");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("The whole website shows the new details now.")).toBeVisible();
@@ -258,13 +263,12 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   await expect.poll(sharePicture("/about")).toContain("/_next/image?url=");
   await expect.poll(sharePicture("/contact")).toContain("/images/brand/share.jpg");
   await page.getByRole("button", { name: "Website", exact: true }).click();
-  await page.getByRole("button", { name: "Edit Website" }).click();
   await page.locator('input[type="file"]').setInputFiles(PHOTO);
   await page.getByLabel("What does this photo show?").fill("The picture of the website");
   const code = "round-trip_0123456789_round-trip_0123456789";
   await page.getByLabel("Google code").fill(`<meta name="google-site-verification" content="${code}" />`);
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Website is saved.")).toBeVisible();
+  await expect(page.getByText("Saved. New links use it now.")).toBeVisible();
   await expect.poll(sharePicture("/contact")).toContain("/_next/image?url=");
   await visitor.goto(SITE);
   await expect(visitor.locator('meta[name="google-site-verification"]')).toHaveAttribute("content", code);
@@ -291,14 +295,103 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
 
   await page.goto(`${SITE}/sgtadmin/enquiries`);
   await page.getByRole("link", { name: "Round Trip Person", exact: true }).click();
+  await page.getByRole("link", { name: "Open as a full page" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Round Trip Person" })).toBeVisible();
   await page.getByRole("button", { name: "Contacted" }).click();
   await expect(page.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
-  await page.getByRole("textbox", { name: "Your notes" }).fill("Call on Monday");
-  await page.getByRole("button", { name: "Save note" }).click();
-  await expect(page.getByText("Your note is saved.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Admin" }).getByText("1 new")).toBeAttached();
+
+  // Notes: two of them, the newest first, one changed and one deleted.
+  const draft = page.getByRole("textbox", { name: "New note" });
+  const notes = page.getByRole("list", { name: "Saved notes" }).getByRole("listitem");
+  for (const words of ["Wants 500 LPH", "Call on Monday"]) {
+    await draft.fill(words);
+    await page.getByRole("button", { name: "Save Note" }).click();
+    await expect(notes.first()).toContainText(words);
+    await expect(draft).toHaveValue("");
+  }
+  await expect(notes).toHaveCount(2);
+  await notes.first().getByRole("button", { name: "Edit note" }).click();
+  await page.getByRole("textbox", { name: "Change note" }).fill("Call on Tuesday");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(notes.first()).toContainText(/Call on Tuesday.*\(edited\)/);
+  await notes.last().getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("button", { name: "Keep it" }).click();
+  await expect(notes).toHaveCount(2);
+  await notes.last().getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("button", { name: "Yes, delete it" }).click();
+  await expect(notes).toHaveCount(1);
+
+  // Follow-up: a time that has passed is refused, then it is set, moved, removed and put back.
+  const date = page.getByLabel("Date", { exact: true });
+  await date.fill("2020-01-01");
+  await page.getByRole("button", { name: "Schedule Follow-up" }).click();
+  await expect(page.getByText("This time has passed. Choose a later one.")).toBeVisible();
+  await date.fill("2099-03-05");
+  await page.getByLabel("Time", { exact: true }).fill("16:30");
+  await page.getByLabel("Note", { exact: true }).fill("Ask about the site visit");
+  // Two forms hold words now. Leaving asks once, not twice.
+  await draft.fill("Not saved");
+  await page.getByRole("link", { name: "Back to Enquiries" }).click();
+  await expect(page.getByRole("alertdialog", { name: "Leave without saving?" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Stay on this page" }).click();
+  await draft.fill("");
+  await page.getByRole("button", { name: "Schedule Follow-up" }).click();
+  const followUp = page.getByRole("region", { name: "Schedule Follow-up" });
+  await expect(followUp.getByText("5 Mar 2099, 4:30 PM")).toBeVisible();
+  await expect(followUp.getByText("Ask about the site visit")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Follow-up", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Reschedule" }).click();
+  await date.fill("2099-03-06");
+  await page.getByRole("button", { name: "Save Follow-up" }).click();
+  await expect(followUp.getByText("6 Mar 2099, 4:30 PM")).toBeVisible();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("The follow-up is removed.")).toBeVisible();
+  await expect(date).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(followUp.getByText("6 Mar 2099, 4:30 PM")).toBeVisible();
+
+  const history = page.getByRole("region", { name: "Activity History" }).getByRole("listitem");
+  const lines = [
+    "Enquiry received",
+    "Status updated to Contacted",
+    "Status updated to New",
+    "Status updated to Contacted",
+    "Note added",
+    "Note added",
+    "Note edited",
+    "Note deleted",
+    "Follow-up scheduled for 5 Mar 2099, 4:30 PM",
+    "Follow-up rescheduled to 6 Mar 2099, 4:30 PM",
+    "Follow-up removed",
+    "Follow-up scheduled for 6 Mar 2099, 4:30 PM",
+  ];
+  await expect(history).toHaveText(lines.map((line) => new RegExp(`^${line}`)));
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+
+  // It is all there after loading again, and in the list, where a time that has passed stands out.
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Your notes" })).toHaveValue("Call on Monday");
-  await expect(page.getByRole("button", { name: "Contacted" })).toHaveAttribute("aria-pressed", "true");
+  await expect(history).toHaveCount(lines.length);
+  await expect(notes).toHaveCount(1);
+  const address = page.url();
+  await page.goto(`${SITE}/sgtadmin/enquiries?status=follow_up`);
+  await expect(page.getByText("Follow-up: 6 Mar 2099, 4:30 PM")).toBeVisible();
+  const { enquiries } = (await (await page.request.get(`${CONTROL}?rows=enquiries`)).json()).tables;
+  const late = enquiries.map((row: { name: string }) =>
+    row.name === "Round Trip Person" ? { ...row, follow_up_at: "2026-01-05T05:00:00Z" } : row,
+  );
+  await page.request.post(CONTROL, { data: { rows: { enquiries: late } } });
+  await page.reload();
+  await expect(page.getByText(/^Follow-up overdue: 5 Jan/)).toBeVisible();
+  await page.goto(address);
+  await expect(followUp.getByText(/Overdue: 5 Jan/)).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  await page.getByRole("button", { name: "Closed", exact: true }).click();
+  await expect(followUp.getByText(/Overdue/)).toHaveCount(0);
+  await expect(history.last()).toContainText("Enquiry closed");
   await deleteHere(page, "enquiry");
   await expect(page.getByText("The enquiry was deleted.")).toBeVisible();
   await expect(page.getByText("Round Trip Person")).toHaveCount(0);

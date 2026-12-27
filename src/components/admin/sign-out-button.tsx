@@ -28,8 +28,26 @@ export function SignOutButton({ className, isOnDark }: SignOutButtonProps) {
   );
 }
 
+/** Only the icon, beside the account in the menu of a computer. */
+export function SignOutIconButton() {
+  return (
+    <form action={signOut}>
+      <button
+        type="submit"
+        data-sign-out=""
+        aria-label="Sign out"
+        data-tip="Sign out"
+        data-tip-always="true"
+        className="grid size-9.5 place-items-center rounded-control text-sky transition-colors duration-150 group-data-small/panel:w-12 hover:bg-navy-line hover:text-white [@media(max-height:50rem)]:h-8"
+      >
+        <SignOutIcon className="size-5 stroke-[1.75]" />
+      </button>
+    </form>
+  );
+}
+
 /** Turns into the loader while signing out. Belongs inside the form. */
-export function SignOutIcon({ className }: { className?: string }) {
+function SignOutIcon({ className }: { className?: string }) {
   const { pending } = useFormStatus();
   if (pending) return <LoaderCircle aria-hidden className={`${className ?? ""} motion-safe:animate-spin`} />;
   return <LogOut aria-hidden className={className} />;

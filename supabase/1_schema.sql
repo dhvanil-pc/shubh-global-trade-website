@@ -70,8 +70,8 @@ create table if not exists public.services (
   images jsonb not null default '[]' check (jsonb_typeof(images) = 'array'),
   includes text[] not null default '{}',
   suited_for text[] not null default '{}',
-  seo_title text check (length(seo_title) <= 70),
-  seo_description text check (length(seo_description) <= 170),
+  seo_title text check (length(seo_title) <= 200),
+  seo_description text check (length(seo_description) <= 400),
   sort_order integer not null default 100,
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -93,8 +93,8 @@ create table if not exists public.products (
   features text[] not null default '{}',
   specifications jsonb not null default '[]' check (jsonb_typeof(specifications) = 'array'),
   applications text[] not null default '{}',
-  seo_title text check (length(seo_title) <= 70),
-  seo_description text check (length(seo_description) <= 170),
+  seo_title text check (length(seo_title) <= 200),
+  seo_description text check (length(seo_description) <= 400),
   sort_order integer not null default 100,
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -240,10 +240,28 @@ alter table public.site_settings
 -- Title and text in Google for the fixed pages. Products and services keep their own.
 create table if not exists public.page_seo (
   path text primary key check (path ~ '^/[a-z0-9/-]*$' and length(path) <= 80),
-  title text not null check (length(trim(title)) between 1 and 70),
-  description text not null check (length(trim(description)) between 1 and 170),
+  title text not null check (length(trim(title)) between 1 and 200),
+  description text not null check (length(trim(description)) between 1 and 400),
   updated_at timestamptz not null default now()
 );
+
+-- The panel says which length suits Google, so the database only stops what cannot be meant.
+-- Older databases allowed 70 and 170 letters.
+alter table public.products
+  drop constraint if exists products_seo_title_check,
+  drop constraint if exists products_seo_description_check,
+  add constraint products_seo_title_check check (length(seo_title) <= 200),
+  add constraint products_seo_description_check check (length(seo_description) <= 400);
+alter table public.services
+  drop constraint if exists services_seo_title_check,
+  drop constraint if exists services_seo_description_check,
+  add constraint services_seo_title_check check (length(seo_title) <= 200),
+  add constraint services_seo_description_check check (length(seo_description) <= 400);
+alter table public.page_seo
+  drop constraint if exists page_seo_title_check,
+  drop constraint if exists page_seo_description_check,
+  add constraint page_seo_title_check check (length(trim(title)) between 1 and 200),
+  add constraint page_seo_description_check check (length(trim(description)) between 1 and 400);
 
 -- The picture beside a shared link, and the codes that prove to Google and Bing that the website is yours.
 alter table public.page_seo
@@ -467,6 +485,165 @@ $$;
 drop policy if exists "Visitors can send an enquiry" on public.enquiries;
 create policy "Visitors can send an enquiry" on public.enquiries
   for insert to anon with check (status = 'new' and note = '');
+
+-- ================================================================ notes, follow-ups and history of an enquiry
+-- Only adds: enquiries that are already here stay as they are.
+alter table public.enquiries
+  add column if not exists follow_up_at timestamptz,
+  add column if not exists follow_up_note text not null default '' check (length(follow_up_note) <= 500);
+alter table public.enquiries drop constraint if exists enquiries_status_check;
+alter table public.enquiries
+  add constraint enquiries_status_check check (status in ('new', 'contacted', 'follow_up', 'closed'));
+grant update (follow_up_at, follow_up_note) on public.enquiries to authenticated;
+
+create table if not exists public.enquiry_notes (
+  id uuid primary key default gen_random_uuid(),
+  enquiry_id uuid not null references public.enquiries (id) on delete cascade,
+  text text not null check (length(trim(text)) between 1 and 2000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists enquiry_notes_enquiry_idx on public.enquiry_notes (enquiry_id, created_at desc);
+
+-- What was done with an enquiry. Written by the database itself, so nobody can add or change a line.
+create table if not exists public.enquiry_events (
+  id bigint generated always as identity primary key,
+  enquiry_id uuid not null references public.enquiries (id) on delete cascade,
+  kind text not null check (kind in (
+    'status', 'note_added', 'note_edited', 'note_deleted', 'follow_up_set', 'follow_up_moved', 'follow_up_removed'
+  )),
+  -- The new status, or the time of the follow-up. Never the words of a note.
+  detail text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists enquiry_events_enquiry_idx on public.enquiry_events (enquiry_id, id desc);
+
+-- The single note an enquiry could have before becomes the first one in the list.
+insert into public.enquiry_notes (enquiry_id, text, created_at, updated_at)
+  select id, note, updated_at, updated_at from public.enquiries where trim(note) <> '';
+update public.enquiries set note = '' where note <> '';
+
+create or replace function private.log_enquiry_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- Only changes by a signed-in person, not setup scripts.
+  if auth.uid() is null then return null; end if;
+  if new.follow_up_at is distinct from old.follow_up_at then
+    insert into public.enquiry_events (enquiry_id, kind, detail) values (
+      new.id,
+      case
+        when new.follow_up_at is null then 'follow_up_removed'
+        when old.follow_up_at is null then 'follow_up_set'
+        else 'follow_up_moved'
+      end,
+      coalesce(to_char(new.follow_up_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), '')
+    );
+    -- Setting a follow-up also sets the status. One line is enough for that.
+    if new.follow_up_at is not null and new.status = 'follow_up' then return null; end if;
+  end if;
+  if new.status <> old.status then
+    insert into public.enquiry_events (enquiry_id, kind, detail) values (new.id, 'status', new.status);
+  end if;
+  return null;
+end;
+$$;
+
+create or replace function private.log_enquiry_note()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then return null; end if;
+  if tg_op = 'UPDATE' and new.text = old.text then return null; end if;
+  -- When a whole enquiry is deleted its notes go too, and then there is nothing left to write this under.
+  insert into public.enquiry_events (enquiry_id, kind)
+    select id, case tg_op when 'INSERT' then 'note_added' when 'UPDATE' then 'note_edited' else 'note_deleted' end
+    from public.enquiries where id = case when tg_op = 'DELETE' then old.enquiry_id else new.enquiry_id end;
+  return null;
+end;
+$$;
+revoke all on function private.log_enquiry_change() from public;
+revoke all on function private.log_enquiry_note() from public;
+
+drop trigger if exists enquiries_log on public.enquiries;
+create trigger enquiries_log after update of status, follow_up_at on public.enquiries
+  for each row execute function private.log_enquiry_change();
+drop trigger if exists enquiry_notes_log on public.enquiry_notes;
+create trigger enquiry_notes_log after insert or update or delete on public.enquiry_notes
+  for each row execute function private.log_enquiry_note();
+drop trigger if exists enquiry_notes_updated_at on public.enquiry_notes;
+create trigger enquiry_notes_updated_at before update on public.enquiry_notes
+  for each row execute function private.set_updated_at();
+
+revoke all on public.enquiry_notes, public.enquiry_events from anon, authenticated;
+grant select, delete on public.enquiry_notes to authenticated;
+grant insert (enquiry_id, text) on public.enquiry_notes to authenticated;
+grant update (text) on public.enquiry_notes to authenticated;
+grant select on public.enquiry_events to authenticated;
+
+alter table public.enquiry_notes enable row level security;
+alter table public.enquiry_events enable row level security;
+drop policy if exists "Admins can read" on public.enquiry_notes;
+create policy "Admins can read" on public.enquiry_notes
+  for select to authenticated using ((select private.is_admin()));
+drop policy if exists "Admins can add" on public.enquiry_notes;
+create policy "Admins can add" on public.enquiry_notes
+  for insert to authenticated with check ((select private.is_admin()));
+drop policy if exists "Admins can change" on public.enquiry_notes;
+create policy "Admins can change" on public.enquiry_notes
+  for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+drop policy if exists "Admins can delete" on public.enquiry_notes;
+create policy "Admins can delete" on public.enquiry_notes
+  for delete to authenticated using ((select private.is_admin()));
+drop policy if exists "Admins can read" on public.enquiry_events;
+create policy "Admins can read" on public.enquiry_events
+  for select to authenticated using ((select private.is_admin()));
+
+-- One enquiry with its notes, its history and the ones before and after it, in one trip to the database.
+-- Runs with the rights of the person who calls it, so the rules above still apply.
+create or replace function public.enquiry_details(enquiry uuid)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'enquiry', to_jsonb(one) - array['search_text', 'note', 'updated_at'],
+    'notes', coalesce((
+      select jsonb_agg(
+        jsonb_build_object('id', id, 'text', text, 'created_at', created_at, 'updated_at', updated_at)
+        order by created_at desc, id
+      )
+      from public.enquiry_notes where enquiry_id = one.id
+    ), '[]'::jsonb),
+    'events', coalesce((
+      select jsonb_agg(to_jsonb(latest) order by latest.id)
+      from (
+        select id, kind, detail, created_at
+        from public.enquiry_events where enquiry_id = one.id order by id desc limit 100
+      ) latest
+    ), '[]'::jsonb),
+    -- As in the list, the newest enquiry comes first.
+    'previous', (
+      select jsonb_build_object('id', id, 'name', name) from public.enquiries
+      where (created_at, id) > (one.created_at, one.id) order by created_at, id limit 1
+    ),
+    'next', (
+      select jsonb_build_object('id', id, 'name', name) from public.enquiries
+      where (created_at, id) < (one.created_at, one.id) order by created_at desc, id desc limit 1
+    )
+  )
+  from public.enquiries as one where one.id = enquiry;
+$$;
+revoke all on function public.enquiry_details(uuid) from public, anon;
+grant execute on function public.enquiry_details(uuid) to authenticated;
 
 -- ---------------------------------------------------------------- functions the admin panel calls
 -- Both run with the rights of the person who calls them, so the rules above still apply.

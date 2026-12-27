@@ -1,48 +1,111 @@
 "use client";
 
 import Image from "next/image";
-import { CircleAlert } from "lucide-react";
-import { PhotoUpload } from "@/components/admin/photo-upload";
+import { CircleAlert, Trash2 } from "lucide-react";
+import { PhotoUpload, ReplacePhoto } from "@/components/admin/photo-upload";
+import type { PhotoKind, UploadedPhoto } from "@/components/admin/use-photo-upload";
+import { useRemoved } from "@/components/admin/use-removed";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { SizedImage } from "@/types/site";
 
 interface SizedPhotoFieldProps {
   value: SizedImage | null;
-  kind: "photo" | "logo";
+  kind: PhotoKind;
   error?: string;
-  onChange: (image: SizedImage) => void;
+  /** The best shape, for example "A wide photo fits best." */
+  hint?: string;
+  /** Words on the button that takes the picture out. */
+  removeLabel?: string;
+  onChange: (image: SizedImage | null) => void;
   onBusyChange: (isBusy: boolean) => void;
 }
 
-/** One picture, shown whole. A new one takes the place of the old one. */
-export function SizedPhotoField({ value, kind, error, onChange, onBusyChange }: SizedPhotoFieldProps) {
+const HINTS: Record<PhotoKind, string> = {
+  photo: "JPEG, PNG or WebP, up to 5 MB. Best at 1200 pixels wide or more.",
+  logo: "PNG with a clear background is best. JPEG and WebP work too. Up to 5 MB.",
+};
+
+/** One picture, shown whole, with Replace and Remove. Nothing changes on the website before saving. */
+export function SizedPhotoField(props: SizedPhotoFieldProps) {
+  const { value, kind, error, hint = HINTS[kind], removeLabel = "Remove", onChange, onBusyChange } = props;
+  const [removed, setRemoved] = useRemoved<SizedImage>();
+
+  function add(photo: UploadedPhoto) {
+    onChange({ ...photo, alt: kind === "logo" ? "" : ((value ?? removed)?.alt ?? "") });
+    setRemoved(null);
+  }
+
   return (
-    <div className="space-y-4">
-      {value && (
-        <Image
-          src={value.src}
-          alt={kind === "logo" ? "The logo now" : "The photo now"}
-          width={value.width}
-          height={value.height}
-          sizes="320px"
-          className={
-            kind === "logo"
-              ? "h-auto max-h-32 w-auto max-w-56 rounded-control border border-line bg-white p-4"
-              : "h-auto max-h-72 w-auto max-w-full rounded-control"
-          }
+    <div className="space-y-3">
+      {value ? (
+        <div className="flex flex-wrap items-center gap-4">
+          <div
+            className={cn(
+              "grid w-52 max-w-full shrink-0 place-items-center overflow-hidden rounded-control border border-line",
+              kind === "logo" ? "h-32 bg-white p-4" : "h-40 bg-canvas",
+            )}
+          >
+            <Image
+              src={value.src}
+              alt={kind === "logo" ? "The logo now" : "The photo now"}
+              width={value.width}
+              height={value.height}
+              sizes="208px"
+              className={cn(
+                "h-auto w-auto max-w-full object-contain",
+                kind === "logo" ? "max-h-24" : "max-h-40",
+              )}
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 basis-44 flex-wrap gap-2">
+            <ReplacePhoto kind={kind} name={`Replace ${kind}`} onAdd={add} onBusyChange={onBusyChange} />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-error hover:text-error"
+              onClick={() => {
+                setRemoved(value);
+                onChange(null);
+              }}
+            >
+              <Trash2 aria-hidden className="size-4!" />
+              {removeLabel}
+            </Button>
+            <p className="basis-full text-sm text-slate">{hint}</p>
+          </div>
+        </div>
+      ) : (
+        <PhotoUpload
+          label={`Add a ${kind}`}
+          hint={hint}
+          room={1}
+          kind={kind}
+          isMissing={Boolean(error)}
+          onAdd={add}
+          onBusyChange={onBusyChange}
         />
       )}
-      <PhotoUpload
-        label={value ? `Choose another ${kind}` : `Add a ${kind}`}
-        hint={
-          kind === "logo"
-            ? "JPEG or PNG. A white or clear background looks best."
-            : "JPEG or PNG. A large photo is made smaller for you."
-        }
-        room={1}
-        kind={kind}
-        onAdd={(photo) => onChange({ ...photo, alt: kind === "logo" ? "" : (value?.alt ?? "") })}
-        onBusyChange={onBusyChange}
-      />
+      {!value && removed && (
+        <p
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-control bg-mist py-0.5 pr-1 pl-3.5"
+        >
+          {kind === "logo" ? "Logo" : "Photo"} removed. Nothing changes until you save.
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onChange(removed);
+              setRemoved(null);
+            }}
+          >
+            Undo
+          </Button>
+        </p>
+      )}
       {error && (
         <p className="flex items-start gap-1.5 text-sm font-medium text-error">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />

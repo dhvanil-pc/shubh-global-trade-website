@@ -17,15 +17,15 @@ const buttonVariants = cva(
         ghost: "text-blue hover:bg-mist hover:text-deep",
       },
       size: {
-        default: "min-h-12 px-6 py-2",
+        default: "min-h-(--button-height,3rem) px-6 py-2",
         lg: "min-h-13 px-6 py-2.5",
         /* The closing band only. */
         xl: "min-h-14 px-7 py-3 text-lg",
         /* The first two buttons on the homepage. */
         hero: "min-h-15 px-8 py-3 text-lg",
         header: "min-h-11 px-4 py-2",
-        sm: "min-h-11 px-3 py-1.5 text-[0.9375rem]",
-        icon: "size-11",
+        sm: "min-h-(--button-height-sm,2.75rem) px-3 py-1.5 text-[0.9375rem]",
+        icon: "size-(--button-height-sm,2.75rem)",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

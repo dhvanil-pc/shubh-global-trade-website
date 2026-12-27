@@ -1,17 +1,7 @@
 import Image from "next/image";
 import { homeContent } from "@/content/home";
 import { getSiteContent } from "@/lib/site";
-import type { SizedImage } from "@/types/site";
-
-/** Every logo covers about the same area, whatever its shape, within these limits (in pixels). */
-const LOGO_AREA = 7600;
-const MAX_WIDTH = 158;
-const MAX_HEIGHT = 80;
-
-function logoWidth({ width, height }: SizedImage): number {
-  const ratio = width / height;
-  return Math.round(Math.min(Math.sqrt(LOGO_AREA * ratio), MAX_WIDTH, MAX_HEIGHT * ratio));
-}
+import { logoWidth } from "@/lib/site/logo-size";
 
 /**
  * Five in a row on computers, three on tablets and two on phones, with a short last row in the middle.

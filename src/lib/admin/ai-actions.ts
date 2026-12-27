@@ -1,7 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { findUnsupported, hasContactDetails, instructionsFor } from "@/lib/ai/instructions";
+import { hasContactDetails, instructionsFor } from "@/lib/ai/instructions";
+import { keepFacts } from "@/lib/ai/keep-facts";
 import { askAi, type AiProblem } from "@/lib/ai/service";
 import { failure, type ActionResult } from "@/lib/admin/result";
 import { INVALID } from "@/lib/admin/save-item";
@@ -107,10 +108,6 @@ const answerSchemas: Record<TextKind, z.ZodType<WrittenText["texts"]>> = {
     .pipe(z.object({ answer: text(1000) })),
 };
 
-/** All the words of an answer, to look for numbers and promises the owner did not give. */
-const wordsOf = (value: unknown): string =>
-  value && typeof value === "object" ? Object.values(value).map(wordsOf).join("\n") : String(value ?? "");
-
 function factsOf(page: Page): string {
   // Warranty is never written about, so the AI does not see that row either.
   const details = page.specifications?.filter(({ label }) => !/warranty/i.test(label));
@@ -161,5 +158,5 @@ export async function writeText(
   if (!result.ok) return failure(PROBLEMS[result.problem]);
   const { data: texts } = answerSchemas[request.kind].safeParse(result.answer);
   if (!texts) return failure("The AI gave no usable text. Your text is unchanged. Press Write text again.");
-  return { ok: true, data: { texts, check: findUnsupported(wordsOf(texts), given) } };
+  return { ok: true, data: keepFacts(texts, given) };
 }

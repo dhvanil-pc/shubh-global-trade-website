@@ -29,19 +29,20 @@ export function HoursField() {
 
   return (
     <div>
-      <ul className="divide-y divide-line border-t-2 border-navy">
+      <ul className="max-w-2xl divide-y divide-line rounded-control border border-line">
         {WEEK.map((day) => {
           const times = hours[day];
           const error = errors?.[day];
           const problem =
             error?.message ?? error?.root?.message ?? error?.opens?.message ?? error?.closes?.message;
           return (
-            <li key={day} className="flex flex-wrap items-center gap-x-5 gap-y-2.5 py-3">
+            <li key={day} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-1.5">
               <label className="flex min-h-11 w-44 cursor-pointer items-center gap-3">
                 <Switch
                   checked={Boolean(times)}
                   onCheckedChange={(isOpen) => change(day, isOpen ? (monday ?? USUAL) : null)}
                   aria-label={`Open on ${day}`}
+                  size="sm"
                 />
                 <span aria-hidden className="font-semibold text-navy">
                   {day}
@@ -52,6 +53,7 @@ export function HoursField() {
                   <Input
                     type="time"
                     aria-label={`${day}, opening time`}
+                    aria-invalid={Boolean(problem)}
                     value={times.opens}
                     onChange={(event) => change(day, { ...times, opens: event.target.value })}
                     className="w-36 max-sm:w-28 max-sm:px-2.5 max-sm:[&::-webkit-calendar-picker-indicator]:hidden"
@@ -60,6 +62,7 @@ export function HoursField() {
                   <Input
                     type="time"
                     aria-label={`${day}, closing time`}
+                    aria-invalid={Boolean(problem)}
                     value={times.closes}
                     onChange={(event) => change(day, { ...times, closes: event.target.value })}
                     className="w-36 max-sm:w-28 max-sm:px-2.5 max-sm:[&::-webkit-calendar-picker-indicator]:hidden"

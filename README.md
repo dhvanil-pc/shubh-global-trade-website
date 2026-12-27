@@ -57,25 +57,27 @@ Menu names in Supabase change from time to time. If a name differs, look for the
 
 ### Using the admin panel (SGT Admin)
 
-| Page                 | What you do there                                                                                                                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Dashboard**        | New enquiries with Call, WhatsApp and **Mark as Contacted**, enquiries of the last 30 days, what people ask for most, what is on the website and what was changed lately. **Help** at the bottom has short steps |
-| **Products**         | Add, change, hide or delete products. The first three also show on the homepage                                                                                                                                  |
-| **Categories**       | Group the products on the Products page. **Choose products** decides what is in a category                                                                                                                       |
-| **Services**         | The same as Products, for your services                                                                                                                                                                          |
-| **Enquiries**        | Every message from the forms, the newest first. Call, WhatsApp or email the person, mark it New, Contacted or Closed, and write a note that only you can see                                                     |
-| **Projects**         | Photos of finished work. **Show on the homepage too** puts one on the homepage (the first 7)                                                                                                                     |
-| **Clients**          | Names and logos. Five stand in a row on a computer, two on a phone                                                                                                                                               |
-| **FAQs**             | The questions and answers on the FAQs page and the homepage                                                                                                                                                      |
-| **Website Settings** | Phone numbers, email, WhatsApp, address, map, opening hours and social links. Every page follows. The last part shows or hides the menus of the panel                                                            |
-| **SEO Settings**     | The words Google shows for each page, product and service, the picture beside a shared link, and the codes of Google Search Console and Bing                                                                     |
-| **Admin Profile**    | Your name, your password and signing out                                                                                                                                                                         |
+| Page                 | What you do there                                                                                                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard**        | New enquiries with Call, WhatsApp and **Mark as Contacted**, enquiries of the last 30 days, what people ask for most, what is on the website and what was changed lately. **Help** at the bottom has short steps                                          |
+| **Products**         | Add, change, hide or delete products. The first three also show on the homepage. The arrow in the menu opens **Product Range**: the sizes and models of each product                                                                                      |
+| **Categories**       | Group the products on the Products page. **Manage products** decides what is in a category                                                                                                                                                                |
+| **Services**         | The same as Products, for your services                                                                                                                                                                                                                   |
+| **Enquiries**        | Every message from the forms. Search, choose a status or dates, and press a row to open it at the side: call, WhatsApp or email the person, change the status, plan a follow-up, write notes that only you can see. **Export CSV** gives a file for Excel |
+| **Projects**         | Photos of finished work, as pictures or as a list. **Show on the homepage too** puts one on the homepage (the first 7)                                                                                                                                    |
+| **Clients**          | Names and logos. Five stand in a row on a computer, two on a phone                                                                                                                                                                                        |
+| **FAQs**             | The questions and answers on the FAQs page and the homepage                                                                                                                                                                                               |
+| **Website Settings** | Business name, phone numbers, email, WhatsApp, address, map, opening hours and social links. Every page follows. **Admin Menu Preferences** shows or hides the menus of the panel                                                                         |
+| **SEO Settings**     | The words Google shows for each page, product and service, with a preview and advice on the length, the picture beside a shared link, and the codes of Google Search Console and Bing                                                                     |
+| **Admin Profile**    | Your name, your password and signing out                                                                                                                                                                                                                  |
 
 - A login ends after 8 hours without use, and after 3 days in any case. Then sign in again.
 - After 5 wrong passwords, wait 15 minutes.
-- The switch shows or hides an item at once. **Hidden** items cannot be seen by visitors. **Change order** decides what comes first.
+- The switch shows or hides an item at once. **Hidden** items cannot be seen by visitors. **Change order** decides what comes first: drag an item, or use the arrows.
 - To remove something for a while, hide it. **Delete** is at the bottom of an item's page and cannot be undone.
 - Photos: JPEG, PNG, WebP or AVIF. Large ones are made smaller and turned into WebP for you. A photo that nothing uses any more is removed from the storage.
+- **Live Preview** beside a form shows what visitors will see. Nothing changes on the website until you save.
+- **Write with AI** suggests texts. You tick what you want to use, read it, and save.
 - Changes made directly in the Supabase dashboard can take up to 5 minutes to appear.
 
 The texts around these items (headings, the About page, the privacy page) are in `src/content/home.ts` and `pages.ts`.
@@ -94,7 +96,7 @@ Enquiries are stored in the admin panel, also without this step. With it, each o
    INQUIRY_EMAIL_FROM="Shubh Global Trade <website@your-verified-domain.com>"
    ```
 
-5. In the admin panel, open **Website Settings** and write who gets the enquiries under **Business details**, with **Add email**, up to 3. With none added, they go to the business email address.
+5. In the admin panel, open **Website Settings** and write who gets the enquiries under **Contact Details**, with **Add email**, up to 3. With none added, they go to the business email address.
 6. Run `npm run fast`, then send yourself one test message from the Contact page.
 
 If neither Supabase nor Resend is connected, the forms tell visitors that the message was not sent and offer the phone number and WhatsApp.

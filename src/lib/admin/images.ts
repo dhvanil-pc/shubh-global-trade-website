@@ -2,7 +2,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const IMAGE_BUCKET = "catalog";
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const ascii = (bytes: Uint8Array, start: number, end: number) =>
   String.fromCharCode(...bytes.subarray(start, end));

@@ -9,8 +9,9 @@ export default async function AdminCategoriesPage() {
     <CategoryManager
       categories={categories}
       nextOrder={Math.min(9999, Math.max(0, ...categories.map((category) => category.sortOrder)) + 10)}
-      products={products.map(({ id, name, image, categoryId, isPublished }) => ({
+      products={products.map(({ id, slug, name, image, categoryId, isPublished }) => ({
         id,
+        slug,
         name,
         image,
         categoryId,

@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 export interface NoticeContent {
   ok: boolean;
@@ -9,15 +10,35 @@ export interface NoticeContent {
   undo?: () => void;
 }
 
-/** Says what just happened, in one place near the thumb. Stays until it is closed or replaced. */
+/** Long enough to read it and to press Undo. */
+const VISIBLE_MS = 10_000;
+
+/**
+ * Says what just happened, in one place near the thumb. Good news goes by itself, but not while the pointer or
+ * the keyboard is on it. A problem stays until it is closed.
+ */
 export function Notice({ notice, onClose }: { notice: NoticeContent | null; onClose: () => void }) {
+  const [isHeld, setIsHeld] = useState(false);
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    if (!notice?.ok || isHeld) return;
+    const timer = setTimeout(() => close(), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [notice, isHeld]);
+
   return (
     <div
       role={notice && !notice.ok ? "alert" : "status"}
       className="pointer-events-none fixed inset-x-5 bottom-20 z-40 flex justify-center lg:bottom-6 lg:left-[calc(var(--menu)+4rem)]"
     >
       {notice && (
-        <div className="on-navy status-in pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-white shadow-raised">
+        <div
+          onPointerEnter={() => setIsHeld(true)}
+          onPointerLeave={() => setIsHeld(false)}
+          onFocus={() => setIsHeld(true)}
+          onBlur={() => setIsHeld(false)}
+          className="on-navy status-in pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-white shadow-raised"
+        >
           {notice.ok ? (
             <CircleCheck aria-hidden className="size-6 shrink-0 text-cyan" />
           ) : (
@@ -36,7 +57,10 @@ export function Notice({ notice, onClose }: { notice: NoticeContent | null; onCl
           <button
             type="button"
             aria-label="Close message"
-            onClick={onClose}
+            onClick={() => {
+              setIsHeld(false);
+              onClose();
+            }}
             className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-navy-line"
           >
             <X aria-hidden className="size-5" />

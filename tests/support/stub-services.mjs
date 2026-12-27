@@ -13,6 +13,8 @@ const state = {
   aiRequests: [],
   /** Off: writes are only written down, so tests cannot affect each other. On: they also change the rows. */
   keepsChanges: false,
+  /** On: without the follow-ups, notes and history that came later. */
+  isOldDatabase: false,
 };
 
 /** One admin login. The key is made up at each start, so the login works nowhere else. */
@@ -61,7 +63,7 @@ const picture = {
   width: 885,
   height: 590,
 };
-const listed = { sort_order: 1, is_published: true };
+const listed = { sort_order: 1, is_published: true, created_at: "2026-11-01T08:00:00.000Z" };
 const product = {
   id: "00000000-0000-4000-8000-0000000000aa",
   slug: "database-only-product",
@@ -157,7 +159,8 @@ const enquiries = Array.from({ length: 23 }, (_, index) => {
     location: "Sargasan",
     message: "Please call me in the evening.",
     status: index === 0 ? "new" : "closed",
-    note: "",
+    follow_up_at: null,
+    follow_up_note: "",
     search_text: `${name} ${phone.replace(/\D/g, "")} ${product.name}`.toLowerCase(),
     created_at: new Date(Date.UTC(2026, 10, 23) - index * 3_600_000).toISOString(),
   };
@@ -216,6 +219,8 @@ const tables = {
   site_settings: [settings],
   page_seo: [{ path: "/about", title: "Database about title", description: "Database about text." }],
   enquiries,
+  enquiry_notes: [],
+  enquiry_events: [],
   admin_users: [{ user_id: ADMIN.id }],
 };
 Object.assign(firstRows, structuredClone(tables));
@@ -224,22 +229,47 @@ const isWanted = (row, [column, filter]) => {
   const value = String(row[column]);
   if (filter.startsWith("eq.")) return value === filter.slice(3);
   if (filter.startsWith("ilike.")) return value.includes(filter.slice(6).replaceAll("%", ""));
+  if (filter.startsWith("gte.")) return value >= new Date(filter.slice(4)).toISOString();
+  if (filter.startsWith("lt.")) return value < new Date(filter.slice(3)).toISOString();
   if (filter.startsWith("in.(")) return filter.slice(4, -1).replaceAll('"', "").split(",").includes(value);
   return true;
 };
 
-/** The short forms the lists ask for: the first photo, and the name of the product or category it belongs to. */
+/** The short forms the lists ask for: the first photo, the models, and what an item belongs to. */
 function withNames(table, row) {
+  const short = { image: row.images?.[0] ?? null, ...row };
   if (table === "products") {
     const category = state.categories.find(({ id }) => id === row.category_id);
-    return { image: row.images[0] ?? null, category: category ? { name: category.name } : null, ...row };
+    const models = tables.product_models.filter(({ product_id }) => product_id === row.id);
+    return {
+      ...short,
+      category: category ? { name: category.name } : null,
+      models: models.map((model) => ({ ...model, image: model.images[0] ?? null })),
+    };
   }
-  if (table === "services") return { image: row.images[0] ?? null, ...row };
+  if (table === "services") return short;
   if (table === "product_models") {
     const parent = tables.products.find(({ id }) => id === row.product_id);
-    return { products: parent ? { name: parent.name } : null, ...row };
+    return { ...short, product: parent ? { name: parent.name } : null };
   }
   return row;
+}
+
+/** "follow_up_at.asc.nullslast,created_at.desc" as the real database understands it. */
+function inOrder(rows, order) {
+  if (!order) return rows;
+  const rules = order.split(",").map((rule) => rule.split("."));
+  return rows.toSorted((one, other) => {
+    for (const [column, direction] of rules) {
+      const [first, second] = [one[column] ?? null, other[column] ?? null];
+      if (first === second) continue;
+      if (first === null) return 1;
+      if (second === null) return -1;
+      const difference = typeof first === "number" ? first - second : String(first).localeCompare(second);
+      if (difference !== 0) return direction === "desc" ? -difference : difference;
+    }
+    return 0;
+  });
 }
 
 /** The figures of the dashboard follow the rows only while changes are kept. */
@@ -268,6 +298,38 @@ function summaryNow() {
   };
 }
 
+/** The history the real database writes itself, see log_enquiry_change in supabase/1_schema.sql. */
+function record(enquiryId, kind, detail = "") {
+  const id = tables.enquiry_events.length + 1;
+  const created_at = new Date().toISOString();
+  tables.enquiry_events.push({ id, enquiry_id: enquiryId, kind, detail, created_at });
+}
+
+function recordChange(old, now) {
+  if (now.follow_up_at !== old.follow_up_at) {
+    const kind = !now.follow_up_at ? "removed" : !old.follow_up_at ? "set" : "moved";
+    record(now.id, `follow_up_${kind}`, now.follow_up_at ?? "");
+    if (now.follow_up_at && now.status === "follow_up") return;
+  }
+  if (now.status !== old.status) record(now.id, "status", now.status);
+}
+
+/** One enquiry with everything around it, the newest first, as the real database answers. */
+function enquiryDetails(id) {
+  const list = tables.enquiries.toSorted((one, other) => other.created_at.localeCompare(one.created_at));
+  const place = list.findIndex((row) => row.id === id);
+  if (place < 0) return null;
+  const beside = (row) => (row ? { id: row.id, name: row.name } : null);
+  const own = (table) => tables[table].filter((row) => row.enquiry_id === id);
+  return {
+    enquiry: list[place],
+    notes: own("enquiry_notes").toReversed(),
+    events: own("enquiry_events"),
+    previous: beside(list[place - 1]),
+    next: beside(list[place + 1]),
+  };
+}
+
 const byPlace = (one, other) => one.sort_order - other.sort_order;
 
 /** What a real database would do with this write. Answers with the rows it touched. */
@@ -277,11 +339,17 @@ function change(table, method, params, body) {
   if (method === "DELETE") {
     const gone = tables[table].filter(matches);
     tables[table] = tables[table].filter((row) => !matches(row));
+    if (table === "enquiry_notes") for (const row of gone) record(row.enquiry_id, "note_deleted");
     return gone;
   }
   if (method === "PATCH") {
     const touched = tables[table].filter(matches);
-    for (const row of touched) Object.assign(row, body, { updated_at: now });
+    for (const row of touched) {
+      const old = { ...row };
+      Object.assign(row, body, { updated_at: now });
+      if (table === "enquiries") recordChange(old, row);
+      if (table === "enquiry_notes") record(row.enquiry_id, "note_edited");
+    }
     return touched;
   }
   return [body].flat().map((values) => {
@@ -298,7 +366,12 @@ function change(table, method, params, body) {
       ...values,
     };
     if (table === "enquiries")
-      Object.assign(row, { status: "new", note: "", search_text: `${row.name} ${row.item}`.toLowerCase() });
+      Object.assign(row, {
+        status: "new",
+        follow_up_at: null,
+        search_text: `${row.name} ${row.item}`.toLowerCase(),
+      });
+    if (table === "enquiry_notes") record(row.enquiry_id, "note_added");
     tables[table].push(row);
     return row;
   });
@@ -325,7 +398,7 @@ createServer(async (request, response) => {
       // "rows" fills tables with a test's own content. "first" puts the usual rows back.
       Object.assign(tables, structuredClone(rows === "first" ? firstRows : (rows ?? {})));
     }
-    return reply(200, state);
+    return reply(200, searchParams.has("rows") ? { tables } : state);
   }
   if (pathname === "/emails") {
     if (state.emailFails)
@@ -346,6 +419,11 @@ createServer(async (request, response) => {
     });
   }
 
+  if (pathname === "/rest/v1/rpc/enquiry_details") {
+    // A database that has not been updated yet.
+    if (state.isOldDatabase) return reply(404, { code: "PGRST202", message: "stub: no such function" });
+    return reply(200, enquiryDetails(JSON.parse(body).enquiry));
+  }
   if (pathname === "/rest/v1/rpc/dashboard_summary") return reply(200, summaryNow());
   if (pathname === "/rest/v1/rpc/save_order") {
     const { list, ids } = JSON.parse(body);
@@ -368,6 +446,8 @@ createServer(async (request, response) => {
     return reply(200, changed ? [changed] : []);
   }
   if (table && table in tables) {
+    if (state.isOldDatabase && search.includes("follow_up_at"))
+      return reply(400, { code: "42703", message: "stub: no such column" });
     if (request.method === "POST" && table === "enquiries" && state.databaseFails)
       return reply(500, { code: "XX000", message: "stub failure" });
     if (!["GET", "HEAD"].includes(request.method)) {
@@ -395,14 +475,11 @@ createServer(async (request, response) => {
       .filter((row) => !isVisitor || row.is_published !== false)
       .filter((row) => [...searchParams].every((filter) => isWanted(row, filter)))
       .map((row) => withNames(table, row));
-    if (searchParams.get("order")?.startsWith("sort_order")) {
-      found.sort(byPlace);
-      if (searchParams.get("order").startsWith("sort_order.desc")) found.reverse();
-    }
-    if (searchParams.get("order") === "created_at.desc")
-      found.sort((one, other) => other.created_at.localeCompare(one.created_at));
     const first = Number(searchParams.get("offset") ?? 0);
-    const rows = found.slice(first, first + Number(searchParams.get("limit") ?? found.length));
+    const rows = inOrder(found, searchParams.get("order")).slice(
+      first,
+      first + Number(searchParams.get("limit") ?? found.length),
+    );
     if (request.headers.accept?.includes("vnd.pgrst.object")) return reply(200, rows[0] ?? tables[table][0]);
     const range = rows.length > 0 ? `${first}-${first + rows.length - 1}` : "*";
     return reply(200, rows, { "content-range": `${range}/${found.length}` });
@@ -414,6 +491,8 @@ createServer(async (request, response) => {
   }
   if (pathname.startsWith("/storage/v1/object/") && request.method === "POST" && state.keepsChanges)
     uploads.set(pathname.slice("/storage/v1/object".length), bytes);
+  if (pathname.startsWith("/storage/v1/object/") && request.method === "DELETE")
+    remember("photos", JSON.parse(body).prefixes);
   if (pathname.startsWith("/storage/v1/object/")) return reply(200, { Key: pathname, Id: "stub" });
   if (pathname === "/auth/v1/.well-known/jwks.json") return reply(200, keySet);
   if (pathname === "/auth/v1/token") {

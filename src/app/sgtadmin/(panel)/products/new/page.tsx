@@ -2,15 +2,17 @@ import { ADMIN_ROUTES } from "@/config/admin";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { ProductForm } from "@/components/admin/product-form";
 import { hasAiKey } from "@/config/server-settings";
-import { listNames, nextOrder } from "@/lib/admin/queries";
+import { savedSettings } from "@/content/site-settings";
+import { listNames, nextOrder, readSettings } from "@/lib/admin/queries";
 
 export const metadata = { title: "Add product" };
 
 export default async function NewProductPage() {
-  const [categories, services, order] = await Promise.all([
+  const [categories, services, order, settings] = await Promise.all([
     listNames("categories"),
     listNames("services"),
     nextOrder("products"),
+    readSettings(),
   ]);
   return (
     <>
@@ -25,6 +27,7 @@ export default async function NewProductPage() {
         services={services}
         nextOrder={order}
         hasAi={hasAiKey()}
+        companyName={(settings ?? savedSettings).companyName}
       />
     </>
   );

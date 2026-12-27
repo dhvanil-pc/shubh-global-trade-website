@@ -22,6 +22,10 @@ export const ADMIN_ROUTES = {
   settings: `${PANEL}/settings`,
   seo: `${PANEL}/seo`,
   profile: `${PANEL}/profile`,
+  /** Not a page: photos are sent here. */
+  uploads: `${PANEL}/uploads`,
+  /** Not a page: the list of enquiries as a file. */
+  enquiriesFile: `${PANEL}/enquiries/export`,
 } as const;
 
 /** The name of the admin panel, beside the logo and in the browser tab. */

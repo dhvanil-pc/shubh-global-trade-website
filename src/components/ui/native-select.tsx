@@ -8,7 +8,7 @@ function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
     <div className="relative" data-slot="native-select-wrapper">
       <select
         data-slot="native-select"
-        className={cn(controlClasses, "h-12 appearance-none pr-10", className)}
+        className={cn(controlClasses, "h-(--field-height,3rem) appearance-none pr-10", className)}
         {...props}
       />
       <ChevronDown

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FieldErrors, FieldValues } from "react-hook-form";
 import type { SaveMessage } from "@/components/admin/save-bar";
+import { withUploads } from "@/lib/admin/pending-uploads";
 import type { ActionResult } from "@/lib/admin/result";
 
 /** The names people see on the form, for the message that lists what still needs attention. */
@@ -48,36 +49,57 @@ const FIELD_NAMES: Record<string, string> = {
   postalCode: "PIN code",
   mapEmbedUrl: "Google map",
   hours: "Opening hours",
-  areasServed: "Places",
+  areasServed: "Places you serve",
   facebookUrl: "Facebook",
   instagramUrl: "Instagram",
 };
 
+const OFFLINE = "Not saved. Check your connection and try again. What you typed is still here.";
+
+/**
+ * Goes to the first box with a mistake. Its section may just have been closed, so that opens first.
+ * The boxes are marked a moment after the check, later on a slow phone, so it looks again for up to 3 seconds.
+ */
+function showFirstMistake(looksLeft = 60) {
+  const field = document.querySelector<HTMLElement>('form [aria-invalid="true"]');
+  if (!field) {
+    if (looksLeft > 0) setTimeout(() => showFirstMistake(looksLeft - 1), 50);
+    return;
+  }
+  for (let part = field.closest("details"); part; part = part.parentElement?.closest("details") ?? null)
+    part.open = true;
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: "center" });
+}
+
+/** The boxes that still need attention, by the names people see. */
+function nameMistakes(errors: FieldErrors<FieldValues>, fieldNames: Record<string, string>): string {
+  const names = Object.keys(fieldNames)
+    .filter((key) => errors[key] && !(key === "slug" && errors.name))
+    .map((key) => fieldNames[key]);
+  return names.length > 0
+    ? `Not saved yet. Please check: ${names.join(", ")}.`
+    : "Not saved yet. Look for the boxes with a red edge.";
+}
+
 /** Saving a form: what happened, in words, and which fields still need attention. */
-export function useSaving<T>(run: (values: T) => Promise<SaveMessage | null>) {
+export function useSaving<T>(run: (values: T) => Promise<SaveMessage | null>, fieldNames = FIELD_NAMES) {
   const [message, setMessage] = useState<SaveMessage | null>(null);
 
   async function onValid(values: T) {
     setMessage(null);
     setMessage(
-      await run(values).catch(() => ({
-        ok: false,
-        text: "The change was not saved. Check your connection and try again.",
-      })),
+      await withUploads(
+        values,
+        () => run(values).catch((): SaveMessage => ({ ok: false, text: OFFLINE })),
+        (result) => result === null || result.ok,
+      ),
     );
   }
 
-  function onInvalid(errors: FieldErrors<FieldValues>) {
-    const names = Object.keys(FIELD_NAMES)
-      .filter((key) => errors[key] && !(key === "slug" && errors.name))
-      .map((key) => FIELD_NAMES[key]);
-    setMessage({
-      ok: false,
-      text:
-        names.length > 0
-          ? `Not saved yet. Please check: ${names.join(", ")}.`
-          : "Not saved yet. Look for the boxes with a red edge.",
-    });
+  function onInvalid() {
+    setMessage({ ok: false, text: "", describe: (errors) => nameMistakes(errors, fieldNames) });
+    setTimeout(showFirstMistake, 50);
   }
 
   return { message, onValid, onInvalid };

@@ -15,26 +15,30 @@ declare global {
   }
 }
 
-/** Asks before a link, "Sign out", the back button or closing the tab throws away what was typed. */
+/** Shared, because a page can hold two forms: "Leave without saving" is asked once for all of them. */
+let isLeaving = false;
+
+/** Asks before a link, Cancel, "Sign out", the back button or closing the tab throws away what was typed. */
 export function UnsavedGuard({ isDirty }: { isDirty: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   /** What was pressed. It goes on after "Leave without saving". */
   const goOn = useRef<(() => void) | null>(null);
-  const isLeaving = useRef(false);
 
   useEffect(() => {
     if (!isDirty) return;
-    isLeaving.current = false;
+    isLeaving = false;
     const onLeave = (event: BeforeUnloadEvent) => {
-      if (!isLeaving.current) event.preventDefault();
+      if (!isLeaving) event.preventDefault();
     };
     const onClick = (event: MouseEvent) => {
       const link =
         event.target instanceof Element
-          ? event.target.closest<HTMLElement>("a[href], [data-sign-out]")
+          ? event.target.closest<HTMLElement>("a[href], [data-sign-out], [data-leave], [data-leave] button")
           : null;
-      if (isLeaving.current || !link) return;
+      if (isLeaving || !link || event.defaultPrevented) return;
       if (link.getAttribute("target") === "_blank" || event.ctrlKey || event.metaKey) return;
+      // Calling and writing an email open another app, and this page stays.
+      if (link instanceof HTMLAnchorElement && /^(tel|mailto):$/.test(link.protocol)) return;
       event.preventDefault();
       event.stopPropagation();
       goOn.current = () => link.click();
@@ -43,7 +47,7 @@ export function UnsavedGuard({ isDirty }: { isDirty: boolean }) {
     /** The back button. A browser that cannot stop it (older Safari) goes back as it always did. */
     const onBack = (event: Event) => {
       const { navigationType, destination } = event as NavigateEvent;
-      if (isLeaving.current || navigationType !== "traverse" || !event.cancelable) return;
+      if (isLeaving || event.defaultPrevented || navigationType !== "traverse" || !event.cancelable) return;
       event.preventDefault();
       const { key } = destination;
       goOn.current = () => window.navigation?.traverseTo(key);
@@ -62,7 +66,7 @@ export function UnsavedGuard({ isDirty }: { isDirty: boolean }) {
 
   const stay = () => dialogRef.current?.close();
   function leave() {
-    isLeaving.current = true;
+    isLeaving = true;
     dialogRef.current?.close();
     goOn.current?.();
   }

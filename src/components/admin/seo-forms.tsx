@@ -1,129 +1,91 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { ImageIcon, KeyRound, Search } from "lucide-react";
 import { useState } from "react";
-import {
-  Controller,
-  FormProvider,
-  useForm,
-  useFormContext,
-  useWatch,
-  type DefaultValues,
-  type FieldValues,
-  type Resolver,
-} from "react-hook-form";
-import { GooglePreview, LetterCount } from "@/components/admin/google-preview";
+import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
+import type { z } from "zod";
+import { AdminLink } from "@/components/admin/admin-link";
+import { FormSection } from "@/components/admin/form-section";
+import { LengthGuide } from "@/components/admin/google-preview";
+import { ItemForm } from "@/components/admin/item-form";
+import { COMPANY_PICTURE, SeoPreview } from "@/components/admin/seo-preview";
 import { SizedPhotoField } from "@/components/admin/sized-photo-field";
-import { UnsavedGuard } from "@/components/admin/unsaved-guard";
-import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { useSaving } from "@/components/admin/use-save-item";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { absoluteUrl } from "@/config/routes";
-import type { ItemSeo } from "@/lib/admin/queries";
 import type { ActionResult } from "@/lib/admin/result";
+import { BEST_TEXT, BEST_TITLE, type SeoEntry } from "@/lib/admin/seo-entries";
 import { saveItemSeo, savePageSeo, saveWebsiteSeo } from "@/lib/admin/settings-actions";
 import { rulesFrom } from "@/lib/form-rules";
-import type { ItemSeoValues, PageSeoValues, WebsiteSeoValues } from "@/schemas/site";
+import type {
+  ItemSeoValues,
+  pageSeoSchema,
+  PageSeoValues,
+  websiteSeoSchema,
+  WebsiteSeoValues,
+} from "@/schemas/site";
 import type { PageSeo, SizedImage, WebsiteSeo } from "@/types/site";
 
 const pageRules = rulesFrom(() => import("@/schemas/site").then((module) => module.pageSeoSchema));
 const itemRules = rulesFrom(() => import("@/schemas/site").then((module) => module.itemSeoSchema));
 const websiteRules = rulesFrom(() => import("@/schemas/site").then((module) => module.websiteSeoSchema));
 
+/** The names of the boxes, for the message that says what still needs attention. */
+const BOXES = {
+  title: "Title in Google",
+  description: "Text in Google",
+  shareImage: "Picture when shared",
+  googleCode: "Google code",
+  bingCode: "Bing code",
+};
+
 type Close = (isSaved: boolean) => void;
 
-interface SeoFormProps<Values extends FieldValues> {
-  rules: unknown;
-  defaultValues: Values;
-  save: (values: Values) => Promise<ActionResult>;
-  isUploading?: boolean;
-  onClose: Close;
-  children: React.ReactNode;
-}
-
-/** What the three forms have in common: checking, saving, Cancel, and the question before words are lost. */
-function SeoForm<Values extends FieldValues>({
-  rules,
-  defaultValues,
-  save,
-  isUploading = false,
-  onClose,
-  children,
-}: SeoFormProps<Values>) {
-  const [problem, setProblem] = useState<string | null>(null);
-  const form = useForm<Values>({
-    resolver: rules as Resolver<Values>,
-    defaultValues: defaultValues as DefaultValues<Values>,
-  });
-  const { isSubmitting, isDirty } = form.formState;
-
-  async function submit(values: Values) {
-    setProblem(null);
-    const result = await save(values).catch(() => null);
-    if (result?.ok) onClose(true);
-    else setProblem(result?.message ?? "The change was not saved. Check your connection and try again.");
-  }
-
-  return (
-    <FormProvider {...form}>
-      <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
-        <UnsavedGuard isDirty={isDirty && !isSubmitting} />
-        {children}
-        {problem && <Alert variant="destructive">{problem}</Alert>}
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" isBusy={isSubmitting} disabled={isUploading}>
-            {isSubmitting ? "Saving..." : "Save changes"}
-          </Button>
-          <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => onClose(false)}>
-            Cancel
-          </Button>
-        </div>
-      </form>
-    </FormProvider>
-  );
-}
+/** Saves, and closes the form when that worked. A problem stays on the form. */
+const useSaveAndClose = <Values,>(save: (values: Values) => Promise<ActionResult>, onClose: Close) =>
+  useSaving<Values>(async (values) => {
+    const result = await save(values);
+    if (!result.ok) return { ok: false, text: result.message };
+    onClose(true);
+    return null;
+  }, BOXES);
 
 interface GoogleWordsProps {
-  address: string;
   titleHint: string;
   textHint: string;
-  /** What Google gets while a box is empty. */
-  whenEmpty?: { title: string; text: string };
+  isRequired?: boolean;
 }
 
-function GoogleWords({ address, titleHint, textHint, whenEmpty }: GoogleWordsProps) {
+function GoogleWords({ titleHint, textHint, isRequired }: GoogleWordsProps) {
   const { register, control, formState } = useFormContext<ItemSeoValues>();
   const { errors } = formState;
   const [title, description] = useWatch({ control, name: ["title", "description"] });
   return (
-    <>
-      <Field id="seo-title" label="Title in Google" hint={titleHint} error={errors.title?.message}>
-        {(field) => (
-          <>
-            <Input {...field} {...register("title")} />
-            <LetterCount length={title?.length ?? 0} max={70} />
-          </>
-        )}
+    <FormSection title="Words in Google" icon={Search}>
+      <Field
+        id="seo-title"
+        label={BOXES.title}
+        hint={titleHint}
+        aside={<LengthGuide length={title?.length ?? 0} best={BEST_TITLE} />}
+        error={errors.title?.message}
+        isRequired={isRequired}
+      >
+        {(field) => <Input {...field} {...register("title")} />}
       </Field>
-      <Field id="seo-description" label="Text in Google" hint={textHint} error={errors.description?.message}>
-        {(field) => (
-          <>
-            <Textarea {...field} rows={3} className="min-h-24" {...register("description")} />
-            <LetterCount length={description?.length ?? 0} max={170} />
-          </>
-        )}
+      <Field
+        id="seo-description"
+        label={BOXES.description}
+        hint={textHint}
+        aside={<LengthGuide length={description?.length ?? 0} best={BEST_TEXT} />}
+        error={errors.description?.message}
+        isRequired={isRequired}
+      >
+        {(field) => <Textarea {...field} rows={3} className="min-h-24" {...register("description")} />}
       </Field>
-      <div className="border-y border-line py-4">
-        <p className="mb-2 text-slate">How it can look in Google</p>
-        <GooglePreview
-          address={address}
-          title={title || whenEmpty?.title || ""}
-          text={description || whenEmpty?.text || ""}
-        />
-      </div>
-    </>
+    </FormSection>
   );
 }
 
@@ -137,11 +99,8 @@ function SharePicture({ hint, onBusyChange }: SharePictureProps) {
   const { register, control, setValue, formState } = useFormContext<{ shareImage: SizedImage | null }>();
   const image = useWatch({ control, name: "shareImage" });
   const errors = formState.errors.shareImage as { message?: string; alt?: { message?: string } } | undefined;
-  const change = (value: SizedImage | null) => setValue("shareImage", value, { shouldDirty: true });
   return (
-    <fieldset className="space-y-4">
-      <legend className="font-semibold text-navy">Picture when shared (optional)</legend>
-      <p className="max-w-[75ch] text-sm text-slate">{hint}</p>
+    <FormSection title={BOXES.shareImage} icon={ImageIcon} hint={hint}>
       <Controller
         control={control}
         name="shareImage"
@@ -149,104 +108,128 @@ function SharePicture({ hint, onBusyChange }: SharePictureProps) {
           <SizedPhotoField
             value={field.value}
             kind="photo"
+            hint="A wide photo fits best, for example 1200 by 630 pixels. Up to 5 MB."
+            removeLabel="Use the usual picture"
             error={errors?.message}
-            onChange={change}
+            onChange={(value) => setValue("shareImage", value, { shouldDirty: true })}
             onBusyChange={onBusyChange}
           />
         )}
       />
       {image && (
-        <>
-          <Field
-            id="share-alt"
-            label="What does this photo show?"
-            hint="For people who cannot see it. Example: RO system with two blue tanks"
-            error={errors?.alt?.message}
-          >
-            {(field) => <Input {...field} {...register("shareImage.alt")} />}
-          </Field>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-error hover:text-error"
-            onClick={() => change(null)}
-          >
-            <Trash2 aria-hidden />
-            Use the usual picture
-          </Button>
-        </>
+        <Field
+          id="share-alt"
+          label="What does this photo show?"
+          hint="For people who cannot see it."
+          error={errors?.alt?.message}
+          isRequired
+        >
+          {(field) => (
+            <Input
+              {...field}
+              placeholder="Example: RO system with two blue tanks"
+              {...register("shareImage.alt")}
+            />
+          )}
+        </Field>
       )}
-    </fieldset>
+    </FormSection>
   );
 }
 
-export function PageSeoForm({ page, onClose }: { page: PageSeo; onClose: Close }) {
-  const [isUploading, setIsUploading] = useState(false);
-  return (
-    <SeoForm<PageSeoValues>
-      rules={pageRules}
-      defaultValues={{
-        title: page.title,
-        description: page.description,
-        shareImage: page.shareImage ?? null,
-      }}
-      save={(values) => savePageSeo(page.path, values)}
-      isUploading={isUploading}
-      onClose={onClose}
-    >
-      <GoogleWords
-        address={absoluteUrl(page.path)}
-        titleHint="What the page offers, and the place. Example: RO Plants in Gandhinagar and Ahmedabad"
-        textHint="One or two sentences that make people want to open the page."
-      />
-      <SharePicture
-        hint="Shown when someone sends this page on WhatsApp or Facebook. Without one, the usual picture is shown. A wide photo fits best, for example 1200 by 630."
-        onBusyChange={setIsUploading}
-      />
-    </SeoForm>
-  );
-}
-
-interface ItemSeoFormProps {
-  table: "products" | "services";
-  item: ItemSeo;
-  address: string;
-  companyName: string;
+interface EntryFormProps {
+  entry: SeoEntry;
+  /** The picture of the whole website, for a page or an item without one. */
+  usualPicture: SizedImage | null;
   onClose: Close;
 }
 
-export function ItemSeoForm({ table, item, address, companyName, onClose }: ItemSeoFormProps) {
+/** The two texts as they are typed, with what Google gets while a box is empty. */
+function EntryPreview({ entry, image }: { entry: SeoEntry; image: Pick<SizedImage, "src"> }) {
+  const { control } = useFormContext<ItemSeoValues>();
+  const [title, description] = useWatch({ control, name: ["title", "description"] });
   return (
-    <SeoForm<ItemSeoValues>
-      rules={itemRules}
-      defaultValues={{ title: item.title ?? "", description: item.description ?? "" }}
-      save={(values) => saveItemSeo(table, item.id, values)}
-      onClose={onClose}
+    <SeoPreview
+      address={entry.address}
+      title={title || entry.autoTitle || "No title yet"}
+      text={description || entry.autoText || "No text yet"}
+      image={image}
+      isPublished={entry.isPublished}
+    />
+  );
+}
+
+export function PageSeoForm({ page, entry, usualPicture, onClose }: EntryFormProps & { page: PageSeo }) {
+  const [isUploading, setIsUploading] = useState(false);
+  const form = useForm<z.input<typeof pageSeoSchema>, unknown, PageSeoValues>({
+    resolver: pageRules,
+    shouldFocusError: false,
+    defaultValues: {
+      title: page.title,
+      description: page.description,
+      shareImage: page.shareImage ?? null,
+    },
+  });
+  const saving = useSaveAndClose<PageSeoValues>((values) => savePageSeo(page.path, values), onClose);
+  const picture = useWatch({ control: form.control, name: "shareImage" });
+  return (
+    <ItemForm
+      form={form}
+      saving={saving}
+      label="Save changes"
+      hasSwitch={false}
+      isBusy={isUploading}
+      onCancel={() => onClose(false)}
+      preview={<EntryPreview entry={entry} image={picture ?? usualPicture ?? COMPANY_PICTURE} />}
     >
       <GoogleWords
-        address={address}
-        titleHint="Leave empty to use the name."
-        textHint="Leave empty to use the subtitle."
-        whenEmpty={{ title: `${item.name} | ${companyName}`, text: item.subtitle }}
+        titleHint="What the page offers, and the place. Example: RO Plants in Gandhinagar and Ahmedabad"
+        textHint="One or two sentences that make people want to open the page."
+        isRequired
       />
-      <p className="text-slate">
-        When this page is shared, its main photo is shown. You change the photos and their words under{" "}
-        {table === "products" ? "Products" : "Services"}.
+      <SharePicture
+        hint="Shown when someone sends this page on WhatsApp or Facebook. Without one, the usual picture is shown."
+        onBusyChange={setIsUploading}
+      />
+    </ItemForm>
+  );
+}
+
+export function ItemSeoForm({ entry, usualPicture, onClose }: EntryFormProps) {
+  const table = entry.part === "services" ? "services" : "products";
+  const form = useForm<ItemSeoValues>({
+    resolver: itemRules,
+    shouldFocusError: false,
+    defaultValues: { title: entry.ownTitle, description: entry.ownText },
+  });
+  const saving = useSaveAndClose<ItemSeoValues>((values) => saveItemSeo(table, entry.key, values), onClose);
+  return (
+    <ItemForm
+      form={form}
+      saving={saving}
+      label="Save changes"
+      hasSwitch={false}
+      onCancel={() => onClose(false)}
+      preview={<EntryPreview entry={entry} image={entry.image ?? usualPicture ?? COMPANY_PICTURE} />}
+    >
+      <GoogleWords titleHint="Leave empty to use the name." textHint="Leave empty to use the subtitle." />
+      <p className="px-1 text-slate">
+        A shared link shows the main photo.{" "}
+        <AdminLink href={`${ADMIN_ROUTES[table]}/${entry.key}`} className="text-link font-semibold">
+          Change the photos of this {table === "products" ? "product" : "service"}
+        </AdminLink>
       </p>
-    </SeoForm>
+    </ItemForm>
   );
 }
 
 const CODES = [
   {
     name: "googleCode",
-    label: "Google code (optional)",
     hint: 'In Google Search Console, add your website under "URL prefix" and choose "HTML tag". Copy the whole line and paste it here. Save, then press Verify in Google.',
   },
   {
     name: "bingCode",
-    label: "Bing code (optional)",
     hint: 'In Bing Webmaster Tools, add your website and choose "HTML Meta Tag". Copy the whole line and paste it here. Save, then press Verify in Bing.',
   },
 ] as const;
@@ -254,9 +237,13 @@ const CODES = [
 function SearchCodes() {
   const { register, formState } = useFormContext<WebsiteSeoValues>();
   return (
-    <>
-      {CODES.map(({ name, label, hint }) => (
-        <Field key={name} id={name} label={label} hint={hint} error={formState.errors[name]?.message}>
+    <FormSection
+      title="Google and Bing"
+      icon={KeyRound}
+      hint="These codes prove that the website is yours. You need them once."
+    >
+      {CODES.map(({ name, hint }) => (
+        <Field key={name} id={name} label={BOXES[name]} hint={hint} error={formState.errors[name]?.message}>
           {(field) => (
             <Input
               {...field}
@@ -268,29 +255,49 @@ function SearchCodes() {
           )}
         </Field>
       ))}
-      <p className="border-t border-line pt-5">
+      <p className="text-slate">
         When Google asks for your sitemap, give it this address:{" "}
         <span className="font-semibold break-all text-navy">{absoluteUrl("/sitemap.xml")}</span>
       </p>
-    </>
+    </FormSection>
   );
 }
 
-export function WebsiteSeoForm({ website, onClose }: { website: WebsiteSeo; onClose: Close }) {
+interface WebsiteSeoFormProps {
+  website: WebsiteSeo;
+  /** The first page of the website, as an example of a shared link. */
+  home: { address: string; title: string; text: string };
+}
+
+/** Settings of the whole website. This form is always open, so it stays on the page after saving. */
+export function WebsiteSeoForm({ website, home }: WebsiteSeoFormProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const form = useForm<z.input<typeof websiteSeoSchema>, unknown, WebsiteSeoValues>({
+    resolver: websiteRules,
+    shouldFocusError: false,
+    defaultValues: website,
+  });
+  const saving = useSaving<WebsiteSeoValues>(async (values) => {
+    const result = await saveWebsiteSeo(values);
+    if (!result.ok) return { ok: false, text: result.message };
+    form.reset(values);
+    return { ok: true, text: "Saved. New links use it now." };
+  }, BOXES);
+  const picture = useWatch({ control: form.control, name: "shareImage" });
   return (
-    <SeoForm<WebsiteSeoValues>
-      rules={websiteRules}
-      defaultValues={website}
-      save={saveWebsiteSeo}
-      isUploading={isUploading}
-      onClose={onClose}
+    <ItemForm
+      form={form}
+      saving={saving}
+      label="Save changes"
+      hasSwitch={false}
+      isBusy={isUploading}
+      preview={<SeoPreview {...home} image={picture ?? COMPANY_PICTURE} isPublished />}
     >
       <SharePicture
-        hint="Shown on WhatsApp and Facebook for every page without its own picture. Without one, the company picture is shown. A wide photo fits best, for example 1200 by 630."
+        hint="Shown on WhatsApp and Facebook for every page without its own picture. Without one, the company picture is shown."
         onBusyChange={setIsUploading}
       />
       <SearchCodes />
-    </SeoForm>
+    </ItemForm>
   );
 }

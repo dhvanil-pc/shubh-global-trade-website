@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
 import { ADMIN_ROUTES } from "@/config/admin";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { DeleteSection } from "@/components/admin/delete-section";
+import { ItemGone } from "@/components/admin/item-gone";
 import { ProjectForm } from "@/components/admin/project-form";
 import { ROUTES } from "@/config/routes";
 import { deleteItem } from "@/lib/admin/item-actions";
@@ -16,14 +16,14 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
     listProjectGroups(),
     listNames("products"),
   ]);
-  if (!project) notFound();
+  if (!project) return <ItemGone />;
   // Some projects have the same words and differ only in size.
   const name = `${project.headline}: ${project.title}`;
   return (
     <>
       <AdminHeading
         title={name}
-        intro="Change what you need, then press Save changes."
+        intro="Visitors see your changes after you save. A star (*) marks what must be filled in."
         back={{ label: "All projects", href: ADMIN_ROUTES.projects }}
         publicHref={project.isPublished ? ROUTES.projects : undefined}
       />

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Building2, Clock, LayoutList, MapPin, Phone, Share2, type LucideIcon } from "lucide-react";
+import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { EmailsField } from "@/components/admin/emails-field";
-import { FoldedSection } from "@/components/admin/form-section";
+import { countOf, FieldRow, FormSection } from "@/components/admin/form-section";
 import { HoursField } from "@/components/admin/hours-field";
 import { ItemForm } from "@/components/admin/item-form";
 import { LinesField } from "@/components/admin/lines-field";
@@ -13,9 +13,10 @@ import { useSaving } from "@/components/admin/use-save-item";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { OPTIONAL_MENUS } from "@/config/admin";
 import { saveSettings } from "@/lib/admin/settings-actions";
-import { formatPhone } from "@/lib/site/contact";
 import { rulesFrom } from "@/lib/form-rules";
+import { formatPhone, openingRows } from "@/lib/site/contact";
 import type { settingsSchema, SettingsValues } from "@/schemas/site";
 import { WEEK, type SiteSettings } from "@/types/site";
 
@@ -32,101 +33,17 @@ const toForm = (settings: SiteSettings): SettingsInput => ({
   hours: Object.fromEntries(WEEK.map((day) => [day, settings.hours[day] ?? null])) as SettingsInput["hours"],
 });
 
-interface TextSetting {
-  name: Exclude<keyof SettingsInput, "hours" | "areasServed" | "inquiryEmails" | "hiddenMenus">;
-  label: string;
-  hint?: string;
-  type?: "tel" | "email";
-  isLong?: boolean;
-}
-
-const BUSINESS: TextSetting[] = [
-  { name: "companyName", label: "Business name", hint: "Example: Shubh Global Trade" },
-  { name: "phone", label: "Main phone number", hint: "Every Call button uses this number.", type: "tel" },
-  {
-    name: "phoneSecondary",
-    label: "Second phone number (optional)",
-    hint: "Shown under the main number.",
-    type: "tel",
-  },
-  { name: "email", label: "Email address", hint: "Shown to visitors.", type: "email" },
-];
-
-const WHATSAPP: TextSetting[] = [
-  {
-    name: "whatsappNumber",
-    label: "WhatsApp number",
-    hint: "Every WhatsApp button uses this number.",
-    type: "tel",
-  },
-  {
-    name: "whatsappMessage",
-    label: "First WhatsApp message (optional)",
-    hint: "These words are filled in for the visitor. They can change them before sending.",
-    isLong: true,
-  },
-];
-
-const ADDRESS: TextSetting[] = [
-  { name: "street", label: "Address", hint: "End with the area. Example: Sargasan", isLong: true },
-  { name: "city", label: "City" },
-  { name: "region", label: "State" },
-  { name: "postalCode", label: "PIN code" },
-  {
-    name: "mapEmbedUrl",
-    label: "Google map (optional)",
-    hint: "In Google Maps, open your shop. Press Share, then Embed a map, then Copy HTML. Paste it here.",
-    isLong: true,
-  },
-];
-
-const SOCIAL: TextSetting[] = [
-  {
-    name: "instagramUrl",
-    label: "Instagram (optional)",
-    hint: "Example: instagram.com/shubhglobaltrade",
-  },
-  { name: "facebookUrl", label: "Facebook (optional)", hint: "Example: facebook.com/yourpage" },
-];
-
-/** The fields of each section, so that one with a mistake can be opened. */
-const SECTIONS = {
-  business: [
-    ...BUSINESS.map(({ name }) => name),
-    ...ADDRESS.map(({ name }) => name),
-    "hours",
-    "areasServed",
-    ...SOCIAL.map(({ name }) => name),
-    ...WHATSAPP.map(({ name }) => name),
-    "inquiryEmails",
-  ],
-  menu: ["hiddenMenus"],
-} satisfies Record<string, (keyof SettingsInput)[]>;
-
-type SectionKey = keyof typeof SECTIONS;
-
-/** A part of a long section, set apart by a strong line and its own name. */
-function Part({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-4 border-t-2 border-navy pt-5 first:border-t-0 first:pt-0 [&:not(:first-child)]:mt-10">
-      <div>
-        <h3 className="text-h3">{title}</h3>
-        <p className="mt-1 max-w-[60ch] text-slate">{hint}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 interface SettingsFormProps {
   settings: SiteSettings;
   /** False until the email service is connected. Then the form says that no email goes out. */
   hasEmail: boolean;
 }
 
+/** All business details in one form. Every section is closed at first and shows what is in it. */
 export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
   const form = useForm<SettingsInput, unknown, SettingsValues>({
     resolver: rules,
+    shouldFocusError: false,
     defaultValues: toForm(settings),
   });
   const saving = useSaving<SettingsValues>(async (values) => {
@@ -136,125 +53,260 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
     return { ok: true, text: "Saved. The whole website shows the new details now." };
   });
 
-  // Every section starts closed, so the page is short.
-  const [open, setOpen] = useState<Partial<Record<SectionKey, boolean>>>({});
-  const section = (key: SectionKey) => ({
-    isOpen: open[key] ?? false,
-    onOpenChange: (isOpen: boolean) => setOpen((current) => ({ ...current, [key]: isOpen })),
-  });
-  const onInvalid: typeof saving.onInvalid = (errors) => {
-    const wrong = (Object.keys(SECTIONS) as SectionKey[]).filter((key) =>
-      SECTIONS[key].some((name) => errors[name]),
-    );
-    setOpen((current) => ({ ...current, ...Object.fromEntries(wrong.map((key) => [key, true])) }));
-    saving.onInvalid(errors);
-  };
-
-  const fields = (list: TextSetting[]) =>
-    list.map(({ name, label, hint, type, isLong }) => (
-      <Field
-        key={name}
-        id={name}
-        label={label}
-        hint={hint}
-        error={form.formState.errors[name]?.message}
-        className={isLong ? "sm:col-span-2" : undefined}
-      >
-        {(control) =>
-          isLong ? (
-            <Textarea {...control} rows={2} className="min-h-20" {...form.register(name)} />
-          ) : (
-            <Input {...control} type={type ?? "text"} {...form.register(name)} />
-          )
-        }
-      </Field>
-    ));
-  const grid = "grid items-end gap-x-5 gap-y-6 sm:grid-cols-2";
-
   return (
-    <ItemForm
-      form={form}
-      saving={{ ...saving, onInvalid }}
-      label="Save changes"
-      hasSwitch={false}
-      hasSaveBar={Object.values(open).some(Boolean) || form.formState.isDirty || saving.message !== null}
-    >
-      <FoldedSection
-        {...section("business")}
-        title="Business details"
-        hint="Phone, WhatsApp, email, address, opening hours, where you work and social media."
-      >
-        <Part
-          title="Phone, email and WhatsApp"
-          hint="How people reach you, and where their enquiries are emailed."
-        >
-          <div className={grid}>{fields([...BUSINESS, ...WHATSAPP])}</div>
-          <div className="space-y-4 border-t border-line pt-5">
-            <h4 className="font-semibold text-navy">Enquiry emails</h4>
-            <p className="max-w-[60ch] text-slate">
-              {hasEmail
-                ? "Every new enquiry is also sent to these addresses. Leave this empty to use the email address above. Visitors never see them."
-                : "Sending emails is not set up yet. Until then, read new enquiries under Enquiries. You can already add the addresses."}
-            </p>
-            <Controller
-              control={form.control}
-              name="inquiryEmails"
-              render={({ field }) => (
-                <EmailsField
-                  value={field.value}
-                  onChange={field.onChange}
-                  errors={field.value.map(
-                    (_, index) => form.formState.errors.inquiryEmails?.[index]?.message,
-                  )}
-                  max={3}
-                />
-              )}
-            />
-          </div>
-        </Part>
-        <Part
-          title="Address and map"
-          hint="Where your shop is. The website shows it with a Get directions link."
-        >
-          <div className={grid}>{fields(ADDRESS)}</div>
-        </Part>
-        <Part
-          title="Opening hours"
-          hint="Turn a day off when the shop is closed. Days with the same times are shown as one line."
-        >
-          <HoursField />
-        </Part>
-        <Part title="Where you work" hint="The places you serve. Put the largest area last.">
-          <Controller
-            control={form.control}
-            name="areasServed"
-            render={({ field, fieldState }) => (
-              <LinesField
-                id="areasServed"
-                label="Places"
-                example="Ahmedabad"
-                value={field.value}
-                onChange={field.onChange}
-                error={fieldState.error && "Write 1 to 12 places, one on each line."}
-              />
-            )}
-          />
-        </Part>
-        <Part title="Social media" hint="Leave a box empty to take its button off the website.">
-          <div className={grid}>{fields(SOCIAL)}</div>
-        </Part>
-      </FoldedSection>
-      <FoldedSection
-        {...section("menu")}
-        title="Admin menu"
-        hint="Turn off a menu you do not use. Nothing is deleted, and the website stays the same. Dashboard, Website Settings and your profile always stay."
-      >
-        <Controller
-          control={form.control}
-          name="hiddenMenus"
-          render={({ field }) => <MenusField hidden={field.value} onChange={field.onChange} />}
-        />
-      </FoldedSection>
+    <ItemForm form={form} saving={saving} label="Save changes" hasSwitch={false}>
+      <Group title="Public website" hint="Visitors see these details on every page.">
+        <Business />
+        <Contact hasEmail={hasEmail} />
+        <Address />
+        <Hours />
+        <Social />
+      </Group>
+      <Group title="Admin panel only" hint="Only you see this. The website stays the same.">
+        <Menus />
+      </Group>
     </ItemForm>
+  );
+}
+
+/** What visitors see, and what only concerns the panel, kept apart by a heading of its own. */
+function Group({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <div role="group" aria-label={title} className="space-y-3 not-first:pt-3">
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className="font-semibold text-navy">{title}</span>
+        <span className="text-slate">{hint}</span>
+      </p>
+      {children}
+    </div>
+  );
+}
+
+const useSettings = () => useFormContext<SettingsInput>();
+
+interface TextProps {
+  name: Exclude<keyof SettingsInput, "hours" | "areasServed" | "inquiryEmails" | "hiddenMenus">;
+  label: string;
+  hint?: string;
+  placeholder?: string;
+  type?: "tel" | "email" | "url";
+  inputMode?: "numeric";
+  isRequired?: boolean;
+  isLong?: boolean;
+}
+
+function Text({ name, label, hint, isRequired, isLong, ...input }: TextProps) {
+  const { register, formState } = useSettings();
+  return (
+    <Field
+      id={name}
+      label={label}
+      hint={hint}
+      isRequired={isRequired}
+      error={formState.errors[name]?.message}
+    >
+      {(field) =>
+        isLong ? (
+          <Textarea
+            {...field}
+            rows={2}
+            className="min-h-20"
+            placeholder={input.placeholder}
+            {...register(name)}
+          />
+        ) : (
+          <Input {...field} {...input} {...register(name)} />
+        )
+      }
+    </Field>
+  );
+}
+
+interface SectionProps {
+  title: string;
+  icon: LucideIcon;
+  /** What is in it now, so nobody opens a section only to look. */
+  summary: string;
+  hint?: string;
+  children: React.ReactNode;
+}
+
+const Section = (props: SectionProps) => <FormSection {...props} isCollapsible />;
+
+function Business() {
+  const name = useWatch<SettingsInput, "companyName">({ name: "companyName" });
+  return (
+    <Section title="Business Information" icon={Building2} summary={name || "No name yet"}>
+      <Text
+        name="companyName"
+        label="Business name"
+        hint="Shown at the bottom of every page and in Google."
+        placeholder="Example: Shubh Global Trade"
+        isRequired
+      />
+    </Section>
+  );
+}
+
+function Contact({ hasEmail }: { hasEmail: boolean }) {
+  const { control, formState } = useSettings();
+  const [phone, email] = useWatch({ control, name: ["phone", "email"] });
+  return (
+    <Section
+      title="Contact Details"
+      icon={Phone}
+      summary={[phone, email].filter(Boolean).join(", ") || "Empty"}
+    >
+      <FieldRow>
+        <Text
+          name="phone"
+          label="Main phone number"
+          hint="Every Call button uses it."
+          type="tel"
+          placeholder="Example: 98988 17740"
+          isRequired
+        />
+        <Text
+          name="phoneSecondary"
+          label="Second phone number"
+          hint="Shown under the main number."
+          type="tel"
+        />
+        <Text
+          name="whatsappNumber"
+          label="WhatsApp number"
+          hint="Every WhatsApp button uses it."
+          type="tel"
+          isRequired
+        />
+        <Text name="email" label="Email address" hint="Shown to visitors." type="email" isRequired />
+      </FieldRow>
+      <Text
+        name="whatsappMessage"
+        label="First WhatsApp message"
+        hint="Filled in for the visitor, who can change it before sending."
+        isLong
+      />
+      <div className="space-y-3 border-t border-line pt-4">
+        <div>
+          <h3 className="text-base font-semibold text-navy">Send new enquiries to</h3>
+          <p className="mt-0.5 max-w-[75ch] text-sm text-slate">
+            {hasEmail
+              ? "Visitors never see these addresses. Without one, enquiries go to the email address above."
+              : "Sending emails is not set up yet. Until then, read new enquiries under Enquiries. You can already add the addresses."}
+          </p>
+        </div>
+        <Controller
+          control={control}
+          name="inquiryEmails"
+          render={({ field }) => (
+            <EmailsField
+              value={field.value}
+              onChange={field.onChange}
+              errors={field.value.map((_, index) => formState.errors.inquiryEmails?.[index]?.message)}
+              max={3}
+            />
+          )}
+        />
+      </div>
+    </Section>
+  );
+}
+
+function Address() {
+  const { control } = useSettings();
+  const [street, city, areas] = useWatch({ control, name: ["street", "city", "areasServed"] });
+  return (
+    <Section
+      title="Address and Service Areas"
+      icon={MapPin}
+      summary={[street, city, countOf(areas.length, "place", "no places")].filter(Boolean).join(", ")}
+    >
+      <Text name="street" label="Address" hint="End with the area, for example Sargasan." isLong isRequired />
+      <div className="grid items-start gap-x-4 gap-y-5 sm:grid-cols-3">
+        <Text name="city" label="City" isRequired />
+        <Text name="region" label="State" isRequired />
+        <Text name="postalCode" label="PIN code" inputMode="numeric" isRequired />
+      </div>
+      <Text
+        name="mapEmbedUrl"
+        label="Google map"
+        hint="Open your shop in Google Maps. Press Share, Embed a map, Copy HTML, and paste it here."
+        isLong
+      />
+      <Controller
+        control={control}
+        name="areasServed"
+        render={({ field, fieldState }) => (
+          <LinesField
+            id="areasServed"
+            label="Places you serve"
+            hint="One on each line, the largest area last."
+            placeholder="Example: Ahmedabad"
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error && "Write 1 to 12 places, one on each line."}
+          />
+        )}
+      />
+    </Section>
+  );
+}
+
+function Hours() {
+  const { control } = useSettings();
+  const hours = useWatch({ control, name: "hours" });
+  const summary = openingRows(hours)
+    .map(({ label, display }) => `${label} ${display}`)
+    .join(", ");
+  return (
+    <Section
+      title="Business Hours"
+      icon={Clock}
+      summary={summary}
+      hint="Turn a day off when the shop is closed."
+    >
+      <HoursField />
+    </Section>
+  );
+}
+
+function Social() {
+  const { control } = useSettings();
+  const [instagram, facebook] = useWatch({ control, name: ["instagramUrl", "facebookUrl"] });
+  const shown = [instagram && "Instagram", facebook && "Facebook"].filter(Boolean).join(" and ");
+  return (
+    <Section
+      title="Social Media"
+      icon={Share2}
+      summary={shown || "No links"}
+      hint="Leave a box empty to take its button off the website."
+    >
+      <FieldRow>
+        <Text name="instagramUrl" label="Instagram" placeholder="Example: instagram.com/shubhglobaltrade" />
+        <Text name="facebookUrl" label="Facebook" placeholder="Example: facebook.com/yourpage" />
+      </FieldRow>
+    </Section>
+  );
+}
+
+function Menus() {
+  const { control } = useSettings();
+  const hidden = useWatch({ control, name: "hiddenMenus" });
+  return (
+    <Section
+      title="Admin Menu Preferences"
+      icon={LayoutList}
+      summary={
+        hidden.length === 0 ? "All menus shown" : `${hidden.length} of ${OPTIONAL_MENUS.length} hidden`
+      }
+      hint="Turn off a menu you do not use. Nothing is deleted. Dashboard, Website Settings and your profile always stay."
+    >
+      <Controller
+        control={control}
+        name="hiddenMenus"
+        render={({ field }) => <MenusField hidden={field.value} onChange={field.onChange} />}
+      />
+    </Section>
   );
 }

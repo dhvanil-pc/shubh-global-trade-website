@@ -12,7 +12,7 @@ export default async function AdminSettingsPage() {
     <>
       <AdminHeading
         title="Website Settings"
-        intro="Your phone numbers, address and opening hours. Change them here and every page follows."
+        intro="Change a detail once here, and every page of the website follows."
       />
       <SettingsForm settings={settings ?? savedSettings} hasEmail={hasEmail()} />
     </>
