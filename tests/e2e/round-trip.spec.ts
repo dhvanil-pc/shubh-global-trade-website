@@ -95,6 +95,20 @@ test("a category, a product and a model, from the panel to the website and gone 
   // Saving the product did not change its words in Google.
   await expect(visitor).toHaveTitle("Round trip words in Google");
 
+  // A photo that is taken out of the product is taken out of the storage as well, after saving.
+  const removedPhotos = async () => {
+    const { writes } = await (await page.request.get(CONTROL)).json();
+    const removed = writes.filter(({ table }: { table: string }) => table === "photos");
+    return [...new Set(removed.flatMap(({ body }: { body: string[] }) => body))];
+  };
+  await page.request.post(CONTROL, { data: { writes: [] } });
+  await page.getByText("Photos", { exact: true }).click();
+  await page.getByRole("button", { name: "Remove photo 1" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect.poll(removedPhotos).toEqual([expect.stringMatching(/\.webp$/)]);
+  await visitor.reload();
+  await expect(visitor.getByRole("img", { name: "A pool filter for the test" })).toHaveCount(0);
+
   // The order on the homepage follows the order in the panel.
   await visitor.goto(SITE);
   const first = await visitor.locator("main").innerText();
