@@ -8,6 +8,13 @@ Written 26 December 2026.
 - "Why choose us" on the homepage: three more pictures from the owner (`ro-plant-consultation`, `water-softener-valve-installation`, `home-ro-purifier-service`, in `public/images/pages`).
 - Part A, the real photos, is still open.
 
+**28 December 2026:** the owner sent five more pictures (`docs/tasks/2026-12-28-ui-performance/SGT-Photos-v2.zip`, 1536 x 1024, WebP). Four are in use, all old files are kept.
+
+- About, header: `pages/ro-plant-inspection-two-technicians.webp` in place of the red pipe (`projects/pool-filter-valves.webp`, still under Projects). Beside mission and vision: `pages/water-sample-vial-softener-vessels.webp` in place of the water cooler (still under Projects).
+- Contact, header: `pages/phone-enquiry-office-desk.webp`, from 1024px only, so the form does not move down on phones.
+- Service "Water Softener Sales & Service": `services/water-softener-plant-valve-service.webp` in the saved copy. The live website reads this picture from the database, so the owner replaces it in the panel: Services, Water Softener Sales & Service, Replace, with "How should it fit?" set to keep the left side, so the salt tank and both valves stay in every frame.
+- Not used: `residential-ro.webp`. It shows one wall purifier with its tank and tap built in. Ours have a closed unit, a separate storage tank and their own tap.
+
 ## What we found
 
 - **The same picture in several places.** `water-softener.webp` stands for a product and a service, so the homepage shows it twice. `commercial-ro-skid.webp` also stands for both. The 1,500 litre softener job is in the hero, in "Industries we serve" and in Completed projects.
