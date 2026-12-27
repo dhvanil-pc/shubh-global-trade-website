@@ -1,3 +1,6 @@
+import { labels } from "@/content/labels";
+import { productContent, SPEC_NOTE } from "@/content/product-page";
+
 /** Wording for the inner pages and the footer. {company}, {place}, {phone} and {email} come from Website Settings in the admin panel. */
 export const pageContent = {
   about: {
@@ -24,9 +27,7 @@ export const pageContent = {
       },
     ],
   },
-  /** Shown under every table of figures. */
-  specNote:
-    "These figures are a guide. The final specification depends on your water and your site, and is given in your quote.",
+  specNote: SPEC_NOTE,
   products: {
     h1: "RO plants and water softeners by capacity",
     intro:
@@ -69,7 +70,7 @@ export const pageContent = {
     mapNote: 'Our location appears on Google Maps as "Shubh Aqua Service".',
   },
   quote: {
-    h1: "Enquire or request a quote",
+    h1: labels.quoteHeading,
     intro: "Tell us what you need and where you need it. We may call you to confirm the details.",
     afterHeading: "What happens next",
     afterSteps: [
@@ -123,41 +124,11 @@ export const pageContent = {
   },
   footer:
     "RO plants, water softeners and pressure pumps for Gandhinagar, Ahmedabad and Gujarat. GeM registered seller.",
-  /** Headings and fixed sentences of every product page. Everything about one product comes from SGT Admin. */
-  /** The same for every service page. */
+  /** Headings of every service page. */
   service: {
     about: "Service Overview",
     suitedFor: "Suitable for",
     includes: "What we do",
   },
-  product: {
-    about: "Product Overview",
-    places: "Where it is used",
-    models: "Product Range",
-    features: "Key Features",
-    specifications: "Technical Specifications",
-    support: "Installation and support",
-    related: "Related products",
-    projects: "See completed projects",
-    /** One plain line under a specification, by its name in small letters. Other names get none. */
-    specHelp: {
-      "operating pressure": "The water pressure the system works at, measured in PSI.",
-      "recovery rate": "How much of the water fed in comes out purified.",
-      "power consumption": "The electricity it uses while running.",
-      process: "The way hardness is taken out of the water.",
-      regeneration: "How the softener cleans itself, using salt.",
-      "salt consumption": "The salt used to clean the softener.",
-      stages: "The number of steps the water passes through.",
-      "storage tank": "Purified water kept ready to use.",
-      "purification capacity": "The water it can purify in one hour.",
-    } as Record<string, string>,
-    size: {
-      heading: "Choosing the size",
-      lines: [
-        "Sizes are given in litres per hour (LPH).",
-        "Take the litres you need in a day and divide by the hours the system will run.",
-        "Not sure? Tell us how much water you use and we will suggest a size.",
-      ],
-    },
-  },
+  product: productContent,
 } as const;

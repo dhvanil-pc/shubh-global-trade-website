@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 import { EnquireButton } from "@/components/shared/contact-buttons";
 import { Disclosure } from "@/components/shared/disclosure";
-import { homeContent } from "@/content/home";
+import { labels } from "@/content/labels";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -152,7 +152,6 @@ function IndustryIcon({ name }: { name: string }) {
 }
 
 function IndustryDetails({ industry }: { industry: Industry }) {
-  const { systemsLabel } = homeContent.industries;
   const { photo, systems, text } = industry;
   const [first] = systems;
   return (
@@ -178,7 +177,9 @@ function IndustryDetails({ industry }: { industry: Industry }) {
         </p>
         {systems.length > 0 && (
           <>
-            <p className="mt-4 text-[0.9375rem] font-semibold text-slate max-md:mt-3">{systemsLabel}</p>
+            <p className="mt-4 text-[0.9375rem] font-semibold text-slate max-md:mt-3">
+              {labels.industrySystems}
+            </p>
             <ul className="mt-1.5 max-w-md divide-y divide-line border-y border-line">
               {systems.map((system) => (
                 <li key={system.slug}>

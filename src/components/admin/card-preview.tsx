@@ -6,12 +6,12 @@ import { FeatureList } from "@/components/catalog/feature-list";
 import { SpecTable } from "@/components/catalog/spec-table";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { buttonVariants } from "@/components/ui/button";
-import { homeContent } from "@/content/home";
-import { pageContent } from "@/content/pages";
+import { labels } from "@/content/labels";
+import { productContent } from "@/content/product-page";
 import { cn } from "@/lib/utils";
 import type { ModelValues, ProductValues, ServiceValues } from "@/schemas/catalog";
 
-const { actions } = homeContent;
+const { actions } = labels;
 
 /** The two buttons of a card, as a picture only. */
 function CardButtons({ size, className }: { size?: "sm"; className: string }) {
@@ -117,7 +117,7 @@ export function ModelPreview({ isNew }: { isNew: boolean }) {
           <div className="mt-5 space-y-4 border-t border-line pt-4">
             <p className="text-sm text-slate">After pressing {actions.details}:</p>
             <div>
-              <p className="mb-2 font-semibold text-navy">{pageContent.product.specifications}</p>
+              <p className="mb-2 font-semibold text-navy">{productContent.specifications}</p>
               {rows.length > 0 ? (
                 <SpecTable specifications={rows} />
               ) : (
@@ -127,7 +127,7 @@ export function ModelPreview({ isNew }: { isNew: boolean }) {
               )}
             </div>
             <div>
-              <p className="mb-2 font-semibold text-navy">{pageContent.product.features}</p>
+              <p className="mb-2 font-semibold text-navy">{productContent.features}</p>
               {features?.length ? (
                 <FeatureList features={features} />
               ) : (

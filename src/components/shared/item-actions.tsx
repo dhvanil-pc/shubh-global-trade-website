@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EnquireButton } from "@/components/shared/contact-buttons";
 import { Button } from "@/components/ui/button";
-import { homeContent } from "@/content/home";
+import { labels } from "@/content/labels";
 import { cn } from "@/lib/utils";
 
 interface ItemActionsProps {
@@ -32,7 +32,7 @@ export function ItemActions({ slug, name, href, coversCard, className }: ItemAct
           className={cn(coversCard && "after:absolute after:inset-0 motion-safe:active:scale-none")}
         >
           <span>
-            {homeContent.actions.details}
+            {labels.actions.details}
             <span className="sr-only"> of {name}</span>
           </span>
         </Link>

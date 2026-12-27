@@ -1,7 +1,7 @@
-import { pageContent } from "@/content/pages";
+import { productContent, SPEC_NOTE } from "@/content/product-page";
 import type { Specification } from "@/types/catalog";
 
-const HELP = pageContent.product.specHelp;
+const HELP = productContent.specHelp;
 
 /** Name on the left, figure on the right. The figure moves under its name only when it does not fit. */
 export function SpecTable({ specifications }: { specifications: Specification[] }) {
@@ -33,7 +33,5 @@ export function SpecTable({ specifications }: { specifications: Specification[] 
 }
 
 export function SpecNote({ className }: { className?: string }) {
-  return (
-    <p className={`max-w-[52ch] text-[0.9375rem] text-slate ${className ?? ""}`}>{pageContent.specNote}</p>
-  );
+  return <p className={`max-w-[52ch] text-[0.9375rem] text-slate ${className ?? ""}`}>{SPEC_NOTE}</p>;
 }

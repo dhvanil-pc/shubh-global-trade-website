@@ -1,14 +1,8 @@
+import { labels } from "@/content/labels";
+
 /** Homepage wording. {phone}, {place}, {count} and {lph} are filled in by the page. */
 export const homeContent = {
-  /**
-   * One label for one action, everywhere. "Enquire now" is about the item in front of the visitor and
-   * opens the form with it chosen. "Request a quote" is the general button.
-   */
-  actions: {
-    enquire: "Enquire now",
-    details: "View details",
-    quote: "Request a quote",
-  },
+  actions: labels.actions,
   hero: {
     h1: "RO plants and water softeners in Gandhinagar",
     lead: "We supply, install and service systems from 10\u00a0to\u00a050,000 litres per hour. We work with homes, businesses and industry in Ahmedabad and across Gujarat.",
@@ -63,7 +57,6 @@ export const homeContent = {
   industries: {
     heading: "Industries we serve",
     intro: "Water treatment for factories, hotels, hospitals, schools, offices and homes.",
-    systemsLabel: "Systems and services",
     items: [
       {
         name: "Industry and manufacturing",

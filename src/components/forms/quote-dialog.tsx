@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FormContact } from "@/components/forms/form-status";
 import type { QuoteOptionGroup } from "@/components/forms/quote-form";
 import { ROUTES } from "@/config/routes";
-import { pageContent } from "@/content/pages";
+import { labels } from "@/content/labels";
 import { readCapacity } from "@/lib/catalog/quote-capacity";
 import type { QuoteChoice } from "@/lib/catalog/quote-options";
 
@@ -85,7 +85,7 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white py-2 pr-2 pl-4 md:pl-6">
         <h2 id="quote-window-heading" className="text-h3">
-          {pageContent.quote.h1}
+          {labels.quoteHeading}
         </h2>
         <button
           type="button"

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { quotePath } from "@/config/routes";
-import { homeContent } from "@/content/home";
+import { labels } from "@/content/labels";
 
 /** Two buttons in one row on phones. They share the width, and drop under each other when the text is very large. */
 export const phoneRow = "max-sm:flex-row max-sm:flex-wrap max-sm:gap-2.5";
@@ -14,7 +14,7 @@ export function QuoteButton(props: ButtonProps) {
   return (
     <Button asChild {...props}>
       <Link prefetch href={quotePath()}>
-        {homeContent.actions.quote}
+        {labels.actions.quote}
       </Link>
     </Button>
   );
@@ -34,7 +34,7 @@ export function EnquireButton({
   item,
   name,
   capacity,
-  label = homeContent.actions.enquire,
+  label = labels.actions.enquire,
   ...props
 }: EnquireButtonProps) {
   return (
