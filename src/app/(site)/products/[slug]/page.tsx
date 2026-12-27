@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: PageProps) {
         slug={product.slug}
         intro={product.shortDescription}
         capacity={product.capacityLabel}
-        image={product.images[0]}
+        images={images}
         highlights={features.slice(0, 3).map((line) => splitFeature(line).title)}
         crumbs={[
           { label: "Products", href: ROUTES.products },
@@ -104,7 +104,9 @@ export default async function ProductPage({ params }: PageProps) {
             <PlaceTiles title={TEXT.places} places={applications} className="mt-6" />
           )}
         </div>
-        {!hasGallery && applications.length > 0 && <PlaceTiles title={TEXT.places} places={applications} />}
+        {!hasGallery && applications.length > 0 && (
+          <PlaceTiles title={TEXT.places} places={applications} isTall />
+        )}
       </section>
 
       <AvailableModels product={product} models={ownModels} />

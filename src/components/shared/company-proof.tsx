@@ -30,10 +30,10 @@ export function BenefitList({ className }: { className?: string }) {
         const Icon = REASON_ICONS[benefit.icon] ?? BadgeCheck;
         return (
           <li key={benefit.title} className="flex gap-3.5 border-t border-line py-3.5 md:py-5">
-            <Icon aria-hidden className="mt-0.5 size-7 shrink-0 stroke-[1.6] text-blue" />
+            <Icon aria-hidden className="size-7 shrink-0 stroke-[1.6] text-blue" />
             <div className="min-w-0">
-              <h3 className="text-lg leading-snug">{benefit.title}</h3>
-              <p className="mt-1 leading-normal text-ink">{benefit.text}</p>
+              <h3 className="text-lg leading-7">{benefit.title}</h3>
+              <p className="mt-0.5 leading-normal text-ink">{benefit.text}</p>
             </div>
           </li>
         );

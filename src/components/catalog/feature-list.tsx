@@ -61,9 +61,9 @@ export function FeatureList({ features }: { features: string[] }) {
         const Icon = ICONS.find(([words]) => words.test(title))?.[1] ?? Droplet;
         return (
           <li key={line} className="flex gap-3.5 border-t border-line py-3">
-            <Icon aria-hidden className="mt-0.5 size-6 shrink-0 text-blue" />
+            <Icon aria-hidden className="size-6 shrink-0 stroke-[1.75] text-blue" />
             <div>
-              <h3 className="text-lede font-semibold text-navy">{title}</h3>
+              <h3 className="text-lede leading-6 font-semibold text-navy">{title}</h3>
               {text && <p className="mt-1 text-ink">{text}</p>}
             </div>
           </li>

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { savedClients } from "../../src/content/clients";
 import { savedFaqs } from "../../src/content/faqs";
 import { savedProjects } from "../../src/content/projects";
@@ -87,10 +87,66 @@ test("a product page runs from overview to enquiry, with no compare link", async
   );
   await expect(page.getByText("Compare RO plants")).toHaveCount(0);
   await page.goto("/products/commercial-ro");
-  await page.getByRole("button", { name: /^View larger photo/ }).click();
-  await expect(page.getByRole("dialog", { name: "Product photo" })).toBeVisible();
-  await page.getByRole("button", { name: "Zoom" }).click();
-  await page.keyboard.press("Escape");
+  // The photo at the top opens with all photos, the gallery below with the others.
+  const enlarge = page.getByRole("button", { name: /^View larger photo/ });
+  await expect(enlarge).toHaveCount(2);
+  const viewer = page.getByRole("dialog", { name: "Product photo" });
+  for (const [index, count] of [
+    [0, 3],
+    [1, 2],
+  ]) {
+    await enlarge.nth(index).click();
+    await expect(viewer.getByText(`Photo 1 of ${count}`)).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(viewer.getByText(`Photo 2 of ${count}`)).toBeVisible();
+    await viewer.getByRole("button", { name: "Zoom" }).click();
+    await expect(viewer.getByRole("button", { name: "Zoom" })).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(enlarge.nth(index)).toBeFocused();
+  }
+});
+
+test("the jump buttons mark the part being viewed and never cover its name", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const bar = page.locator("[data-jump-nav]");
+  const marked = bar.locator("[aria-current]");
+  for (const width of [320, 390, 768, 1366]) {
+    await page.setViewportSize({ width, height: 740 });
+    for (const path of ["/products", "/services", "/projects"]) {
+      await page.goto(path);
+      await expect(marked).toHaveCount(0);
+      const links = await bar.getByRole("link").all();
+      for (const link of links) {
+        await link.click();
+        await expect(marked).toHaveCount(1);
+        await expect(link).toHaveAttribute("aria-current", "location");
+        const where = `${path} at ${width}px`;
+        const line = (await bar.boundingBox())!;
+        const part = page.locator((await link.getAttribute("href"))!.replace(/^[^#]*/, ""));
+        expect((await part.boundingBox())!.y, where).toBeGreaterThanOrEqual(line.y + line.height - 1);
+        // The marked button is moved into view inside its line.
+        await expect(link).toBeInViewport({ ratio: 0.9 });
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(marked).toHaveCount(0);
+    }
+  }
+});
+
+test("only the picture on the first screen of a list is loaded early", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  for (const path of ["/products", "/services"]) {
+    await page.goto(path);
+    const pictures = await page
+      .locator("main img")
+      .evaluateAll((all: HTMLImageElement[]) =>
+        all.map(({ loading, fetchPriority }) => [loading, fetchPriority]),
+      );
+    expect(pictures[0], path).toEqual(["auto", "high"]);
+    expect(pictures.length, path).toBeGreaterThan(3);
+    for (const picture of pictures.slice(1)) expect(picture, path).toEqual(["lazy", "auto"]);
+  }
 });
 
 test("homepage names its products and services and leads to all of them", async ({ page }) => {
@@ -349,22 +405,34 @@ test("everything is readable without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("a menu name turns blue only under the pointer, and never has a line", async ({ page }) => {
+test("the menu marks the page you are on, turns other names blue under the pointer, and has no lines", async ({
+  page,
+}) => {
   const NAVY = "rgb(2, 54, 107)";
+  const BLUE = "rgb(10, 86, 164)";
+  const ground = (name: Locator) =>
+    name.evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/services");
   const menu = page.getByRole("navigation", { name: "Main", exact: true });
   await expect(menu.getByRole("link", { name: "Services" })).toHaveAttribute("aria-current", "page");
-  await expect(menu.getByText("Services")).toHaveCSS("color", NAVY);
+  // Not by colour of the words alone: only this name stands on a pale ground.
+  await expect(menu.locator("[aria-current]")).toHaveCount(1);
+  await expect(menu.getByText("Services")).toHaveCSS("color", BLUE);
+  expect(await ground(menu.getByText("Services"))).toBe("rgb(238, 244, 249)");
 
   const name = menu.getByText("Products");
+  expect(await ground(name)).toBe("rgba(0, 0, 0, 0)");
   const box = (await name.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y - 14);
   await expect(name).toHaveCSS("color", NAVY);
   await name.hover();
-  await expect(name).toHaveCSS("color", "rgb(10, 86, 164)");
-  for (const link of await menu.getByRole("link").all())
+  await expect(name).toHaveCSS("color", BLUE);
+  for (const link of await menu.getByRole("link").all()) {
     expect(await link.evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
+    for (const part of [link, link.locator("span")])
+      await expect(part).toHaveCSS("text-decoration-line", "none");
+  }
 });
 
 test("blocks rise into place when reached, also after a page change", async ({ page }) => {

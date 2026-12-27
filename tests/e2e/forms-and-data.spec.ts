@@ -217,3 +217,65 @@ test("the quote window sends an enquiry and leaves the visitor where they were",
   await link.click();
   await expect(window_.getByLabel("Name", { exact: true })).toHaveValue("");
 });
+
+test("the number of models decides the layout of the Product Range", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  await page.goto(`${CONNECTED}/sgtadmin/login`);
+  await page.getByLabel("Email address").fill("admin@example.com");
+  await page.getByLabel("Password").fill("stub-only");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  /** The website keeps what it has read until something is saved. */
+  const showOnWebsite = async (rows: object | "first") => {
+    await setStub(request, { rows });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${CONNECTED}/sgtadmin/clients`);
+    await page.getByRole("switch").first().click();
+    await expect(page.getByText(/is now hidden/)).toBeVisible();
+  };
+  const { tables } = await (await request.get(`${CONTROL}?rows=product_models`)).json();
+  const range = page.getByRole("region", { name: "Product Range" });
+  const cards = range.locator("ul").first().locator("> li");
+  try {
+    /* How many models, and how many of them stand beside each other at 390, 768 and 1366px. */
+    for (const [count, ...beside] of [[0], [1, 1, 1, 1], [2, 1, 2, 2], [3, 1, 3, 3], [5, 1, 3, 3]]) {
+      const product_models = Array.from({ length: count }, (_, index) => ({
+        ...tables.product_models[0],
+        id: `00000000-0000-4000-8000-00000000070${index}`,
+        name: `Model ${index + 1}`,
+        sort_order: index,
+      }));
+      await showOnWebsite({ product_models });
+      for (const [step, width] of [390, 768, 1366].entries()) {
+        const where = `${count} models at ${width}px`;
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`${CONNECTED}/products/database-only-product`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(range, where).toHaveCount(count === 0 ? 0 : 1);
+        await expect(cards, where).toHaveCount(count);
+        if (count === 0) continue;
+        const boxes = await cards.evaluateAll((all) =>
+          all.map((card) => {
+            const [photo, words] = [card.children[0], card.children[1]].map((part) =>
+              part.getBoundingClientRect(),
+            );
+            const { top } = card.getBoundingClientRect();
+            return {
+              top: Math.round(top),
+              isBeside: words.left >= photo.right,
+              isBelow: words.top >= photo.bottom,
+            };
+          }),
+        );
+        expect(boxes.filter(({ top }) => top === boxes[0].top).length, where).toBe(beside[step]);
+        // The words stand beside the photo or under it, never over it. One model is always a horizontal card.
+        expect(
+          boxes.every(({ isBeside, isBelow }) => isBeside || (count > 1 && isBelow)),
+          where,
+        ).toBe(true);
+      }
+    }
+  } finally {
+    await showOnWebsite("first");
+  }
+});

@@ -50,7 +50,7 @@ export default async function ServicePage({ params }: PageProps) {
         name={service.name}
         slug={service.slug}
         intro={service.shortDescription}
-        image={images[0]}
+        images={images}
         highlights={includes.slice(0, 3)}
         crumbs={[
           { label: "Services", href: ROUTES.services },
@@ -83,7 +83,9 @@ export default async function ServicePage({ params }: PageProps) {
             <PlaceTiles title={TEXT.suitedFor} places={suitedFor} className="mt-6" />
           )}
         </div>
-        {!hasGallery && suitedFor.length > 0 && <PlaceTiles title={TEXT.suitedFor} places={suitedFor} />}
+        {!hasGallery && suitedFor.length > 0 && (
+          <PlaceTiles title={TEXT.suitedFor} places={suitedFor} isTall />
+        )}
       </section>
 
       {includes.length > 0 && (
@@ -92,7 +94,7 @@ export default async function ServicePage({ params }: PageProps) {
             <h2 id="included-heading" className={HEADING}>
               {TEXT.includes}
             </h2>
-            <SupportList items={includes} />
+            <SupportList items={includes} isWide />
           </div>
         </section>
       )}

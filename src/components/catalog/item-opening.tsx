@@ -1,5 +1,6 @@
 import { Phone } from "lucide-react";
 import { Breadcrumbs, type Crumb } from "@/components/shared/breadcrumbs";
+import { EnlargePhoto } from "@/components/catalog/photo-viewer";
 import { WhatsAppButton } from "@/components/shared/call-buttons";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { EnquireButton, phoneRow, phoneRowButton } from "@/components/shared/contact-buttons";
@@ -14,7 +15,8 @@ interface ItemOpeningProps {
   slug: string;
   intro: string;
   capacity?: string | null;
-  image?: CatalogImage;
+  /** The first one is shown; pressing it opens all of them in full. */
+  images: CatalogImage[];
   /** Three short points under the text. Hidden on phones. */
   highlights: string[];
   crumbs: Crumb[];
@@ -23,18 +25,23 @@ interface ItemOpeningProps {
 
 /** The top of a product page and of a service page: photo, name, what it is, and how to ask. */
 export function ItemOpening(props: ItemOpeningProps) {
-  const { name, slug, intro, capacity, image, highlights, crumbs, phone } = props;
+  const { name, slug, intro, capacity, images, highlights, crumbs, phone } = props;
   return (
     <div className="@container">
       <JsonLd data={breadcrumbData(crumbs)} />
-      <div className="grid lg:min-h-[34rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <CatalogPhoto
-          image={image}
-          priority
-          stage
-          sizes="(min-width: 1024px) 54vw, 100vw"
-          className="aspect-[3/2] max-lg:order-last md:aspect-[4/3] lg:aspect-auto"
-        />
+      {/* On wide screens the opening grows with the photo (35.7vw is two thirds of its width), so a 3:2 photo
+          keeps its top and bottom, but it never fills more than the first screen. */}
+      <div className="grid lg:min-h-[max(34rem,min(35.7vw,100svh-10rem))] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="relative grid max-lg:order-last">
+          <CatalogPhoto
+            image={images[0]}
+            priority
+            stage
+            sizes="(min-width: 1024px) max(54vw, 816px), 100vw"
+            className="aspect-[3/2] md:aspect-[4/3] lg:aspect-auto"
+          />
+          {images.length > 0 && <EnlargePhoto images={images} />}
+        </div>
         <div className="pad-page-end pt-3 pb-6 max-lg:pl-(--gutter) md:py-10 lg:flex lg:flex-col lg:pl-14 xl:py-12 xl:pl-20">
           <Breadcrumbs items={crumbs} />
           <div className="mt-2 md:mt-6 lg:my-auto lg:py-8">
