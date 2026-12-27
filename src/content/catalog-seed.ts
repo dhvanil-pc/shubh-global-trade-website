@@ -449,7 +449,7 @@ export const catalogSeed: Catalog = {
       ],
       seoTitle: "Home RO Water Purifier, Gandhinagar & Ahmedabad",
       seoDescription:
-        "Home RO water purifier with RO, UV and UF stages, an 8 to 12 litre tank and a TDS controller. Under-counter option for flats and houses in Gandhinagar.",
+        "Home RO water purifier with RO, UV and UF stages, an 8 to 12 litre tank and a TDS controller. Under-counter option for homes in Gandhinagar and Ahmedabad.",
       sortOrder: 40,
       isPublished: true,
     },
