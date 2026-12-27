@@ -15,7 +15,7 @@ const rules = rulesFrom(() => import("@/schemas/inquiry").then((module) => modul
 const EMPTY: ContactInput = { name: "", phone: "", email: "", message: "", website: "", startedAt: 0 };
 
 export function ContactForm({ phone, help }: FormContact) {
-  const { form, onSubmit, status, statusRef, isReady } = useInquiryForm(rules, EMPTY, submitContact);
+  const { form, formEvents, status, statusRef, isReady } = useInquiryForm(rules, EMPTY, submitContact);
   const { register, formState } = form;
   const { errors, isSubmitting } = formState;
   const { labels } = formContent;
@@ -23,7 +23,7 @@ export function ContactForm({ phone, help }: FormContact) {
   if (status === "sent") return <FormStatus status={status} phone={phone} help={help} ref={statusRef} />;
 
   return (
-    <form method="post" noValidate onSubmit={onSubmit} className="relative space-y-5">
+    <form method="post" noValidate {...formEvents} className="relative space-y-5">
       <div className="grid items-start gap-5 md:grid-cols-2">
         <Field id="contact-name" label={labels.name} error={errors.name?.message}>
           {(control) => <Input {...control} autoComplete="name" {...register("name")} />}

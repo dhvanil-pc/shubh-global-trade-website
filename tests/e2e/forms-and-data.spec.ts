@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page, type Response } from "@playwright/test";
 
 const CONNECTED = "http://localhost:3101";
 const CONTROL = "http://127.0.0.1:3999/control";
 /** The spam check ignores forms sent sooner than a person could type. */
 const TYPING_TIME = 2700;
+/** A setting of the library that checks the forms (src/schemas/inquiry.ts). It stands in no other script. */
+const RULES = "jitless";
 
 const setStub = (request: APIRequestContext, data: object) => request.post(CONTROL, { data });
 const readStub = async (request: APIRequestContext) => (await request.get(CONTROL)).json();
@@ -24,6 +26,23 @@ test("quote form explains mistakes and moves to the first one", async ({ page })
   await expect(page.getByLabel("What do you need?")).toBeFocused();
   await page.getByLabel("Phone number").fill("123");
   await expect(page.getByText("Enter a valid phone number")).toBeVisible();
+});
+
+test("the rules of a form arrive with its first field, not with the page", async ({ page }) => {
+  for (const path of ["/contact", "/request-a-quote"]) {
+    const scripts: Promise<string>[] = [];
+    const collect = (response: Response) => {
+      if (response.request().resourceType() === "script") scripts.push(response.text().catch(() => ""));
+    };
+    page.on("response", collect);
+    const hasRules = async () => (await Promise.all(scripts)).some((text) => text.includes(RULES));
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(scripts.length, path).toBeGreaterThan(3);
+    expect(await hasRules(), path).toBe(false);
+    await page.getByLabel("Name", { exact: true }).focus();
+    await expect.poll(hasRules, path).toBe(true);
+    page.off("response", collect);
+  }
 });
 
 test("without email settings the form says it was not sent", async ({ page }) => {

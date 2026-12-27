@@ -42,7 +42,7 @@ const EMPTY: QuoteInput = {
 };
 
 export function QuoteForm({ groups, selected, capacity, message, phone, help }: QuoteFormProps) {
-  const { form, onSubmit, status, statusRef, isReady } = useInquiryForm(
+  const { form, formEvents, status, statusRef, isReady } = useInquiryForm(
     rules,
     { ...EMPTY, item: selected, capacity, message },
     submitQuote,
@@ -54,7 +54,7 @@ export function QuoteForm({ groups, selected, capacity, message, phone, help }: 
   if (status === "sent") return <FormStatus status={status} phone={phone} help={help} ref={statusRef} />;
 
   return (
-    <form method="post" noValidate onSubmit={onSubmit} className="relative space-y-5 md:space-y-6">
+    <form method="post" noValidate {...formEvents} className="relative space-y-5 md:space-y-6">
       <Field id="quote-item" label={labels.item} error={errors.item?.message}>
         {(control) => (
           <NativeSelect {...control} {...register("item")}>

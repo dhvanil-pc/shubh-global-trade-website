@@ -20,8 +20,6 @@ export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
 
   useEffect(() => {
     openedAt.current = Date.now();
-    // The rules arrive while the visitor types, so that opening the page does not wait for them.
-    void import("@/schemas/inquiry").catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -37,7 +35,11 @@ export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
     }
   }
 
-  const onSubmit = (event: React.SyntheticEvent) => form.handleSubmit(send)(event);
+  const formEvents = {
+    /** The rules arrive while the visitor types: opening the page does not wait for them, and sending neither. */
+    onFocus: () => void import("@/schemas/inquiry").catch(() => {}),
+    onSubmit: (event: React.SyntheticEvent) => form.handleSubmit(send)(event),
+  };
 
-  return { form, onSubmit, status, statusRef, isReady };
+  return { form, formEvents, status, statusRef, isReady };
 }
