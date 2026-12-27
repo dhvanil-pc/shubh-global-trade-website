@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { OPTIONAL_MENUS } from "@/config/admin";
+import { isPhoneNumber, toInternational } from "@/lib/site/contact";
 import { ownImageAddress } from "@/schemas/catalog";
-import { isPhoneNumber, toInternational } from "@/schemas/inquiry";
 import { WEEK } from "@/types/site";
 
 /** Rules for projects, clients, questions, settings and the admin's own details. Shared by browser and server. */
@@ -183,7 +183,10 @@ export const pageSeoSchema = z.object({
 });
 
 /** Words in Google of a product or a service. Empty: its name and subtitle. */
-export const itemSeoSchema = z.object({ title: optional(SEO_TITLE_MAX), description: optional(SEO_TEXT_MAX) });
+export const itemSeoSchema = z.object({
+  title: optional(SEO_TITLE_MAX),
+  description: optional(SEO_TEXT_MAX),
+});
 
 /** Google and Bing give a whole line of code to copy. The code itself is taken out of it. */
 const searchCode = (tagName: string, shape: RegExp, message: string) =>

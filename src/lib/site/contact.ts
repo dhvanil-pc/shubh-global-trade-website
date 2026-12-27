@@ -8,6 +8,23 @@ export function formatPhone(phone: string): string {
   return match ? `+91 ${match[1]} ${match[2]}` : phone;
 }
 
+/** Indian mobile and landline numbers, or a full international number. Spaces, dashes and brackets are fine. */
+export function isPhoneNumber(value: string): boolean {
+  if (!/^\+?[\d\s().-]+$/.test(value)) return false;
+  const digits = value.replace(/\D/g, "");
+  if (value.trim().startsWith("+") && !digits.startsWith("91"))
+    return digits.length >= 8 && digits.length <= 15;
+  const national = digits.replace(/^(91|0)(?=\d{10}$)/, "");
+  return /^[1-9]\d{9}$/.test(national);
+}
+
+/** "98988 17740" becomes "+919898817740". */
+export function toInternational(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (value.trim().startsWith("+")) return `+${digits}`;
+  return `+91${digits.replace(/^(91|0)(?=\d{10}$)/, "")}`;
+}
+
 export const phoneHref = (phone: string) => `tel:${phone}`;
 
 export const whatsappHref = (number: string, message: string) =>

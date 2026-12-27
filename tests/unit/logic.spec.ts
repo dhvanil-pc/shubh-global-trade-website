@@ -23,7 +23,7 @@ import { buildInquiryEmail } from "../../src/lib/inquiry/email-content";
 import { createRateLimiter } from "../../src/lib/inquiry/rate-limit";
 import { looksAutomated } from "../../src/lib/inquiry/spam";
 import { productFromRow, productToRow, searchWordsToRow } from "../../src/lib/catalog/rows";
-import { formatPhone, openingRows } from "../../src/lib/site/contact";
+import { formatPhone, isPhoneNumber, openingRows, toInternational } from "../../src/lib/site/contact";
 import {
   clientFromRow,
   clientToRow,
@@ -38,7 +38,6 @@ import {
 } from "../../src/lib/site/rows";
 import { slugify } from "../../src/lib/slugify";
 import { productSchema, serviceSchema } from "../../src/schemas/catalog";
-import { isPhoneNumber, toInternational } from "../../src/schemas/inquiry";
 import {
   clientSchema,
   faqSchema,

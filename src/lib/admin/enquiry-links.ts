@@ -1,5 +1,4 @@
-import { formatPhone, phoneHref, whatsappHref } from "@/lib/site/contact";
-import { toInternational } from "@/schemas/inquiry";
+import { formatPhone, phoneHref, toInternational, whatsappHref } from "@/lib/site/contact";
 import type { Enquiry } from "@/types/enquiry";
 
 /** Everything needed to answer an enquiry. Visitors type their number in many ways; here it is always complete. */
