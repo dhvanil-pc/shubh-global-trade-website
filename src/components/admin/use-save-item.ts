@@ -1,31 +1,34 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FieldErrors, FieldValues } from "react-hook-form";
 import type { SaveMessage } from "@/components/admin/save-bar";
 import type { ActionResult } from "@/lib/admin/result";
 
 /** The names people see on the form, for the message that lists what still needs attention. */
 const FIELD_NAMES: Record<string, string> = {
+  productId: "Product",
   name: "Name",
-  shortDescription: "Short description",
-  description: "Full description",
+  capacity: "Capacity",
+  price: "Price",
+  shortDescription: "Subtitle",
+  description: "Overview",
   images: "Photos",
   capacityLabel: "Capacity",
   capacityMinLph: "Smallest size",
   capacityMaxLph: "Largest size",
-  specifications: "Technical details",
-  features: "Main points",
+  specifications: "Technical Specifications",
+  features: "Key Features",
   applications: "Where it is used",
+  capacityOptions: "Sizes you offer",
+  faqs: "Questions and answers",
   includes: "What we do",
   suitedFor: "Suitable for",
-  seoTitle: "Title in Google",
-  seoDescription: "Text in Google",
   slug: "Page address",
   image: "Photo",
   headline: "First line",
-  title: "Title",
+  title: "What you installed",
   groupName: "Group",
   detail: "Second line",
   logo: "Logo",
@@ -37,6 +40,7 @@ const FIELD_NAMES: Record<string, string> = {
   phoneSecondary: "Second phone number",
   whatsappNumber: "WhatsApp number",
   whatsappMessage: "First WhatsApp message",
+  inquiryEmails: "Enquiry emails",
   email: "Email address",
   street: "Address",
   city: "City",
@@ -44,7 +48,7 @@ const FIELD_NAMES: Record<string, string> = {
   postalCode: "PIN code",
   mapEmbedUrl: "Google map",
   hours: "Opening hours",
-  areasServed: "Places you work in",
+  areasServed: "Places",
   facebookUrl: "Facebook",
   instagramUrl: "Instagram",
 };
@@ -67,7 +71,13 @@ export function useSaving<T>(run: (values: T) => Promise<SaveMessage | null>) {
     const names = Object.keys(FIELD_NAMES)
       .filter((key) => errors[key] && !(key === "slug" && errors.name))
       .map((key) => FIELD_NAMES[key]);
-    setMessage({ ok: false, text: `Not saved yet. Please check: ${names.join(", ")}.` });
+    setMessage({
+      ok: false,
+      text:
+        names.length > 0
+          ? `Not saved yet. Please check: ${names.join(", ")}.`
+          : "Not saved yet. Look for the boxes with a red edge.",
+    });
   }
 
   return { message, onValid, onInvalid };
@@ -104,29 +114,4 @@ export function useSaveItem<T extends { isPublished: boolean }>({
         : "Saved. It is still hidden from visitors.",
     };
   });
-}
-
-/** Asks before a link or closing the tab throws away what was typed. */
-export function useUnsavedWarning(isDirty: boolean) {
-  useEffect(() => {
-    if (!isDirty) return;
-    const onLeave = (event: BeforeUnloadEvent) => event.preventDefault();
-    const onClick = (event: MouseEvent) => {
-      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (!link || link.getAttribute("target") === "_blank" || event.ctrlKey || event.metaKey) return;
-      if (window.confirm("Leave without saving? Your changes will be lost.")) {
-        window.removeEventListener("beforeunload", onLeave);
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    window.addEventListener("beforeunload", onLeave);
-    // Capture: this has to run before the link's own handler.
-    window.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onLeave);
-      window.removeEventListener("click", onClick, true);
-    };
-  }, [isDirty]);
 }

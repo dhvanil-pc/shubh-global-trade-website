@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Client, Faq, PageSeo, Project, SiteSettings } from "@/types/site";
+import { menuFromRow, menuToRow } from "@/config/admin";
+import type { Client, Faq, PageSeo, Project, SiteSettings, WebsiteSeo } from "@/types/site";
 
 /** Database rows and their translation to the types used by the site. Rows are checked, not trusted. */
 const sizedImage = z.object({
@@ -9,7 +10,13 @@ const sizedImage = z.object({
   height: z.number().positive(),
 });
 
-const listed = { id: z.string(), sort_order: z.number(), is_published: z.boolean() };
+const listed = {
+  id: z.string(),
+  sort_order: z.number(),
+  is_published: z.boolean(),
+  // Some lists of the admin panel do not ask for it.
+  updated_at: z.string().optional(),
+};
 
 const projectRow = z.object({
   ...listed,
@@ -58,7 +65,19 @@ const settingsRow = z.object({
   hidden_menus: z.array(z.string()).default([]),
 });
 
-const pageRow = z.object({ path: z.string(), title: z.string(), description: z.string() });
+// The pictures and codes are missing in a database made before they existed.
+const pageRow = z.object({
+  path: z.string(),
+  title: z.string(),
+  description: z.string(),
+  share_image: sizedImage.nullish(),
+});
+
+const websiteSeoRow = z.object({
+  share_image: sizedImage.nullish(),
+  google_code: z.string().nullish(),
+  bing_code: z.string().nullish(),
+});
 
 export function projectFromRow(input: unknown): Project {
   const row = projectRow.parse(input);
@@ -73,6 +92,7 @@ export function projectFromRow(input: unknown): Project {
     showOnHome: row.show_on_home,
     sortOrder: row.sort_order,
     isPublished: row.is_published,
+    updatedAt: row.updated_at,
   };
 }
 
@@ -122,6 +142,7 @@ export function faqFromRow(input: unknown): Faq {
     linkHref: row.link_href,
     sortOrder: row.sort_order,
     isPublished: row.is_published,
+    updatedAt: row.updated_at,
   };
 }
 
@@ -155,7 +176,7 @@ export function settingsFromRow(input: unknown): SiteSettings {
     instagramUrl: row.instagram_url,
     mapEmbedUrl: row.map_embed_url,
     inquiryEmails: row.inquiry_emails,
-    hiddenMenus: row.hidden_menus,
+    hiddenMenus: row.hidden_menus.map(menuFromRow),
   };
 }
 
@@ -177,8 +198,27 @@ export function settingsToRow(item: SiteSettings) {
     instagram_url: item.instagramUrl,
     map_embed_url: item.mapEmbedUrl,
     inquiry_emails: item.inquiryEmails,
-    hidden_menus: item.hiddenMenus,
+    hidden_menus: item.hiddenMenus.map(menuToRow),
   };
 }
 
-export const pageFromRow = (input: unknown): PageSeo => pageRow.parse(input);
+export function pageFromRow(input: unknown): PageSeo {
+  const { share_image, ...words } = pageRow.parse(input);
+  return { ...words, shareImage: share_image ?? null };
+}
+
+/** These stand in the row of the business details, but have their own form, so saving one keeps the other. */
+export function websiteSeoFromRow(input: unknown): WebsiteSeo {
+  const row = websiteSeoRow.parse(input ?? {});
+  return {
+    shareImage: row.share_image ?? null,
+    googleCode: row.google_code ?? null,
+    bingCode: row.bing_code ?? null,
+  };
+}
+
+export const websiteSeoToRow = (item: WebsiteSeo) => ({
+  share_image: item.shareImage,
+  google_code: item.googleCode,
+  bing_code: item.bingCode,
+});

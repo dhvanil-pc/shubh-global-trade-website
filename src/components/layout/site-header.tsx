@@ -56,7 +56,7 @@ export async function SiteHeader() {
 /** Location, mobile number and Instagram, and nothing else. Scrolls away; the main bar stays. */
 function ContactStrip({ settings }: { settings: SiteSettings }) {
   const { phone, instagramUrl } = settings;
-  const linkClasses = "inline-flex min-h-10 items-center gap-2 font-medium hover:underline";
+  const linkClasses = "inline-flex min-h-10 items-center gap-2 font-medium hover:text-sky";
   return (
     <aside aria-label="Contact details" className="on-navy bg-navy text-base text-white max-md:hidden">
       <div className="page-width flex items-center justify-between gap-8">

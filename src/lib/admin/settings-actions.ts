@@ -1,13 +1,15 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { savedPages } from "@/content/page-meta";
+import { hasOnlyOwnImages, picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
-import { INVALID } from "@/lib/admin/save-item";
+import { GONE, idSchema, INVALID } from "@/lib/admin/save-item";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { settingsToRow } from "@/lib/site/rows";
+import { settingsToRow, websiteSeoToRow } from "@/lib/site/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
-import { pageSeoSchema, settingsSchema } from "@/schemas/site";
+import { itemSeoSchema, pageSeoSchema, settingsSchema, websiteSeoSchema } from "@/schemas/site";
 
 /** The one row of business details. It is made on the first save if the database is new. */
 export async function saveSettings(input: unknown): Promise<ActionResult> {
@@ -20,13 +22,65 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
   return { ok: true, data: undefined };
 }
 
-/** Title and text in Google for one of the fixed pages. */
+const FOREIGN_PICTURE = "Upload photos here instead of linking to another website.";
+
+/** Words in Google and the share picture of one of the fixed pages. */
 export async function savePageSeo(path: string, input: unknown): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const { client, connection } = await requireAdmin();
   const { data } = pageSeoSchema.safeParse(input);
   if (!data || !savedPages.some((page) => page.path === path)) return failure(INVALID);
-  const { error } = await client.from("page_seo").upsert({ path, ...data });
+  const { shareImage, ...words } = data;
+  if (!hasOnlyOwnImages(picturesIn({ share_image: shareImage }), connection.url))
+    return failure(FOREIGN_PICTURE);
+  const { data: before } = await client.from("page_seo").select("*").eq("path", path).maybeSingle();
+  const old = picturesIn(before ?? {});
+  const { error } = await client.from("page_seo").upsert({
+    path,
+    ...words,
+    // Only when there is something to change, so the words can be saved in an older database too.
+    ...((shareImage || old.length > 0) && { share_image: shareImage }),
+  });
   if (error) return databaseFailure(error);
   updateTag(CONTENT_TAG);
+  after(() => removeUnusedImages(client, connection.url, old));
+  return { ok: true, data: undefined };
+}
+
+/** Words in Google of a product or a service. Everything else about it stays as it is. */
+export async function saveItemSeo(table: string, id: string, input: unknown): Promise<ActionResult> {
+  const { client } = await requireAdmin();
+  const { data } = itemSeoSchema.safeParse(input);
+  if (!data || (table !== "products" && table !== "services")) return failure(INVALID);
+  if (!idSchema.safeParse(id).success) return failure(GONE);
+  const { data: saved, error } = await client
+    .from(table)
+    .update({ seo_title: data.title, seo_description: data.description })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error) return databaseFailure(error);
+  if (!saved) return failure(GONE);
+  updateTag(CONTENT_TAG);
+  return { ok: true, data: undefined };
+}
+
+/** The share picture of the whole website, and the codes of Google and Bing. */
+export async function saveWebsiteSeo(input: unknown): Promise<ActionResult> {
+  const { client, connection } = await requireAdmin();
+  const { data } = websiteSeoSchema.safeParse(input);
+  if (!data) return failure(INVALID);
+  const row = websiteSeoToRow(data);
+  if (!hasOnlyOwnImages(picturesIn(row), connection.url)) return failure(FOREIGN_PICTURE);
+  const { data: before } = await client.from("site_settings").select("*").eq("id", true).maybeSingle();
+  const { data: saved, error } = await client
+    .from("site_settings")
+    .update(row)
+    .eq("id", true)
+    .select("id")
+    .maybeSingle();
+  if (error) return databaseFailure(error);
+  if (!saved) return failure("Open Website Settings, press Save changes there, and then try again.");
+  updateTag(CONTENT_TAG);
+  after(() => removeUnusedImages(client, connection.url, picturesIn(before ?? {})));
   return { ok: true, data: undefined };
 }

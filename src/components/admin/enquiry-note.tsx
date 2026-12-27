@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useUnsavedWarning } from "@/components/admin/use-save-item";
+import { UnsavedGuard } from "@/components/admin/unsaved-guard";
 import { useIsReady } from "@/components/shared/use-is-ready";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,6 @@ export function EnquiryNote({ id, note }: { id: string; note: string }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const isDirty = text !== saved;
-  useUnsavedWarning(isDirty);
 
   function save() {
     startTransition(async () => {
@@ -32,12 +31,13 @@ export function EnquiryNote({ id, note }: { id: string; note: string }) {
 
   return (
     <div className="space-y-3">
+      <UnsavedGuard isDirty={isDirty} />
       <Textarea
         aria-label="Your notes"
         rows={4}
         maxLength={2000}
         disabled={!isReady}
-        placeholder="For example: Call back on Monday"
+        placeholder="Example: Call back on Monday"
         value={text}
         onChange={(event) => setText(event.target.value)}
       />

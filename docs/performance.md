@@ -33,7 +33,7 @@ Script files on a first visit, compressed. "Before" here is this version just be
 
 Against the first commit, measured without a database: homepage 230 to 203 KB and login 213 to 182 KB, but products 177 to 203 KB and contact 225 to 235 KB. Those two are heavier because they load the next pages ahead, which is what makes the clicks fast.
 
-Clicks on the built site, with a stand-in database that answers as slowly as Mumbai: public pages 40 to 86 ms, all eleven admin pages 33 to 103 ms (mouse and phone), sign in 0.9 s, showing or hiding a product 0.35 s until it is stored.
+Clicks on the built site, with a stand-in database that answers as slowly as Mumbai: public pages 40 to 86 ms, all eleven admin pages 33 to 103 ms (mouse and phone), sign in 0.9 s, showing or hiding a product 0.35 s until it is stored. Measured again on 27 December 2026 after the panel was reworked, with an instant stand-in database: ten admin pages 55 to 102 ms, 161 to 204 kB of JavaScript.
 
 ## What made the difference
 
@@ -52,3 +52,8 @@ Clicks on the built site, with a stand-in database that answers as slowly as Mum
 - Build: delete `.next/cache/turbopack`, then time `npm run build`.
 - Clicks: `npm run fast`, open the page, and read the times in the browser's Performance panel.
 - Development: start `npm run dev`, open each page once, and read the times it prints. Do it at least twice.
+
+## Added on 26 December 2026
+
+- Public pages answer `private, no-cache` instead of `no-store`, so the browser may keep them for the Back button. Admin pages stay `no-store`.
+- Lighthouse before and after: `docs/seo-report-2026-12-26.md`. The amount loaded on a first visit did not change.

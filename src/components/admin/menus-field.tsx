@@ -1,5 +1,5 @@
+import { OPTIONAL_MENUS } from "@/config/admin";
 import { Switch } from "@/components/ui/switch";
-import { OPTIONAL_MENUS } from "@/config/navigation";
 
 interface MenusFieldProps {
   /** Addresses of the menus that are turned off. */

@@ -6,7 +6,6 @@ export const pageContent = {
     storyHeading: "Who we are",
     story: [
       "{company} has more than 15 years of experience in water treatment. We have served over 500 clients in Gandhinagar, Ahmedabad and across Gujarat.",
-      "{company} is a registered seller on GeM, the Government e-Marketplace of India.",
       "We work with homes, offices, hospitals, schools, hotels, commercial units and industry. Our range covers residential, commercial and industrial RO systems, water softening plants and pressure pumps.",
       "Our technicians size and install each system on site. We also provide repairs, spare parts, filter changes and annual maintenance contracts (AMC).",
     ],
@@ -64,6 +63,7 @@ export const pageContent = {
     h1: "Contact {company}",
     intro: "Call, message us on WhatsApp or send the form. You can also visit our shop in {place}.",
     formHeading: "Send us a message",
+    detailsHeading: "Contact details",
     hoursHeading: "When we are open",
     mapHeading: "See our shop on the map",
     mapNote: 'Our location appears on Google Maps as "Shubh Aqua Service".',
@@ -82,6 +82,10 @@ export const pageContent = {
       heading: "How to estimate your capacity",
       text: "Divide the litres you need in a day by the hours the system will run. For example, 2,000 litres over 10 hours is 200 LPH. If you are not sure, leave it blank and we will help you choose a size.",
     },
+  },
+  faqs: {
+    h1: "Questions about RO, softeners and pumps",
+    intro: "Short answers about choosing, sizing, running and looking after a water system.",
   },
   privacy: {
     h1: "Privacy policy",
@@ -119,4 +123,41 @@ export const pageContent = {
   },
   footer:
     "RO plants, water softeners and pressure pumps for Gandhinagar, Ahmedabad and Gujarat. GeM registered seller.",
-};
+  /** Headings and fixed sentences of every product page. Everything about one product comes from SGT Admin. */
+  /** The same for every service page. */
+  service: {
+    about: "Service Overview",
+    suitedFor: "Suitable for",
+    includes: "What we do",
+  },
+  product: {
+    about: "Product Overview",
+    places: "Where it is used",
+    models: "Product Range",
+    features: "Key Features",
+    specifications: "Technical Specifications",
+    support: "Installation and support",
+    related: "Related products",
+    projects: "See completed projects",
+    /** One plain line under a specification, by its name in small letters. Other names get none. */
+    specHelp: {
+      "operating pressure": "The water pressure the system works at, measured in PSI.",
+      "recovery rate": "How much of the water fed in comes out purified.",
+      "power consumption": "The electricity it uses while running.",
+      process: "The way hardness is taken out of the water.",
+      regeneration: "How the softener cleans itself, using salt.",
+      "salt consumption": "The salt used to clean the softener.",
+      stages: "The number of steps the water passes through.",
+      "storage tank": "Purified water kept ready to use.",
+      "purification capacity": "The water it can purify in one hour.",
+    } as Record<string, string>,
+    size: {
+      heading: "Choosing the size",
+      lines: [
+        "Sizes are given in litres per hour (LPH).",
+        "Take the litres you need in a day and divide by the hours the system will run.",
+        "Not sure? Tell us how much water you use and we will suggest a size.",
+      ],
+    },
+  },
+} as const;

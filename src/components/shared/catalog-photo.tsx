@@ -2,6 +2,9 @@ import Image from "next/image";
 import type { CatalogImage } from "@/types/catalog";
 import { cn } from "@/lib/utils";
 
+/** Not the very edge, so the main subject keeps some space around it. */
+const FOCUS = { left: "25%", right: "75%" } as const;
+
 interface CatalogPhotoProps {
   image: CatalogImage | undefined;
   sizes: string;
@@ -26,7 +29,11 @@ export function CatalogPhoto({ image, sizes, className, priority, decorative, st
           sizes={sizes}
           preload={priority}
           fetchPriority={priority ? "high" : undefined}
-          className={cn(isCutOut ? "object-contain p-[5%]" : "object-cover", isCutOut && stage && "on-stage")}
+          style={image.focus && ({ "--focus": FOCUS[image.focus] } as React.CSSProperties)}
+          className={cn(
+            isCutOut ? "object-contain p-[5%]" : "object-cover object-[var(--focus,50%)_50%]",
+            isCutOut && stage && "on-stage",
+          )}
         />
       ) : (
         <p className="absolute inset-0 grid place-items-center bg-stage p-4 text-center text-sm text-slate">

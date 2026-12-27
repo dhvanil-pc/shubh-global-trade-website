@@ -41,24 +41,34 @@ interface TextSetting {
 }
 
 const BUSINESS: TextSetting[] = [
-  { name: "companyName", label: "Business name" },
+  { name: "companyName", label: "Business name", hint: "Example: Shubh Global Trade" },
   { name: "phone", label: "Main phone number", hint: "Every Call button uses this number.", type: "tel" },
-  { name: "phoneSecondary", label: "Second phone number (optional)", type: "tel" },
+  {
+    name: "phoneSecondary",
+    label: "Second phone number (optional)",
+    hint: "Shown under the main number.",
+    type: "tel",
+  },
   { name: "email", label: "Email address", hint: "Shown to visitors.", type: "email" },
 ];
 
 const WHATSAPP: TextSetting[] = [
-  { name: "whatsappNumber", label: "WhatsApp number", type: "tel" },
+  {
+    name: "whatsappNumber",
+    label: "WhatsApp number",
+    hint: "Every WhatsApp button uses this number.",
+    type: "tel",
+  },
   {
     name: "whatsappMessage",
-    label: "First message (optional)",
+    label: "First WhatsApp message (optional)",
     hint: "These words are filled in for the visitor. They can change them before sending.",
     isLong: true,
   },
 ];
 
 const ADDRESS: TextSetting[] = [
-  { name: "street", label: "Address", hint: "End with the area, for example: Sargasan", isLong: true },
+  { name: "street", label: "Address", hint: "End with the area. Example: Sargasan", isLong: true },
   { name: "city", label: "City" },
   { name: "region", label: "State" },
   { name: "postalCode", label: "PIN code" },
@@ -74,9 +84,9 @@ const SOCIAL: TextSetting[] = [
   {
     name: "instagramUrl",
     label: "Instagram (optional)",
-    hint: "For example: instagram.com/shubhglobaltrade",
+    hint: "Example: instagram.com/shubhglobaltrade",
   },
-  { name: "facebookUrl", label: "Facebook (optional)", hint: "For example: facebook.com/yourpage" },
+  { name: "facebookUrl", label: "Facebook (optional)", hint: "Example: facebook.com/yourpage" },
 ];
 
 /** The fields of each section, so that one with a mistake can be opened. */
@@ -162,7 +172,13 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
   const grid = "grid items-end gap-x-5 gap-y-6 sm:grid-cols-2";
 
   return (
-    <ItemForm form={form} saving={{ ...saving, onInvalid }} label="Save changes" hasSwitch={false}>
+    <ItemForm
+      form={form}
+      saving={{ ...saving, onInvalid }}
+      label="Save changes"
+      hasSwitch={false}
+      hasSaveBar={Object.values(open).some(Boolean) || form.formState.isDirty || saving.message !== null}
+    >
       <FoldedSection
         {...section("business")}
         title="Business details"
@@ -177,7 +193,7 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
             <h4 className="font-semibold text-navy">Enquiry emails</h4>
             <p className="max-w-[60ch] text-slate">
               {hasEmail
-                ? "Every new enquiry is also sent to these addresses. Add none to use the email address above. Visitors never see them."
+                ? "Every new enquiry is also sent to these addresses. Leave this empty to use the email address above. Visitors never see them."
                 : "Sending emails is not set up yet. Until then, read new enquiries under Enquiries. You can already add the addresses."}
             </p>
             <Controller
@@ -208,7 +224,7 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
         >
           <HoursField />
         </Part>
-        <Part title="Where you work" hint="The places you serve.">
+        <Part title="Where you work" hint="The places you serve. Put the largest area last.">
           <Controller
             control={form.control}
             name="areasServed"
@@ -216,7 +232,7 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
               <LinesField
                 id="areasServed"
                 label="Places"
-                example="Ahmedabad. Put the largest area last"
+                example="Ahmedabad"
                 value={field.value}
                 onChange={field.onChange}
                 error={fieldState.error && "Write 1 to 12 places, one on each line."}

@@ -8,6 +8,7 @@ import { OrderList } from "@/components/admin/order-list";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { setPublished } from "@/lib/admin/item-actions";
 import type { ItemTable } from "@/lib/admin/queries";
@@ -23,6 +24,8 @@ export interface ListItem {
   editHref: string;
   /** The page visitors see, if it has one of its own. */
   publicHref?: string;
+  /** What the list can be narrowed to, for example the product a model belongs to. */
+  group?: string;
 }
 
 interface ItemListProps {
@@ -35,6 +38,8 @@ interface ItemListProps {
   orderHint: string;
   /** What the previous page did, for example "Water softener was added." */
   initialNotice: NoticeContent | null;
+  /** Adds a dropdown that shows one group at a time. */
+  groupFilter?: { label: string; all: string; options: string[] };
 }
 
 /** A short list is easier to look through than to search. */
@@ -52,10 +57,19 @@ type Filter = (typeof FILTERS)[number]["key"];
 const matches = (item: ListItem, filter: Filter) =>
   filter === "all" || item.isPublished === (filter === "visible");
 
-export function ItemList({ table, noun, hasPhotos = true, items, orderHint, initialNotice }: ItemListProps) {
+export function ItemList({
+  table,
+  noun,
+  hasPhotos = true,
+  items,
+  orderHint,
+  initialNotice,
+  groupFilter,
+}: ItemListProps) {
   const [notice, setNotice] = useState<NoticeContent | null>(initialNotice);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [group, setGroup] = useState("");
   const [isOrdering, setIsOrdering] = useState(false);
   const [rows, setRows] = useState(ROWS_AT_ONCE);
   const [, startTransition] = useTransition();
@@ -106,14 +120,38 @@ export function ItemList({ table, noun, hasPhotos = true, items, orderHint, init
     );
   }
 
+  function showAll() {
+    setFilter("all");
+    setGroup("");
+    setQuery("");
+  }
+
   const words = query.trim().toLowerCase();
-  const visible = shown.filter(
+  /** The counts on the tabs and the list both follow the chosen group. */
+  const inGroup = shown.filter((item) => !group || item.group === group);
+  const visible = inGroup.filter(
     (item) => matches(item, filter) && `${item.name} ${item.detail}`.toLowerCase().includes(words),
   );
 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
+        {groupFilter && (
+          <div className="w-full sm:w-64">
+            <NativeSelect
+              aria-label={groupFilter.label}
+              value={group}
+              onChange={(event) => setGroup(event.target.value)}
+            >
+              <option value="">{groupFilter.all}</option>
+              {groupFilter.options.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
         <div
           role="group"
           aria-label={`Show ${noun}s`}
@@ -127,20 +165,20 @@ export function ItemList({ table, noun, hasPhotos = true, items, orderHint, init
               onClick={() => setFilter(key)}
               className="min-h-11 rounded-[4px] px-3 font-semibold text-navy hover:bg-mist aria-pressed:bg-navy aria-pressed:text-white max-sm:grow max-sm:px-1.5 max-sm:text-[0.9375rem] md:px-4"
             >
-              {label} <span className="figures">({shown.filter((item) => matches(item, key)).length})</span>
+              {label} <span className="figures">({inGroup.filter((item) => matches(item, key)).length})</span>
             </button>
           ))}
         </div>
         {items.length >= SEARCH_FROM && (
-          <div className="relative min-w-44 grow sm:max-w-xs">
+          <div className="relative min-w-40 grow basis-40 sm:max-w-xs">
             <Search
               aria-hidden
               className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-slate"
             />
             <Input
               type="search"
-              aria-label={`Search ${noun}s by name`}
-              placeholder="Search by name"
+              aria-label={`Search ${noun}s`}
+              placeholder={`Search ${noun}s`}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="pl-11"
@@ -161,11 +199,18 @@ export function ItemList({ table, noun, hasPhotos = true, items, orderHint, init
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-card bg-white p-6">
-          {words
-            ? `No ${noun} matches "${query.trim()}".`
-            : `No ${noun}s here. Choose All to see every ${noun}.`}
-        </p>
+        <div className="rounded-card bg-white p-6">
+          <p>
+            {words
+              ? `No ${noun} matches "${query.trim()}".`
+              : group && inGroup.length === 0
+                ? `${group} has no ${noun}s yet.`
+                : `No ${noun} ${filter === "hidden" ? "is hidden" : "is on the website"}.`}
+          </p>
+          <Button type="button" variant="outline" className="mt-4" onClick={showAll}>
+            Show all {noun}s
+          </Button>
+        </div>
       ) : (
         <ul className="space-y-3">
           {visible.slice(0, rows).map((item) => (
@@ -202,7 +247,7 @@ interface ItemRowProps {
 /** The whole row opens the item. The switch and the website link sit above that and work on their own. */
 function ItemRow({ item, hasPhoto, onChange }: ItemRowProps) {
   return (
-    <li className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-white p-3.5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--stage),white_55%)] md:gap-x-6 md:p-4">
+    <li className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-white p-3.5 md:gap-x-6 md:p-4">
       {hasPhoto && (
         <CatalogPhoto
           image={item.image ?? undefined}
@@ -216,12 +261,19 @@ function ItemRow({ item, hasPhoto, onChange }: ItemRowProps) {
         <h2 className="text-lg leading-snug md:text-xl">
           <AdminLink
             href={item.editHref}
-            className="underline-offset-4 group-hover:underline after:absolute after:inset-0 after:rounded-card"
+            className="group-hover:text-blue after:absolute after:inset-0 after:rounded-card"
           >
             {item.name}
           </AdminLink>
         </h2>
-        <p className="mt-0.5 line-clamp-2 text-slate max-md:text-[0.9375rem]">{item.detail}</p>
+        <p
+          className={cn(
+            "mt-0.5 line-clamp-2 text-slate max-md:text-[0.9375rem]",
+            !hasPhoto && "max-md:line-clamp-1",
+          )}
+        >
+          {item.detail}
+        </p>
       </div>
       <div className="flex items-center gap-2 max-md:w-full max-md:justify-between max-md:border-t max-md:border-line max-md:pt-3 md:gap-4">
         <label className="relative z-10 flex min-h-11 cursor-pointer items-center gap-2.5 md:w-36">
@@ -237,17 +289,18 @@ function ItemRow({ item, hasPhoto, onChange }: ItemRowProps) {
             {item.isPublished ? "On website" : "Hidden"}
           </span>
         </label>
-        <div className="flex items-center justify-end gap-2 md:w-36">
+        <div className="flex items-center justify-end gap-2 md:w-44">
           {item.isPublished && item.publicHref && (
-            <Button asChild variant="ghost" size="icon" className="relative z-10 max-[359px]:hidden">
+            <Button asChild variant="ghost" size="sm" className="relative z-10 px-3 max-[359px]:hidden">
               <a
                 href={item.publicHref}
                 target="_blank"
                 rel="noopener"
-                title="See it on the website"
                 aria-label={`See ${item.name} on the website`}
               >
                 <ExternalLink aria-hidden />
+                {/* Narrow phones have room for the arrow only. */}
+                <span className="max-[389px]:hidden">See</span>
               </a>
             </Button>
           )}

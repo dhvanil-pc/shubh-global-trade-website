@@ -28,10 +28,12 @@ Vision: "To be the leading water purification company recognized for excellence 
 ## Services
 
 1. RO Water Purifier Sales & Service: RO installation, RO purifier sales, filter replacement, RO repair, AMC support. For homes and offices.
-2. Industrial & Commercial RO: capacity planning & site survey, commercial RO plant setup, industrial RO installation, preventive maintenance, annual service contracts. Factories, hospitals, hotels, large commercial premises.
+2. Industrial & Commercial RO Sales & Service (name set by the owner, 27 December 2026): capacity planning & site survey, commercial RO plant setup, industrial RO installation, preventive maintenance, annual service contracts. Factories, hospitals, hotels, large commercial premises.
 3. Water Softener Sales & Service: hardness testing, softener sales & sizing, installation & commissioning, resin replacement, service & AMC.
 4. Pressure Pump Sales & Service: pump selection guidance, pressure pump sales, professional installation, repair & spare parts, maintenance support. Homes, apartments, commercial buildings.
    Also stated: professional installation (sizing, plumbing and commissioning on site), AMC & maintenance (scheduled servicing, filter changes, preventive checks), fast service support (repairs, spares, troubleshooting across Gandhinagar).
+
+5. AMC Contract (added by the owner, 27 December 2026): annual maintenance contract for RO systems and softeners. Only what is stated above: scheduled servicing, filter changes, preventive checks. Which visits and parts are included is still open.
 
 ## Products listed on the site
 

@@ -1,6 +1,9 @@
 # Security
 
 - Every admin page and every admin server action calls `requireAdmin()`. The proxy is a convenience redirect, not the check.
+- The panel is at `/sgtadmin`; `/admin` stays a 404 without a redirect. Its address lives only in `src/config/admin.ts`, which no public page, script, robots.txt, sitemap or publicly readable table may contain. This is privacy, never a replacement for the checks.
+- Every failed login gets the same words. Tries are limited in `src/lib/auth/login-limit.ts`. A login ends after 8 hours without use (cookie) and after 3 days (`private.is_admin()`), and at once when signing out.
+- `tests/e2e/security.spec.ts` tries every page and action as an intruder. A new admin page is added to its list; new actions are found by themselves.
 - Row level security is the last line of defence; do not use the service role key in the app.
 - No Supabase means a setup screen, never an open admin.
 - Form handlers validate again on the server and never report success unless the enquiry was stored in the database or the email service accepted it.

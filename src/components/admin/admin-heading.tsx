@@ -20,7 +20,7 @@ export function AdminHeading({ title, intro, back, action, publicHref, children 
       {back && (
         <AdminLink
           href={back.href}
-          className="mb-1 inline-flex min-h-11 items-center gap-2 font-semibold text-blue underline-offset-4 hover:underline"
+          className="mb-1 inline-flex min-h-11 items-center gap-2 font-semibold text-blue hover:text-navy"
         >
           <ArrowLeft aria-hidden className="size-5" />
           {back.label}

@@ -7,20 +7,9 @@ export const ROUTES = {
   projects: "/projects",
   about: "/about",
   contact: "/contact",
+  faqs: "/faqs",
   quote: "/request-a-quote",
   privacy: "/privacy",
-  admin: "/admin",
-  adminLogin: "/admin/login",
-  adminProducts: "/admin/products",
-  adminServices: "/admin/services",
-  adminCategories: "/admin/categories",
-  adminEnquiries: "/admin/enquiries",
-  adminProjects: "/admin/projects",
-  adminClients: "/admin/clients",
-  adminFaqs: "/admin/faqs",
-  adminSettings: "/admin/settings",
-  adminSeo: "/admin/seo",
-  adminProfile: "/admin/profile",
 } as const;
 
 export const productPath = (slug: string) => `${ROUTES.products}/${slug}`;

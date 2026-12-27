@@ -22,7 +22,7 @@ export function AuthCard({ title, intro, children }: AuthCardProps) {
       </div>
       <Link
         href={ROUTES.home}
-        className="mt-5 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4"
+        className="mt-5 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 hover:text-sky"
       >
         Go to the website
       </Link>

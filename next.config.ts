@@ -31,6 +31,14 @@ const contentSecurityPolicy = [
   "object-src 'none'",
 ].join("; ");
 
+/** The pages visitors see. The admin panel is not among them: it must never be kept by a browser. */
+const PUBLIC_PAGES = [
+  "/",
+  "/products/:path*",
+  "/services/:path*",
+  "/:page(projects|about|contact|faqs|request-a-quote|privacy)",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The round button of the development server covered the side menu. Errors are still shown.
@@ -39,12 +47,17 @@ const nextConfig: NextConfig = {
     // AVIF took up to nine times longer to prepare for a few KB less, which slowed the first visit to a page.
     formats: ["image/webp"],
     qualities: [75],
+    // 512 fills the gap for cards, and matches the 480px wide photos of our jobs.
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 512],
     // Kept for 31 days. A changed photo needs a new file name; uploads get one by themselves.
     minimumCacheTTL: 2678400,
     ...supabaseImages(),
   },
   experimental: {
     serverActions: { bodySizeLimit: "6mb" },
+    // When on, every "page not found" lists the folders beside it in its code, and so the address of the admin
+    // panel. It only helps links that are not loaded ahead, and ours are.
+    optimisticRouting: false,
   },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
@@ -58,7 +71,19 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Browsers ignore this on http, so it changes nothing on this computer.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
+      },
+      // Always asked for again, but "no-store" would also stop the browser from showing a page at once when
+      // the visitor comes back to it with the Back button.
+      ...PUBLIC_PAGES.map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "private, no-cache" }],
+      })),
+      {
+        source: "/sgtadmin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },

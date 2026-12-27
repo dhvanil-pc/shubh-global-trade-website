@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { savedClients } from "../../src/content/clients";
+import { savedFaqs } from "../../src/content/faqs";
 import { savedProjects } from "../../src/content/projects";
 
 const PAGES = [
@@ -15,9 +16,11 @@ const PAGES = [
   "/services/industrial-commercial-ro",
   "/services/water-softener-service",
   "/services/pressure-pump-service",
+  "/services/amc-contract",
   "/projects",
   "/about",
   "/contact",
+  "/faqs",
   "/request-a-quote",
   "/privacy",
 ];
@@ -67,12 +70,35 @@ test("pages make no commitments about warranty, time or price", async ({ request
   }
 });
 
+test("a product page runs from overview to enquiry, with no compare link", async ({ page }) => {
+  await page.goto("/products/industrial-ro");
+  await expect(page.locator("main h2")).toHaveText(
+    [
+      "Product Overview",
+      "Key Features",
+      "Technical Specifications",
+      "Choosing the size",
+      "Installation and support",
+      "Why choose Shubh Global Trade",
+      "Related products",
+      "Ask us about Industrial RO Plants",
+    ],
+    { useInnerText: true },
+  );
+  await expect(page.getByText("Compare RO plants")).toHaveCount(0);
+  await page.goto("/products/commercial-ro");
+  await page.getByRole("button", { name: /^View larger photo/ }).click();
+  await expect(page.getByRole("dialog", { name: "Product photo" })).toBeVisible();
+  await page.getByRole("button", { name: "Zoom" }).click();
+  await page.keyboard.press("Escape");
+});
+
 test("homepage names its products and services and leads to all of them", async ({ page }) => {
   await page.goto("/");
   const products = page.getByRole("region", { name: "Our products" });
   await expect(products.getByRole("listitem")).toHaveCount(3);
   const services = page.getByRole("region", { name: "Our services" });
-  await expect(services.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await expect(services.getByRole("heading", { level: 3 })).toHaveCount(5);
   await expect(services.getByRole("link", { name: "View all services" })).toHaveAttribute(
     "href",
     "/services",
@@ -87,13 +113,20 @@ test("Enquire now opens the form with that product or service chosen", async ({ 
     ["/", "Enquire now about Industrial RO Plants", "Industrial RO Plants"],
     ["/", "Enquire now about Pressure Pump Sales & Service", "Pressure Pump Sales & Service"],
     ["/products", "Enquire now about Residential RO Systems", "Residential RO Systems"],
-    ["/services", "Enquire now about Industrial & Commercial RO", "Industrial & Commercial RO"],
+    [
+      "/services",
+      "Enquire now about Industrial & Commercial RO Sales & Service",
+      "Industrial & Commercial RO Sales & Service",
+    ],
     ["/products/water-softener", "Enquire now about Water Softening Plants", "Water Softening Plants"],
   ];
   for (const [path, button, item] of cases) {
     await page.goto(path);
     await page.getByRole("link", { name: button, exact: true }).first().click();
     await expect(choice, `${path} ${button}`).toHaveValue(item);
+    // The form opens in a window, over the page the visitor was on.
+    await expect(page.getByRole("dialog", { name: "Request a quote" })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(path);
   }
   // The rest of a card opens the details, not the form.
   await page.goto("/");
@@ -148,7 +181,6 @@ test("labels on the hero photo stay readable and inside the photo", async ({ pag
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const photo = (await page.locator(".hero-fill").boundingBox())!;
-    const caption = (await page.locator("figcaption").first().boundingBox())!;
     const labels = await page.locator("[data-photo-label]").all();
     expect(labels).toHaveLength(2);
     for (const label of labels) {
@@ -158,8 +190,7 @@ test("labels on the hero photo stay readable and inside the photo", async ({ pag
       expect(box.x, `left edge at ${width}`).toBeGreaterThan(photo.x);
       expect(box.x + box.width, `right edge at ${width}`).toBeLessThan(photo.x + photo.width);
       expect(box.y, `top edge at ${width}`).toBeGreaterThan(photo.y);
-      const isClearOfCaption = box.y + box.height < caption.y || box.x > caption.x + caption.width;
-      expect(isClearOfCaption, `clear of the caption at ${width}`).toBe(true);
+      expect(box.y + box.height, `bottom edge at ${width}`).toBeLessThan(photo.y + photo.height);
     }
   }
 });
@@ -167,21 +198,29 @@ test("labels on the hero photo stay readable and inside the photo", async ({ pag
 test("industries and questions open and close, by mouse and keyboard", async ({ page }) => {
   await page.goto("/");
   const industries = page.getByRole("region", { name: "Industries we serve" });
+  // Both lists start closed.
+  await expect(industries.locator("details[open]")).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Questions about RO plants" }).locator("details[open]"),
+  ).toHaveCount(0);
+  await industries.getByRole("heading", { name: "Industry and manufacturing" }).click();
   await expect(industries.getByText("RO plants supply water")).toBeVisible();
   await industries.getByRole("heading", { name: "Homes and apartments" }).click();
   await expect(industries.getByText("RO plants supply water")).toBeHidden();
   await expect(industries.getByRole("link", { name: "Residential RO Systems", exact: true })).toBeVisible();
   await expect(industries.locator("details[open]")).toHaveCount(1);
-  await expect(industries.getByRole("img", { name: /below a kitchen sink/ })).toBeVisible();
-  // Pressing the open one again keeps it open, so the photo always has its text beside it.
+  await expect(industries.getByRole("img", { name: /at a table with a jug of water/ })).toBeVisible();
+  // Pressing the open one again closes it.
   await industries.getByRole("heading", { name: "Homes and apartments" }).click();
-  await expect(industries.getByText("The form opens with Residential RO Systems.")).toBeVisible();
+  await expect(industries.locator("details[open]")).toHaveCount(0);
+  await industries.getByRole("heading", { name: "Homes and apartments" }).click();
   await industries.getByRole("link", { name: "Enquire now about Residential RO Systems" }).click();
   await expect(page.getByLabel("What do you need?")).toHaveValue("Residential RO Systems");
 
   await page.goto("/");
   const faq = page.getByRole("region", { name: "Questions about RO plants" });
   await expect(faq.locator("details")).toHaveCount(7);
+  await faq.locator("summary").first().click();
   await expect(faq.getByText("For drinking water, usually an RO system.")).toBeVisible();
   await faq.locator("summary", { hasText: "Is there a warranty?" }).focus();
   await page.keyboard.press("Enter");
@@ -208,6 +247,7 @@ test("industries and questions open and close, by mouse and keyboard", async ({ 
 
   // In the list of places the rows above stay open on a phone.
   await page.setViewportSize({ width: 390, height: 844 });
+  await industries.getByRole("heading", { name: "Offices and shops" }).click();
   await industries.getByRole("heading", { name: "Schools and colleges" }).click();
   await expect(industries.locator("details[open]")).toHaveCount(2);
 });
@@ -365,6 +405,86 @@ test("drawings run on scroll, and are simply finished under reduced motion", asy
   await expect(page.locator('[data-animate="waiting"]')).toHaveCount(0);
 });
 
+test("the questions page shows every question, the homepage the first seven", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "View all questions" }).click();
+  await expect(page).toHaveURL(/\/faqs$/);
+  const rows = page.locator("main details");
+  await expect(rows).toHaveCount(savedFaqs.length);
+  await expect(page.locator("main details[open]")).toHaveCount(0);
+  await page.getByRole("heading", { name: "Is softened water safe to drink?" }).click();
+  await expect(page.getByText("It does not make unsafe water drinkable.")).toBeVisible();
+});
+
+test("structured data is valid, true and matches the page", async ({ request }) => {
+  const dataOf = async (path: string) => {
+    const html = await (await request.get(path)).text();
+    return [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((match) =>
+      JSON.parse(match[1]),
+    );
+  };
+  const typesOf = async (path: string) =>
+    (await dataOf(path)).map((data) => [data["@type"]].flat().join("+"));
+  expect(await typesOf("/")).toEqual(["Organization+LocalBusiness", "WebSite"]);
+  expect(await typesOf("/products")).toEqual(["ItemList", "BreadcrumbList"]);
+  expect(await typesOf("/services")).toEqual(["ItemList", "BreadcrumbList"]);
+  expect(await typesOf("/services/pressure-pump-service")).toEqual(["Service", "BreadcrumbList"]);
+  // Without a price Google calls a product invalid, so there is none.
+  expect(await typesOf("/products/commercial-ro")).toEqual(["BreadcrumbList"]);
+  const [faqs] = await dataOf("/faqs");
+  expect(faqs.mainEntity).toHaveLength(savedFaqs.length);
+  for (const path of PAGES) {
+    expect(JSON.stringify(await dataOf(path)), path).not.toMatch(/rating|review|certif/i);
+  }
+});
+
+test("a shared product shows its own photo, as a JPEG for apps that cannot read WebP", async ({
+  request,
+}) => {
+  const html = await (await request.get("/products/water-softener")).text();
+  const address = /property="og:image" content="([^"]+)"/.exec(html)![1].replaceAll("&amp;", "&");
+  expect(address).toContain("water-softener-plant-blue-vessels.webp");
+  const { pathname, search } = new URL(address);
+  const picture = await request.get(pathname + search, { headers: { Accept: "*/*" } });
+  expect(picture.status()).toBe(200);
+  expect(picture.headers()["content-type"]).toBe("image/jpeg");
+  expect(await (await request.get("/about")).text()).toContain("/images/brand/share.jpg");
+});
+
+test("every page has what Google shows: words, one heading, a picture and alt texts", async ({ page }) => {
+  const seen = { titles: new Set<string>(), texts: new Set<string>() };
+  for (const path of PAGES) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const head = await page.evaluate(() => {
+      const meta = (name: string) =>
+        document.querySelector<HTMLMetaElement>(`meta[name="${name}"], meta[property="${name}"]`)?.content ??
+        "";
+      return {
+        title: document.title,
+        text: meta("description"),
+        canonical: new URL(document.querySelector<HTMLLinkElement>("link[rel=canonical]")!.href).pathname,
+        picture: meta("og:image"),
+        pictureAlt: meta("og:image:alt"),
+        headings: document.querySelectorAll("h1").length,
+        withoutAlt: document.querySelectorAll("img:not([alt])").length,
+      };
+    });
+    expect(head, path).toMatchObject({ canonical: path, headings: 1, withoutAlt: 0 });
+    for (const value of [head.title, head.text, head.picture, head.pictureAlt])
+      expect(value, path).not.toBe("");
+    expect(head.title.length, path).toBeLessThanOrEqual(70);
+    expect(head.text.length, path).toBeLessThanOrEqual(170);
+    seen.titles.add(head.title);
+    seen.texts.add(head.text);
+  }
+  expect([seen.titles.size, seen.texts.size]).toEqual([PAGES.length, PAGES.length]);
+  await page.goto("/");
+  for (const name of ["products", "services"]) {
+    const cards = page.locator(`section[aria-labelledby="${name}-heading"] li img`);
+    for (const picture of await cards.all()) await expect(picture).toHaveAttribute("alt", /\w+ \w+/);
+  }
+});
+
 test("old addresses, sitemap, robots and 404", async ({ request }) => {
   const redirectOf = async (path: string) => {
     const response = await request.get(path, { maxRedirects: 0 });
@@ -383,5 +503,7 @@ test("old addresses, sitemap, robots and 404", async ({ request }) => {
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap.match(/<loc>/g)).toHaveLength(PAGES.length);
-  expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /admin");
+  expect(sitemap).toContain("<image:loc>");
+  expect(sitemap).not.toContain("admin");
+  expect(await (await request.get("/robots.txt")).text()).not.toContain("admin");
 });

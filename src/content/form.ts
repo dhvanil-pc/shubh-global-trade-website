@@ -4,7 +4,6 @@ export const formContent = {
     name: "Name",
     phone: "Phone number",
     email: "Email address (optional)",
-    company: "Company (optional)",
     location: "Where do you need it?",
     item: "What do you need?",
     capacity: "Size or capacity (optional)",
@@ -13,10 +12,8 @@ export const formContent = {
   },
   placeholders: {
     item: "Choose one",
-  },
-  hints: {
-    capacity: "In litres per hour (LPH), or your daily water use. Leave it blank if you are not sure.",
-    location: "City or area, for example Sargasan, Gandhinagar.",
+    capacity: "For example 250 LPH",
+    location: "For example Sargasan, Gandhinagar",
   },
   submit: {
     contact: "Send message",

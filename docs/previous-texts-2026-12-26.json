@@ -1,0 +1,179 @@
+{
+  "products": [
+    {
+      "slug": "water-softener",
+      "name": "Water Softening Plants",
+      "short_description": "Ion exchange plants from 100 to 10,000 LPH that reduce water hardness, with automatic or manual regeneration.",
+      "description": "Hard water leaves white scale in pipes, boilers and equipment. A softener takes out the minerals that cause it, so there is less scale to deal with.\n\nIt cleans its own softening material in a cycle called regeneration, which can be automatic or manual.",
+      "seo_title": "Water Softener Plant 100-10,000 LPH, Ahmedabad",
+      "seo_description": "Ion exchange water softener plants from 100 to 10,000 LPH for boilers, cooling towers, hotels and housing societies in Ahmedabad and Gandhinagar."
+    },
+    {
+      "slug": "residential-ro",
+      "name": "Residential RO Systems",
+      "short_description": "RO purifiers of 10 to 15 LPH with 6 to 8 stages and a storage tank, for homes and small offices.",
+      "description": "Fill your glass with purified water from your own tap at home, with some kept ready in a storage tank.\n\nIt is compact, shuts off by itself when the tank is full, and shows when filters need changing. It can go under the counter.",
+      "seo_title": "Home RO Water Purifier, RO+UV+UF | Shubh Global Trade",
+      "seo_description": "Home RO water purifier with RO, UV and UF stages, an 8 to 12 litre tank and a TDS controller. Under-counter option for flats and houses in Gandhinagar."
+    },
+    {
+      "slug": "industrial-ro",
+      "name": "Industrial RO Plants",
+      "short_description": "Automated RO plants from 500 to 50,000 LPH for manufacturing, processing and power generation.",
+      "description": "Keep your process supplied with treated water from a plant on your own site, with less manual watching thanks to automated controls.\n\nThe plant can be configured to suit your process, with PLC-based automation and stainless steel construction available.",
+      "seo_title": "Industrial RO Plant 500-50,000 LPH, Ahmedabad & Gujarat",
+      "seo_description": "Industrial RO plants from 500 to 50,000 LPH with PLC automation and stainless steel construction, for pharma, food, chemical and textile units in Gujarat."
+    },
+    {
+      "slug": "commercial-ro",
+      "name": "Commercial RO Systems",
+      "short_description": "RO systems from 50 to 500 LPH for restaurants, hotels, offices, schools and healthcare facilities.",
+      "description": "Get purified water on your own premises for your customers, staff and guests, for drinking, cooking and everyday work.\n\nThe water passes through several filtering stages. The unit is compact, easy to reach for maintenance, and has auto shut-off protection.",
+      "seo_title": "Commercial RO Plant 50-500 LPH | Shubh Global Trade",
+      "seo_description": "Commercial RO plants from 50 to 500 LPH for restaurants, hotels, offices and schools. Check pressure, recovery and power figures, or ask for a quote."
+    }
+  ],
+  "services": [
+    {
+      "slug": "water-softener-service",
+      "name": "Water Softener Sales & Service",
+      "short_description": "Hardness testing, softener sizing, installation, resin replacement and AMC.",
+      "description": "We test your water for hardness and size the softener. Our technicians then install and commission it.\n\nWe also replace resin, service softeners and provide annual maintenance contracts (AMC).",
+      "seo_title": "Water Softener Service & Resin Replacement, Ahmedabad",
+      "seo_description": "Water softener service in Ahmedabad and Gandhinagar: hardness testing, sizing, installation, resin replacement, repair and annual maintenance contracts.",
+      "suited_for": []
+    },
+    {
+      "slug": "pressure-pump-service",
+      "name": "Pressure Pump Sales & Service",
+      "short_description": "Pump selection, sales, installation, repair and spare parts for homes and buildings.",
+      "description": "We help you select a pressure pump, then supply and install it.\n\nWe also repair pumps, supply spare parts and provide maintenance support.",
+      "seo_title": "Pressure Pump Sales & Repair in Gandhinagar, Ahmedabad",
+      "seo_description": "Pressure pump selection, sales, installation, repair and spare parts for homes, apartments and commercial buildings in Gandhinagar and Ahmedabad.",
+      "suited_for": ["Homes", "Apartments", "Commercial buildings"]
+    },
+    {
+      "slug": "ro-water-purifier-service",
+      "name": "RO Water Purifier Sales & Service",
+      "short_description": "RO purifier sales, installation, filter replacement, repair and AMC for homes and offices.",
+      "description": "We sell and install RO water purifiers for homes and offices.\n\nFilter replacement and repairs are also available. You can also choose an annual maintenance contract (AMC).",
+      "seo_title": "RO Service in Gandhinagar: Repair, Filters & AMC",
+      "seo_description": "RO water purifier service for homes and offices in Gandhinagar: installation, repair, filter replacement and AMC. Call or WhatsApp to book a visit.",
+      "suited_for": ["Homes", "Offices"]
+    },
+    {
+      "slug": "industrial-commercial-ro",
+      "name": "Industrial & Commercial RO",
+      "short_description": "Site survey, RO plant installation and annual service for factories, hospitals and hotels.",
+      "description": "We survey your site, plan the capacity and set up the RO plant. The service covers commercial and industrial installations.\n\nPreventive maintenance and annual maintenance contracts (AMC) are available after installation.",
+      "seo_title": "RO Plant Installation, Maintenance & AMC, Ahmedabad",
+      "seo_description": "Site survey, capacity planning, installation, preventive maintenance and annual contracts for commercial and industrial RO plants in Ahmedabad and Gujarat.",
+      "suited_for": ["Factories", "Hospitals", "Hotels", "Large commercial premises"]
+    }
+  ],
+  "page_seo": [
+    {
+      "path": "/",
+      "title": "RO Plants & Water Softeners, Gandhinagar",
+      "description": "Shubh Global Trade supplies, installs and services RO plants, water softeners and pressure pumps in Gandhinagar, Ahmedabad and across Gujarat."
+    },
+    {
+      "path": "/services",
+      "title": "RO, Softener & Pump Services in Gandhinagar",
+      "description": "Installation, repair and maintenance of RO systems, water softeners and pressure pumps in Gandhinagar and Ahmedabad, with AMC for RO and softeners."
+    },
+    {
+      "path": "/projects",
+      "title": "Completed RO & Softener Projects | Shubh Global Trade",
+      "description": "Photos of completed work: RO systems from 25 to 120 LPH with water coolers, under-counter RO, a 1,500 litre softener with carbon filter, and a pool filter."
+    },
+    {
+      "path": "/about",
+      "title": "About Us: Water Treatment Since 2009 | Shubh Global Trade",
+      "description": "Shubh Global Trade is a water treatment company in Sargasan, Gandhinagar. Working since 2009 with homes, schools, hospitals and industry in Gujarat."
+    },
+    {
+      "path": "/contact",
+      "title": "Contact Us in Sargasan, Gandhinagar | Shubh Global Trade",
+      "description": "Call +91 98988 17740, send a WhatsApp message or visit our shop on Aatreya Road, Sargasan, Gandhinagar. Open Monday to Saturday, and Sunday until 1 PM."
+    },
+    {
+      "path": "/request-a-quote",
+      "title": "Request a Quote | Shubh Global Trade",
+      "description": "Tell us what you need, where it will be installed and the capacity: RO plant, water softener, pressure pump or AMC. You can also call or WhatsApp us."
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy Policy | Shubh Global Trade",
+      "description": "How Shubh Global Trade handles the details you send through the quote and contact forms, by phone or on WhatsApp, and how to contact us about them."
+    },
+    {
+      "path": "/products",
+      "title": "RO Plants & Water Softeners | Shubh Global Trade",
+      "description": "Compare RO systems from 10 LPH for homes to 50,000 LPH for industry, plus water softening plants from 100 to 10,000 LPH. Specifications and uses listed."
+    }
+  ],
+  "projects": [
+    {
+      "id": "00000000-0000-4000-8000-000000001003",
+      "headline": "50 LPH",
+      "title": "RO system with 80 litre water cooler",
+      "product_id": "00000000-0000-4000-8000-000000000031"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001004",
+      "headline": "100 LPH",
+      "title": "RO system with 150 litre water cooler",
+      "product_id": "00000000-0000-4000-8000-000000000031"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001005",
+      "headline": "120 LPH",
+      "title": "RO system with 150 litre water cooler",
+      "product_id": "00000000-0000-4000-8000-000000000031"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001006",
+      "headline": "25 LPH",
+      "title": "RO system with 40 litre water cooler and automation",
+      "product_id": "00000000-0000-4000-8000-000000000031"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001007",
+      "headline": "Wall-mounted RO",
+      "title": "RO unit with storage tank",
+      "product_id": "00000000-0000-4000-8000-000000000034"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001008",
+      "headline": "Under-table RO",
+      "title": "RO system for a modern kitchen",
+      "product_id": "00000000-0000-4000-8000-000000000034"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001009",
+      "headline": "RO unit",
+      "title": "With automation",
+      "product_id": "00000000-0000-4000-8000-000000000034"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001001",
+      "headline": "1,500 litres",
+      "title": "Water softener and media carbon filter",
+      "product_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001002",
+      "headline": "Pool filter",
+      "title": "Swimming pool filter vessels and valve pipework",
+      "product_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001010",
+      "headline": "Frame-mounted",
+      "title": "RO system on site",
+      "product_id": null
+    }
+  ],
+  "saved": "2026-12-26"
+}

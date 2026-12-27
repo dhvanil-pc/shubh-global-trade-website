@@ -14,7 +14,10 @@ const actionClasses =
 export async function MobileContactBar() {
   const { phone, whatsappNumber, whatsappMessage } = await getSettings();
   return (
-    <div className="contact-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav
+      aria-label="Call or message us"
+      className="contact-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
       <ul className="grid grid-cols-2 divide-x divide-line">
         <li>
           <a href={phoneHref(phone)} className={actionClasses}>
@@ -34,6 +37,6 @@ export async function MobileContactBar() {
           </a>
         </li>
       </ul>
-    </div>
+    </nav>
   );
 }

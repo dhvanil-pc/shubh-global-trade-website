@@ -29,22 +29,23 @@ Researched 24 December 2026: 18 web searches, no page scrapes. Evidence is searc
 
 Sources are pages that appeared for the topic; they show wording, not volume.
 
-| Page                                  | Primary                                 | Secondary                                                                   | Intent                              | Source                                                                                         |
-| ------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `/`                                   | RO plant and water softener Gandhinagar | water treatment company Gandhinagar; Shubh Global Trade; Shubh Aqua Service | Find a local company                | https://www.swatiwater.com/gandhinagar/                                                        |
-| `/products`                           | RO plants and water softeners           | RO plant capacity, LPH                                                      | Compare the range                   | https://www.tradeindia.com/gandhinagar/ro-plant-city-193033.html                               |
-| `/products/commercial-ro`             | commercial RO plant                     | 100 LPH, 250 LPH, 500 LPH RO plant; RO for restaurant, school, office       | Choose and buy                      | https://www.justdial.com/Gandhinagar-Gujarat/Commercial-RO-Water-Treatment-Plants/nct-10533556 |
-| `/products/industrial-ro`             | industrial RO plant Ahmedabad           | industrial reverse osmosis plant; 1000 LPH, 5000 LPH, 10000 LPH; Gujarat    | Specify and buy                     | https://www.aquatechplus.com/ahmedabad/industrial-ro-system.html                               |
-| `/products/water-softener`            | water softener plant Ahmedabad          | water softening plant; softener for boiler, bungalow, society               | Choose and buy                      | https://www.justdial.com/Ahmedabad/Water-Softening-Plant-Dealers/nct-10890549                  |
-| `/products/residential-ro`            | RO water purifier for home              | under sink RO; UTC RO; RO+UV+UF; TDS controller                             | Choose and buy                      | https://waterpurifiergandhinagar.com/ro-water-purifier-in-sargasan/                            |
-| `/services`                           | RO and water softener services          | installation, repair, AMC                                                   | Find the right service              | https://www.onedios.com/ro-service-in-gandhinagar                                              |
-| `/services/ro-water-purifier-service` | RO service in Gandhinagar               | RO repair, filter replacement, RO AMC, RO installation                      | Book now                            | https://fixnex.in/ro-service/gandhinagar                                                       |
-| `/services/industrial-commercial-ro`  | RO plant AMC Ahmedabad                  | RO plant maintenance, installation, repair                                  | Get work done on a plant            | https://sites.google.com/view/nyasa-enterprise-industrial-ro/home                              |
-| `/services/water-softener-service`    | water softener service Ahmedabad        | resin replacement, softener repair, hardness test                           | Get work done                       | https://www.rocareindia.com/water-softener-service                                             |
-| `/services/pressure-pump-service`     | pressure pump Gandhinagar, Ahmedabad    | pressure booster pump, home booster pump, pump repair                       | Buy or repair (only page for pumps) | https://www.justdial.com/Ahmedabad/Pressure-Booster-Pump-Manufacturers/nct-11242530            |
-| `/projects`                           | completed RO projects                   | RO with water cooler, UTC RO                                                | Check proof                         | site captions, `source-facts.md`                                                               |
-| `/about`, `/contact`                  | brand name, Sargasan address            | Shubh Aqua Service                                                          | Verify, call, visit                 | https://www.facebook.com/p/Shubh-Global-Trade-61583208881678/                                  |
-| `/request-a-quote`, `/privacy`        | none                                    | none                                                                        | Convert; legal                      | not applicable                                                                                 |
+| Page                                  | Primary                                 | Secondary                                                                                   | Intent                              | Source                                                                                         |
+| ------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `/`                                   | RO plant and water softener Gandhinagar | water treatment company Gandhinagar; Shubh Global Trade; Shubh Aqua Service                 | Find a local company                | https://www.swatiwater.com/gandhinagar/                                                        |
+| `/products`                           | RO plants and water softeners           | RO plant capacity, LPH                                                                      | Compare the range                   | https://www.tradeindia.com/gandhinagar/ro-plant-city-193033.html                               |
+| `/products/commercial-ro`             | commercial RO plant                     | 100 LPH, 250 LPH, 500 LPH RO plant; RO for restaurant, school, office                       | Choose and buy                      | https://www.justdial.com/Gandhinagar-Gujarat/Commercial-RO-Water-Treatment-Plants/nct-10533556 |
+| `/products/industrial-ro`             | industrial RO plant Ahmedabad           | industrial reverse osmosis plant; 1000 LPH, 5000 LPH, 10000 LPH; Gujarat                    | Specify and buy                     | https://www.aquatechplus.com/ahmedabad/industrial-ro-system.html                               |
+| `/products/water-softener`            | water softener plant Ahmedabad          | water softening plant; softener for boiler, bungalow, society                               | Choose and buy                      | https://www.justdial.com/Ahmedabad/Water-Softening-Plant-Dealers/nct-10890549                  |
+| `/products/residential-ro`            | RO water purifier for home              | under sink RO; UTC RO; RO+UV+UF; TDS controller                                             | Choose and buy                      | https://waterpurifiergandhinagar.com/ro-water-purifier-in-sargasan/                            |
+| `/services`                           | RO and water softener services          | installation, repair, AMC                                                                   | Find the right service              | https://www.onedios.com/ro-service-in-gandhinagar                                              |
+| `/services/ro-water-purifier-service` | RO service in Gandhinagar               | RO repair, filter replacement, RO AMC, RO installation                                      | Book now                            | https://fixnex.in/ro-service/gandhinagar                                                       |
+| `/services/industrial-commercial-ro`  | RO plant AMC Ahmedabad                  | RO plant maintenance, installation, repair                                                  | Get work done on a plant            | https://sites.google.com/view/nyasa-enterprise-industrial-ro/home                              |
+| `/services/water-softener-service`    | water softener service Ahmedabad        | resin replacement, softener repair, hardness test                                           | Get work done                       | https://www.rocareindia.com/water-softener-service                                             |
+| `/services/pressure-pump-service`     | pressure pump Gandhinagar, Ahmedabad    | pressure booster pump, home booster pump, pump repair                                       | Buy or repair (only page for pumps) | https://www.justdial.com/Ahmedabad/Pressure-Booster-Pump-Manufacturers/nct-11242530            |
+| `/faqs`                               | RO plant and softener questions         | TDS level for RO, signs of hard water, RO reject water, RO running cost, low water pressure | Learn before buying                 | roservicenearme.in, trityenviro.com (guides)                                                   |
+| `/projects`                           | completed RO projects                   | RO with water cooler, UTC RO                                                                | Check proof                         | site captions, `source-facts.md`                                                               |
+| `/about`, `/contact`                  | brand name, Sargasan address            | Shubh Aqua Service                                                                          | Verify, call, visit                 | https://www.facebook.com/p/Shubh-Global-Trade-61583208881678/                                  |
+| `/request-a-quote`, `/privacy`        | none                                    | none                                                                                        | Convert; legal                      | not applicable                                                                                 |
 
 ## 4. Keep product and service pages apart
 
@@ -76,11 +77,12 @@ Use permanent redirects (`permanent: true` gives 308), one hop, to the preferred
 
 ## 6. Schema, metadata and links
 
-- **Home and contact:** `LocalBusiness` with name, logo, url, telephone, email, address, geo, opening hours, areaServed (Gandhinagar, Ahmedabad, Gujarat) and sameAs. Use one `@id`. Include only what the page shows. Resolve the email first. Add `alternateName: "Shubh Aqua Service"` only if the client confirms it and the page says it.
+- **Home and contact:** `Organization` and `LocalBusiness` in one entry, with name, logo, url, telephone, email, address, geo, opening hours, areaServed (Gandhinagar, Ahmedabad, Gujarat) and sameAs. Use one `@id`. Include only what the page shows. Resolve the email first. Add `alternateName: "Shubh Aqua Service"` only if the client confirms it and the page says it.
+- **Home:** also `WebSite`. **Products and services overview:** `ItemList`. **`/faqs`:** `FAQPage` (Google no longer shows it; it helps other readers only).
 - **Service pages:** `Service` with provider pointing to the business `@id`, plus `BreadcrumbList`.
-- **Product pages:** `BreadcrumbList` only for now. From general knowledge, not checked here: Google's product result needs a price, review or rating, so bare `Product` markup is likely to be reported as invalid.
+- **Product pages:** `BreadcrumbList`, and `Product` with an offer as soon as a model of the Product Range has one plain price ("₹45,000"). Google's product result needs a price, review or rating, so without one there is no `Product` entry.
 - **Never add** AggregateRating, Review, prices, an ISO credential without the certificate, or "#1" in metadata.
-- **Sitemap and robots:** list published public pages only; exclude drafts and `/admin`. Drafts return 404. All text must be in the server HTML, since the old site only rendered in the browser.
+- **Sitemap and robots:** list published public pages only, with the day of the last save and the photos, straight from the database; exclude drafts and the admin panel, which robots.txt does not name either (it answers "noindex, nofollow"). Drafts return 404. All text must be in the server HTML, since the old site only rendered in the browser.
 - **Images:** describe the real photo in alt text, for example "Two blue water softener vessels at a completed installation".
 
 Internal links:
@@ -98,7 +100,7 @@ Questions to answer in visible page text (reworded from result titles and FAQs; 
 - Is an AMC worth it, and what does it cover? (https://www.rocareindia.com/ro-purifier-service-gandhi-nagar)
 - What are the signs that my RO needs service? (https://urbancompany.com/ahmedabad-ro-repair-vatva)
 
-Get the client to confirm AMC coverage and visit frequency before writing those answers. No FAQ schema is needed.
+Get the client to confirm AMC coverage and visit frequency before writing those answers. The homepage has no FAQ schema.
 
 ## 7. After-launch checklist
 
@@ -124,6 +126,12 @@ Chosen from questions Indian customers ask. Search phrases are wording seen on p
 | What is an AMC?         | rosaleandservices.com                                        | /services/industrial-commercial-ro  |
 | Is there a warranty?    | rosaleandservices.com (Gandhinagar page)                     | /contact                            |
 
-- No FAQPage markup: Google stopped showing FAQ results for all sites on 7 May 2026.
+- No FAQPage markup on the homepage: Google stopped showing FAQ results for all sites on 7 May 2026.
 - Enquiry links with `?item=` need no `nofollow` or robots rule: the form page's canonical is the clean address and the sitemap lists only that.
 - At launch, pick one host (with or without `www`), redirect the other to it, and set `NEXT_PUBLIC_SITE_URL` to match. Search results showed the `www` host.
+
+## Questions page (added 26 December 2026)
+
+`/faqs` shows every question of the admin panel, the homepage the first seven. The ten new ones come from competitor guides and FAQ lists (roservicenearme.in, trityenviro.com, ethixwaterconditioner.com, waterpurifiergandhinagar.com). Figures come from our own published specifications, except the TDS limits, which are from the Indian standard IS 10500:2012 (acceptable 500 mg per litre, 2,000 only without another source).
+
+Prices, visit times and "same day" are what competitors promise most. We do not, so a question about price explains what decides it.

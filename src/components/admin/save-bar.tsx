@@ -38,6 +38,8 @@ export function SaveBar({ label, message, isBusy, hasSwitch }: SaveBarProps) {
           {message.text}
         </Alert>
       )}
+      {/* The switch looks finished as soon as it moves, so a phone says it too. */}
+      {isDirty && !isSubmitting && <p className="mb-1.5 text-sm text-slate md:hidden">Not saved yet</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 max-[359px]:gap-x-2">
         {hasSwitch && (
           <Controller

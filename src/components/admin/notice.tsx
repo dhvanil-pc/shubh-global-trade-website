@@ -28,7 +28,7 @@ export function Notice({ notice, onClose }: { notice: NoticeContent | null; onCl
             <button
               type="button"
               onClick={notice.undo}
-              className="min-h-11 rounded-control px-3 font-semibold underline underline-offset-4 hover:bg-navy-line"
+              className="min-h-11 rounded-control px-3 font-semibold underline underline-offset-4 hover:text-sky"
             >
               Undo
             </button>

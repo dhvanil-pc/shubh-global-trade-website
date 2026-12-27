@@ -36,10 +36,10 @@ export function KeyFacts() {
                 className="-ml-0.5 size-9 shrink-0 stroke-2 text-sky @min-[78rem]:size-11 @min-[78rem]:stroke-[1.75]"
               />
               <p className="leading-snug font-medium">
-                <strong className="block text-fact leading-[1.15] font-[650] tracking-[-0.01em] [font-stretch:95%] max-md:text-[min(7.5vw,1.75rem)] max-md:[font-stretch:90%] @max-[17rem]:text-[1.5rem]">
+                <strong className="block text-[calc(var(--text-fact)*0.86)] leading-[calc(var(--text-fact)*1.15)] font-[650] tracking-[-0.01em] [font-stretch:95%] max-md:text-[min(6.6vw,1.5625rem)] max-md:leading-[min(8.6vw,2.0125rem)] max-md:[font-stretch:90%] @max-[17rem]:text-[1.375rem]">
                   {value}
                 </strong>{" "}
-                <span className="mt-0.5 block text-[0.875rem] [font-stretch:87%] @min-[22.5rem]:[font-stretch:100%] @min-[46.5rem]:mt-1 @min-[24.375rem]:text-[0.9375rem] @min-[78rem]:text-[1.0625rem]">
+                <span className="mt-0.5 block text-[0.875rem] [font-stretch:87%] @min-[22.5rem]:[font-stretch:100%] @min-[46.5rem]:mt-1 @min-[24.375rem]:text-[0.9375rem] @min-[78rem]:text-base @min-[78rem]:leading-[1.4609rem]">
                   {label}
                 </span>
               </p>

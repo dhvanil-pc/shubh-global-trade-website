@@ -14,16 +14,23 @@ interface LinesFieldProps {
   onChange: (lines: string[]) => void;
 }
 
+const toLines = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 /** A simple list edited as one line per item. */
 export function LinesField({ id, label, example, value, error, onChange }: LinesFieldProps) {
   const [text, setText] = useState(value.join("\n"));
+  const [seen, setSeen] = useState(value);
+  // Lines filled in from outside (Write with AI, Undo) show in the box. What is being typed stays as typed.
+  if (value !== seen) {
+    setSeen(value);
+    if (toLines(text).join("\n") !== value.join("\n")) setText(value.join("\n"));
+  }
   return (
-    <Field
-      id={id}
-      label={label}
-      hint={`Write one on each line. Press Enter for the next line. For example: ${example}`}
-      error={error}
-    >
+    <Field id={id} label={label} hint={`One per line. Example: ${example}`} error={error}>
       {(control) => (
         <Textarea
           {...control}
@@ -31,12 +38,7 @@ export function LinesField({ id, label, example, value, error, onChange }: Lines
           value={text}
           onChange={(event) => {
             setText(event.target.value);
-            onChange(
-              event.target.value
-                .split("\n")
-                .map((line) => line.trim())
-                .filter(Boolean),
-            );
+            onChange(toLines(event.target.value));
           }}
         />
       )}

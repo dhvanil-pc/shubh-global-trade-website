@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ROUTES } from "@/config/routes";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { idSchema, INVALID } from "@/lib/admin/save-item";
 import { requireAdmin } from "@/lib/auth/require-admin";
@@ -41,5 +41,5 @@ export async function deleteEnquiry(id: string): Promise<ActionResult> {
   if (error) return databaseFailure(error);
   if (data.length === 0) return failure(GONE);
   updateTag(ENQUIRIES_TAG);
-  redirect(`${ROUTES.adminEnquiries}?deleted=1`);
+  redirect(`${ADMIN_ROUTES.enquiries}?deleted=1`);
 }

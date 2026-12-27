@@ -1,4 +1,7 @@
+"use client";
+
 import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/admin/panel";
 
 interface FormSectionProps {
@@ -7,12 +10,39 @@ interface FormSectionProps {
   children: React.ReactNode;
 }
 
+interface Props extends FormSectionProps {
+  /** A long form: the section opens and closes. */
+  isCollapsible?: boolean;
+  /** For a collapsible section that should start open. */
+  startsOpen?: boolean;
+}
+
 /** One topic of the form, on its own white panel. */
-export function FormSection({ title, hint, children }: FormSectionProps) {
+export function FormSection({ title, hint, isCollapsible, startsOpen = false, children }: Props) {
+  const [isOpen, setIsOpen] = useState(startsOpen);
+  const content = useRef<HTMLDivElement>(null);
+  const body = (
+    <div ref={content} className="space-y-6">
+      {children}
+    </div>
+  );
+
+  /* A section with a mistake opens, so the message is never hidden. It runs after every draw and stops once open. */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!isOpen && content.current?.querySelector('[aria-invalid="true"]')) setIsOpen(true);
+  });
+
+  if (!isCollapsible)
+    return (
+      <Panel title={title} hint={hint}>
+        {body}
+      </Panel>
+    );
   return (
-    <Panel title={title} hint={hint}>
-      <div className="space-y-6">{children}</div>
-    </Panel>
+    <FoldedSection title={title} hint={hint} isOpen={isOpen} onOpenChange={setIsOpen}>
+      {body}
+    </FoldedSection>
   );
 }
 

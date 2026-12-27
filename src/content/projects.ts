@@ -27,7 +27,7 @@ export const savedProjects: Project[] = [
     headline: "Pool filter",
     title: "Swimming pool filter vessels and valve pipework",
     groupName: "Vessels and filters",
-    productId: "00000000-0000-4000-8000-000000000033",
+    productId: null,
     image: {
       src: "/images/projects/pool-filter-valves.webp",
       alt: "Red pool filter vessels with white pipework and red valve handles",
@@ -163,7 +163,7 @@ export const savedProjects: Project[] = [
     headline: "Frame-mounted",
     title: "RO system on site",
     groupName: "RO units and plants",
-    productId: "00000000-0000-4000-8000-000000000034",
+    productId: null,
     image: {
       src: "/images/projects/frame-mounted-ro-on-site.webp",
       alt: "RO system with two blue vessels and a control panel under a roof",

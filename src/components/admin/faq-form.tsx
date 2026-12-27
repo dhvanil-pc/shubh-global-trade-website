@@ -2,6 +2,7 @@
 
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { FormSection } from "@/components/admin/form-section";
 import { ItemForm } from "@/components/admin/item-form";
 import { useSaveItem } from "@/components/admin/use-save-item";
@@ -10,7 +11,6 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { ROUTES } from "@/config/routes";
 import { saveFaq } from "@/lib/admin/item-actions";
 import { rulesFrom } from "@/lib/form-rules";
 import type { faqSchema, FaqValues } from "@/schemas/site";
@@ -46,7 +46,7 @@ export function FaqForm({ faq, linkGroups, nextOrder, hasAi }: FaqFormProps) {
   });
   const saving = useSaveItem<FaqValues>({
     id: faq?.id ?? null,
-    listPath: ROUTES.adminFaqs,
+    listPath: ADMIN_ROUTES.faqs,
     save: saveFaq,
     onSaved: (values) => form.reset(values),
   });
@@ -62,7 +62,7 @@ export function FaqForm({ faq, linkGroups, nextOrder, hasAi }: FaqFormProps) {
         <Field
           id="question"
           label="Question"
-          hint="Write it as a customer would ask it."
+          hint="Write it as a customer would ask it. Example: Which RO plant size do I need?"
           error={errors.question?.message}
         >
           {(field) => <Input {...field} {...register("question")} />}
@@ -102,7 +102,7 @@ export function FaqForm({ faq, linkGroups, nextOrder, hasAi }: FaqFormProps) {
           <Field
             id="linkLabel"
             label="Words of the link"
-            hint="For example: See all products"
+            hint="Example: See all products"
             error={errors.linkLabel?.message}
           >
             {(field) => <Input {...field} {...register("linkLabel")} />}

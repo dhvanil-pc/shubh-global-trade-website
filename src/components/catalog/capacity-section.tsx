@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { CapacityExplorer } from "@/components/catalog/capacity-explorer";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
-import { ROUTES } from "@/config/routes";
 import { homeContent } from "@/content/home";
 import { byCapacity } from "@/lib/catalog/specs";
 import type { Category, Product } from "@/types/catalog";
@@ -15,7 +13,7 @@ interface CapacitySectionProps {
 }
 
 export function CapacitySection({ products, categories, showHeading = true }: CapacitySectionProps) {
-  const { heading, intro, link, purposes, plainHeading: capacityTitle } = homeContent.capacity;
+  const { heading, intro, purposes, plainHeading: capacityTitle } = homeContent.capacity;
   const slugOf = new Map(categories.map((category) => [category.id, category.slug]));
   /** Only what the chart needs is sent to the browser. */
   const chartProducts = byCapacity(products).map(
@@ -48,14 +46,6 @@ export function CapacitySection({ products, categories, showHeading = true }: Ca
           <CapacityExplorer products={chartProducts} />
         ) : (
           <EmptyCatalog what="products" />
-        )}
-        {showHeading && (
-          <Link
-            href={ROUTES.products}
-            className="text-link mt-8 inline-flex min-h-12 items-center text-lede font-semibold max-md:mt-3 max-md:text-base"
-          >
-            {link}
-          </Link>
         )}
       </div>
     </section>

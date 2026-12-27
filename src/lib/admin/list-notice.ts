@@ -6,8 +6,10 @@ export type ListSearchParams = Promise<{ added?: string | string[]; deleted?: st
 export function listNotice(
   { added, deleted }: Awaited<ListSearchParams>,
   items: { id: string; name: string; isPublished: boolean }[],
+  /** One of them: "product", "question". */
+  noun: string,
 ): NoticeContent | null {
-  if (deleted) return { ok: true, text: "Deleted." };
+  if (deleted) return { ok: true, text: `The ${noun} was deleted.` };
   const item = items.find((entry) => entry.id === added);
   if (!item) return null;
   return {

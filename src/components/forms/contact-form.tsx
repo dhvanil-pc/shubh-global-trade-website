@@ -24,19 +24,19 @@ export function ContactForm({ phone, help }: FormContact) {
 
   return (
     <form method="post" noValidate onSubmit={onSubmit} className="relative space-y-5">
-      <Field id="contact-name" label={labels.name} error={errors.name?.message}>
-        {(control) => <Input {...control} autoComplete="name" {...register("name")} />}
-      </Field>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid items-start gap-5 md:grid-cols-2">
+        <Field id="contact-name" label={labels.name} error={errors.name?.message}>
+          {(control) => <Input {...control} autoComplete="name" {...register("name")} />}
+        </Field>
         <Field id="contact-phone" label={labels.phone} error={errors.phone?.message}>
           {(control) => <Input {...control} type="tel" autoComplete="tel" {...register("phone")} />}
         </Field>
-        <Field id="contact-email" label={labels.email} error={errors.email?.message}>
-          {(control) => <Input {...control} type="email" autoComplete="email" {...register("email")} />}
-        </Field>
       </div>
+      <Field id="contact-email" label={labels.email} error={errors.email?.message}>
+        {(control) => <Input {...control} type="email" autoComplete="email" {...register("email")} />}
+      </Field>
       <Field id="contact-message" label={labels.message} error={errors.message?.message}>
-        {(control) => <Textarea {...control} rows={5} {...register("message")} />}
+        {(control) => <Textarea {...control} rows={3} {...register("message")} />}
       </Field>
       <FormStatus status={status} phone={phone} help={help} ref={statusRef} />
       <FormFooter

@@ -1,4 +1,4 @@
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { createServer } from "node:http";
 
 /** Stand-ins for Supabase, Resend and Google Gemini, used only by the tests. */
@@ -11,18 +11,22 @@ const state = {
   /** What the AI does next. Status 0 drops the connection. "answer" is the text it writes. */
   ai: { status: 200, answer: "{}" },
   aiRequests: [],
+  /** Off: writes are only written down, so tests cannot affect each other. On: they also change the rows. */
+  keepsChanges: false,
 };
 
 /** One admin login. The key is made up at each start, so the login works nowhere else. */
 const ADMIN = { id: "00000000-0000-4000-8000-000000000001", email: "admin@example.com" };
+/** A real login without rights, as anyone would have who signed up by themselves. */
+const STRANGER = { id: "00000000-0000-4000-8000-000000000002", email: "stranger@example.com" };
 const PASSWORD = "stub-only";
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const keySet = { keys: [{ ...publicKey.export({ format: "jwk" }), kid: "stub", alg: "ES256", use: "sig" }] };
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 let details = {};
 
-const user = () => ({
-  ...ADMIN,
+const user = (who) => ({
+  ...who,
   aud: "authenticated",
   role: "authenticated",
   app_metadata: {},
@@ -30,11 +34,11 @@ const user = () => ({
   created_at: "2026-01-01T00:00:00Z",
 });
 
-function session() {
-  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+function session(who, lifetime = 3600) {
+  const expiresAt = Math.floor(Date.now() / 1000) + lifetime;
   const claims = `${encode({ alg: "ES256", typ: "JWT", kid: "stub" })}.${encode({
-    sub: ADMIN.id,
-    email: ADMIN.email,
+    sub: who.id,
+    email: who.email,
     exp: expiresAt,
     role: "authenticated",
     aud: "authenticated",
@@ -43,11 +47,11 @@ function session() {
   const signature = sign("sha256", Buffer.from(claims), { key: privateKey, dsaEncoding: "ieee-p1363" });
   return {
     access_token: `${claims}.${signature.toString("base64url")}`,
-    refresh_token: "stub",
+    refresh_token: `stub-${who.id}`,
     token_type: "bearer",
-    expires_in: 3600,
+    expires_in: lifetime,
     expires_at: expiresAt,
-    user: user(),
+    user: user(who),
   };
 }
 
@@ -75,6 +79,19 @@ const product = {
   applications: [],
   seo_title: null,
   seo_description: null,
+  ...listed,
+};
+/** One model of the database-only product. */
+const model = {
+  id: "00000000-0000-4000-8000-0000000000b4",
+  product_id: product.id,
+  name: "Database Only Model 100 LPH",
+  short_description: "A model that exists only in the test database.",
+  capacity: "100 LPH",
+  price: null,
+  images: [picture],
+  specifications: [{ label: "Operating pressure", value: "50 to 80 PSI" }],
+  features: ["Auto shut-off"],
   ...listed,
 };
 const project = {
@@ -173,10 +190,17 @@ const summary = {
   ],
 };
 
+/** Photos added by a test that keeps its changes, so that visitors really see them. */
+const uploads = new Map();
+
+/** The same rows again before each test that keeps its changes. */
+const firstRows = {};
+
 /** The services table is empty: the saved copy must not fill the gap. */
 const tables = {
   products: [product],
   services: [],
+  product_models: [model],
   projects: [project],
   clients: [client],
   faqs: [faq],
@@ -185,6 +209,7 @@ const tables = {
   enquiries,
   admin_users: [{ user_id: ADMIN.id }],
 };
+Object.assign(firstRows, structuredClone(tables));
 
 const isWanted = (row, [column, filter]) => {
   const value = String(row[column]);
@@ -194,10 +219,77 @@ const isWanted = (row, [column, filter]) => {
   return true;
 };
 
+/** The short forms the lists ask for: the first photo, and the name of the product or category it belongs to. */
+function withNames(table, row) {
+  if (table === "products") {
+    const category = state.categories.find(({ id }) => id === row.category_id);
+    return { image: row.images[0] ?? null, category: category ? { name: category.name } : null, ...row };
+  }
+  if (table === "services") return { image: row.images[0] ?? null, ...row };
+  if (table === "product_models") {
+    const parent = tables.products.find(({ id }) => id === row.product_id);
+    return { products: parent ? { name: parent.name } : null, ...row };
+  }
+  return row;
+}
+
+/** The figures of the dashboard follow the rows only while changes are kept. */
+function summaryNow() {
+  if (!state.keepsChanges) return summary;
+  const shown = (table) => ({
+    total: tables[table].length,
+    visible: tables[table].filter((row) => row.is_published).length,
+  });
+  const withStatus = (status) => tables.enquiries.filter((row) => row.status === status);
+  return {
+    ...summary,
+    products: shown("products"),
+    services: shown("services"),
+    projects: shown("projects"),
+    clients: shown("clients"),
+    enquiries: {
+      ...summary.enquiries,
+      new: withStatus("new").length,
+      contacted: withStatus("contacted").length,
+      total: tables.enquiries.length,
+    },
+    pending: withStatus("new").slice(0, 5),
+  };
+}
+
+const byPlace = (one, other) => one.sort_order - other.sort_order;
+
+/** What a real database would do with this write. Answers with the rows it touched. */
+function change(table, method, params, body) {
+  const matches = (row) => [...params].every((filter) => isWanted(row, filter));
+  const now = new Date().toISOString();
+  if (method === "DELETE") {
+    const gone = tables[table].filter(matches);
+    tables[table] = tables[table].filter((row) => !matches(row));
+    return gone;
+  }
+  if (method === "PATCH") {
+    const touched = tables[table].filter(matches);
+    for (const row of touched) Object.assign(row, body, { updated_at: now });
+    return touched;
+  }
+  return [body].flat().map((values) => {
+    const key = table === "page_seo" ? "path" : "id";
+    const old = tables[table].find((row) => row[key] === values[key] && values[key] !== undefined);
+    if (old) return Object.assign(old, values, { updated_at: now });
+    const row = { ...(key === "id" && { id: randomUUID() }), created_at: now, updated_at: now, ...values };
+    if (table === "enquiries")
+      Object.assign(row, { status: "new", note: "", search_text: `${row.name} ${row.item}`.toLowerCase() });
+    tables[table].push(row);
+    return row;
+  });
+}
+
 createServer(async (request, response) => {
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString();
+  const bytes = Buffer.concat(chunks);
+  const body = bytes.toString();
   const { pathname, search, searchParams } = new URL(request.url, "http://localhost");
   const reply = (status, data, headers = {}) => {
     response.writeHead(status, { "content-type": "application/json", ...headers });
@@ -208,7 +300,12 @@ createServer(async (request, response) => {
     state.writes.push({ method: request.method, table, search, body: values ?? null });
 
   if (pathname === "/control") {
-    if (request.method === "POST") Object.assign(state, JSON.parse(body));
+    if (request.method === "POST") {
+      const { rows, ...rest } = JSON.parse(body);
+      Object.assign(state, rest);
+      // "rows" fills tables with a test's own content. "first" puts the usual rows back.
+      Object.assign(tables, structuredClone(rows === "first" ? firstRows : (rows ?? {})));
+    }
     return reply(200, state);
   }
   if (pathname === "/emails") {
@@ -230,21 +327,61 @@ createServer(async (request, response) => {
     });
   }
 
-  if (pathname === "/rest/v1/rpc/dashboard_summary") return reply(200, summary);
+  if (pathname === "/rest/v1/rpc/dashboard_summary") return reply(200, summaryNow());
   if (pathname === "/rest/v1/rpc/save_order") {
-    remember("save_order", JSON.parse(body));
+    const { list, ids } = JSON.parse(body);
+    remember("save_order", { list, ids });
+    if (state.keepsChanges) {
+      const rows = list === "categories" ? state.categories : tables[list];
+      for (const row of rows) row.sort_order = (ids.indexOf(row.id) + 1) * 10;
+    }
     return reply(200, null);
   }
   const table = /^\/rest\/v1\/(\w+)$/.exec(pathname)?.[1];
-  if (table === "categories" && request.method === "GET") return reply(200, state.categories);
+  if (table === "categories") {
+    if (request.method === "GET") return reply(200, state.categories.toSorted(byPlace));
+    if (!state.keepsChanges) return reply(200, [{ id: randomUUID() }]);
+    remember(table, body ? JSON.parse(body) : null);
+    tables.categories = state.categories;
+    const [changed] = change(table, request.method, searchParams, body ? JSON.parse(body) : null);
+    state.categories = tables.categories;
+    delete tables.categories;
+    return reply(200, changed ? [changed] : []);
+  }
   if (table && table in tables) {
     if (request.method === "POST" && table === "enquiries" && state.databaseFails)
       return reply(500, { code: "XX000", message: "stub failure" });
-    if (!["GET", "HEAD"].includes(request.method)) remember(table, body ? JSON.parse(body) : null);
+    if (!["GET", "HEAD"].includes(request.method)) {
+      remember(table, body ? JSON.parse(body) : null);
+      if (state.keepsChanges) {
+        // The database keeps a product as long as models belong to it.
+        const isInUse =
+          table === "products" &&
+          request.method === "DELETE" &&
+          tables.product_models.some((row) =>
+            isWanted({ id: row.product_id }, ["id", searchParams.get("id")]),
+          );
+        if (isInUse) return reply(409, { code: "23503", message: "stub: still in use" });
+        const changed = change(table, request.method, searchParams, body ? JSON.parse(body) : null);
+        if (request.headers.accept?.includes("vnd.pgrst.object")) return reply(200, changed[0] ?? null);
+        return reply(200, changed);
+      }
+    }
     // The menu of the panel is read back from here after saving.
     if (request.method === "POST" && table === "site_settings")
-      settings.hidden_menus = JSON.parse(body).hidden_menus;
-    const found = tables[table].filter((row) => [...searchParams].every((filter) => isWanted(row, filter)));
+      tables.site_settings[0].hidden_menus = JSON.parse(body).hidden_menus;
+    // Row level security: without a login only what is on the website can be read.
+    const isVisitor = !request.headers.authorization?.includes(".");
+    const found = tables[table]
+      .filter((row) => !isVisitor || row.is_published !== false)
+      .filter((row) => [...searchParams].every((filter) => isWanted(row, filter)))
+      .map((row) => withNames(table, row));
+    if (searchParams.get("order")?.startsWith("sort_order")) {
+      found.sort(byPlace);
+      if (searchParams.get("order").startsWith("sort_order.desc")) found.reverse();
+    }
+    if (searchParams.get("order") === "created_at.desc")
+      found.sort((one, other) => other.created_at.localeCompare(one.created_at));
     const first = Number(searchParams.get("offset") ?? 0);
     const rows = found.slice(first, first + Number(searchParams.get("limit") ?? found.length));
     if (request.headers.accept?.includes("vnd.pgrst.object")) return reply(200, rows[0] ?? tables[table][0]);
@@ -252,20 +389,30 @@ createServer(async (request, response) => {
     return reply(200, rows, { "content-range": `${range}/${found.length}` });
   }
 
+  if (pathname.startsWith("/storage/v1/object/public/") && uploads.has(pathname.split("/public")[1])) {
+    response.writeHead(200, { "content-type": "image/webp" });
+    return response.end(uploads.get(pathname.split("/public")[1]));
+  }
+  if (pathname.startsWith("/storage/v1/object/") && request.method === "POST" && state.keepsChanges)
+    uploads.set(pathname.slice("/storage/v1/object".length), bytes);
   if (pathname.startsWith("/storage/v1/object/")) return reply(200, { Key: pathname, Id: "stub" });
   if (pathname === "/auth/v1/.well-known/jwks.json") return reply(200, keySet);
   if (pathname === "/auth/v1/token") {
-    const { email, password } = JSON.parse(body);
-    const isRefresh = searchParams.get("grant_type") === "refresh_token";
-    if (isRefresh || (email === ADMIN.email && password === PASSWORD)) return reply(200, session());
+    const { email, password, refresh_token: old } = JSON.parse(body);
+    const who = [ADMIN, STRANGER].find((one) => old === `stub-${one.id}` || one.email === email);
+    if (who && (old || password === PASSWORD))
+      return reply(200, session(who, Number(searchParams.get("lifetime") ?? 3600)));
   }
   if (pathname === "/auth/v1/user") {
+    const token = request.headers.authorization?.split(".")[1] ?? "";
+    const { sub } = JSON.parse(Buffer.from(token, "base64url").toString());
+    const who = sub === ADMIN.id ? ADMIN : STRANGER;
     if (request.method === "PUT") {
       const { data, ...rest } = JSON.parse(body);
       details = { ...details, ...data };
       remember("login", { ...rest, ...(data && { data }) });
     }
-    return reply(200, user());
+    return reply(200, user(who));
   }
   if (pathname === "/auth/v1/logout") return response.writeHead(204).end();
   if (pathname.startsWith("/auth/v1/"))

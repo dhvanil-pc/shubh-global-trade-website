@@ -24,7 +24,7 @@ function Field({ id, label, hint, error, className, children }: FieldProps) {
     <div data-slot="field" className={cn("space-y-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {hint && (
-        <p id={hintId} className="max-w-[52ch] text-sm text-balance text-slate">
+        <p id={hintId} className="max-w-[75ch] text-sm text-pretty text-slate">
           {hint}
         </p>
       )}

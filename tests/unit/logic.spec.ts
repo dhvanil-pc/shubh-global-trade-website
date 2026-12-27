@@ -1,3 +1,4 @@
+import { plainRupees } from "../../src/lib/seo/structured-data";
 import { expect, test } from "@playwright/test";
 import { catalogSeed } from "../../src/content/catalog-seed";
 import { savedClients } from "../../src/content/clients";
@@ -10,7 +11,7 @@ import { capacityBar, covers, lphAt, SIZE_STEPS, stepSize, toPercent } from "../
 import { buildInquiryEmail } from "../../src/lib/inquiry/email-content";
 import { createRateLimiter } from "../../src/lib/inquiry/rate-limit";
 import { looksAutomated } from "../../src/lib/inquiry/spam";
-import { productFromRow, productToRow } from "../../src/lib/catalog/rows";
+import { productFromRow, productToRow, searchWordsToRow } from "../../src/lib/catalog/rows";
 import { formatPhone, openingRows } from "../../src/lib/site/contact";
 import {
   clientFromRow,
@@ -21,6 +22,8 @@ import {
   projectToRow,
   settingsFromRow,
   settingsToRow,
+  websiteSeoFromRow,
+  websiteSeoToRow,
 } from "../../src/lib/site/rows";
 import { slugify } from "../../src/lib/slugify";
 import { productSchema, serviceSchema } from "../../src/schemas/catalog";
@@ -28,9 +31,11 @@ import { isPhoneNumber, toInternational } from "../../src/schemas/inquiry";
 import {
   clientSchema,
   faqSchema,
+  itemSeoSchema,
   pageSeoSchema,
   projectSchema,
   settingsSchema,
+  websiteSeoSchema,
 } from "../../src/schemas/site";
 
 const shownProducts = catalogSeed.products.filter((product) => product.isPublished);
@@ -55,6 +60,15 @@ test("phone numbers", () => {
   expect(toInternational("+44 20 7946 0958")).toBe("+442079460958");
 });
 
+test("a price becomes search data only when it is one plain price", () => {
+  expect(["₹45,000", "45000", "Rs. 45,000/-", "₹ 1,25,000.50"].map(plainRupees)).toEqual([
+    45000, 45000, 45000, 125000.5,
+  ]);
+  for (const price of [null, "", "From ₹45,000", "₹45,000 to ₹60,000", "On request", "0"]) {
+    expect(plainRupees(price), String(price)).toBeNull();
+  }
+});
+
 test("web addresses are made from names", () => {
   expect(slugify("Commercial RO Systems")).toBe("commercial-ro-systems");
   expect(slugify("  Repair & Service -- Pumps! ")).toBe("repair-and-service-pumps");
@@ -63,7 +77,14 @@ test("web addresses are made from names", () => {
 test("saved catalogue passes the admin rules and hides drafts", () => {
   for (const product of catalogSeed.products) {
     expect(productSchema.safeParse(product).error?.issues ?? [], product.slug).toEqual([]);
-    expect(productFromRow({ id: product.id, ...productToRow(product) })).toEqual(product);
+    // Saving a product leaves its words in Google alone: those belong to SEO Settings.
+    expect(Object.keys(productToRow(product)).filter((column) => column.startsWith("seo_"))).toEqual([]);
+    const row = { id: product.id, ...productToRow(product), ...searchWordsToRow(product) };
+    expect(productFromRow(row)).toEqual(product);
+  }
+  for (const { slug, seoTitle, seoDescription } of [...catalogSeed.products, ...catalogSeed.services]) {
+    const words = { title: seoTitle, description: seoDescription };
+    expect(itemSeoSchema.safeParse(words).error?.issues ?? [], slug).toEqual([]);
   }
   for (const service of catalogSeed.services) {
     expect(serviceSchema.safeParse(service).error?.issues ?? [], service.slug).toEqual([]);
@@ -115,6 +136,28 @@ test("settings accept what people really paste, and nothing else", () => {
   expect(check({ hours: late }).success).toBe(false);
 });
 
+test("the codes of Google and Bing are found in the line people copy", () => {
+  const nothing = { shareImage: null, googleCode: null, bingCode: null };
+  const check = (values: object) => websiteSeoSchema.safeParse({ ...nothing, ...values });
+  const google = "aB3_dE-fGhIjKlMnOpQrStUvWxYz0123456789abcde";
+  const bing = "0123456789ABCDEF0123456789ABCDEF";
+  const googleTag = `<meta name="google-site-verification" content="${google}" />`;
+  const bingTag = `<meta name="msvalidate.01" content="${bing}" />`;
+  for (const typed of [googleTag, google, ` ${google} `])
+    expect(check({ googleCode: typed }).data?.googleCode, typed).toBe(google);
+  expect(check({ bingCode: bingTag }).data?.bingCode).toBe(bing);
+  expect(check({ googleCode: "", bingCode: "" }).data).toEqual(nothing);
+  for (const wrong of [bingTag, "hello", '"><script>alert(1)</script>', `${google}">`])
+    expect(check({ googleCode: wrong }).success, wrong).toBe(false);
+  expect(check({ bingCode: googleTag }).success).toBe(false);
+
+  const picture = { src: "/images/brand/share.jpg", alt: "RO plant", width: 1200, height: 630 };
+  const all = { shareImage: picture, googleCode: google, bingCode: bing };
+  expect(websiteSeoFromRow(websiteSeoToRow(all))).toEqual(all);
+  // A database made before these settings existed has none of them.
+  expect(websiteSeoFromRow({})).toEqual(nothing);
+});
+
 test("days with the same opening hours share one line", () => {
   expect(openingRows(savedSettings.hours)).toHaveLength(2);
   const closedOnSunday = { ...savedSettings.hours, Sunday: null };
@@ -128,6 +171,16 @@ test("photos may not point to other websites", () => {
   expect(withImage("/images/products/commercial-ro.webp")).toBe(true);
   expect(withImage("https://example.com/photo.jpg")).toBe(false);
   expect(withImage("javascript:alert(1)")).toBe(false);
+});
+
+test("a photo may keep its left or right side in view", () => {
+  const read = (focus: string) =>
+    productSchema.safeParse({
+      ...catalogSeed.products[0],
+      images: [{ src: "/images/products/photo.webp", alt: "Photo", fit: "cover", focus }],
+    });
+  expect(read("left").data?.images[0].focus).toBe("left");
+  expect(read("top").success).toBe(false);
 });
 
 test("capacity bars stay on the scale", () => {
@@ -165,6 +218,10 @@ test("spam checks", () => {
     isAllowed("b", 2),
     isAllowed("a", 1500),
   ]).toEqual([true, true, false, true, true]);
+  isAllowed("c", 0);
+  isAllowed("c", 1);
+  isAllowed.forget("c");
+  expect(isAllowed("c", 2)).toBe(true);
 });
 
 test("numbers and promises that the AI added are found", () => {

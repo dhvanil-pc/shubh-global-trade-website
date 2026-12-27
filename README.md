@@ -20,7 +20,7 @@ You can look at the whole website straight away. The admin panel and the inquiry
 
 `npm run fast` does the last two commands in one step. To change code and see it live, use `npm run dev` instead. That one is always slower, because it prepares each page when you open it.
 
-Without any setup you will see all pages with the saved content, the forms will ask visitors to call, and `/admin` will show a setup message. This is expected.
+Without any setup you will see all pages with the saved content, the forms will ask visitors to call, and `/sgtadmin` will show a setup message. This is expected.
 
 ## 2. The settings file
 
@@ -51,7 +51,7 @@ The live website is already connected. These steps are only for a new, empty pro
 
    Do not use the **secret** or **service_role** key. This website never needs it.
 
-7. Run `npm run fast`, then sign in at <http://localhost:3000/admin>.
+7. Run `npm run fast`, then sign in at <http://localhost:3000/sgtadmin>.
 
 Menu names in Supabase change from time to time. If a name differs, look for the closest match.
 
@@ -65,12 +65,14 @@ Menu names in Supabase change from time to time. If a name differs, look for the
 | **Services**         | The same as Products, for your services                                                                                                                      |
 | **Enquiries**        | Every message from the forms, the newest first. Call, WhatsApp or email the person, mark it New, Contacted or Closed, and write a note that only you can see |
 | **Projects**         | Photos of finished work. **Show on the homepage too** puts one on the homepage (the first 7)                                                                 |
-| **Clients**          | Names and logos. They stand three in a row, so 3, 6, 9 or 12 look best                                                                                       |
-| **FAQs**             | The questions and answers on the homepage                                                                                                                    |
+| **Clients**          | Names and logos. Five stand in a row on a computer, two on a phone                                                                                           |
+| **FAQs**             | The questions and answers on the FAQs page and the homepage                                                                                                  |
 | **Website Settings** | Phone numbers, email, WhatsApp, address, map, opening hours and social links. Every page follows. The last part shows or hides the menus of the panel        |
-| **SEO Settings**     | The words Google shows for each page. Products and services have their own, at the bottom of their form                                                      |
+| **SEO Settings**     | The words Google shows for each page, product and service, the picture beside a shared link, and the codes of Google Search Console and Bing                 |
 | **Admin Profile**    | Your name, your password and signing out                                                                                                                     |
 
+- A login ends after 8 hours without use, and after 3 days in any case. Then sign in again.
+- After 5 wrong passwords, wait 15 minutes.
 - The switch shows or hides an item at once. **Hidden** items cannot be seen by visitors. **Change order** decides what comes first.
 - To remove something for a while, hide it. **Delete** is at the bottom of an item's page and cannot be undone.
 - Photos: JPEG, PNG, WebP or AVIF. Large ones are made smaller and turned into WebP for you. A photo that nothing uses any more is removed from the storage.
@@ -155,7 +157,10 @@ docs             Verified facts, redesign plan, SEO plan, performance, open ques
 
 Notes
 
-- Admin access is checked three times: the page or action (`requireAdmin`), the database rules, and the storage rules. `src/proxy.ts` only refreshes the login.
+- Admin access is checked three times: the page or action (`requireAdmin`), the database rules, and the storage rules. `src/proxy.ts` refreshes the login and sends people without one to the login page, but it is not the check.
+- The panel is at `/sgtadmin`; `/admin` answers 404. The address is kept out of robots.txt, the sitemap and everything a visitor receives (`src/config/admin.ts` says how). That is privacy, not protection.
+- `private.is_admin()` in the database also asks whether the login is still open, so a copied login stops working at once after signing out.
+- Login tries are counted in memory (`src/lib/auth/login-limit.ts`), separately on each server. Supabase has a limit of its own behind it.
 - Spam protection is a hidden field, a minimum typing time and a limit of 5 messages per visitor in 10 minutes. That limit is kept in memory, so it is counted separately on each server and reads the visitor address from `x-forwarded-for`. The database itself accepts at most 100 enquiries per hour.
 - Visitors can add an enquiry but never read one. The database allows only the form's own columns, so nobody can set a status or a note from outside.
 - Public pages render on request with a cached database read, so a saved copy shown during an outage is never stored as the real page.

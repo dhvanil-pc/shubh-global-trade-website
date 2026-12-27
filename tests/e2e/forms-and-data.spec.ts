@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const CONNECTED = "http://localhost:3101";
@@ -76,6 +77,16 @@ test("contact and quote forms are stored and sent by email", async ({ page, requ
   expect(emails[1].html).toContain("Test &lt;b&gt;Person&lt;/b&gt;");
 });
 
+test("a model of the Product Range is not in the list, but the form still names it", async ({ page }) => {
+  await page.goto(`${CONNECTED}/request-a-quote?item=00000000-0000-4000-8000-0000000000b4`);
+  const need = page.getByLabel("What do you need?");
+  await expect(need).toHaveValue("Database Only Product");
+  await expect(need).not.toContainText("Database Only Model 100 LPH");
+  await expect(page.getByLabel("Anything else we should know?")).toHaveValue(
+    "I am asking about Database Only Model 100 LPH.",
+  );
+});
+
 test("one of the two ways is enough, but nothing is reported as sent when both fail", async ({
   page,
   request,
@@ -139,18 +150,18 @@ test("settings, projects, clients, questions and search texts come from the data
 
 test("admin is locked without setup and without a login", async ({ page }) => {
   for (const path of [
-    "/admin",
-    "/admin/products",
-    "/admin/products/new",
-    "/admin/services",
-    "/admin/categories",
-    "/admin/enquiries",
-    "/admin/projects",
-    "/admin/clients",
-    "/admin/faqs",
-    "/admin/settings",
-    "/admin/seo",
-    "/admin/profile",
+    "/sgtadmin",
+    "/sgtadmin/products",
+    "/sgtadmin/products/new",
+    "/sgtadmin/services",
+    "/sgtadmin/categories",
+    "/sgtadmin/enquiries",
+    "/sgtadmin/projects",
+    "/sgtadmin/clients",
+    "/sgtadmin/faqs",
+    "/sgtadmin/settings",
+    "/sgtadmin/seo",
+    "/sgtadmin/profile",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "The admin panel is not set up yet" })).toBeVisible();
@@ -161,4 +172,48 @@ test("admin is locked without setup and without a login", async ({ page }) => {
   await page.getByLabel("Password").fill("wrong");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("The email address or password is not correct.")).toBeVisible();
+});
+
+test("the quote window sends an enquiry and leaves the visitor where they were", async ({
+  page,
+  request,
+}) => {
+  await setStub(request, { emailFails: false, databaseFails: false, emails: [], writes: [] });
+  // A visitor of its own: the tests before this one may have used up the messages one visitor may send.
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.7" });
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto(`${CONNECTED}/products/database-only-product`);
+  const link = page.getByRole("link", { name: "Enquire now about Database Only Product" }).first();
+  await link.scrollIntoViewIfNeeded();
+  const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+  const before = await scrolled();
+  await link.click();
+
+  const window_ = page.getByRole("dialog", { name: "Request a quote" });
+  await expect(window_.getByLabel("What do you need?")).toHaveValue("Database Only Product");
+  // Full screen on a phone, with the page behind it held still.
+  expect(await window_.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 740 });
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe("hidden");
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(window_).toBeHidden();
+  await expect(link).toBeFocused();
+  expect(await scrolled()).toBe(before);
+
+  await link.click();
+  await window_.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(window_.locator("[aria-invalid=true]").first()).toBeFocused();
+  await fillQuote(page);
+  await page.waitForTimeout(TYPING_TIME);
+  await window_.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(window_.getByText("Your message was sent")).toBeVisible();
+  expect((await readStub(request)).writes).toMatchObject([
+    { method: "POST", table: "enquiries", body: { kind: "quote", item: "Database Only Product" } },
+  ]);
+  await window_.getByRole("button", { name: "Close" }).click();
+  expect(await scrolled()).toBe(before);
+  // The next time, the form is empty again.
+  await link.click();
+  await expect(window_.getByLabel("Name", { exact: true })).toHaveValue("");
 });

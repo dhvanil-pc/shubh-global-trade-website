@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { FormSection } from "@/components/admin/form-section";
 import { ItemForm } from "@/components/admin/item-form";
 import { SizedPhotoField } from "@/components/admin/sized-photo-field";
 import { useSaveItem } from "@/components/admin/use-save-item";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ROUTES } from "@/config/routes";
 import { saveClient } from "@/lib/admin/item-actions";
 import { rulesFrom } from "@/lib/form-rules";
 import type { clientSchema, ClientValues } from "@/schemas/site";
@@ -37,7 +37,7 @@ export function ClientForm({ client, nextOrder }: ClientFormProps) {
   });
   const saving = useSaveItem<ClientValues>({
     id: client?.id ?? null,
-    listPath: ROUTES.adminClients,
+    listPath: ADMIN_ROUTES.clients,
     save: saveClient,
     onSaved: (values) => form.reset(values),
   });
@@ -50,7 +50,7 @@ export function ClientForm({ client, nextOrder }: ClientFormProps) {
         <Field
           id="name"
           label="Name of the client"
-          hint="For example: Kishor Classes"
+          hint="Example: Kishor Classes"
           error={errors.name?.message}
         >
           {(field) => <Input {...field} {...register("name")} />}

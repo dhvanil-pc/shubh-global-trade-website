@@ -26,12 +26,14 @@ const longText = z.string().max(6000).optional();
 
 /** The only parts of a form that may go to the AI. Everything else that is sent here is dropped. */
 const requestSchema = z.object({
-  kind: z.enum(["product", "service", "question"]),
+  kind: z.enum(["product", "service", "question", "model"]),
   words: z.string().trim().max(1000),
   page: z.object({
     name: line,
     question: line,
     capacityLabel: line.nullable(),
+    capacity: line.nullable(),
+    price: line.nullable(),
     specifications: z
       .array(z.object({ label: z.string().max(300), value: z.string().max(300) }))
       .max(40)
@@ -53,15 +55,61 @@ const text = (max: number) =>
     .string()
     .transform((value) => value.replace(/\n\s*\n\s*/g, "\n\n").trim())
     .pipe(z.string().min(1).max(max));
-const itemTexts = z.object({ shortDescription: text(200), description: text(5000) });
-const answerSchemas: Record<TextKind, z.ZodType<Record<string, string>>> = {
-  product: itemTexts,
-  service: itemTexts,
+/** A box of the form that may stay empty. Too much is cut, so that one long line never loses the rest. */
+const short = (max: number) =>
+  z
+    .string()
+    .default("")
+    .transform((value) => value.trim().slice(0, max));
+const list = z
+  .array(z.string())
+  .default([])
+  .transform((values) =>
+    values
+      .map((value) => value.trim().slice(0, 200))
+      .filter(Boolean)
+      .slice(0, 30),
+  );
+const details = z
+  .array(z.object({ label: short(80), value: short(160) }))
+  .default([])
+  .transform((rows) => rows.filter((row) => row.label && row.value).slice(0, 30));
+const lph = z
+  .string()
+  .default("")
+  .transform((value) => {
+    const number = Number(value.replaceAll(",", "").trim());
+    return Number.isInteger(number) && number >= 1 && number <= 1_000_000 ? number : null;
+  });
+const itemTexts = { name: short(120), shortDescription: text(200), description: text(5000) };
+const answerSchemas: Record<TextKind, z.ZodType<WrittenText["texts"]>> = {
+  product: z.object({
+    ...itemTexts,
+    capacityLabel: short(60),
+    capacityMinLph: lph,
+    capacityMaxLph: lph,
+    features: list,
+    applications: list,
+    specifications: details,
+  }),
+  service: z.object({ ...itemTexts, includes: list, suitedFor: list }),
+  model: z.object({
+    name: short(120),
+    shortDescription: text(200),
+    capacity: short(60),
+    price: short(40),
+    features: list,
+    specifications: details,
+  }),
   question: z
     .object({ shortAnswer: z.string(), details: z.string() })
     .transform(({ shortAnswer, details }) => ({ answer: `${shortAnswer}\n\n${details}` }))
     .pipe(z.object({ answer: text(1000) })),
 };
+
+/** All the words of an answer, to look for numbers and promises the owner did not give. */
+const wordsOf = (value: unknown): string =>
+  value && typeof value === "object" ? Object.values(value).map(wordsOf).join("\n") : String(value ?? "");
 
 function factsOf(page: Page): string {
   // Warranty is never written about, so the AI does not see that row either.
@@ -69,13 +117,14 @@ function factsOf(page: Page): string {
   const facts: [string, string | null | undefined][] = [
     ["Name", page.name],
     ["Question", page.question],
-    ["Capacity", page.capacityLabel],
+    ["Capacity", page.capacityLabel || page.capacity],
+    ["Price", page.price],
     ["Technical details", details?.map(({ label, value }) => `${label}: ${value}`).join("; ")],
-    ["Main points", page.features?.join("; ")],
+    ["Features", page.features?.join("; ")],
     ["Where it is used", page.applications?.join("; ")],
     ["What we do", page.includes?.join("; ")],
     ["Suitable for", page.suitedFor?.join("; ")],
-    ["Short description now", page.shortDescription],
+    ["Subtitle now", page.shortDescription],
     ["Full description now", page.description],
     ["Answer now", page.answer],
   ];
@@ -112,5 +161,5 @@ export async function writeText(
   if (!result.ok) return failure(PROBLEMS[result.problem]);
   const { data: texts } = answerSchemas[request.kind].safeParse(result.answer);
   if (!texts) return failure("The AI gave no usable text. Your text is unchanged. Press Write text again.");
-  return { ok: true, data: { texts, check: findUnsupported(Object.values(texts).join("\n"), given) } };
+  return { ok: true, data: { texts, check: findUnsupported(wordsOf(texts), given) } };
 }

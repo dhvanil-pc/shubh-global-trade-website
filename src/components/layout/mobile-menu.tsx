@@ -71,7 +71,8 @@ export function MobileMenu({ callButton }: { callButton: React.ReactNode }) {
                 </Link>
               </li>
             ))}
-            <li className="grid gap-3 py-5">
+            {/* The quote button opens a window, so the menu steps out of the way. */}
+            <li className="grid gap-3 py-5" onClick={() => setOpenOn(null)}>
               <QuoteButton size="lg" variant="inverse" className="w-full" />
               {callButton}
             </li>

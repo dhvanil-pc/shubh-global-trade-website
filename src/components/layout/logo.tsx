@@ -19,7 +19,7 @@ export function Logo({ alt = savedSettings.companyName, className, priority, isO
     <Image
       src={isOnDark ? logoOnDark : logo}
       alt={alt}
-      sizes="210px"
+      sizes="(min-width: 1024px) 210px, 150px"
       loading={priority ? "eager" : "lazy"}
       className={cn("h-12 w-auto", className)}
     />

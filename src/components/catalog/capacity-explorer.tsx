@@ -203,9 +203,7 @@ function CapacityRow({ product, index, percent, isMatch, matchTag }: CapacityRow
           />
         </div>
         <div className="flex flex-col justify-center py-3 max-md:pt-2.5 max-md:pb-2">
-          <h3 className="text-h3 underline-offset-4 group-hover:underline max-md:text-[min(1.1875rem,5.6vw)]">
-            {product.name}
-          </h3>
+          <h3 className="text-h3 group-hover:text-sky max-md:text-[min(1.1875rem,5.6vw)]">{product.name}</h3>
           <p className="flex flex-wrap items-baseline gap-x-3 leading-snug">
             {product.capacityLabel && (
               <span className="figures text-white md:text-lg">{product.capacityLabel}</span>

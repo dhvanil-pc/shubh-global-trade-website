@@ -13,7 +13,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { ROUTES } from "@/config/routes";
 import { getCatalog } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { localBusinessData } from "@/lib/seo/structured-data";
+import { localBusinessData, websiteData } from "@/lib/seo/structured-data";
 import { getSettings } from "@/lib/site";
 
 export const generateMetadata = () => pageMetadata(ROUTES.home);
@@ -23,6 +23,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={localBusinessData(settings)} />
+      <JsonLd data={websiteData(settings)} />
       <Hero />
       <KeyFacts />
       <ProductsOverview products={products} />

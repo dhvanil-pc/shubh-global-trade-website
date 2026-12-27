@@ -3,6 +3,11 @@
 
 create schema if not exists private;
 
+-- Supabase opens every new table and function to everyone. Here nothing is open until a line below says so.
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+
 -- ---------------------------------------------------------------- admin role
 -- A login alone gives no rights. Only people listed here can edit the site,
 -- and nobody can add themselves: rows are added from the SQL editor (step 4).
@@ -11,6 +16,8 @@ create table if not exists public.admin_users (
   created_at timestamptz not null default now()
 );
 
+-- An admin is a person on the list whose login is still open. Signing out, or changing the password, closes a
+-- login at once, also for someone who copied it. Every login ends after 3 days.
 create or replace function private.is_admin()
 returns boolean
 language sql
@@ -18,7 +25,14 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (select 1 from public.admin_users where user_id = (select auth.uid()));
+  select exists (
+    select 1
+    from public.admin_users as person
+    join auth.sessions as login on login.user_id = person.user_id
+    where person.user_id = (select auth.uid())
+      and login.id = ((select auth.jwt()) ->> 'session_id')::uuid
+      and login.created_at > now() - interval '3 days'
+  );
 $$;
 
 revoke all on function private.is_admin() from public;
@@ -91,6 +105,11 @@ create table if not exists public.products (
   )
 );
 
+-- Added for the product page: optional size guide rows and questions.
+alter table public.products
+  add column if not exists capacity_options jsonb not null default '[]'::jsonb check (jsonb_typeof(capacity_options) = 'array'),
+  add column if not exists faqs jsonb not null default '[]'::jsonb check (jsonb_typeof(faqs) = 'array');
+
 create index if not exists products_category_idx on public.products (category_id);
 create index if not exists products_service_idx on public.products (service_id);
 
@@ -117,8 +136,9 @@ alter table public.services enable row level security;
 alter table public.products enable row level security;
 
 drop policy if exists "Users can see their own admin row" on public.admin_users;
-create policy "Users can see their own admin row" on public.admin_users
-  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Admins can see their own row" on public.admin_users;
+create policy "Admins can see their own row" on public.admin_users
+  for select to authenticated using (user_id = (select auth.uid()) and (select private.is_admin()));
 
 drop policy if exists "Anyone can read categories" on public.categories;
 create policy "Anyone can read categories" on public.categories
@@ -225,6 +245,14 @@ create table if not exists public.page_seo (
   updated_at timestamptz not null default now()
 );
 
+-- The picture beside a shared link, and the codes that prove to Google and Bing that the website is yours.
+alter table public.page_seo
+  add column if not exists share_image jsonb check (jsonb_typeof(share_image) = 'object');
+alter table public.site_settings
+  add column if not exists share_image jsonb check (jsonb_typeof(share_image) = 'object'),
+  add column if not exists google_code text check (google_code ~ '^[A-Za-z0-9_-]{20,100}$'),
+  add column if not exists bing_code text check (bing_code ~ '^[A-Fa-f0-9]{32}$');
+
 create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('quote', 'contact')),
@@ -321,6 +349,49 @@ begin
   end loop;
 end;
 $$;
+
+-- ================================================================ available models of a product
+create table if not exists public.product_models (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products (id) on delete restrict,
+  name text not null check (length(trim(name)) between 1 and 120),
+  short_description text not null default '' check (length(short_description) <= 200),
+  capacity text check (length(capacity) <= 60),
+  price text check (length(price) <= 40),
+  images jsonb not null default '[]' check (jsonb_typeof(images) = 'array'),
+  specifications jsonb not null default '[]' check (jsonb_typeof(specifications) = 'array'),
+  features text[] not null default '{}',
+  sort_order integer not null default 100,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists product_models_product_idx on public.product_models (product_id);
+
+drop trigger if exists product_models_updated_at on public.product_models;
+create trigger product_models_updated_at before update on public.product_models
+  for each row execute function private.set_updated_at();
+drop trigger if exists product_models_log on public.product_models;
+create trigger product_models_log after insert or update or delete on public.product_models
+  for each row execute function private.log_activity();
+
+revoke all on public.product_models from anon, authenticated;
+grant select on public.product_models to anon, authenticated;
+grant insert, update, delete on public.product_models to authenticated;
+
+alter table public.product_models enable row level security;
+drop policy if exists "Anyone can read what is published" on public.product_models;
+create policy "Anyone can read what is published" on public.product_models
+  for select to anon, authenticated using (is_published or (select private.is_admin()));
+drop policy if exists "Admins can add" on public.product_models;
+create policy "Admins can add" on public.product_models
+  for insert to authenticated with check ((select private.is_admin()));
+drop policy if exists "Admins can change" on public.product_models;
+create policy "Admins can change" on public.product_models
+  for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+drop policy if exists "Admins can delete" on public.product_models;
+create policy "Admins can delete" on public.product_models
+  for delete to authenticated using ((select private.is_admin()));
 
 -- ---------------------------------------------------------------- enquiries: a limit the website cannot switch off
 create or replace function private.limit_enquiries()
@@ -459,7 +530,7 @@ security invoker
 set search_path = ''
 as $$
 begin
-  if list not in ('categories', 'services', 'products', 'projects', 'clients', 'faqs') then
+  if list not in ('categories', 'services', 'products', 'projects', 'clients', 'faqs', 'product_models') then
     raise exception 'Unknown list';
   end if;
   execute format(

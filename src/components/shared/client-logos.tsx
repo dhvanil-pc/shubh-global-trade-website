@@ -13,49 +13,50 @@ function logoWidth({ width, height }: SizedImage): number {
   return Math.round(Math.min(Math.sqrt(LOGO_AREA * ratio), MAX_WIDTH, MAX_HEIGHT * ratio));
 }
 
-/** Three in a row at every width. No carousel and no animation. */
+/**
+ * Five in a row on computers, three on tablets and two on phones, with a short last row in the middle.
+ * No boxes, no carousel: the logos stand on the white page in their own colours.
+ */
 export async function ClientLogos() {
   const { clients } = await getSiteContent();
   if (clients.length === 0) return null;
   const { heading, lead } = homeContent.clients;
   return (
-    <section
-      aria-labelledby="clients-heading"
-      className="page-width section-space grid gap-x-16 gap-y-5 md:gap-y-9 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start"
-    >
-      <div data-reveal="">
+    <section aria-labelledby="clients-heading" className="page-width py-11 md:py-14 xl:py-16">
+      <div data-reveal="" className="text-center">
         <h2 id="clients-heading" className="text-section leading-[1.05]">
           {heading}
         </h2>
-        <p className="mt-2.5 text-body-lg md:mt-3.5 text-ink">{lead}</p>
+        <p className="mx-auto mt-2.5 max-w-[46ch] text-body-lg leading-normal text-balance text-ink">
+          {lead}
+        </p>
       </div>
       <ul
         data-reveal=""
-        className="grid grid-cols-3 gap-x-[min(0.625rem,2.5vw)] gap-y-4 md:gap-x-8 md:gap-y-9 lg:gap-x-10"
+        className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-y-5 md:mt-9 md:gap-y-7"
       >
         {clients.map((client) => (
-          <li key={client.id} className="text-center">
-            {/* Same box for every logo: centred inside, names start on one line underneath. Phones show its edge. */}
-            <div className="flex h-18 items-center justify-center max-md:rounded-control max-md:border max-md:border-line max-md:bg-white max-md:p-1.5 lg:h-20">
+          <li
+            key={client.id}
+            className="group/client basis-1/2 px-2 text-center md:basis-1/3 md:px-4 lg:basis-1/5"
+          >
+            {/* Same box for every logo: centred inside, so the names below start on one line. */}
+            <div className="flex h-16 items-center justify-center lg:h-20">
               <Image
                 src={client.logo.src}
                 alt={`${client.name} logo`}
                 width={client.logo.width}
                 height={client.logo.height}
-                sizes="170px"
-                className="h-auto max-h-full w-(--logo) max-w-full object-contain"
+                sizes="(min-width: 768px) 170px, 110px"
+                className="h-auto max-h-full w-(--logo) max-w-full object-contain motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:group-hover/client:scale-106"
                 style={
                   { "--logo": `calc(${logoWidth(client.logo)}px * var(--logo-scale))` } as React.CSSProperties
                 }
               />
             </div>
-            <p className="mt-3 text-[min(0.875rem,4.4vw)] leading-tight max-md:mt-2 max-md:min-h-[2lh] font-semibold text-navy md:text-base">
+            <p className="mt-2.5 text-[min(0.875rem,4.4vw)] leading-snug text-slate transition-colors duration-200 group-hover/client:text-navy md:text-[0.9375rem]">
               <span>{client.name}</span>
-              {client.detail && (
-                <span className="mt-0.5 block text-[0.875em] font-normal text-slate max-md:hidden">
-                  {client.detail}
-                </span>
-              )}
+              {client.detail && <span className="mt-0.5 block text-sm max-md:hidden">{client.detail}</span>}
             </p>
           </li>
         ))}

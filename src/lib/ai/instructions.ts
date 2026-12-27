@@ -1,3 +1,4 @@
+import { PLACES } from "@/components/catalog/places";
 import type { TextKind } from "@/types/ai";
 
 /** What the AI is told, and the check of what it wrote. No request is made here. */
@@ -17,27 +18,73 @@ Style
 - Plain text: no headings, lists, asterisks or quotation marks around the text. No long dashes.
 - Write sizes like "500 LPH" or "50 to 500 LPH". In the longest text, explain LPH once as litres per hour.`;
 
-const ITEM_TEXTS = {
-  shortDescription: "One or two sentences, at most 160 letters.",
+const string = (description: string) => ({ type: "string", description });
+const list = (description: string) => ({ type: "array", items: { type: "string" }, description });
+const details = {
+  type: "array",
   description:
-    "One to three short paragraphs with an empty line between them, at most 90 words. Do not repeat the short description word for word.",
+    "Technical details that have a value, such as material, stages or pressure. Empty if none are given.",
+  items: {
+    type: "object",
+    properties: { label: { type: "string" }, value: { type: "string" } },
+    required: ["label", "value"],
+  },
 };
 
-const TASKS: Record<TextKind, { task: string; texts: Record<string, string> }> = {
+const ITEM_TEXTS = {
+  shortDescription: string("One or two sentences, at most 160 letters."),
+  description: string(
+    "One to three short paragraphs with an empty line between them, at most 90 words. Do not repeat the subtitle word for word.",
+  ),
+};
+
+/** Every other box of the form. An empty one is better than a guess. */
+const FILL =
+  "Fill every part that the page or the notes give a fact for. Keep what a list on the page already has. Leave a part empty (empty text or empty list) when nothing is said about it.";
+
+const TASKS: Record<TextKind, { task: string; texts: Record<string, object> }> = {
   product: {
-    task: "Write the texts for the page of one product. Say what it is and its size if known, then who uses it, then how it works or is built.",
-    texts: ITEM_TEXTS,
+    task: `Write the page of one product. Say what it is and its size if known, then who uses it, then how it works or is built. ${FILL}`,
+    texts: {
+      name: string("Short name of the product."),
+      ...ITEM_TEXTS,
+      capacityLabel: string('The size as visitors read it, for example "50 to 500 LPH".'),
+      capacityMinLph: string("Lowest capacity in LPH, digits only."),
+      capacityMaxLph: string("Highest capacity in LPH, digits only. The same as the lowest for one size."),
+      features: list("Short points about the product."),
+      applications: list(
+        `Places where it is used. Use these names where they fit: ${PLACES.map(([name]) => name).join(", ")}.`,
+      ),
+      specifications: details,
+    },
   },
   service: {
-    task: "Write the texts for the page of one service. Say what we do and on which systems, then what is included.",
-    texts: ITEM_TEXTS,
+    task: `Write the page of one service. Say what we do and on which systems, then what is included. ${FILL}`,
+    texts: {
+      name: string("Short name of the service."),
+      ...ITEM_TEXTS,
+      includes: list("The jobs we do in this service."),
+      suitedFor: list("The systems or places it is for."),
+    },
+  },
+  model: {
+    task: `Write one model of a product range. Say what it is, its size if known, and where it suits. ${FILL}`,
+    texts: {
+      name: string('Short name of the model, for example "100 LPH RO system".'),
+      shortDescription: ITEM_TEXTS.shortDescription,
+      capacity: string('For example "100 LPH".'),
+      price: string("Only a price written in the notes or on the page."),
+      features: list("Short points about the model."),
+      specifications: details,
+    },
   },
   question: {
     task: "Write the answer to one question that customers ask.",
     texts: {
-      shortAnswer: "The straight answer in one or two short sentences, at most 120 letters.",
-      details:
+      shortAnswer: string("The straight answer in one or two short sentences, at most 120 letters."),
+      details: string(
         "One to three short paragraphs with an empty line between them, one point in each, at most 70 words. Empty if there is nothing to add.",
+      ),
     },
   },
 };
@@ -46,13 +93,7 @@ export function instructionsFor(kind: TextKind): { instructions: string; schema:
   const { task, texts } = TASKS[kind];
   return {
     instructions: `${RULES}\n\nTask\n${task}`,
-    schema: {
-      type: "object",
-      properties: Object.fromEntries(
-        Object.entries(texts).map(([name, description]) => [name, { type: "string", description }]),
-      ),
-      required: Object.keys(texts),
-    },
+    schema: { type: "object", properties: texts, required: Object.keys(texts) },
   };
 }
 

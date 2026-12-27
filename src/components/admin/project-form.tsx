@@ -1,17 +1,19 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
 import type { z } from "zod";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { FormSection } from "@/components/admin/form-section";
 import { ItemForm } from "@/components/admin/item-form";
 import { SizedPhotoField } from "@/components/admin/sized-photo-field";
 import { useSaveItem } from "@/components/admin/use-save-item";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { ROUTES } from "@/config/routes";
 import { saveProject } from "@/lib/admin/item-actions";
 import { rulesFrom } from "@/lib/form-rules";
 import type { projectSchema, ProjectValues } from "@/schemas/site";
@@ -41,8 +43,6 @@ const FOCUS = [
   { value: "50% 100%", label: "The bottom" },
 ];
 
-const NEW_GROUP = "new-group";
-
 interface ProjectFormProps {
   project: Project | null;
   /** The groups that are in use. */
@@ -60,7 +60,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
   });
   const saving = useSaveItem<ProjectValues>({
     id: project?.id ?? null,
-    listPath: ROUTES.adminProjects,
+    listPath: ADMIN_ROUTES.projects,
     save: saveProject,
     onSaved: (values) => form.reset(values),
   });
@@ -99,7 +99,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
             <Field
               id="image-alt"
               label="What does this photo show?"
-              hint="For people who cannot see it, and for Google. For example: RO system above a water cooler"
+              hint="For people who cannot see it, and for Google. Example: RO system above a water cooler"
               error={imageErrors?.alt?.message}
             >
               {(field) => <Input {...field} {...register("image.alt")} />}
@@ -107,7 +107,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
             <Field
               id="focus"
               label="Which part must stay in view?"
-              hint="Some places show only a part of the photo. You see the result in the small picture."
+              hint="Some places show only a part of the photo. See the result under How visitors see it."
             >
               {(field) => (
                 <NativeSelect {...field} {...register("focus")}>
@@ -127,7 +127,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
         <Field
           id="headline"
           label="First line, in large letters"
-          hint="The size, or the kind of system. For example: 250 LPH"
+          hint="The size, or the kind of system. Example: 250 LPH"
           error={errors.headline?.message}
         >
           {(field) => <Input {...field} {...register("headline")} />}
@@ -135,7 +135,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
         <Field
           id="title"
           label="What you installed"
-          hint="For example: RO system with 80 litre water cooler"
+          hint="Example: RO system with 80 litre water cooler"
           error={errors.title?.message}
         >
           {(field) => <Input {...field} {...register("title")} />}
@@ -147,7 +147,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
         <Field
           id="productId"
           label="Product of the same kind (optional)"
-          hint="Adds a link to this product beside the group."
+          hint="Adds a link to this product under the photo."
         >
           {(field) => (
             <NativeSelect {...field} {...register("productId", { setValueAs: (value) => value || null })}>
@@ -172,43 +172,56 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
   );
 }
 
-/** Choose a group that exists, or write the name of a new one. */
+/** Choose a group that exists, or press "Add a new group" and write its name. */
 function GroupField({ groups }: { groups: string[] }) {
   const { register, setValue, control, formState } = useFormContext<ProjectInput>();
   const [isNew, setIsNew] = useState(groups.length === 0);
   const current = useWatch({ control, name: "groupName" });
+  const [before, setBefore] = useState(current);
   const error = formState.errors.groupName?.message;
+  const hint = "Projects in the same group stand together on the Projects page.";
+
+  function show(adding: boolean) {
+    if (adding) setBefore(current);
+    setIsNew(adding);
+    setValue("groupName", adding ? "" : before, { shouldDirty: true });
+  }
+
   return (
     <div className="space-y-3">
-      <Field
-        id="group"
-        label="Group"
-        hint="Projects in the same group stand together on the Projects page."
-        error={isNew ? undefined : error}
-      >
-        {(field) => (
-          <NativeSelect
-            {...field}
-            value={isNew ? NEW_GROUP : current}
-            onChange={(event) => {
-              const chosen = event.target.value;
-              setIsNew(chosen === NEW_GROUP);
-              setValue("groupName", chosen === NEW_GROUP ? "" : chosen, { shouldDirty: true });
-            }}
-          >
-            {groups.map((group) => (
-              <option key={group} value={group}>
-                {group}
-              </option>
-            ))}
-            <option value={NEW_GROUP}>New group</option>
-          </NativeSelect>
-        )}
-      </Field>
-      {isNew && (
-        <Field id="groupName" label="Name of the new group" hint="For example: Pressure pumps" error={error}>
-          {(field) => <Input {...field} {...register("groupName")} />}
+      {isNew ? (
+        <Field id="groupName" label="Name of the new group" hint={hint} error={error}>
+          {(field) => (
+            <Input
+              {...field}
+              autoFocus={groups.length > 0}
+              placeholder="Example: Pressure pumps"
+              {...register("groupName")}
+            />
+          )}
         </Field>
+      ) : (
+        <Field id="group" label="Group" hint={hint} error={error}>
+          {(field) => (
+            <NativeSelect
+              {...field}
+              value={current}
+              onChange={(event) => setValue("groupName", event.target.value, { shouldDirty: true })}
+            >
+              {groups.map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+        </Field>
+      )}
+      {groups.length > 0 && (
+        <Button type="button" variant="outline" size="sm" onClick={() => show(!isNew)}>
+          {!isNew && <Plus aria-hidden />}
+          {isNew ? "Choose an existing group" : "Add a new group"}
+        </Button>
       )}
     </div>
   );

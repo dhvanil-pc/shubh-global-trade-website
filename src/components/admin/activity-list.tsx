@@ -1,19 +1,19 @@
+import { ADMIN_ROUTES, pageName } from "@/config/admin";
 import { AdminLink } from "@/components/admin/admin-link";
-import { pageName } from "@/config/navigation";
-import { ROUTES } from "@/config/routes";
 import { formatWhen } from "@/lib/admin/dates";
 import type { Activity } from "@/lib/admin/queries";
 
 /** The word for one item of each table, and the page where it is changed. */
 const AREAS: Record<string, { noun: string; path: string; hasOwnPage: boolean }> = {
-  products: { noun: "Product", path: ROUTES.adminProducts, hasOwnPage: true },
-  services: { noun: "Service", path: ROUTES.adminServices, hasOwnPage: true },
-  categories: { noun: "Category", path: ROUTES.adminCategories, hasOwnPage: false },
-  projects: { noun: "Project", path: ROUTES.adminProjects, hasOwnPage: true },
-  clients: { noun: "Client", path: ROUTES.adminClients, hasOwnPage: true },
-  faqs: { noun: "Question", path: ROUTES.adminFaqs, hasOwnPage: true },
-  site_settings: { noun: "Website Settings", path: ROUTES.adminSettings, hasOwnPage: false },
-  page_seo: { noun: "SEO Settings", path: ROUTES.adminSeo, hasOwnPage: false },
+  products: { noun: "Product", path: ADMIN_ROUTES.products, hasOwnPage: true },
+  services: { noun: "Service", path: ADMIN_ROUTES.services, hasOwnPage: true },
+  categories: { noun: "Category", path: ADMIN_ROUTES.categories, hasOwnPage: false },
+  projects: { noun: "Project", path: ADMIN_ROUTES.projects, hasOwnPage: true },
+  clients: { noun: "Client", path: ADMIN_ROUTES.clients, hasOwnPage: true },
+  faqs: { noun: "Question", path: ADMIN_ROUTES.faqs, hasOwnPage: true },
+  product_models: { noun: "Model", path: ADMIN_ROUTES.models, hasOwnPage: true },
+  site_settings: { noun: "Website Settings", path: ADMIN_ROUTES.settings, hasOwnPage: false },
+  page_seo: { noun: "Words in Google", path: ADMIN_ROUTES.seo, hasOwnPage: false },
 };
 
 const ACTIONS: Record<Activity["action"], string> = {
@@ -50,7 +50,7 @@ export function ActivityList({ activity }: { activity: Activity[] }) {
               ) : (
                 <AdminLink
                   href={area.hasOwnPage ? `${area.path}/${entry.item_id}` : area.path}
-                  className="font-semibold text-navy underline-offset-4 group-hover:underline after:absolute after:inset-0"
+                  className="font-semibold text-navy group-hover:text-blue after:absolute after:inset-0"
                 >
                   {name}
                 </AdminLink>

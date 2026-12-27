@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import type { NoticeContent } from "@/components/admin/notice";
+import { UnsavedGuard } from "@/components/admin/unsaved-guard";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export function OrderList({ table, items, hasPhotos = true, hint, onClose }: Ord
 
   return (
     <div data-save-bar="">
+      <UnsavedGuard isDirty={!isPending && order.some((item, index) => item !== items[index])} />
       <h2 className="text-h3">Change the order</h2>
       <p className="mt-1 mb-4 max-w-[60ch]">{hint}</p>
       <ol ref={listRef} className="space-y-2">

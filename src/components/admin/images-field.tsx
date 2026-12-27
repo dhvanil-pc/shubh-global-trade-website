@@ -1,15 +1,24 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { Star, Trash2 } from "lucide-react";
 import { PhotoUpload } from "@/components/admin/photo-upload";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import type { CatalogImage } from "@/types/catalog";
 
 const MAX_IMAGES = 6;
+
+/** What each answer to "How should it fit?" means for the photo. */
+const FITS: Record<string, Pick<CatalogImage, "fit" | "focus">> = {
+  cover: { fit: "cover", focus: undefined },
+  left: { fit: "cover", focus: "left" },
+  right: { fit: "cover", focus: "right" },
+  contain: { fit: "contain", focus: undefined },
+};
 
 interface ImagesFieldProps {
   value: CatalogImage[];
@@ -23,6 +32,18 @@ interface ImagesFieldProps {
 
 export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }: ImagesFieldProps) {
   const room = MAX_IMAGES - value.length;
+  /** The photo that was taken out last, so that a slip of the finger can be put right. */
+  const [removed, setRemoved] = useState<{ image: CatalogImage; index: number } | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  /** Saving deletes the file, so from then on it cannot come back. */
+  useEffect(() => {
+    const form = rootRef.current?.closest("form");
+    if (!removed || !form) return;
+    const forget = () => setRemoved(null);
+    form.addEventListener("submit", forget);
+    return () => form.removeEventListener("submit", forget);
+  }, [removed]);
 
   const update = (index: number, change: Partial<CatalogImage>) =>
     onChange(value.map((image, position) => (position === index ? { ...image, ...change } : image)));
@@ -31,7 +52,7 @@ export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }:
     onChange([value[index], ...value.filter((_, position) => position !== index)]);
 
   return (
-    <div className="space-y-5">
+    <div ref={rootRef} className="space-y-5">
       {value.length > 0 && (
         <ul className="space-y-5">
           {value.map((image, index) => (
@@ -60,14 +81,16 @@ export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }:
                 <Field
                   id={`image-alt-${index}`}
                   label="What does this photo show?"
-                  hint="For example: RO system with two blue tanks"
+                  hint="For people who cannot see the photo, and for Google. Example: RO system with two blue tanks"
                   error={altErrors[index]}
                 >
                   {(control) => (
-                    <Input
+                    <Textarea
                       {...control}
+                      rows={2}
+                      className="min-h-20"
                       value={image.alt}
-                      onChange={(event) => update(index, { alt: event.target.value })}
+                      onChange={(event) => update(index, { alt: event.target.value.replaceAll("\n", " ") })}
                     />
                   )}
                 </Field>
@@ -75,10 +98,12 @@ export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }:
                   {(control) => (
                     <NativeSelect
                       {...control}
-                      value={image.fit}
-                      onChange={(event) => update(index, { fit: event.target.value as CatalogImage["fit"] })}
+                      value={image.focus ?? image.fit}
+                      onChange={(event) => update(index, FITS[event.target.value])}
                     >
                       <option value="cover">Fill the space (edges may be cut)</option>
+                      <option value="left">Fill the space, keep the left side</option>
+                      <option value="right">Fill the space, keep the right side</option>
                       <option value="contain">Show the whole photo</option>
                     </NativeSelect>
                   )}
@@ -96,7 +121,10 @@ export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }:
                     size="sm"
                     className="text-error hover:text-error"
                     aria-label={`Remove photo ${index + 1}`}
-                    onClick={() => onChange(value.filter((_, position) => position !== index))}
+                    onClick={() => {
+                      onChange(value.filter((_, position) => position !== index));
+                      setRemoved({ image, index });
+                    }}
                   >
                     <Trash2 aria-hidden />
                     Remove
@@ -106,6 +134,25 @@ export function ImagesField({ value, altErrors, onChange, onAdd, onBusyChange }:
             </li>
           ))}
         </ul>
+      )}
+      {removed && room > 0 && (
+        <p
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-control bg-mist py-1 pr-1 pl-4"
+        >
+          Photo removed. It leaves the website when you save.
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onChange(value.toSpliced(removed.index, 0, removed.image));
+              setRemoved(null);
+            }}
+          >
+            Undo
+          </Button>
+        </p>
       )}
       {room > 0 ? (
         <PhotoUpload

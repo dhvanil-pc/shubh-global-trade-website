@@ -14,7 +14,13 @@ interface SignOutButtonProps {
 export function SignOutButton({ className, isOnDark }: SignOutButtonProps) {
   return (
     <form action={signOut} className={className}>
-      <Button type="submit" variant={isOnDark ? "outline-inverse" : "outline"} size="sm" className="w-full">
+      <Button
+        type="submit"
+        data-sign-out=""
+        variant={isOnDark ? "outline-inverse" : "outline"}
+        size="sm"
+        className="w-full"
+      >
         <SignOutIcon />
         Sign out
       </Button>

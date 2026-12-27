@@ -1,10 +1,14 @@
-import { Plus } from "lucide-react";
+import { Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface DisclosureProps extends React.ComponentProps<"details"> {
   /** Shown on the row that opens and closes. */
   title: string;
+  /** Drawn before the title. */
+  icon?: React.ReactNode;
   titleClassName?: string;
+  /** "h2" where nothing stands between the page title and these rows. */
+  titleAs?: "h2" | "h3";
   summaryClassName?: string;
   iconClassName?: string;
   onSummaryClick?: React.MouseEventHandler<HTMLElement>;
@@ -16,7 +20,9 @@ interface DisclosureProps extends React.ComponentProps<"details"> {
  */
 export function Disclosure({
   title,
+  icon,
   titleClassName,
+  titleAs: Title = "h3",
   summaryClassName,
   iconClassName,
   onSummaryClick,
@@ -33,14 +39,15 @@ export function Disclosure({
           summaryClassName,
         )}
       >
-        <h3 className={cn("text-h3", titleClassName)}>{title}</h3>
-        <Plus
-          aria-hidden
-          className={cn(
-            "size-6 shrink-0 stroke-[1.75] text-blue transition-transform duration-200 group-open/row:rotate-45",
-            iconClassName,
-          )}
-        />
+        <span className="flex min-w-0 items-center gap-3 md:gap-4">
+          {icon}
+          <Title className={cn("min-w-0 text-h3", titleClassName)}>{title}</Title>
+        </span>
+        {/* Plus when closed, minus when open: the upright stroke turns flat. */}
+        <span aria-hidden className={cn("relative size-6 shrink-0 text-blue", iconClassName)}>
+          <Minus className="absolute inset-0 size-6 stroke-[1.75]" />
+          <Minus className="absolute inset-0 size-6 rotate-90 stroke-[1.75] transition-transform duration-200 group-open/row:rotate-0" />
+        </span>
       </summary>
       {children}
     </details>

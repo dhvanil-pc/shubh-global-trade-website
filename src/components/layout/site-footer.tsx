@@ -32,7 +32,7 @@ const socialLinks = ({ whatsappNumber, whatsappMessage, instagramUrl, facebookUr
   ].filter((link): link is typeof link & { href: string } => Boolean(link.href));
 
 const externalProps = { target: "_blank", rel: "noopener noreferrer" };
-const linkClasses = "inline-flex min-h-11 items-center gap-3 hover:underline lg:min-h-9.5";
+const linkClasses = "inline-flex min-h-11 items-center gap-3 lg:min-h-9.5";
 const headingClasses = "text-lg max-md:text-[1.0625rem]";
 const iconClasses = "size-[1.125rem] shrink-0 text-cyan";
 
@@ -86,10 +86,13 @@ export async function SiteFooter() {
         </nav>
         <div>
           <h2 className={headingClasses}>Contact</h2>
-          <ul className="mt-2.5 text-white max-md:mt-1 max-md:grid max-md:grid-cols-[repeat(auto-fit,minmax(min(9.75rem,100%),1fr))]">
+          <ul className="mt-2.5 text-white max-md:mt-1">
             {contactLinks(settings).map(({ icon: Icon, label, href }) => (
-              <li key={label} className="max-md:last:col-span-full">
-                <a href={href} className={`${linkClasses} max-w-full tabular-nums max-md:gap-2`}>
+              <li key={label}>
+                <a
+                  href={href}
+                  className={`${linkClasses} max-w-full tabular-nums hover:text-sky max-md:gap-2`}
+                >
                   <Icon aria-hidden className={iconClasses} />
                   <span className="min-w-0 wrap-anywhere">{label}</span>
                 </a>
@@ -105,7 +108,7 @@ export async function SiteFooter() {
           <a
             href={directionsHref(settings)}
             {...externalProps}
-            className={`${linkClasses} mt-1.5 font-semibold text-white max-md:mt-0`}
+            className={`${linkClasses} mt-1.5 font-semibold text-white hover:text-sky max-md:mt-0`}
           >
             <MapPin aria-hidden className={iconClasses} />
             Get directions
@@ -127,7 +130,7 @@ export async function SiteFooter() {
           <p className="py-2">
             © {new Date().getFullYear()} {settings.companyName}
           </p>
-          <Link prefetch href={ROUTES.privacy} className={linkClasses}>
+          <Link prefetch href={ROUTES.privacy} className={`${linkClasses} hover:text-white`}>
             Privacy policy
           </Link>
         </div>

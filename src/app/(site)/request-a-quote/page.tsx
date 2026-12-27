@@ -4,8 +4,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { ROUTES } from "@/config/routes";
 import { pageContent } from "@/content/pages";
 import { FormHelp } from "@/components/forms/form-help";
-import { getCatalog } from "@/lib/catalog";
-import { formatLph } from "@/lib/catalog/capacity";
+import { readCapacity } from "@/lib/catalog/quote-capacity";
+import { getQuoteOptions } from "@/lib/catalog/quote-options";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getSettings } from "@/lib/site";
 import { formatPhone } from "@/lib/site/contact";
@@ -16,31 +16,21 @@ interface PageProps {
   searchParams: Promise<{ item?: string | string[]; capacity?: string | string[] }>;
 }
 
-/** Only a plain number from our own capacity scale is accepted from the address. */
-function readCapacity(value: string | string[] | undefined): string {
-  const lph = typeof value === "string" && /^\d{1,6}$/.test(value) ? Number(value) : 0;
-  return lph > 0 ? `${formatLph(lph)} LPH` : "";
-}
-
 export default async function QuotePage({ searchParams }: PageProps) {
   const { item, capacity } = await searchParams;
-  const [{ products, services }, { phone }] = await Promise.all([getCatalog(), getSettings()]);
+  const [{ groups, choices }, { phone }] = await Promise.all([getQuoteOptions(), getSettings()]);
   const { h1, intro, helper, afterHeading, afterSteps } = pageContent.quote;
-  const groups = [
-    { label: "Products", options: products.map((entry) => entry.name) },
-    { label: "Services", options: services.map((entry) => entry.name) },
-    { label: "Other", options: ["Something else, or not sure"] },
-  ].filter((group) => group.options.length > 0);
-  const selected = [...products, ...services].find((entry) => entry.slug === item)?.name ?? "";
+  const choice = typeof item === "string" ? choices[item] : undefined;
 
   return (
     <div data-hide-contact-bar="">
       <PageHeader title={h1} intro={intro} crumbs={[{ label: h1, href: ROUTES.quote }]} />
-      <div className="page-width grid gap-9 py-8 md:gap-14 md:py-14 lg:grid-cols-[1.35fr_1fr] xl:gap-24 xl:py-20">
+      <div className="page-width grid gap-9 pt-11 pb-8 md:gap-14 md:pt-18 md:pb-14 lg:grid-cols-[1.35fr_1fr] xl:gap-24 xl:pt-26 xl:pb-20">
         <QuoteForm
           groups={groups}
-          selected={selected}
+          selected={choice?.item ?? ""}
           capacity={readCapacity(capacity)}
+          message={choice?.message ?? ""}
           phone={formatPhone(phone)}
           help={<FormHelp />}
         />

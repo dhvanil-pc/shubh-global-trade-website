@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { DeleteDialog } from "@/components/admin/delete-dialog";
+import { UnsavedGuard } from "@/components/admin/unsaved-guard";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -32,7 +33,7 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
     resolver: rules,
     defaultValues: category ?? { name: "", slug: "category", description: "", sortOrder: nextOrder },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
 
   async function save(values: CategoryValues) {
     setProblem(null);
@@ -43,10 +44,11 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
 
   return (
     <form method="post" noValidate onSubmit={handleSubmit(save)} className="space-y-5">
+      <UnsavedGuard isDirty={isDirty && !isSubmitting} />
       <Field
         id={`${prefix}-name`}
         label="Name of the category"
-        hint="For example: RO Systems"
+        hint="Example: RO Systems"
         error={errors.name?.message}
       >
         {(control) => (
@@ -63,7 +65,7 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
       <Field
         id={`${prefix}-description`}
         label="Description (optional)"
-        hint="One sentence. Visitors see it when the category has two or more products."
+        hint="Visitors see it above the products. Example: RO systems for homes, offices and factories."
         error={errors.description?.message}
       >
         {(control) => <Input {...control} {...register("description")} />}

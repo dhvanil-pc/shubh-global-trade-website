@@ -1,14 +1,14 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { ROUTES } from "@/config/routes";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { getSupabaseSettings } from "@/config/server-settings";
 import { createSessionClient } from "@/lib/supabase/server";
 
 export type SignInProblem = "not-admin" | "unavailable";
 
 const loginPath = (problem?: SignInProblem) =>
-  problem ? `${ROUTES.adminLogin}?problem=${problem}` : ROUTES.adminLogin;
+  problem ? `${ADMIN_ROUTES.login}?problem=${problem}` : ADMIN_ROUTES.login;
 
 /**
  * The gate for every admin page and action. Confirms the login, then confirms the person is listed in

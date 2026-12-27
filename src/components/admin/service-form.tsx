@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { CardPreview } from "@/components/admin/card-preview";
 import { FormSection } from "@/components/admin/form-section";
 import { ItemForm } from "@/components/admin/item-form";
 import { LinesField } from "@/components/admin/lines-field";
-import { BasicFields, PhotoFields, SearchFields } from "@/components/admin/shared-item-fields";
+import { AddressField, BasicFields, PhotoFields } from "@/components/admin/shared-item-fields";
 import { useSaveItem } from "@/components/admin/use-save-item";
 import { ROUTES } from "@/config/routes";
 import { saveService } from "@/lib/admin/item-actions";
@@ -17,7 +18,7 @@ import type { Service } from "@/types/catalog";
 
 const rules = rulesFrom(() => import("@/schemas/catalog").then((module) => module.serviceSchema));
 
-const EMPTY: Omit<Service, "id"> = {
+const EMPTY: Omit<Service, "id" | "seoTitle" | "seoDescription"> = {
   name: "",
   slug: "",
   shortDescription: "",
@@ -25,8 +26,6 @@ const EMPTY: Omit<Service, "id"> = {
   images: [],
   includes: [],
   suitedFor: [],
-  seoTitle: null,
-  seoDescription: null,
   sortOrder: 100,
   isPublished: false,
 };
@@ -51,7 +50,7 @@ export function ServiceForm({ service, nextOrder, hasAi }: ServiceFormProps) {
   });
   const saving = useSaveItem<ServiceValues>({
     id: service?.id ?? null,
-    listPath: ROUTES.adminServices,
+    listPath: ADMIN_ROUTES.services,
     save: saveService,
     onSaved: (values) => form.reset(values),
   });
@@ -65,8 +64,12 @@ export function ServiceForm({ service, nextOrder, hasAi }: ServiceFormProps) {
       preview={<CardPreview kind="service" />}
     >
       <BasicFields isNew={!service} noun="service" nameExample="Water softener service" hasAi={hasAi} />
-      <PhotoFields onBusyChange={setIsUploading} />
-      <FormSection title="What the service covers (optional)">
+      <PhotoFields noun="service" onBusyChange={setIsUploading} />
+      <FormSection
+        title="What the service covers (optional)"
+        hint="What you do, and who it is for."
+        isCollapsible
+      >
         {LISTS.map((list) => (
           <Controller
             key={list.name}
@@ -85,7 +88,7 @@ export function ServiceForm({ service, nextOrder, hasAi }: ServiceFormProps) {
           />
         ))}
       </FormSection>
-      <SearchFields isNew={!service} pathPrefix={ROUTES.services} />
+      <AddressField isNew={!service} pathPrefix={ROUTES.services} />
     </ItemForm>
   );
 }

@@ -13,9 +13,7 @@ export function ProductLinks({ products }: { products: Product[] }) {
             href={productPath(product.slug)}
             className="group flex min-h-16 flex-wrap items-center justify-between gap-x-6 py-3 text-navy"
           >
-            <span className="text-lg font-semibold underline-offset-4 group-hover:underline md:text-xl">
-              {product.name}
-            </span>
+            <span className="text-lg font-semibold group-hover:text-blue md:text-xl">{product.name}</span>
             <span className="flex items-center gap-4 text-blue">
               {product.capacityLabel && (
                 <span className="figures text-lg md:text-xl">{product.capacityLabel}</span>

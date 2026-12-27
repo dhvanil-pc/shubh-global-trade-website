@@ -1,11 +1,18 @@
 import "server-only";
 import { cache } from "react";
 import { requireAdmin, requireLogin } from "@/lib/auth/require-admin";
-import { categoryFromRow, productFromRow, serviceFromRow } from "@/lib/catalog/rows";
-import { clientFromRow, faqFromRow, pageFromRow, projectFromRow, settingsFromRow } from "@/lib/site/rows";
+import { categoryFromRow, modelFromRow, productFromRow, serviceFromRow } from "@/lib/catalog/rows";
+import {
+  clientFromRow,
+  faqFromRow,
+  pageFromRow,
+  projectFromRow,
+  settingsFromRow,
+  websiteSeoFromRow,
+} from "@/lib/site/rows";
 import type { CatalogImage, Category } from "@/types/catalog";
 import type { Enquiry, EnquiryStatus, EnquirySummary } from "@/types/enquiry";
-import type { PageSeo, SiteSettings, SizedImage } from "@/types/site";
+import type { PageSeo, SiteSettings, SizedImage, WebsiteSeo } from "@/types/site";
 
 /**
  * Reads for the admin panel. Unlike the public site these include hidden items and never use the saved copy.
@@ -42,7 +49,7 @@ const inOrder =
   (client: AdminClient) =>
     client.from(table).select(columns).order("sort_order").order(thenBy);
 
-export type ItemTable = "products" | "services" | "projects" | "clients" | "faqs";
+export type ItemTable = "products" | "services" | "projects" | "clients" | "faqs" | "product_models";
 
 /** One line of a list in the panel. */
 export interface ItemSummary<Image = CatalogImage> {
@@ -194,11 +201,23 @@ const findIn =
     return data ? convert(data) : null;
   };
 
-export const findProduct = findIn("products", productFromRow);
-export const findService = findIn("services", serviceFromRow);
+/** Products and services have a short name of their own, so their addresses in the panel use it. An ID still works. */
+const findByName =
+  <T>(table: ItemTable, convert: (row: unknown) => T) =>
+  async (nameOrId: string): Promise<T | null> => {
+    const column = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(nameOrId) ? "id" : "slug";
+    const { data } = await read("the item", (client) =>
+      client.from(table).select("*").eq(column, nameOrId).maybeSingle(),
+    );
+    return data ? convert(data) : null;
+  };
+
+export const findProduct = findByName("products", productFromRow);
+export const findService = findByName("services", serviceFromRow);
 export const findProject = findIn("projects", projectFromRow);
 export const findClient = findIn("clients", clientFromRow);
 export const findFaq = findIn("faqs", faqFromRow);
+export const findModel = findIn("product_models", modelFromRow);
 
 /** Null only while the table is empty. */
 export async function readSettings(): Promise<SiteSettings | null> {
@@ -209,10 +228,72 @@ export async function readSettings(): Promise<SiteSettings | null> {
 }
 
 export async function listPageSeo(): Promise<PageSeo[]> {
-  const { data } = await read("the search texts", (client) =>
-    client.from("page_seo").select("path, title, description"),
-  );
+  const { data } = await read("the search texts", (client) => client.from("page_seo").select("*"));
   return data.map(pageFromRow);
+}
+
+export async function readWebsiteSeo(): Promise<WebsiteSeo> {
+  const { data } = await read("the search settings", (client) =>
+    client.from("site_settings").select("*").maybeSingle(),
+  );
+  return websiteSeoFromRow(data);
+}
+
+/** A product or service with its words in Google. */
+export interface ItemSeo {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  title: string | null;
+  description: string | null;
+  isPublished: boolean;
+}
+
+export async function listItemSeo(table: "products" | "services"): Promise<ItemSeo[]> {
+  const { data } = await read(
+    table,
+    inOrder(table, "id, slug, name, short_description, seo_title, seo_description, is_published"),
+  );
+  return data.map((row: Record<string, never>) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    subtitle: row.short_description,
+    title: row.seo_title,
+    description: row.seo_description,
+    isPublished: row.is_published,
+  }));
+}
+
+/** Every model with the name of its product, in the order visitors see them. */
+export async function listModels(): Promise<
+  {
+    id: string;
+    name: string;
+    capacity: string | null;
+    price: string | null;
+    image: CatalogImage | null;
+    isPublished: boolean;
+    productName: string;
+  }[]
+> {
+  const { data } = await read("the models", (client) =>
+    client
+      .from("product_models")
+      .select("id, name, capacity, price, images, is_published, products(name)")
+      .order("sort_order")
+      .order("name"),
+  );
+  return (data ?? []).map((row: Record<string, never>) => ({
+    id: row.id as string,
+    name: row.name as string,
+    capacity: row.capacity as string | null,
+    price: row.price as string | null,
+    image: ((row.images ?? []) as CatalogImage[])[0] ?? null,
+    isPublished: row.is_published as boolean,
+    productName: (row.products as { name: string } | null)?.name ?? "No product",
+  }));
 }
 
 // ---------------------------------------------------------------- enquiries

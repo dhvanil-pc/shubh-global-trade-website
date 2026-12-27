@@ -1,14 +1,17 @@
+import Link from "next/link";
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
 import { ProductSheet } from "@/components/catalog/product-sheet";
 import { SpecNote } from "@/components/catalog/spec-table";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { CtaBand } from "@/components/shared/cta-band";
 import { ItemActions } from "@/components/shared/item-actions";
+import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
-import { ROUTES, servicePath } from "@/config/routes";
+import { productPath, ROUTES, servicePath } from "@/config/routes";
 import { pageContent } from "@/content/pages";
 import { getCatalog } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { listData } from "@/lib/seo/structured-data";
 import type { Category, Product, Service } from "@/types/catalog";
 
 export const generateMetadata = () => pageMetadata(ROUTES.products);
@@ -47,13 +50,41 @@ export default async function ProductsPage() {
   const position = new Map(
     groups.flatMap((group) => group.products).map((product, index) => [product.id, index]),
   );
+  /* With several categories each needs its name, or a product looks like part of the one above. */
+  const hasHeadings = groups.length > 1;
   const pumpCategory = categories.find((category) => category.slug === PUMP_CATEGORY);
   const pumpService = services.find((service) => service.slug === PUMP_SERVICE);
   const showPumps = pumpCategory && pumpService && !groups.some((group) => group.slug === PUMP_CATEGORY);
 
   return (
     <>
+      {products.length > 0 && (
+        <JsonLd
+          data={listData(
+            groups.flatMap((group) => group.products),
+            productPath,
+          )}
+        />
+      )}
       <PageHeader title={h1} intro={intro} crumbs={CRUMBS} />
+      {products.length > 1 && (
+        <nav aria-label="Jump to a product" className="page-width pt-5 md:pt-8">
+          <ul className="flex flex-wrap gap-2">
+            {groups
+              .flatMap((group) => group.products)
+              .map((product) => (
+                <li key={product.id}>
+                  <Link
+                    href={`#product-${product.slug}`}
+                    className="inline-flex min-h-11 items-center rounded-control bg-mist px-3.5 font-semibold text-navy hover:text-blue"
+                  >
+                    {product.name}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      )}
       {products.length === 0 && (
         <div className="page-width section-space">
           <EmptyCatalog what="products" />
@@ -67,14 +98,14 @@ export default async function ProductsPage() {
           aria-labelledby={`${group.slug}-heading`}
           className="page-width section-space pb-0!"
         >
-          <CategoryHeading group={group} />
+          {hasHeadings && <CategoryHeading group={group} />}
           <div className="space-y-10 md:space-y-16 xl:space-y-24">
             {group.products.map((product) => (
               <ProductSheet
                 key={product.id}
                 product={product}
-                nameAs={group.products.length > 1 ? "h3" : "h2"}
-                nameId={group.products.length > 1 ? undefined : `${group.slug}-heading`}
+                nameAs={hasHeadings ? "h3" : "h2"}
+                nameId={hasHeadings ? undefined : `${group.slug}-heading`}
                 isFlipped={position.get(product.id)! % 2 === 1}
               />
             ))}
@@ -95,9 +126,7 @@ export default async function ProductsPage() {
   );
 }
 
-/** A category with one product needs no heading of its own: the product name says the same thing. */
 function CategoryHeading({ group }: { group: ProductGroup }) {
-  if (group.products.length < 2) return null;
   return (
     <div className="mb-6 md:mb-8 xl:mb-12">
       <h2 id={`${group.slug}-heading`} className="text-h2">

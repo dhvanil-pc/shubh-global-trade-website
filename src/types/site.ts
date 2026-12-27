@@ -23,6 +23,7 @@ export interface Project {
   showOnHome: boolean;
   sortOrder: number;
   isPublished: boolean;
+  updatedAt?: string;
 }
 
 export interface Client {
@@ -44,6 +45,7 @@ export interface Faq {
   linkHref: string | null;
   sortOrder: number;
   isPublished: boolean;
+  updatedAt?: string;
 }
 
 export const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
@@ -73,16 +75,28 @@ export interface SiteSettings {
   hiddenMenus: string[];
 }
 
-/** Title and text in Google for a fixed page. */
+/** Title and text in Google for a fixed page, and its picture beside a shared link. */
 export interface PageSeo {
   path: string;
   title: string;
   description: string;
+  /** Empty: the usual picture. */
+  shareImage?: SizedImage | null;
+}
+
+/** Search settings of the whole website. */
+export interface WebsiteSeo {
+  /** Shown beside a shared link when a page has no picture of its own. Empty: the company picture. */
+  shareImage: SizedImage | null;
+  /** Prove to Google and Bing that the website is yours. */
+  googleCode: string | null;
+  bingCode: string | null;
 }
 
 export interface SiteContent {
   settings: SiteSettings;
   pages: PageSeo[];
+  seo: WebsiteSeo;
   projects: Project[];
   clients: Client[];
   faqs: Faq[];

@@ -27,9 +27,11 @@ interface Picture {
   src: string;
 }
 
-/** The pictures of a product or service (images), a project (image) or a client (logo). */
+/** The pictures of a product or service (images), a project (image), a client (logo) or a shared link. */
 export function picturesIn(row: Record<string, unknown>): Picture[] {
-  return [row.images, row.image, row.logo].flat().filter((value): value is Picture => Boolean(value));
+  return [row.images, row.image, row.logo, row.share_image]
+    .flat()
+    .filter((value): value is Picture => Boolean(value));
 }
 
 /** Pictures must ship with the site or come from this project's own bucket. */
@@ -45,9 +47,12 @@ export async function removeUnusedImages(client: SupabaseClient, supabaseUrl: st
 
   const answers = await Promise.all([
     client.from("products").select("images"),
+    client.from("product_models").select("images"),
     client.from("services").select("images"),
     client.from("projects").select("image"),
     client.from("clients").select("logo"),
+    client.from("page_seo").select("*"),
+    client.from("site_settings").select("*"),
   ]);
   // Without a complete answer it is not certain that a file is unused.
   if (answers.some((answer) => answer.error)) return;

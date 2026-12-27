@@ -17,7 +17,13 @@
 ## New homepage sections
 
 - Industries: the old site lists the kinds of place, but not the everyday uses we added (hotel kitchens and laundry, students drinking at break time, staff and visitors). Are they right?
+- FAQs page: ten new answers were written on 26 December 2026. Please read them in the admin panel, above all "Reject water is often used for washing floors" and "We can test your water for hardness".
 - AMC: which visits, parts and membranes are included? The FAQ tells customers to ask.
+
+## Admin panel
+
+- The words Google shows for the Contact page contain your phone number and opening hours. If they change, change them under SEO Settings, Contact, as well as under Website Settings.
+- Product Range: the number box "Display Order" was taken out on 27 December 2026, because "Change order" on the list does the same. "Parent Product" is now called "Product", "Model Name" is "Name of the model".
 
 ## Products
 

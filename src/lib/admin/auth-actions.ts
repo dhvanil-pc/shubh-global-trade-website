@@ -1,40 +1,64 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ROUTES } from "@/config/routes";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { getSupabaseSettings } from "@/config/server-settings";
 import { failure, type ActionResult } from "@/lib/admin/result";
 import { INVALID } from "@/lib/admin/save-item";
+import { countLogin, passwordChecks } from "@/lib/auth/login-limit";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createVisitorClient } from "@/lib/supabase/cached-reader";
 import { createSessionClient } from "@/lib/supabase/server";
+import { isLoginCookie } from "@/lib/supabase/session-cookies";
 import { loginSchema } from "@/schemas/catalog";
 import { passwordSchema, profileSchema } from "@/schemas/site";
+
+/** The same words for an unknown address, a wrong password and a login that is not an admin. */
+const WRONG_LOGIN = "The email address or password is not correct.";
+const UNREACHABLE = "The login service cannot be reached. Try again in a few minutes.";
+const TOO_MANY = "Too many tries. Wait 15 minutes, then try again.";
 
 export async function signIn(input: unknown) {
   const connection = getSupabaseSettings();
   if (!connection) return failure("The admin panel is not set up yet.");
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return failure("Enter your email address and password.");
+  const attempt = await countLogin(parsed.data.email);
+  if (!attempt.isAllowed) return failure(TOO_MANY);
 
   const client = await createSessionClient(connection);
-  const { error } = await client.auth.signInWithPassword(parsed.data);
+  const { data, error } = await client.auth.signInWithPassword(parsed.data);
   if (error) {
-    const isConnectionProblem = error.name === "AuthRetryableFetchError";
-    return failure(
-      isConnectionProblem
-        ? "The login service cannot be reached. Try again in a few minutes."
-        : "The email address or password is not correct.",
-    );
+    if (error.name === "AuthRetryableFetchError") return failure(UNREACHABLE);
+    return failure(error.status === 429 ? TOO_MANY : WRONG_LOGIN);
   }
-  redirect(ROUTES.admin);
+  const { data: admin, error: unread } = await client
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+  if (!admin) {
+    await endLogin(client);
+    return failure(unread ? UNREACHABLE : WRONG_LOGIN);
+  }
+  attempt.succeeded();
+  redirect(ADMIN_ROUTES.home);
+}
+
+/** Ends the login at Supabase, and removes its cookies here even when Supabase cannot be reached. */
+async function endLogin(client: Awaited<ReturnType<typeof createSessionClient>>) {
+  const { error } = await client.auth.signOut({ scope: "local" });
+  if (error) console.error(`[admin] The login could not be ended at Supabase: ${error.message}`);
+  const cookieStore = await cookies();
+  for (const { name } of cookieStore.getAll()) if (isLoginCookie(name)) cookieStore.delete(name);
 }
 
 export async function signOut() {
   const connection = getSupabaseSettings();
-  if (connection) await (await createSessionClient(connection)).auth.signOut({ scope: "local" });
-  redirect(ROUTES.adminLogin);
+  if (connection) await endLogin(await createSessionClient(connection));
+  redirect(ADMIN_ROUTES.login);
 }
 
 /** The name is part of the login, so the login is renewed to carry the new one. */
@@ -48,7 +72,7 @@ export async function saveDisplayName(input: unknown): Promise<ActionResult> {
     return failure("Your name was not saved. Try again.");
   }
   await client.auth.refreshSession();
-  revalidatePath(ROUTES.admin, "layout");
+  revalidatePath(ADMIN_ROUTES.home, "layout");
   return { ok: true, data: undefined };
 }
 
@@ -60,13 +84,15 @@ const PASSWORD_PROBLEMS: Record<string, string> = {
 
 /** Asks for the current password first, so an open screen alone is not enough to take over the login. */
 export async function changePassword(input: unknown): Promise<ActionResult> {
-  const { client, connection, email } = await requireAdmin();
+  const { client, connection, email, userId } = await requireAdmin();
   const { data } = passwordSchema.safeParse(input);
   if (!data) return failure(INVALID);
 
+  if (!passwordChecks(userId)) return failure(TOO_MANY);
   const checker = createVisitorClient(connection);
   const { error: wrong } = await checker.auth.signInWithPassword({ email, password: data.current });
   if (wrong) return failure(PASSWORD_PROBLEMS[wrong.code ?? ""] ?? "The current password is not correct.");
+  passwordChecks.forget(userId);
   await checker.auth.signOut({ scope: "local" });
 
   const { error } = await client.auth.updateUser({ password: data.next });

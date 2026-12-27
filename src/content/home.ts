@@ -12,10 +12,6 @@ export const homeContent = {
   hero: {
     h1: "RO plants and water softeners in Gandhinagar",
     lead: "We supply, install and service systems from 10\u00a0to\u00a050,000 litres per hour. We work with homes, businesses and industry in Ahmedabad and across Gujarat.",
-    photoLabel: {
-      title: "Water softener and media carbon filter",
-      text: "1,500 litres each, from our completed projects",
-    },
   },
   /** Wording chosen by the owner, 24 December 2026. All four are published by the business itself; GeM registration stated by the owner, 25 December 2026. */
   facts: [
@@ -33,7 +29,6 @@ export const homeContent = {
     decrease: "Smaller size",
     increase: "Larger size",
     axisLabel: "Litres per hour (LPH)",
-    stripLabel: "Capacity in litres per hour (LPH)",
     /** Shown on every system that covers the chosen size, so colour is not the only sign. */
     matchTag: "Covers {lph} LPH",
     resultOne: "{count} system type covers {lph} LPH",
@@ -43,7 +38,6 @@ export const homeContent = {
     resultBetween: "Between our listed ranges. The next size, {name}, starts at {min} LPH.",
     resultNone: "No listed system covers this capacity. Tell us what you need and we will advise you.",
     cta: "Enquire about {lph} LPH",
-    link: "Compare RO plants and softeners by capacity",
     /** What each category does, by its short name for links. Shown beside the capacity. */
     purposes: {
       "ro-water-purifier": "Purifies water",
@@ -68,100 +62,103 @@ export const homeContent = {
    */
   industries: {
     heading: "Industries we serve",
-    intro:
-      "Water treatment for factories, hotels, hospitals, schools, offices and homes. Open yours to see which systems suit it.",
+    intro: "Water treatment for factories, hotels, hospitals, schools, offices and homes.",
     systemsLabel: "Systems and services",
-    formNote: "The form opens with {name}. You can change it there.",
     items: [
       {
         name: "Industry and manufacturing",
+        icon: "factory",
         text: "RO plants supply water for food, medicine, chemical and textile production. Softeners treat boiler and cooling tower water to help reduce scale.",
         systems: ["industrial-ro", "water-softener", "industrial-commercial-ro"],
         photo: {
-          src: "/images/projects/softener-front-view.webp",
-          alt: "Two blue pressure vessels with control valves and white pipework",
-          caption: "Example system: 1,500 litre softener and carbon filter",
-          ratio: 4 / 3,
-          position: "55% 50%",
-          phonePosition: "45% 40%",
+          src: "/images/industries/ro-plant-food-factory-utility-area.webp",
+          alt: "Steel pipework leading to an RO plant and storage tanks in a factory",
+          caption: "Illustration",
+          ratio: 4 / 5,
+          position: "50% 50%",
+          phonePosition: "50% 47%",
         },
       },
       {
         name: "Hotels and restaurants",
+        icon: "hotel",
         text: "Commercial RO purifies water for kitchens and dining rooms. A softener reduces hardness in water for the laundry.",
         systems: ["commercial-ro", "water-softener", "industrial-commercial-ro"],
         photo: {
-          src: "/images/projects/ro-120-lph-cooler-150-litre.webp",
-          alt: "Steel water cooler below a wall-mounted RO system",
-          caption: "Example system: 120 LPH RO above a water cooler",
-          phoneCaption: "Example system: 120 LPH RO, wall-mounted",
-          ratio: 480 / 864,
-          position: "50% 8%",
-          phonePosition: "50% 3%",
+          src: "/images/industries/ro-water-hotel-kitchen.webp",
+          alt: "Cook filling a steel pot in a hotel kitchen, below a water filter unit",
+          caption: "Illustration",
+          ratio: 4 / 5,
+          position: "45% 50%",
+          phonePosition: "50% 41%",
         },
       },
       {
         name: "Hospitals and healthcare",
+        icon: "hospital",
         text: "We can survey the site, plan the capacity and set up the RO plant. Preventive maintenance and annual contracts (AMC) are also available.",
         systems: ["industrial-commercial-ro", "commercial-ro"],
         photo: {
-          src: "/images/projects/ro-100-lph.webp",
-          alt: "Wall-mounted RO system with three blue filter housings in a steel frame",
-          caption: "Example system: 100 LPH RO, wall-mounted",
-          ratio: 480 / 864,
-          position: "50% 25%",
-          phonePosition: "50% 22%",
+          src: "/images/industries/ro-drinking-water-hospital-corridor.webp",
+          alt: "Nurse filling a cup at a water cooler with an RO unit above it, in a hospital corridor",
+          caption: "Illustration",
+          ratio: 4 / 5,
+          position: "50% 50%",
+          phonePosition: "50% 30%",
         },
       },
       {
         name: "Schools and colleges",
+        icon: "school",
         text: "Many students drink water at break time, so the hourly capacity matters. Commercial RO covers 50 to 500 litres per hour.",
         systems: ["commercial-ro"],
         photo: {
-          src: "/images/projects/ro-50-lph-cooler-80-litre.webp",
-          alt: "RO system installed above a steel water cooler with two taps",
-          caption: "Example system: 50 LPH RO with 80 litre water cooler",
-          ratio: 3 / 4,
-          position: "42% 40%",
-          phonePosition: "50% 50%",
+          src: "/images/industries/school-drinking-water-ro-cooler.webp",
+          alt: "Student filling a steel bottle at a school water cooler with an RO unit above it",
+          caption: "Illustration",
+          ratio: 4 / 5,
+          position: "45% 50%",
+          phonePosition: "50% 36%",
         },
       },
       {
         name: "Offices and shops",
+        icon: "office",
         text: "A small office can use a 10 to 15 LPH purifier. Larger offices and shops can use commercial RO, from 50 to 500 LPH.",
         systems: ["commercial-ro", "residential-ro", "pressure-pump-service"],
         photo: {
-          src: "/images/projects/ro-25-lph-cooler-40-litre.webp",
-          alt: "Steel water cooler with two taps below an RO system",
-          caption: "Example system: 25 LPH RO with 40 litre water cooler",
-          ratio: 480 / 864,
-          position: "50% 35%",
-          phonePosition: "50% 28%",
+          src: "/images/industries/office-pantry-ro-water-purifier.webp",
+          alt: "Man filling a glass from a water purifier in an office pantry",
+          caption: "Illustration",
+          ratio: 4 / 5,
+          position: "45% 50%",
+          phonePosition: "50% 40%",
         },
       },
       {
         name: "Homes and apartments",
+        icon: "home",
         text: "A home RO purifier has its own storage tank. Apartment buildings can add a softener for hard water and a pump for low pressure.",
         systems: ["residential-ro", "water-softener", "pressure-pump-service"],
         photo: {
-          src: "/images/projects/utc-ro-under-table.webp",
-          alt: "RO unit and storage tank in the cabinet below a kitchen sink",
-          caption: "Example system: under-table RO unit with storage tank",
-          ratio: 480 / 864,
-          position: "50% 100%",
-          phonePosition: "50% 78%",
+          src: "/images/industries/home-drinking-water-ro-purifier.webp",
+          alt: "Woman and boy at a table with a jug of water, and a water purifier on the wall behind",
+          caption: "Illustration",
+          ratio: 4 / 5,
+          position: "50% 50%",
+          phonePosition: "50% 45%",
         },
       },
     ],
   },
   projects: {
     heading: "Completed projects",
-    intro: "Photos from our own jobs: RO systems, water coolers, a water softener and a carbon filter.",
+    intro: "RO systems, water coolers, a softener and filters we have installed. All photos are our own.",
     link: "View all projects",
   },
   clients: {
     heading: "Our Clients",
-    lead: "Trusted by leading organizations",
+    lead: "Trusted by businesses and institutions across Gujarat.",
   },
   process: {
     heading: "How an installation works",
@@ -187,7 +184,35 @@ export const homeContent = {
   },
   why: {
     heading: "Why choose us",
+    /** The short version on product and service pages. */
+    detailHeading: "Why choose Shubh Global Trade",
+    proof: "500+ clients served, 15+ years of experience, ISO certified and a GeM registered seller.",
     intro: "We sell, install and look after water systems from our shop in {place}.",
+    /** Homepage only: verified figures (docs/source-facts.md), then four short benefits. */
+    highlights: [
+      { value: "15+ Years", label: "Since 2009" },
+      { value: "500+", label: "Clients served" },
+      { value: "ISO", label: "Certified quality" },
+      { value: "GeM", label: "Registered seller" },
+    ],
+    benefits: [
+      {
+        icon: "company",
+        title: "One company to call",
+        text: "Buy, install, repair and maintain in one place.",
+      },
+      { icon: "sizing", title: "Help with sizing", text: "Tell us your water use and we suggest a size." },
+      {
+        icon: "technicians",
+        title: "Trained technicians",
+        text: "We install and set up the system at your site.",
+      },
+      {
+        icon: "support",
+        title: "After-sales support",
+        text: "Servicing, filter changes and repairs. AMC available.",
+      },
+    ],
     points: [
       {
         icon: "company",
@@ -224,7 +249,10 @@ export const homeContent = {
   /** The questions themselves are in the database (saved copy: src/content/faqs.ts). */
   faq: {
     heading: "Questions about RO plants and water softeners",
-    prompt: "Not answered here? Ask us directly.",
+    promptTitle: "Still have a question?",
+    prompt: "Call or message us about your water, your site or your system.",
+    hoursLabel: "Opening hours",
+    all: "View all questions",
   },
   cta: {
     heading: "Get a quote for your water system",

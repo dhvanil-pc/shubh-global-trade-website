@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CapacityStrip } from "@/components/catalog/capacity-strip";
-import { ProductLinks } from "@/components/catalog/product-links";
-import { RuledList } from "@/components/catalog/ruled-list";
+import { AvailableModels } from "@/components/catalog/available-models";
+import { BLOCK, HEADING, TWO_UP } from "@/components/catalog/detail-layout";
+import { ItemOpening } from "@/components/catalog/item-opening";
+import { PlaceTiles } from "@/components/catalog/place-tiles";
+import { RelatedProducts } from "@/components/catalog/related-products";
+import { FeatureList, splitFeature } from "@/components/catalog/feature-list";
+import { FoldOnPhone } from "@/components/catalog/fold-on-phone";
+import { ProductGallery } from "@/components/catalog/product-gallery";
+import { hasSizeGuide, SizeGuide } from "@/components/catalog/size-guide";
+import { SupportList } from "@/components/catalog/support-list";
 import { SpecTable } from "@/components/catalog/spec-table";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { WhatsAppButton } from "@/components/shared/call-buttons";
-import { CatalogPhoto } from "@/components/shared/catalog-photo";
-import { EnquireButton, phoneRow, phoneRowButton } from "@/components/shared/contact-buttons";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JsonLd } from "@/components/shared/json-ld";
+import { ReasonsSection } from "@/components/shared/reasons";
 import { productPath, ROUTES, servicePath } from "@/config/routes";
+import { pageContent } from "@/content/pages";
 import { getCatalog, getProduct } from "@/lib/catalog";
-import { byCapacity } from "@/lib/catalog/specs";
 import { catalogMetadata } from "@/lib/seo/metadata";
-import { breadcrumbData } from "@/lib/seo/structured-data";
-import { getSettings } from "@/lib/site";
+import { productData } from "@/lib/seo/structured-data";
+import { getSettings, getSiteContent } from "@/lib/site";
 import { areasText } from "@/lib/site/contact";
+import { slugify } from "@/lib/slugify";
 import { cn, paragraphs } from "@/lib/utils";
-import type { CatalogImage, Product } from "@/types/catalog";
+import type { Service } from "@/types/catalog";
+import type { Project } from "@/types/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -31,162 +37,148 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return catalogMetadata(product, productPath(product.slug));
 }
 
+const TEXT = pageContent.product;
+
 export default async function ProductPage({ params }: PageProps) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
 
-  const [{ products, services }, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [{ products, services, models }, settings, { projects }] = await Promise.all([
+    getCatalog(),
+    getSettings(),
+    getSiteContent(),
+  ]);
+  const ownModels = models.filter((model) => model.productId === product.id);
+  const structured = productData(product, ownModels, settings);
   const service = services.find((entry) => entry.id === product.serviceId);
-  const others = byCapacity(products).filter((entry) => entry.id !== product.id);
-  const morePhotos = product.images.slice(1);
+  const { features, applications, specifications, images } = product;
+  /* The same kind of system first; three are enough. */
+  const related = products
+    .filter((entry) => entry.id !== product.id)
+    .sort((a, b) => Number(b.categoryId === product.categoryId) - Number(a.categoryId === product.categoryId))
+    .slice(0, 3);
+  /* The capacity already stands at the top, so the table does not repeat it. */
+  const rows = specifications.filter((row) => row.value !== product.capacityLabel);
+  /* The first photo is at the top already, so the gallery holds only the others. */
+  const extraPhotos = images.slice(1);
+  const hasGallery = extraPhotos.length > 0;
 
   return (
     <>
-      <ProductOpening product={product} />
-      <CapacityStrip product={product} />
+      {structured && <JsonLd data={structured} />}
+      <ItemOpening
+        name={product.name}
+        slug={product.slug}
+        intro={product.shortDescription}
+        capacity={product.capacityLabel}
+        image={product.images[0]}
+        highlights={features.slice(0, 3).map((line) => splitFeature(line).title)}
+        crumbs={[
+          { label: "Products", href: ROUTES.products },
+          { label: product.name, href: productPath(product.slug) },
+        ]}
+        phone={settings.phone}
+      />
 
-      <div className="page-width section-space grid gap-9 md:gap-14 lg:grid-cols-2 xl:gap-20">
-        {product.specifications.length > 0 && (
-          <section data-reveal="" aria-labelledby="specs-heading">
-            <h2 id="specs-heading" className="mb-4 text-h2 md:mb-6">
-              Specifications
-            </h2>
-            <SpecTable specifications={product.specifications} />
-          </section>
+      <section
+        data-reveal=""
+        aria-labelledby="about-heading"
+        className={cn(BLOCK, (hasGallery || applications.length > 0) && TWO_UP)}
+      >
+        {hasGallery && (
+          <div className="min-w-0 max-lg:order-last lg:sticky lg:top-24">
+            <ProductGallery images={extraPhotos} />
+          </div>
         )}
-        {product.features.length > 0 && (
-          <section data-reveal="" aria-labelledby="features-heading">
-            <h2 id="features-heading" className="mb-4 text-h2 md:mb-6">
-              Features
-            </h2>
-            <RuledList items={product.features} />
-          </section>
-        )}
-      </div>
-
-      <div className="page-width grid items-start gap-9 pb-11 md:gap-14 md:pb-20 lg:grid-cols-2 xl:gap-20 xl:pb-28">
-        {morePhotos.length > 0 && <SitePhotos images={morePhotos} />}
-        <div
-          className={cn(
-            "grid gap-9 md:gap-14",
-            morePhotos.length === 0 && "lg:col-span-2 lg:grid-cols-2 xl:gap-20",
-          )}
-        >
-          <section data-reveal="" aria-labelledby="about-heading">
-            <h2 id="about-heading" className="mb-4 text-h2 md:mb-6">
-              About this system
-            </h2>
-            <div className="max-w-[58ch] space-y-4 text-lede">
-              {paragraphs(product.description).map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-              <p>{areasText(settings.areasServed)}</p>
-              {service && (
-                <p>
-                  For installation, maintenance and annual contracts, see{" "}
-                  <Link prefetch href={servicePath(service.slug)} className="text-link">
-                    {service.name}
-                  </Link>
-                  .
-                </p>
-              )}
-            </div>
-          </section>
-          {product.applications.length > 0 && (
-            <section data-reveal="" aria-labelledby="applications-heading">
-              <h2 id="applications-heading" className="mb-4 text-h2 md:mb-6">
-                Where it is used
-              </h2>
-              <RuledList items={product.applications} />
-            </section>
+        <div className="min-w-0">
+          <h2 id="about-heading" className={HEADING}>
+            {TEXT.about}
+          </h2>
+          <div className="max-w-[62ch] space-y-3 text-lede">
+            {paragraphs(product.description || product.shortDescription).map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            <p>{areasText(settings.areasServed)}</p>
+          </div>
+          {hasGallery && applications.length > 0 && (
+            <PlaceTiles title={TEXT.places} places={applications} className="mt-6" />
           )}
         </div>
-      </div>
+        {!hasGallery && applications.length > 0 && <PlaceTiles title={TEXT.places} places={applications} />}
+      </section>
 
-      {others.length > 0 && (
-        <nav aria-labelledby="others-heading" className="page-width pb-11 md:pb-20 xl:pb-28">
-          <h2 id="others-heading" className="mb-4 text-h2 md:mb-6">
-            Other sizes and systems
-          </h2>
-          <ProductLinks products={others} />
-        </nav>
+      <AvailableModels product={product} models={ownModels} />
+
+      {(features.length > 0 || rows.length > 0) && (
+        <div className="bg-mist">
+          <div
+            className={cn(
+              BLOCK,
+              "max-md:py-6",
+              features.length > 0 && rows.length > 0 && TWO_UP,
+              "max-md:gap-y-3",
+            )}
+          >
+            {features.length > 0 && (
+              <FoldOnPhone id="features-heading" title={TEXT.features}>
+                <FeatureList features={features} />
+              </FoldOnPhone>
+            )}
+            {rows.length > 0 && (
+              <FoldOnPhone id="specs-heading" title={TEXT.specifications}>
+                <SpecTable specifications={rows} />
+              </FoldOnPhone>
+            )}
+          </div>
+        </div>
       )}
+
+      {hasSizeGuide(product) && <SizeGuide product={product} />}
+
+      {service && (
+        <Support service={service} project={projects.find((entry) => entry.productId === product.id)} />
+      )}
+
+      <ReasonsSection />
+
+      {related.length > 0 && <RelatedProducts products={related} />}
+
       <CtaBand item={product} />
     </>
   );
 }
 
-/** Further photos in upright frames, each with its description in words. */
-function SitePhotos({ images }: { images: CatalogImage[] }) {
+/** Installation and care come from the matching service, so they are written once. */
+function Support({ service, project }: { service: Service; project?: Project }) {
   return (
-    <ul className={cn("grid gap-x-3 gap-y-5 md:gap-x-6 md:gap-y-8", images.length > 1 && "grid-cols-2")}>
-      {images.map((image) => (
-        <li key={image.src}>
-          <figure>
-            <CatalogPhoto
-              image={image}
-              decorative
-              stage
-              sizes={images.length > 1 ? "(min-width: 1280px) 300px, 48vw" : "(min-width: 1024px) 48vw, 92vw"}
-              className={cn(
-                "rounded-control",
-                images.length > 1 ? "aspect-[4/5] md:aspect-[3/5]" : "aspect-[4/3] lg:aspect-[8/9]",
-              )}
-            />
-            <figcaption className="mt-3 leading-snug text-slate max-md:mt-2 max-md:text-[0.9375rem]">
-              {image.alt}
-            </figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ProductOpening({ product }: { product: Product }) {
-  const crumbs = [
-    { label: "Products", href: ROUTES.products },
-    { label: product.name, href: productPath(product.slug) },
-  ];
-  return (
-    <div className="@container">
-      <JsonLd data={breadcrumbData(crumbs)} />
-      <div className="grid lg:min-h-[34rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <CatalogPhoto
-          image={product.images[0]}
-          priority
-          stage
-          sizes="(min-width: 1024px) 54vw, 100vw"
-          className="aspect-[3/2] max-lg:order-last md:aspect-[4/3] lg:aspect-auto"
-        />
-        <div className="pad-page-end pt-3 pb-6 max-lg:pl-(--gutter) md:py-10 lg:flex lg:flex-col lg:pl-14 xl:py-12 xl:pl-20">
-          <Breadcrumbs items={crumbs} />
-          <div className="mt-2 md:mt-6 lg:my-auto lg:py-8">
-            <h1 className="text-h1">{product.name}</h1>
-            {product.capacityLabel && (
-              <p className="figures mt-2.5 text-title md:mt-4 leading-none text-blue">
-                {product.capacityLabel}
-              </p>
+    <section data-reveal="" aria-labelledby="support-heading" className="bg-mist">
+      <div className={cn(BLOCK, TWO_UP)}>
+        <div className="max-w-[52ch]">
+          <h2 id="support-heading" className={HEADING}>
+            {TEXT.support}
+          </h2>
+          <p className="text-lede">{service.shortDescription}</p>
+          <div className="mt-2 flex flex-wrap gap-x-7">
+            <Link
+              prefetch
+              href={servicePath(service.slug)}
+              className="text-link inline-flex min-h-11 items-center text-lede"
+            >
+              {service.name}
+            </Link>
+            {project && (
+              <Link
+                prefetch
+                href={`${ROUTES.projects}#${slugify(project.groupName)}`}
+                className="text-link inline-flex min-h-11 items-center text-lede"
+              >
+                {TEXT.projects}
+              </Link>
             )}
-            <p className="mt-5 max-w-[48ch] text-body-lg text-ink max-md:mt-2.5 max-md:leading-normal">
-              {product.shortDescription}
-            </p>
-            <div className={cn("mt-7 flex flex-col gap-3 max-md:mt-4.5 sm:flex-row xl:mt-9", phoneRow)}>
-              <EnquireButton
-                size="lg"
-                item={product.slug}
-                name={product.name}
-                className={cn(phoneRowButton, "sm:min-w-44")}
-              />
-              <WhatsAppButton
-                size="lg"
-                message={`Hi, I would like details of ${product.name}.`}
-                className={phoneRowButton}
-              />
-            </div>
           </div>
         </div>
+        {service.includes.length > 0 && <SupportList items={service.includes} />}
       </div>
-    </div>
+    </section>
   );
 }

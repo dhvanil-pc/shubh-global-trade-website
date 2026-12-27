@@ -7,33 +7,36 @@ const SITE = "http://localhost:3101";
 const CONTROL = "http://127.0.0.1:3999/control";
 const PRODUCT = "Database Only Product";
 const ID = "00000000-0000-4000-8000-0000000000";
-const EDIT = `/admin/products/${ID}aa`;
-const ENQUIRY = "/admin/enquiries/00000000-0000-4000-8000-000000000101";
+const EDIT = `/sgtadmin/products/${ID}aa`;
+const ENQUIRY = "/sgtadmin/enquiries/00000000-0000-4000-8000-000000000101";
 const SCREENS = [
-  "/admin",
-  "/admin/products",
-  "/admin/products/new",
+  "/sgtadmin",
+  "/sgtadmin/products",
+  "/sgtadmin/products/new",
   EDIT,
-  "/admin/services",
-  "/admin/services/new",
-  "/admin/categories",
-  "/admin/enquiries",
-  "/admin/enquiries?q=nobody",
+  "/sgtadmin/models",
+  "/sgtadmin/models/new",
+  `/sgtadmin/models/${ID}b4`,
+  "/sgtadmin/services",
+  "/sgtadmin/services/new",
+  "/sgtadmin/categories",
+  "/sgtadmin/enquiries",
+  "/sgtadmin/enquiries?q=nobody",
   ENQUIRY,
-  "/admin/projects",
-  "/admin/projects/new",
-  `/admin/projects/${ID}b1`,
-  "/admin/clients",
-  `/admin/clients/${ID}b2`,
-  "/admin/faqs",
-  `/admin/faqs/${ID}b3`,
-  "/admin/settings",
-  "/admin/seo",
-  "/admin/profile",
+  "/sgtadmin/projects",
+  "/sgtadmin/projects/new",
+  `/sgtadmin/projects/${ID}b1`,
+  "/sgtadmin/clients",
+  `/sgtadmin/clients/${ID}b2`,
+  "/sgtadmin/faqs",
+  `/sgtadmin/faqs/${ID}b3`,
+  "/sgtadmin/settings",
+  "/sgtadmin/seo",
+  "/sgtadmin/profile",
 ];
 
 async function signIn(page: Page) {
-  await page.goto(`${SITE}/admin/login`);
+  await page.goto(`${SITE}/sgtadmin/login`);
   await page.getByLabel("Email address").fill("admin@example.com");
   await page.getByLabel("Password").fill("stub-only");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -42,7 +45,7 @@ async function signIn(page: Page) {
 
 /** Website Settings starts with every section closed. */
 async function openSections(page: Page) {
-  await expect(page.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  await expect(page.locator("form fieldset").first()).toBeEnabled();
   for (let left = await page.locator("form details:not([open])").count(); left > 0; left--) {
     await page.locator("form details:not([open]) > summary").first().click();
   }
@@ -67,7 +70,7 @@ test("every admin screen works on phones and is accessible", async ({ page }) =>
       await page.setViewportSize({ width, height: 740 });
       expect(await findProblems(page), `${path} at ${width}px`).toEqual([]);
     }
-    if (path === "/admin/settings") {
+    if (path === "/sgtadmin/settings") {
       await openSections(page);
       const opened = await new AxeBuilder({ page }).analyze();
       expect(opened.violations.map((violation) => `${path} open: ${violation.id}`)).toEqual([]);
@@ -81,7 +84,7 @@ test("every admin screen works on phones and is accessible", async ({ page }) =>
 
 test("the switch hides a product at once and Undo shows it again", async ({ page, request }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/products`);
+  await page.goto(`${SITE}/sgtadmin/products`);
   await forgetWrites(request);
   await page.getByRole("switch", { name: `Show ${PRODUCT} on the website` }).click();
   await expect(page.getByText(`${PRODUCT} is now hidden.`)).toBeVisible();
@@ -106,7 +109,7 @@ test("the dashboard shows enquiries, recent changes and no warnings", async ({ p
     "href",
     "tel:+919876543200",
   );
-  await expect(main.getByText("About SEO Settings changed")).toBeVisible();
+  await expect(main.getByText("About Words in Google changed")).toBeVisible();
   await expect(main.getByText(/attention/i)).toHaveCount(0);
   await main.getByText("How do I hide something?").click();
   await expect(main.getByText("Press the switch beside the item.")).toBeVisible();
@@ -123,6 +126,7 @@ test("the menu has every page, also on a phone", async ({ page }) => {
   const pages = [
     "Dashboard",
     "Products",
+    "Product Range",
     "Categories",
     "Services",
     "Enquiries",
@@ -134,12 +138,16 @@ test("the menu has every page, also on a phone", async ({ page }) => {
     "Admin Profile",
   ];
   const side = page.getByRole("navigation", { name: "Admin" });
+  // Product Range stays folded away until the arrow beside Products is pressed.
+  await expect(side.getByRole("link", { name: "Product Range" })).toHaveCount(0);
+  await side.getByRole("button", { name: "Show Product Range" }).click();
   await expect(side.getByRole("link")).toHaveText(pages.map((name) => new RegExp(`^${name}`)));
   await expect(side.getByRole("link", { name: "Enquiries 1 new" })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 740 });
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
+  await menu.getByRole("button", { name: "Show Product Range" }).click();
   for (const name of pages) await expect(menu.getByRole("link", { name })).toBeInViewport();
   await menu.getByRole("link", { name: "FAQs" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "FAQs" })).toBeVisible();
@@ -162,7 +170,7 @@ test("the side menu fits a low window and nothing overlaps", async ({ page }) =>
 
 test("fields have one edge when they are used", async ({ page }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/products/new`);
+  await page.goto(`${SITE}/sgtadmin/products/new`);
   for (const css of ["input[name=name]", "textarea[name=shortDescription]", "select[name=categoryId]"]) {
     const field = page.locator(css);
     // A form is locked until the page is ready, and a locked field cannot take the focus.
@@ -178,7 +186,7 @@ test("fields have one edge when they are used", async ({ page }) => {
 
 test("a line shows that the next page is loading", async ({ page }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/enquiries`);
+  await page.goto(`${SITE}/sgtadmin/enquiries`);
   await page.waitForLoadState("networkidle");
   const line = page.locator(".page-progress");
   await expect(line).toBeHidden();
@@ -195,7 +203,7 @@ test("a line shows that the next page is loading", async ({ page }) => {
 test("enquiries: pages, filter, search, status with Undo, and a note", async ({ page, request }) => {
   await signIn(page);
   const main = page.getByRole("main");
-  await page.goto(`${SITE}/admin/enquiries`);
+  await page.goto(`${SITE}/sgtadmin/enquiries`);
   await expect(main.getByText("1 to 20 of 23")).toBeVisible();
   await main.getByRole("link", { name: "Older" }).click();
   await expect(main.getByText("21 to 23 of 23")).toBeVisible();
@@ -269,7 +277,7 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
 test("people can be called and written to from the lists", async ({ page }) => {
   await signIn(page);
   const main = page.getByRole("main");
-  await page.goto(`${SITE}/admin/enquiries`);
+  await page.goto(`${SITE}/sgtadmin/enquiries`);
   // Typed without +91: the number and both links are complete all the same.
   const call = main.getByRole("link", { name: "Call Visitor 03, +91 98765 43202" });
   await expect(call).toHaveAttribute("href", "tel:+919876543202");
@@ -296,7 +304,7 @@ test("people can be called and written to from the lists", async ({ page }) => {
 
   // The person who is waiting is on the first screen of the dashboard, also on a phone with a low window.
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto(`${SITE}/admin`);
+  await page.goto(`${SITE}/sgtadmin`);
   const first = (await main.getByRole("link", { name: "Call Visitor 01, +91 98765 43200" }).boundingBox())!;
   const bar = (await page.getByRole("navigation", { name: "Admin" }).boundingBox())!;
   expect(first.y + first.height).toBeLessThan(bar.y);
@@ -305,25 +313,26 @@ test("people can be called and written to from the lists", async ({ page }) => {
 test("projects, clients and questions are saved", async ({ page, request }) => {
   await signIn(page);
   await forgetWrites(request);
-  await page.goto(`${SITE}/admin/projects/new`);
+  await page.goto(`${SITE}/sgtadmin/projects/new`);
   await page.getByRole("button", { name: "Add project" }).click();
   await expect(page.getByText("Add a photo.")).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles("public/images/projects/pool-filter-valves.webp");
   await page.getByLabel("What does this photo show?").fill("Pool filter with red handles");
   await page.getByLabel("First line, in large letters").fill("Pool filter");
   await page.getByLabel("What you installed").fill("Two filter vessels");
-  await page.getByLabel("Group", { exact: true }).selectOption("New group");
+  await page.getByRole("button", { name: "Add a new group" }).click();
+  await expect(page.getByLabel("Name of the new group")).toBeFocused();
   await page.getByLabel("Name of the new group").fill("Pools");
   await page.getByLabel("Which part must stay in view?").selectOption("The top");
   await page.getByRole("button", { name: "Add project" }).click();
-  await expect(page).toHaveURL(/\/admin\/projects\?/);
+  await expect(page).toHaveURL(/\/sgtadmin\/projects\?/);
 
-  await page.goto(`${SITE}/admin/clients/${ID}b2`);
+  await page.goto(`${SITE}/sgtadmin/clients/${ID}b2`);
   await page.getByLabel("Name of the client").fill("Renamed Client");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
 
-  await page.goto(`${SITE}/admin/faqs/${ID}b3`);
+  await page.goto(`${SITE}/sgtadmin/faqs/${ID}b3`);
   await page.getByLabel("Page", { exact: true }).selectOption(PRODUCT);
   await page.getByLabel("Words of the link").fill("See this product");
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -357,7 +366,7 @@ test("projects, clients and questions are saved", async ({ page, request }) => {
 test("settings and search texts are checked and saved", async ({ page, request }) => {
   await signIn(page);
   await forgetWrites(request);
-  await page.goto(`${SITE}/admin/settings`);
+  await page.goto(`${SITE}/sgtadmin/settings`);
   // Every section starts closed.
   await expect(page.locator("form details")).toHaveCount(2);
   await expect(page.locator("form details[open]")).toHaveCount(0);
@@ -391,7 +400,7 @@ test("settings and search texts are checked and saved", async ({ page, request }
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("The whole website shows the new details now.")).toBeVisible();
 
-  await page.goto(`${SITE}/admin/seo`);
+  await page.goto(`${SITE}/sgtadmin/seo`);
   await page.getByRole("button", { name: "Edit About" }).click();
   await expect(page.getByLabel("Title in Google")).toHaveValue("Database about title");
   await page.getByLabel("Title in Google").fill("New about title");
@@ -415,10 +424,45 @@ test("settings and search texts are checked and saved", async ({ page, request }
   ]);
 });
 
+test("SEO Settings: words of a product, and the codes of Google and Bing", async ({ page, request }) => {
+  await signIn(page);
+  await forgetWrites(request);
+  await page.goto(`${SITE}/sgtadmin/seo`);
+  const parts = page.getByRole("group", { name: "What to change" });
+  await parts.getByRole("button", { name: "Services" }).click();
+  await expect(page.getByText("There are no services yet.")).toBeVisible();
+  await parts.getByRole("button", { name: "Products" }).click();
+  await page.getByRole("button", { name: /^Edit / }).click();
+  await expect(parts.getByRole("button", { name: "Pages" })).toBeDisabled();
+  await page.getByLabel("Title in Google").fill("x".repeat(71));
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Too long. Use 70 letters or fewer.")).toBeVisible();
+  await page.getByLabel("Title in Google").fill("RO plant in Gandhinagar");
+  await page.getByLabel("Text in Google").fill("");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText(/ is saved\.$/)).toBeVisible();
+
+  await parts.getByRole("button", { name: "Website" }).click();
+  await expect(page.getByText("No code yet")).toHaveCount(2);
+  await page.getByRole("button", { name: "Edit Website" }).click();
+  await page.getByLabel("Google code").fill("not a code");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText(/This is not a Google code/)).toBeVisible();
+  const code = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+  await page.getByLabel("Google code").fill(`<meta name="google-site-verification" content="${code}" />`);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Website is saved.")).toBeVisible();
+
+  expect(await readWrites(request)).toMatchObject([
+    { table: "products", body: { seo_title: "RO plant in Gandhinagar", seo_description: null } },
+    { table: "site_settings", body: { share_image: null, google_code: code, bing_code: null } },
+  ]);
+});
+
 test("menus are hidden and shown under Website Settings", async ({ page, request }) => {
   await signIn(page);
   await forgetWrites(request);
-  await page.goto(`${SITE}/admin/settings`);
+  await page.goto(`${SITE}/sgtadmin/settings`);
   await openSections(page);
   const menu = page.getByRole("navigation", { name: "Admin" });
   const save = async () => {
@@ -426,7 +470,7 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
     await expect(page.getByText("The whole website shows the new details now.")).toBeVisible();
   };
   await expect(menu.getByRole("link")).toHaveCount(11);
-  await expect(page.getByRole("switch", { name: /in the menu$/ })).toHaveCount(9);
+  await expect(page.getByRole("switch", { name: /in the menu$/ })).toHaveCount(10);
   await page.getByRole("switch", { name: "Show FAQs in the menu" }).click();
   await page.getByRole("switch", { name: "Show Enquiries in the menu" }).click();
   await save();
@@ -435,12 +479,12 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
 
   // The page itself still works, and the bar of a phone follows the setting too.
   await page.setViewportSize({ width: 390, height: 780 });
-  await page.goto(`${SITE}/admin/faqs`);
+  await page.goto(`${SITE}/sgtadmin/faqs`);
   await expect(page.getByRole("heading", { level: 1, name: "FAQs" })).toBeVisible();
   await expect(menu.getByRole("link")).toHaveText(["Dashboard", "Products"]);
   await page.setViewportSize({ width: 1280, height: 780 });
 
-  await page.goto(`${SITE}/admin/settings`);
+  await page.goto(`${SITE}/sgtadmin/settings`);
   await openSections(page);
   await expect(page.getByRole("switch", { name: "Show FAQs in the menu" })).not.toBeChecked();
   await page.getByRole("switch", { name: "Show FAQs in the menu" }).click();
@@ -455,7 +499,7 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
 
 test("the password changes only with the current one", async ({ page, request }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/profile`);
+  await page.goto(`${SITE}/sgtadmin/profile`);
   await forgetWrites(request);
   const fill = async (current: string, next: string, repeat = next) => {
     await page.getByLabel("Current password").fill(current);
@@ -480,7 +524,7 @@ test("products get a category on the Categories page, with Undo", async ({ page,
   await request.post(CONTROL, { data: { categories: [{ ...group, description: "", sort_order: 10 }] } });
   try {
     await signIn(page);
-    await page.goto(`${SITE}/admin/categories`);
+    await page.goto(`${SITE}/sgtadmin/categories`);
     await forgetWrites(request);
     await page.getByLabel(`Category for ${PRODUCT}`).selectOption(group.name);
     await expect(page.getByText(`${PRODUCT} is now in ${group.name}.`)).toBeVisible();
@@ -509,19 +553,25 @@ test("editing shows a preview, warns about unsaved changes and saves", async ({ 
   await page.getByLabel("Name of the product").fill("Renamed Product");
   await expect(preview).toContainText("Renamed Product");
 
-  page.once("dialog", (dialog) => dialog.dismiss());
+  const question = page.getByRole("alertdialog", { name: "Leave without saving?" });
   await page.getByRole("link", { name: "All products" }).click();
-  await expect(page).toHaveURL(`${SITE}${EDIT}`);
+  await question.getByRole("button", { name: "Stay on this page" }).click();
+  await expect(question).toBeHidden();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/products/database-only-product`);
 
-  await page.getByLabel("Short description").fill("");
+  await page.getByLabel("Subtitle").fill("");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Not saved yet. Please check: Short description.")).toBeVisible();
-  await page.getByLabel("Short description").fill("A new description.");
+  await expect(page.getByText("Not saved yet. Please check: Subtitle.")).toBeVisible();
+  await page.getByLabel("Subtitle").fill("A new description.");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved. Visitors see the new version now.")).toBeVisible();
-  expect(await readWrites(request)).toMatchObject([
+  const writes = await readWrites(request);
+  expect(writes).toMatchObject([
     { method: "PATCH", table: "products", body: { name: "Renamed Product", slug: "database-only-product" } },
   ]);
+  // The words in Google belong to SEO Settings: not in this form, and not touched by saving it.
+  await expect(page.getByText("Title in Google")).toHaveCount(0);
+  expect(JSON.stringify(writes)).not.toContain("seo_");
 });
 
 test("a product is deleted only after a second question", async ({ page, request }) => {
@@ -533,8 +583,8 @@ test("a product is deleted only after a second question", async ({ page, request
   expect(await readWrites(request)).toEqual([]);
   await page.getByRole("button", { name: "Delete product" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
-  await expect(page).toHaveURL(`${SITE}/admin/products?deleted=1`);
-  await expect(page.getByText("Deleted.")).toBeVisible();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/products?deleted=1`);
+  await expect(page.getByText("The product was deleted.")).toBeVisible();
   expect(await readWrites(request)).toMatchObject([{ method: "DELETE", table: "products" }]);
 });
 
@@ -559,8 +609,8 @@ test("Write with AI fills the texts, names what it added, and saves nothing", as
     shortDescription: "RO plant for hotels, 500 LPH.",
     description: "Purifies 500 LPH (litres per hour).\n\n\nIt has a 2-year warranty.",
   });
-  const short = page.getByLabel("Short description");
-  const full = page.getByLabel("Full description (optional)");
+  const short = page.getByLabel("Subtitle");
+  const full = page.getByLabel("Product Overview (optional)");
 
   await page.getByRole("button", { name: "Write with AI" }).click();
   const words = page.getByLabel("Tell us about the product in a few words");
@@ -590,7 +640,7 @@ test("Write with AI fills the texts, names what it added, and saves nothing", as
   expect(JSON.stringify(sent.body)).not.toContain("Visitor");
 
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("The text is filled in.")).toBeHidden();
+  await expect(page.getByText("Read it, then save.")).toBeHidden();
   await expect(short).toHaveValue("Exists only in the test database.");
   await expect(full).toHaveValue("");
   expect(await readWrites(request)).toEqual([]);
@@ -598,7 +648,7 @@ test("Write with AI fills the texts, names what it added, and saves nothing", as
 
 test("Write with AI answers a question, and the message goes when it is saved", async ({ page, request }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/faqs/new`);
+  await page.goto(`${SITE}/sgtadmin/faqs/new`);
   await ai(request, { shortAnswer: "Yes, we do.", details: "We test the water at your place." });
   await page.getByLabel("Question", { exact: true }).fill("Do you test water?");
   await page.getByRole("button", { name: "Write with AI" }).click();
@@ -611,15 +661,43 @@ test("Write with AI answers a question, and the message goes when it is saved", 
   await expect(page.getByLabel("Answer", { exact: true })).toHaveValue(
     "Yes, we do.\n\nWe test the water at your place.",
   );
-  const message = page.getByText("The text is filled in. Check it, then save.");
+  const message = page.getByText("Read it, then save.");
   await expect(message).toBeVisible();
   await forgetWrites(request);
   await page.getByRole("button", { name: "Add question" }).click();
   await expect(message).toBeHidden();
-  await expect(page).toHaveURL(/admin\/faqs\?added=/);
+  await expect(page).toHaveURL(/sgtadmin\/faqs\?added=/);
   expect(await readWrites(request)).toMatchObject([
     { method: "POST", table: "faqs", body: { answer: "Yes, we do.\n\nWe test the water at your place." } },
   ]);
+});
+
+test("Write with AI fills every box of a model it has something for", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/models/new`);
+  await ai(request, {
+    name: "100 LPH RO with cooler",
+    shortDescription: "RO system for a school, 100 LPH.",
+    capacity: "100 LPH",
+    price: "",
+    features: ["With water cooler", "For schools"],
+    specifications: [{ label: "Output", value: "100 LPH" }],
+  });
+  await page.getByRole("button", { name: "Write with AI" }).click();
+  await page.getByLabel("Tell us about the model in a few words").fill("100 LPH for a school");
+  await page.getByRole("button", { name: "Write text" }).click();
+  await expect(page.getByLabel("Subtitle (optional)")).toHaveValue("RO system for a school, 100 LPH.");
+  await expect(page.getByLabel("Name of the model")).toHaveValue("100 LPH RO with cooler");
+  await expect(page.getByLabel("Capacity (optional)")).toHaveValue("100 LPH");
+  await expect(page.getByLabel("Price (optional)")).toHaveValue("");
+  await expect(page.getByLabel("Key Features", { exact: true })).toHaveValue(
+    "With water cooler\nFor schools",
+  );
+  await expect(page.getByLabel("Value of detail 1")).toHaveValue("100 LPH");
+  const preview = page.getByRole("region", { name: "How visitors see it" });
+  for (const words of ["100 LPH RO with cooler", "RO system for a school", "With water cooler", "Output"])
+    await expect(preview).toContainText(words);
+  await expect(page.getByText("Read it, then save.")).toBeVisible();
 });
 
 test("when the AI cannot help, the text stays and the message says why", async ({ page, request }) => {
@@ -647,13 +725,13 @@ test("when the AI cannot help, the text stays and the message says why", async (
     const [box, barBox] = [await alert.boundingBox(), await bar.boundingBox()];
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y + box!.height).toBeLessThanOrEqual(barBox!.y);
-    await expect(page.getByLabel("Short description")).toHaveValue("Exists only in the test database.");
+    await expect(page.getByLabel("Subtitle")).toHaveValue("Exists only in the test database.");
   }
 });
 
 test("a busy AI is asked again with the second free model", async ({ page, request }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/faqs/new`);
+  await page.goto(`${SITE}/sgtadmin/faqs/new`);
   await request.post(CONTROL, {
     data: {
       aiRequests: [],
@@ -674,7 +752,7 @@ test("a busy AI is asked again with the second free model", async ({ page, reque
 
 test("only an admin can use the AI", async ({ page, request, playwright }) => {
   await signIn(page);
-  await page.goto(`${SITE}/admin/products/new`);
+  await page.goto(`${SITE}/sgtadmin/products/new`);
   await ai(request, { shortDescription: "A pump.", description: "A pump for homes." });
   await page.getByRole("button", { name: "Write with AI" }).click();
   await page.getByLabel("Tell us about the product in a few words").fill("a pump");
@@ -682,7 +760,7 @@ test("only an admin can use the AI", async ({ page, request, playwright }) => {
     page.waitForRequest((sent) => sent.method() === "POST" && Boolean(sent.headers()["next-action"])),
     page.getByRole("button", { name: "Write text" }).click(),
   ]);
-  await expect(page.getByLabel("Short description")).toHaveValue("A pump.");
+  await expect(page.getByLabel("Subtitle")).toHaveValue("A pump.");
   expect(await readAiRequests(request)).toHaveLength(1);
 
   // The same call from someone who is not signed in.
@@ -699,4 +777,60 @@ test("only an admin can use the AI", async ({ page, request, playwright }) => {
   expect(await answer.text()).not.toContain("A pump");
   expect(await readAiRequests(request)).toHaveLength(1);
   await stranger.dispose();
+});
+
+test("a model goes from the admin panel to an enquiry", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/models/new`);
+  await forgetWrites(request);
+  await page.getByLabel("Product", { exact: true }).selectOption({ label: PRODUCT });
+  await page.getByLabel("Name of the model").fill("250 LPH Model");
+  await page.getByLabel("Capacity (optional)").fill("250 LPH");
+  await page.getByRole("switch", { name: "Show on the website" }).click();
+  await page.getByRole("button", { name: "Add model" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product Range" })).toBeVisible();
+  expect(await readWrites(request)).toMatchObject([
+    {
+      method: "POST",
+      table: "product_models",
+      body: {
+        product_id: `${ID}aa`,
+        name: "250 LPH Model",
+        capacity: "250 LPH",
+        price: null,
+        is_published: true,
+      },
+    },
+  ]);
+
+  // What visitors see: the card, the window with everything, and the form with its product chosen and the model named.
+  const name = "Database Only Model 100 LPH";
+  await page.goto(`${SITE}/products/database-only-product`);
+  const models = page.getByRole("region", { name: "Product Range" });
+  await expect(models.getByRole("heading", { level: 3, name })).toBeVisible();
+  await models.getByRole("button", { name: `View details of ${name}` }).click();
+  const window = page.getByRole("dialog", { name });
+  await expect(window.getByRole("heading", { name: "Technical Specifications" })).toBeVisible();
+  await expect(window.getByRole("heading", { name: "Key Features" })).toBeVisible();
+  await expect(window.getByRole("link", { name: /WhatsApp us/ })).toHaveAttribute(
+    "href",
+    /Database%20Only%20Model%20100%20LPH/,
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await findProblems(page), "the model window at 320px").toEqual([]);
+  await window.getByRole("link", { name: `Enquire now about ${name}` }).click();
+  await expect(page.locator("#quote-item")).toHaveValue(PRODUCT);
+
+  await forgetWrites(request);
+  await page.getByLabel("Where do you need it?").fill("Sargasan");
+  await page.getByLabel("Name", { exact: true }).fill("Test Person");
+  await page.getByLabel("Phone number").fill("98765 43210");
+  await page.waitForTimeout(3500);
+  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await expect
+    .poll(async () => (await readWrites(request)).filter((write) => write.table === "enquiries"))
+    .toMatchObject([
+      { method: "POST", body: { kind: "quote", item: PRODUCT, message: `I am asking about ${name}.` } },
+    ]);
 });

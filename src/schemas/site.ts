@@ -1,31 +1,33 @@
 import { z } from "zod";
-import { OPTIONAL_MENUS } from "@/config/navigation";
+import { OPTIONAL_MENUS } from "@/config/admin";
 import { ownImageAddress } from "@/schemas/catalog";
 import { isPhoneNumber, toInternational } from "@/schemas/inquiry";
 import { WEEK } from "@/types/site";
 
 /** Rules for projects, clients, questions, settings and the admin's own details. Shared by browser and server. */
 const text = (max: number, whenEmpty: string) =>
-  z.string().trim().min(1, whenEmpty).max(max, `Use ${max} characters or fewer.`);
+  z.string().trim().min(1, whenEmpty).max(max, `Too long. Use ${max} letters or fewer.`);
 const optional = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `Use ${max} characters or fewer.`)
+    .max(max, `Too long. Use ${max} letters or fewer.`)
     .transform((value) => value || null)
     .nullable();
 
 const listed = { sortOrder: z.number().int().min(0).max(9999), isPublished: z.boolean() };
 
+const sizedPicture = (alt: z.ZodType<string, string>) =>
+  z.object({
+    src: ownImageAddress,
+    alt,
+    width: z.number().int().min(1).max(10_000),
+    height: z.number().int().min(1).max(10_000),
+  });
+
 /** A picture with its size. A form starts without one, so "nothing yet" is allowed in and refused on saving. */
 const picture = (alt: z.ZodType<string, string>, whenEmpty: string) =>
-  z
-    .object({
-      src: ownImageAddress,
-      alt,
-      width: z.number().int().min(1).max(10_000),
-      height: z.number().int().min(1).max(10_000),
-    })
+  sizedPicture(alt)
     .nullable()
     .transform((value, context) => {
       if (value) return value;
@@ -129,7 +131,7 @@ export const settingsSchema = z.object({
     .refine((value) => !value || isPhoneNumber(value), PHONE_HELP)
     .transform((value) => (value ? toInternational(value) : null)),
   whatsappNumber: phone,
-  whatsappMessage: z.string().trim().max(300, "Use 300 characters or fewer."),
+  whatsappMessage: z.string().trim().max(300, "Too long. Use 300 letters or fewer."),
   street: text(300, "Enter the address."),
   city: text(80, "Enter the city."),
   region: text(80, "Enter the state."),
@@ -154,7 +156,7 @@ export const settingsSchema = z.object({
         .string()
         .trim()
         .toLowerCase()
-        .max(200, "Use 200 characters or fewer.")
+        .max(200, "Too long. Use 200 letters or fewer.")
         .refine((value) => !value || z.email().safeParse(value).success, "Enter a valid email address."),
     )
     .max(MAX_INQUIRY_EMAILS)
@@ -165,13 +167,52 @@ export const settingsSchema = z.object({
     .transform((hidden) => OPTIONAL_MENUS.map(({ href }) => href).filter((href) => hidden.includes(href))),
 });
 
+/** The picture beside a shared link. A page may have none. */
+const sharePicture = sizedPicture(text(200, "Describe the photo in a few words."))
+  .nullish()
+  .transform((value) => value ?? null);
+
 export const pageSeoSchema = z.object({
   title: text(70, "Enter a title."),
   description: text(170, "Enter a text."),
+  shareImage: sharePicture,
+});
+
+/** Words in Google of a product or a service. Empty: its name and subtitle. */
+export const itemSeoSchema = z.object({ title: optional(70), description: optional(170) });
+
+/** Google and Bing give a whole line of code to copy. The code itself is taken out of it. */
+const searchCode = (tagName: string, shape: RegExp, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(500, message)
+    .nullable()
+    .transform((value, context) => {
+      if (!value) return null;
+      const isWholeTag = value.includes("<");
+      const code = isWholeTag ? (/content=["']([^"']+)["']/.exec(value)?.[1] ?? "").trim() : value;
+      if (shape.test(code) && (!isWholeTag || value.includes(tagName))) return code;
+      context.addIssue({ code: "custom", message });
+      return z.NEVER;
+    });
+
+export const websiteSeoSchema = z.object({
+  shareImage: sharePicture,
+  googleCode: searchCode(
+    "google-site-verification",
+    /^[\w-]{20,100}$/,
+    "This is not a Google code. Follow the steps above and paste the whole line.",
+  ),
+  bingCode: searchCode(
+    "msvalidate.01",
+    /^[A-Fa-f\d]{32}$/,
+    "This is not a Bing code. Follow the steps above and paste the whole line.",
+  ),
 });
 
 export const profileSchema = z.object({
-  displayName: z.string().trim().max(60, "Use 60 characters or fewer."),
+  displayName: z.string().trim().max(60, "Too long. Use 60 letters or fewer."),
 });
 
 export const passwordSchema = z
@@ -190,4 +231,6 @@ export type ClientValues = z.infer<typeof clientSchema>;
 export type FaqValues = z.infer<typeof faqSchema>;
 export type SettingsValues = z.infer<typeof settingsSchema>;
 export type PageSeoValues = z.infer<typeof pageSeoSchema>;
+export type ItemSeoValues = z.infer<typeof itemSeoSchema>;
+export type WebsiteSeoValues = z.infer<typeof websiteSeoSchema>;
 export type PasswordValues = z.infer<typeof passwordSchema>;

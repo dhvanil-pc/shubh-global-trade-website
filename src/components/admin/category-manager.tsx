@@ -2,6 +2,7 @@
 
 import { ArrowUpDown, ListChecks, Pencil, Plus } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { AdminLink } from "@/components/admin/admin-link";
 import { CategoryForm } from "@/components/admin/category-form";
@@ -12,7 +13,6 @@ import { ProductName, type CategoryProduct } from "@/components/admin/product-na
 import { ProductPicker } from "@/components/admin/product-picker";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { ROUTES } from "@/config/routes";
 import { moveProducts } from "@/lib/admin/category-actions";
 import type { Category } from "@/types/catalog";
 
@@ -28,7 +28,7 @@ interface CategoryManagerProps {
   nextOrder: number;
 }
 
-/** What is open on the page. One thing at a time, so there is never more than one thing to save. */
+/** What is open on the page. One thing at a time, so typed words are never lost by opening another. */
 type Open = { kind: "new" } | { kind: "order" } | { kind: "edit" | "products"; id: string } | null;
 
 const count = (amount: number) => `${amount} ${amount === 1 ? "product" : "products"}`;
@@ -88,7 +88,12 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
         intro="Categories are the groups your products are listed under on the Products page."
       >
         {open?.kind !== "order" && (
-          <Button type="button" onClick={() => setOpen({ kind: "new" })} className="max-sm:w-full">
+          <Button
+            type="button"
+            disabled={open !== null}
+            onClick={() => setOpen({ kind: "new" })}
+            className="max-sm:w-full"
+          >
             <Plus aria-hidden />
             Add category
           </Button>
@@ -164,6 +169,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
                 type="button"
                 variant="ghost"
                 className="px-3 hover:bg-stage max-sm:-ml-3"
+                disabled={open !== null}
                 onClick={() => setOpen({ kind: "order" })}
               >
                 <ArrowUpDown aria-hidden />
@@ -189,6 +195,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
                         size="sm"
                         className="px-4 max-sm:grow"
                         aria-label={`Choose products for ${category.name}`}
+                        disabled={open !== null}
                         onClick={() => setOpen({ kind: "products", id: category.id })}
                       >
                         <ListChecks aria-hidden />
@@ -200,6 +207,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
                         size="sm"
                         className="px-4"
                         aria-label={`Edit ${category.name}`}
+                        disabled={open !== null}
                         onClick={() => setOpen({ kind: "edit", id: category.id })}
                       >
                         <Pencil aria-hidden />
@@ -233,7 +241,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
                     {inside.map((product) => (
                       <li key={product.id}>
                         <AdminLink
-                          href={`${ROUTES.adminProducts}/${product.id}`}
+                          href={`${ADMIN_ROUTES.products}/${product.id}`}
                           className="group flex h-full items-center gap-3 rounded-control bg-mist p-2 pr-3 transition-colors duration-150 hover:bg-stage"
                         >
                           <ProductName product={product} />

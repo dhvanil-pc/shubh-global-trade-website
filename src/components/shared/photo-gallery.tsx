@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -10,15 +11,18 @@ import { cn } from "@/lib/utils";
 import type { Project } from "@/types/site";
 
 /** What a visitor sees of a project. */
-export type ProjectPhoto = Pick<Project, "id" | "headline" | "title" | "image" | "focus">;
+export type ProjectPhoto = Pick<Project, "id" | "headline" | "title" | "image" | "focus"> & {
+  /** The product of the same kind, linked under the caption where given. */
+  product?: { name: string; href: string };
+};
 
 interface PhotoGalleryProps {
   photos: ProjectPhoto[];
   /**
-   * "showcase" is the homepage arrangement, for three photos or more; "rows" lines photos up at one height in their true shapes.
-   * On phones both are two columns of photos in one shape, which keeps the page short and calm.
+   * "showcase" is the even grid of the homepage, for three photos or more; "grid" is the same shape for any
+   * number, four to a row on computers. Phones show two columns, which keeps the page short and calm.
    */
-  layout: "showcase" | "rows";
+  layout: "showcase" | "grid";
   /** Load these photos first. For the first gallery on a page only. */
   preload?: boolean;
 }
@@ -47,31 +51,9 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
   return (
     <>
       {layout === "showcase" ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] gap-x-3 gap-y-5 sm:max-md:grid-cols-3 md:grid-cols-1 md:gap-x-6 md:gap-y-8 xl:gap-y-12">
-          <ul className="max-md:contents md:grid md:grid-cols-[2.02fr_1fr] md:grid-rows-[auto_auto] md:gap-x-6 md:gap-y-8">
-            {tile(photos[0], 0, {
-              frame: "aspect-[4/5] md:aspect-auto md:h-full",
-              wrapper: PAIR,
-              sizes: "(min-width: 1280px) 860px, (min-width: 768px) 66vw, 48vw",
-            })}
-            {tile(photos[1], 1, {
-              frame: "aspect-[4/5] md:aspect-[5/6]",
-              wrapper: PAIR,
-              sizes: "(min-width: 1280px) 420px, (min-width: 768px) 33vw, 48vw",
-            })}
-          </ul>
-          <ul className="max-md:contents md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-8 lg:grid-cols-5">
-            {photos.slice(2, SHOWCASE_PHOTOS).map((item, index) =>
-              tile(item, index + 2, {
-                frame: "aspect-[4/5] md:aspect-[5/8]",
-                wrapper: "max-md:last:odd:hidden md:max-lg:nth-[n+4]:hidden",
-                sizes: "(min-width: 1280px) 245px, (min-width: 1024px) 19vw, (min-width: 768px) 31vw, 48vw",
-              }),
-            )}
-          </ul>
-        </div>
+        <Showcase photos={photos.slice(0, SHOWCASE_PHOTOS)} tile={tile} />
       ) : (
-        <JustifiedRows photos={photos} tile={tile} />
+        <EvenGrid photos={photos} tile={tile} />
       )}
 
       <dialog
@@ -114,8 +96,9 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
               />
             </div>
             <div className="flex items-center gap-4 p-4">
-              <div className="grow pl-1">
+              <div className="min-w-0 grow pl-1">
                 <Caption photo={photo} />
+                {photo.product && <ProductLink product={photo.product} />}
               </div>
               <Button
                 type="button"
@@ -143,53 +126,74 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
   );
 }
 
-/** The two large photos share one height, however many lines their captions take. */
-const PAIR = "md:row-span-2 md:grid md:grid-rows-subgrid md:gap-y-0";
-
 interface TileOptions {
   /** Shape of the photo frame. */
   frame: string;
   wrapper?: string;
-  style?: React.CSSProperties;
   sizes: string;
 }
 
 type RenderTile = (photo: ProjectPhoto, index: number, options: TileOptions) => React.ReactNode;
 
 const ratioOf = ({ image }: ProjectPhoto) => image.width / image.height;
-/** More than this in one row would make the photos too small to see. */
-const PHOTOS_PER_ROW = 4;
-/** The total width of a full row, for photos of height 1. A row with less gets an empty space at its end. */
-const FULL_ROW = 2.2;
-
-/** Each photo's width follows its own shape, so a row shares one height and nothing is cropped away. */
-function JustifiedRows({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }) {
-  const rows: { photo: ProjectPhoto; index: number }[][] = [];
-  photos.forEach((photo, index) => {
-    if (index % PHOTOS_PER_ROW === 0) rows.push([]);
-    rows.at(-1)?.push({ photo, index });
-  });
+/**
+ * One grid of photos in one shape. With an odd number the first photo is wider, which fills the last row:
+ * seven photos are two rows of four. Phones show two columns and leave a lone last photo out.
+ */
+function Showcase({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }) {
+  const count = photos.length;
+  const isWide = count % 2 === 1;
+  const isFour = count === 3 || count === 4 || count === 7;
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] items-start gap-x-3 gap-y-5 md:block md:space-y-8">
-      {rows.map((row) => {
-        const empty = FULL_ROW - row.reduce((sum, { photo }) => sum + ratioOf(photo), 0);
-        return (
-          <ul key={row[0].photo.id} className="max-md:contents md:flex md:items-start md:gap-x-6">
-            {row.map(({ photo, index }) => {
-              const ratio = ratioOf(photo);
-              return tile(photo, index, {
-                /* Two photos side by side on a phone share one shape, so their captions line up. */
-                frame: ratio > 1 ? "aspect-[3/2] md:aspect-(--ratio)" : "aspect-[4/5] md:aspect-(--ratio)",
-                wrapper: cn("md:min-w-0 md:grow-(--ratio) md:basis-0", ratio > 1 && "max-md:col-span-full"),
-                style: { "--ratio": ratio } as React.CSSProperties,
-                sizes: ratio > 1 ? "(min-width: 768px) 65vw, 100vw" : "(min-width: 768px) 30vw, 50vw",
-              });
-            })}
-            {empty > 0.2 && <li aria-hidden className="max-md:hidden" style={{ flex: `${empty} 1 0%` }} />}
-          </ul>
-        );
+    <ul
+      className={cn(
+        "grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] gap-x-3 gap-y-5 sm:max-md:grid-cols-3 md:grid-cols-3 md:gap-x-5 md:gap-y-8 xl:gap-x-6",
+        isFour && "lg:grid-cols-4",
+      )}
+    >
+      {photos.map((photo, index) => {
+        const isFirst = isWide && index === 0;
+        return tile(photo, index, {
+          frame: cn(
+            "aspect-[4/5]",
+            isFirst && (count === 7 ? "md:max-lg:aspect-[2/1]" : "md:max-lg:aspect-[8/5]"),
+            isFirst && "lg:aspect-auto lg:grow",
+          ),
+          wrapper: cn(
+            "max-md:last:odd:hidden md:row-span-2 md:grid md:grid-rows-subgrid md:gap-y-0",
+            isFirst && (count === 7 ? "md:max-lg:col-span-3 lg:col-span-2" : "md:col-span-2"),
+          ),
+          sizes: isFirst
+            ? "(min-width: 1280px) 640px, (min-width: 768px) 95vw, 48vw"
+            : "(min-width: 1280px) 310px, (min-width: 1024px) 24vw, (min-width: 768px) 31vw, 48vw",
+        });
       })}
-    </div>
+    </ul>
+  );
+}
+
+/**
+ * Every photo in one shape and width, so columns line up from group to group. Two wide photos on their own
+ * take two columns each: that fills the row and keeps the sides of the picture.
+ */
+function EvenGrid({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }) {
+  const isWidePair = photos.length === 2 && photos.every((photo) => ratioOf(photo) > 1);
+  return (
+    <ul
+      className={cn(
+        "grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] items-start gap-x-3 gap-y-5 md:gap-x-5 md:gap-y-8 xl:gap-x-6",
+        isWidePair ? "md:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4",
+      )}
+    >
+      {photos.map((photo, index) =>
+        tile(photo, index, {
+          frame: cn("aspect-[4/5]", isWidePair && "md:aspect-[8/5]"),
+          sizes: isWidePair
+            ? "(min-width: 1280px) 640px, 48vw"
+            : "(min-width: 1280px) 310px, (min-width: 1024px) 24vw, (min-width: 768px) 31vw, 48vw",
+        }),
+      )}
+    </ul>
   );
 }
 
@@ -199,14 +203,17 @@ interface PhotoTileProps extends TileOptions {
   onOpen: () => void;
 }
 
-function PhotoTile({ photo, frame, wrapper, style, sizes, preload, onOpen }: PhotoTileProps) {
+function PhotoTile({ photo, frame, wrapper, sizes, preload, onOpen }: PhotoTileProps) {
   return (
-    <li data-reveal="" className={cn("flex flex-col", wrapper)} style={style}>
+    <li data-reveal="" className={cn("flex flex-col", wrapper)}>
       <button
         type="button"
         onClick={onOpen}
         aria-label={`View larger photo: ${captionOf(photo)}`}
-        className={cn("photo-zoom relative block w-full overflow-hidden rounded-control bg-stage", frame)}
+        className={cn(
+          "photo-zoom group/photo relative block w-full overflow-hidden rounded-control bg-stage",
+          frame,
+        )}
       >
         <Image
           src={photo.image.src}
@@ -217,9 +224,18 @@ function PhotoTile({ photo, frame, wrapper, style, sizes, preload, onOpen }: Pho
           className="object-cover"
           style={{ objectPosition: photo.focus }}
         />
+        {/* Says the photo opens. Always there on touch screens, on pointing or focus elsewhere. */}
+        <span
+          aria-hidden
+          className="absolute right-2 bottom-2 grid size-9 place-items-center rounded-control bg-white text-blue transition-opacity duration-200 pointer-fine:opacity-0 pointer-fine:group-hover/photo:opacity-100 pointer-fine:group-focus-visible/photo:opacity-100"
+        >
+          <Maximize2 className="size-4" />
+        </span>
       </button>
       <div className="mt-2 md:mt-3">
         <Caption photo={photo} />
+        {/* Phones keep two short lines; the link is also in the large view. */}
+        {photo.product && <ProductLink product={photo.product} className="max-md:hidden" />}
       </div>
     </li>
   );
@@ -231,5 +247,23 @@ function Caption({ photo }: { photo: ProjectPhoto }) {
       <span className="figures block text-h3 leading-tight text-navy">{photo.headline}</span>
       <span className="text-slate max-md:text-[0.9375rem]">{photo.title}</span>
     </p>
+  );
+}
+
+function ProductLink({
+  product,
+  className,
+}: {
+  product: NonNullable<ProjectPhoto["product"]>;
+  className?: string;
+}) {
+  return (
+    <Link
+      prefetch
+      href={product.href}
+      className={cn("text-link inline-flex min-h-11 items-center text-[0.9375rem] md:min-h-9", className)}
+    >
+      {product.name}
+    </Link>
   );
 }

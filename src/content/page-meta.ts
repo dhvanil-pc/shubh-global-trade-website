@@ -7,13 +7,13 @@ import type { PageSeo } from "@/types/site";
 export const savedPages: PageSeo[] = [
   {
     path: "/",
-    title: "RO Plants & Water Softeners, Gandhinagar",
+    title: "RO Plants & Water Softeners in Gandhinagar, Ahmedabad",
     description:
       "Shubh Global Trade supplies, installs and services RO plants, water softeners and pressure pumps in Gandhinagar, Ahmedabad and across Gujarat.",
   },
   {
     path: "/products",
-    title: "RO Plants & Water Softeners | Shubh Global Trade",
+    title: "RO Plant & Water Softener Range, 10 to 50,000 LPH",
     description:
       "Compare RO systems from 10 LPH for homes to 50,000 LPH for industry, plus water softening plants from 100 to 10,000 LPH. Specifications and uses listed.",
   },
@@ -40,6 +40,12 @@ export const savedPages: PageSeo[] = [
     title: "Contact Us in Sargasan, Gandhinagar | Shubh Global Trade",
     description:
       "Call +91 98988 17740, send a WhatsApp message or visit our shop on Aatreya Road, Sargasan, Gandhinagar. Open Monday to Saturday, and Sunday until 1 PM.",
+  },
+  {
+    path: "/faqs",
+    title: "RO Plant & Water Softener Questions | Shubh Global Trade",
+    description:
+      "Which RO capacity do you need? RO or softener? What TDS is too high, how much water is rejected, and what an AMC is for. Short answers in simple English.",
   },
   {
     path: "/request-a-quote",

@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProductLinks } from "@/components/catalog/product-links";
-import { RuledList } from "@/components/catalog/ruled-list";
-import { CallButton, WhatsAppButton } from "@/components/shared/call-buttons";
-import { EnquireButton, phoneRow, phoneRowButton } from "@/components/shared/contact-buttons";
+import { BLOCK, HEADING, TWO_UP } from "@/components/catalog/detail-layout";
+import { ItemOpening } from "@/components/catalog/item-opening";
+import { PlaceTiles } from "@/components/catalog/place-tiles";
+import { ProductGallery } from "@/components/catalog/product-gallery";
+import { RelatedProducts } from "@/components/catalog/related-products";
+import { SupportList } from "@/components/catalog/support-list";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JsonLd } from "@/components/shared/json-ld";
-import { PageHeader } from "@/components/shared/page-header";
+import { ReasonsSection } from "@/components/shared/reasons";
 import { ROUTES, servicePath } from "@/config/routes";
+import { pageContent } from "@/content/pages";
 import { getCatalog, getService } from "@/lib/catalog";
 import { byCapacity } from "@/lib/catalog/specs";
 import { catalogMetadata } from "@/lib/seo/metadata";
@@ -20,6 +23,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+const TEXT = pageContent.service;
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const service = await getService((await params).slug);
   if (!service) notFound();
@@ -31,69 +36,71 @@ export default async function ServicePage({ params }: PageProps) {
   if (!service) notFound();
 
   const [{ products }, settings] = await Promise.all([getCatalog(), getSettings()]);
-  const related = byCapacity(products.filter((product) => product.serviceId === service.id));
-  const crumbs = [
-    { label: "Services", href: ROUTES.services },
-    { label: service.name, href: servicePath(service.slug) },
-  ];
+  /* Three are enough, as on a product page. */
+  const related = byCapacity(products.filter((product) => product.serviceId === service.id)).slice(0, 3);
+  const { includes, suitedFor, images } = service;
+  /* The first photo is at the top already, so the gallery holds only the others. */
+  const extraPhotos = images.slice(1);
+  const hasGallery = extraPhotos.length > 0;
 
   return (
     <>
       <JsonLd data={serviceData(service, settings)} />
-      <PageHeader
-        title={service.name}
+      <ItemOpening
+        name={service.name}
+        slug={service.slug}
         intro={service.shortDescription}
-        crumbs={crumbs}
-        image={service.images[0]}
-      >
-        <div
-          className={cn("mt-7 flex flex-col gap-3 max-md:mt-4.5 sm:flex-row sm:flex-wrap xl:mt-9", phoneRow)}
-        >
-          <EnquireButton
-            variant="inverse"
-            item={service.slug}
-            name={service.name}
-            className="max-sm:w-full"
-          />
-          <CallButton isShort variant="outline-inverse" className={phoneRowButton} />
-          <WhatsAppButton
-            variant="outline-inverse"
-            message={`Hi, I would like to know about ${service.name}.`}
-            className={phoneRowButton}
-          />
-        </div>
-      </PageHeader>
+        image={images[0]}
+        highlights={includes.slice(0, 3)}
+        crumbs={[
+          { label: "Services", href: ROUTES.services },
+          { label: service.name, href: servicePath(service.slug) },
+        ]}
+        phone={settings.phone}
+      />
 
-      <div className="page-width section-space grid gap-9 md:gap-14 lg:grid-cols-2 xl:gap-20">
-        <section data-reveal="" aria-labelledby="included-heading">
-          <h2 id="included-heading" className="mb-4 text-h2 md:mb-6">
-            What we do
+      <section
+        data-reveal=""
+        aria-labelledby="about-heading"
+        className={cn(BLOCK, (hasGallery || suitedFor.length > 0) && TWO_UP)}
+      >
+        {hasGallery && (
+          <div className="min-w-0 max-lg:order-last lg:sticky lg:top-24">
+            <ProductGallery images={extraPhotos} />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h2 id="about-heading" className={HEADING}>
+            {TEXT.about}
           </h2>
-          <RuledList items={service.includes} className="text-lg" />
-        </section>
-        <section data-reveal="" aria-labelledby="how-heading">
-          <h2 id="how-heading" className="mb-4 text-h2 md:mb-6">
-            How we help
-          </h2>
-          <div className="max-w-[58ch] space-y-4 text-lede">
-            {paragraphs(service.description).map((text) => (
+          <div className="max-w-[62ch] space-y-3 text-lede">
+            {paragraphs(service.description || service.shortDescription).map((text) => (
               <p key={text}>{text}</p>
             ))}
-            {service.suitedFor.length > 0 && (
-              <p>Suitable for: {service.suitedFor.join(", ").toLowerCase()}.</p>
-            )}
             <p>{areasText(settings.areasServed)}</p>
           </div>
-        </section>
-        {related.length > 0 && (
-          <section data-reveal="" aria-labelledby="related-heading" className="lg:col-span-2">
-            <h2 id="related-heading" className="mb-4 text-h2 md:mb-6">
-              Related products
+          {hasGallery && suitedFor.length > 0 && (
+            <PlaceTiles title={TEXT.suitedFor} places={suitedFor} className="mt-6" />
+          )}
+        </div>
+        {!hasGallery && suitedFor.length > 0 && <PlaceTiles title={TEXT.suitedFor} places={suitedFor} />}
+      </section>
+
+      {includes.length > 0 && (
+        <section data-reveal="" aria-labelledby="included-heading" className="bg-mist">
+          <div className={BLOCK}>
+            <h2 id="included-heading" className={HEADING}>
+              {TEXT.includes}
             </h2>
-            <ProductLinks products={related} />
-          </section>
-        )}
-      </div>
+            <SupportList items={includes} />
+          </div>
+        </section>
+      )}
+
+      <ReasonsSection />
+
+      {related.length > 0 && <RelatedProducts products={related} />}
+
       <CtaBand item={service} />
     </>
   );

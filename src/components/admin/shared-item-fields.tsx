@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { FoldedSection, FormSection } from "@/components/admin/form-section";
-import { GooglePreview, LetterCount } from "@/components/admin/google-preview";
+import { LetterCount } from "@/components/admin/google-preview";
 import { ImagesField } from "@/components/admin/images-field";
 import { WriteWithAi } from "@/components/admin/write-with-ai";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { absoluteUrl } from "@/config/routes";
-import { savedSettings } from "@/content/site-settings";
 import { slugify } from "@/lib/slugify";
 import type { ServiceValues } from "@/schemas/catalog";
 
@@ -31,11 +30,11 @@ export function BasicFields({ isNew, noun, nameExample, hasAi, children }: Basic
   const { errors, dirtyFields, isSubmitted } = formState;
 
   return (
-    <FormSection title="Name and description">
+    <FormSection title="Name and description" isCollapsible startsOpen>
       <Field
         id="name"
         label={`Name of the ${noun}`}
-        hint={`For example: ${nameExample}`}
+        hint={`Example: ${nameExample}`}
         error={errors.name?.message}
       >
         {(control) => (
@@ -54,8 +53,12 @@ export function BasicFields({ isNew, noun, nameExample, hasAi, children }: Basic
       {hasAi && <WriteWithAi kind={noun} />}
       <Field
         id="shortDescription"
-        label="Short description"
-        hint="One or two sentences. Visitors read this first, beside the photo."
+        label="Subtitle"
+        hint={
+          noun === "product"
+            ? "The line under the name. Example: RO systems for hotels and offices"
+            : "The line under the name. Example: Softener service for homes and factories"
+        }
         error={errors.shortDescription?.message}
       >
         {(control) => (
@@ -67,8 +70,12 @@ export function BasicFields({ isNew, noun, nameExample, hasAi, children }: Basic
       </Field>
       <Field
         id="description"
-        label="Full description (optional)"
-        hint={`Shown on the page of this ${noun}. Leave an empty line to start a new paragraph.`}
+        label={noun === "product" ? "Product Overview (optional)" : "Service Overview (optional)"}
+        hint={
+          noun === "product"
+            ? "Benefits in simple words. Example: Clean water for your staff all day."
+            : "What you do, in simple words. Example: We clean the tank and check the valve."
+        }
         error={errors.description?.message}
       >
         {(control) => <Textarea {...control} rows={7} {...register("description")} />}
@@ -78,22 +85,29 @@ export function BasicFields({ isNew, noun, nameExample, hasAi, children }: Basic
   );
 }
 
-function FieldLetterCount({
-  name,
-  max,
-}: {
-  name: "shortDescription" | "seoTitle" | "seoDescription";
-  max: number;
-}) {
+function FieldLetterCount({ name, max }: { name: "shortDescription"; max: number }) {
   const { control } = useFormContext<SharedValues>();
   return <LetterCount length={(useWatch({ control, name }) ?? "").length} max={max} />;
 }
 
-export function PhotoFields({ onBusyChange }: { onBusyChange: (isBusy: boolean) => void }) {
+interface PhotoFieldsProps {
+  noun: "product" | "service";
+  onBusyChange: (isBusy: boolean) => void;
+}
+
+export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
   const { control, formState, getValues, setValue } = useFormContext<SharedValues>();
   const errors = formState.errors.images;
   return (
-    <FormSection title="Photos" hint="The main photo is the one visitors see in lists.">
+    <FormSection
+      title="Photos"
+      hint={
+        noun === "product"
+          ? "The first photo goes at the top. The others show in the gallery."
+          : "The first photo goes at the top of its page. The last one shows on the homepage card."
+      }
+      isCollapsible
+    >
       <Controller
         control={control}
         name="images"
@@ -113,78 +127,38 @@ export function PhotoFields({ onBusyChange }: { onBusyChange: (isBusy: boolean) 
   );
 }
 
-/** Filled in automatically from the name and short description, so most people never open it. */
-export function SearchFields({ isNew, pathPrefix }: { isNew: boolean; pathPrefix: string }) {
-  const { register, formState } = useFormContext<SharedValues>();
+/** Made from the name, so most people never open it. The words in Google are changed in SEO Settings only. */
+export function AddressField({ isNew, pathPrefix }: { isNew: boolean; pathPrefix: string }) {
+  const { register, control, formState } = useFormContext<SharedValues>();
   const { errors } = formState;
+  const slug = useWatch({ control, name: "slug" });
   const [isOpen, setIsOpen] = useState(false);
   // Without a name there is no address yet. That is one problem to fix, not two.
   const slugError = errors.name ? undefined : errors.slug;
-  const hasError = Boolean(slugError || errors.seoTitle || errors.seoDescription);
   return (
     <FoldedSection
-      title="Google and page address (optional)"
-      hint="Filled in for you. Open it only if you want different words in Google."
-      isOpen={isOpen || hasError}
+      title="Page address (optional)"
+      hint="Filled in for you from the name."
+      isOpen={isOpen || Boolean(slugError)}
       onOpenChange={setIsOpen}
     >
-      <ItemGooglePreview pathPrefix={pathPrefix} />
-      <Field
-        id="seoTitle"
-        label="Title in Google"
-        hint="Leave empty to use the name."
-        error={errors.seoTitle?.message}
-      >
-        {(control) => (
-          <>
-            <Input {...control} {...register("seoTitle")} />
-            <FieldLetterCount name="seoTitle" max={70} />
-          </>
-        )}
-      </Field>
-      <Field
-        id="seoDescription"
-        label="Text in Google"
-        hint="Leave empty to use the short description."
-        error={errors.seoDescription?.message}
-      >
-        {(control) => (
-          <>
-            <Textarea {...control} rows={3} className="min-h-24" {...register("seoDescription")} />
-            <FieldLetterCount name="seoDescription" max={170} />
-          </>
-        )}
-      </Field>
       <Field
         id="slug"
-        label="Page address"
+        label="Last part of the web address"
         hint={
           isNew
-            ? "The last part of the web address. It is made from the name. Use small letters, numbers and dashes."
-            : "The last part of the web address. If you change it, old links to this page stop working."
+            ? "Use small letters, numbers and dashes."
+            : "If you change it, old links to this page stop working."
         }
         error={slugError?.message}
       >
-        {(control) => <Input {...control} {...register("slug")} />}
+        {(field) => (
+          <>
+            <Input {...field} {...register("slug")} />
+            <p className="text-sm break-all text-slate">{absoluteUrl(`${pathPrefix}/${slug || "..."}`)}</p>
+          </>
+        )}
       </Field>
     </FoldedSection>
-  );
-}
-
-function ItemGooglePreview({ pathPrefix }: { pathPrefix: string }) {
-  const { control } = useFormContext<SharedValues>();
-  const [name, slug, shortDescription, seoTitle, seoDescription] = useWatch({
-    control,
-    name: ["name", "slug", "shortDescription", "seoTitle", "seoDescription"],
-  });
-  return (
-    <div className="border-y border-line py-4">
-      <p className="mb-2 text-slate">How it can look in Google</p>
-      <GooglePreview
-        address={absoluteUrl(`${pathPrefix}/${slug || "..."}`)}
-        title={seoTitle || `${name || "Name"} | ${savedSettings.companyName}`}
-        text={seoDescription || shortDescription || "The short description shows here."}
-      />
-    </div>
   );
 }

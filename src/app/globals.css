@@ -78,7 +78,7 @@
   --shadow-raised: 0 10px 30px rgb(1 27 56 / 0.18);
 
   /* The vw limits keep headings on the screen when someone doubles their text size on a phone. */
-  --text-h1-home: min(10.2vw, clamp(2.25rem, 1.6rem + 2.4vw, 3.75rem));
+  --text-h1-home: min(10.2vw, clamp(2.125rem, 1.5rem + 2.1vw, 3.375rem));
   --text-h1: min(11vw, clamp(2rem, 1.45rem + 2.15vw, 3.25rem));
   --text-h2: min(10vw, clamp(1.75rem, 1.45rem + 1.15vw, 2.5rem));
   --text-section: min(10.5vw, clamp(2rem, 1.55rem + 1.75vw, 3rem));
@@ -211,10 +211,12 @@
   text-underline-offset: 4px;
   &:hover {
     color: var(--navy);
-    text-decoration-thickness: 3px;
   }
   .on-navy & {
     color: #fff;
+    &:hover {
+      color: var(--sky);
+    }
   }
 }
 
@@ -523,5 +525,14 @@ body[data-form-in-view] .contact-bar {
   from {
     opacity: 0;
     transform: scale(0.98);
+  }
+}
+
+/* The page behind an open window stays where it is. */
+html:has(dialog:modal) {
+  overflow: hidden;
+  /* Computers keep the place of the scrollbar, so nothing jumps sideways. */
+  @media (width >= 48rem) {
+    scrollbar-gutter: stable;
   }
 }

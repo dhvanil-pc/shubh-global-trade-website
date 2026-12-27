@@ -1,8 +1,9 @@
 import Image from "next/image";
+import { BadgeCheck, Eye, Target, Users } from "lucide-react";
 import { ClientLogos } from "@/components/shared/client-logos";
+import { BenefitList, CompanyFigures } from "@/components/shared/company-proof";
 import { CtaBand } from "@/components/shared/cta-band";
 import { PageHeader } from "@/components/shared/page-header";
-import { Reasons } from "@/components/shared/reasons";
 import { ROUTES } from "@/config/routes";
 import { homeContent } from "@/content/home";
 import { pageContent } from "@/content/pages";
@@ -15,6 +16,8 @@ import type { CatalogImage } from "@/types/catalog";
 export const generateMetadata = () => pageMetadata(ROUTES.about);
 
 const CRUMBS = [{ label: "About", href: ROUTES.about }];
+/** In the order they are shown: mission, vision, quality, customers. */
+const BELIEF_ICONS = [Target, Eye, BadgeCheck, Users];
 const HEADER_IMAGE: CatalogImage = {
   src: "/images/projects/pool-filter-valves.webp",
   alt: "White pipework with red valve handles in front of red pool filter vessels",
@@ -25,43 +28,40 @@ export default async function AboutPage() {
   const settings = await getSettings();
   const details = { company: settings.companyName, place: shopPlace(settings) };
   const { h1, lead, storyHeading, story, mission, vision, values } = pageContent.about;
-  const beliefs = [{ title: "Our mission", text: mission }, { title: "Our vision", text: vision }, ...values];
+  const beliefs = [
+    { title: "Our mission", text: mission },
+    { title: "Our vision", text: vision },
+    ...values,
+  ].map((item, index) => ({ ...item, Icon: BELIEF_ICONS[index] ?? BadgeCheck }));
   return (
     <>
       <PageHeader title={h1} intro={fill(lead, details)} crumbs={CRUMBS} image={HEADER_IMAGE} />
 
-      <div className="page-width section-space">
-        <section
-          data-reveal=""
-          aria-labelledby="story-heading"
-          className="grid gap-x-16 gap-y-3 md:gap-y-5 lg:grid-cols-[20rem_minmax(0,1fr)]"
-        >
+      <div className="page-width section-space grid gap-x-14 gap-y-9 md:gap-y-12 lg:grid-cols-2 xl:gap-x-18">
+        <section data-reveal="" aria-labelledby="story-heading">
           <h2 id="story-heading" className="text-h2">
             {storyHeading}
           </h2>
-          <div className="max-w-[52ch] space-y-4 text-body-lg leading-[1.55]">
+          <div className="mt-3 max-w-[52ch] space-y-4 text-body-lg leading-[1.55] md:mt-4">
             {story.map((text) => (
               <p key={text}>{fill(text, details)}</p>
             ))}
           </div>
         </section>
-        <section
-          aria-labelledby="why-heading"
-          className="mt-9 grid gap-x-16 gap-y-4 md:mt-12 md:gap-y-7 lg:grid-cols-[20rem_minmax(0,1fr)] xl:mt-16"
-        >
+        <section aria-labelledby="why-heading">
           <div data-reveal="">
             <h2 id="why-heading" className="text-h2">
               {homeContent.why.heading}
             </h2>
-            <p className="mt-3 text-lede text-ink">{fill(homeContent.why.intro, details)}</p>
+            <CompanyFigures className="mt-4 md:mt-5 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" />
           </div>
-          <Reasons />
+          <BenefitList className="mt-4 md:mt-6" />
         </section>
       </div>
 
       <section aria-label="Mission, vision and values" className="bg-mist @container">
         <div className="grid lg:grid-cols-2">
-          <div className="relative aspect-[3/2] md:aspect-[4/3] lg:aspect-auto lg:min-h-[36rem]">
+          <div className="relative aspect-[3/2] md:aspect-[4/3] lg:aspect-auto lg:min-h-[30rem]">
             <Image
               src="/images/projects/ro-50-lph-cooler-80-litre.webp"
               alt="Wall-mounted RO system above a water cooler in a canteen"
@@ -71,10 +71,13 @@ export default async function AboutPage() {
             />
           </div>
           <div className="pad-page-end flex flex-col justify-center gap-5 py-9 md:gap-7 max-lg:pl-(--gutter) md:py-16 lg:pl-14 xl:pl-20">
-            {beliefs.map((item) => (
-              <div data-reveal="" key={item.title}>
-                <h2 className="text-h3">{item.title}</h2>
-                <p className="mt-1 max-w-[54ch] text-slate md:mt-2">{item.text}</p>
+            {beliefs.map(({ title, text, Icon }) => (
+              <div data-reveal="" key={title} className="flex gap-3.5 md:gap-5">
+                <Icon aria-hidden className="size-8 shrink-0 stroke-[1.6] text-blue md:size-9" />
+                <div className="min-w-0">
+                  <h2 className="text-h3">{title}</h2>
+                  <p className="mt-1 max-w-[54ch] text-ink md:mt-1.5">{text}</p>
+                </div>
               </div>
             ))}
           </div>

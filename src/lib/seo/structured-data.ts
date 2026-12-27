@@ -1,9 +1,9 @@
 import type { Crumb } from "@/components/shared/breadcrumbs";
-import { absoluteUrl, ROUTES, servicePath } from "@/config/routes";
+import { absoluteUrl, productPath, ROUTES, servicePath } from "@/config/routes";
 import { SITE_URL } from "@/config/site";
 import { mapPosition, openingRows } from "@/lib/site/contact";
-import type { Service } from "@/types/catalog";
-import type { SiteSettings } from "@/types/site";
+import type { Product, ProductModel, Service } from "@/types/catalog";
+import type { Faq, SiteSettings } from "@/types/site";
 
 const BUSINESS_ID = `${SITE_URL}/#business`;
 
@@ -12,7 +12,7 @@ export function localBusinessData(settings: SiteSettings) {
   const position = mapPosition(settings.mapEmbedUrl);
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": ["Organization", "LocalBusiness"],
     "@id": BUSINESS_ID,
     name: settings.companyName,
     url: SITE_URL,
@@ -37,6 +37,86 @@ export function localBusinessData(settings: SiteSettings) {
   };
 }
 
+/** Tells search engines the name of the website. On the homepage only. */
+export function websiteData(settings: SiteSettings) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: settings.companyName,
+    url: SITE_URL,
+    inLanguage: "en-IN",
+    publisher: { "@id": BUSINESS_ID },
+  };
+}
+
+/** "₹45,000" gives 45000. "From ₹45,000" or "On request" is not one price, so it gives nothing. */
+export function plainRupees(price: string | null): number | null {
+  const digits = /^(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*\/-)?$/i.exec(price?.trim() ?? "")?.[1];
+  const value = Number(digits?.replaceAll(",", ""));
+  return value > 0 ? value : null;
+}
+
+/**
+ * Google accepts a product only with a price, a review or a rating. So this appears by itself when the owner
+ * gives a model of the Product Range a price, and until then there is nothing.
+ */
+export function productData(product: Product, models: ProductModel[], settings: SiteSettings) {
+  const url = absoluteUrl(productPath(product.slug));
+  const offers = models.flatMap((model) => {
+    const price = plainRupees(model.price);
+    return price === null
+      ? []
+      : [
+          {
+            "@type": "Offer",
+            name: model.name,
+            price,
+            priceCurrency: "INR",
+            url,
+            seller: { "@type": "LocalBusiness", "@id": BUSINESS_ID, name: settings.companyName },
+          },
+        ];
+  });
+  if (offers.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.shortDescription,
+    url,
+    image: product.images.map((image) => new URL(image.src, SITE_URL).href),
+    offers,
+  };
+}
+
+/** The products or services of an overview page, in the order shown. */
+export function listData(items: { name: string; slug: string }[], pathOf: (slug: string) => string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(pathOf(item.slug)),
+    })),
+  };
+}
+
+/** Google stopped showing these in May 2026. Other search engines and AI assistants may still read them. */
+export function faqData(faqs: Faq[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
+}
+
 export function serviceData(service: Service, settings: SiteSettings) {
   return {
     "@context": "https://schema.org",
@@ -44,6 +124,7 @@ export function serviceData(service: Service, settings: SiteSettings) {
     name: service.name,
     description: service.shortDescription,
     url: absoluteUrl(servicePath(service.slug)),
+    ...(service.images[0] && { image: new URL(service.images[0].src, SITE_URL).href }),
     areaServed: settings.areasServed,
     provider: {
       "@type": "LocalBusiness",

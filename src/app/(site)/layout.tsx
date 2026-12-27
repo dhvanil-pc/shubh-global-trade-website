@@ -1,13 +1,19 @@
+import { FormHelp } from "@/components/forms/form-help";
+import { QuoteDialog } from "@/components/forms/quote-dialog";
 import { MobileContactBar } from "@/components/layout/mobile-contact-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { InViewObserver } from "@/components/shared/in-view-observer";
 import { PageTransition } from "@/components/shared/page-transition";
+import { getQuoteOptions } from "@/lib/catalog/quote-options";
+import { getSettings } from "@/lib/site";
+import { formatPhone } from "@/lib/site/contact";
 
 /** Every page shows the business details from the database, so pages are drawn on request from the cached copy. */
 export const dynamic = "force-dynamic";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const [{ groups, choices }, { phone }] = await Promise.all([getQuoteOptions(), getSettings()]);
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -25,6 +31,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteFooter />
       <MobileContactBar />
       <InViewObserver />
+      <QuoteDialog groups={groups} choices={choices} phone={formatPhone(phone)} help={<FormHelp />} />
     </div>
   );
 }

@@ -18,11 +18,25 @@ export interface SupabaseSettings {
   publishableKey: string;
 }
 
-/** Returns null when Supabase is not set up (or the URL is not a web address). */
+/** A secret key skips every access rule of the database. Such a key in the settings is a mistake. */
+function isSecretKey(key: string): boolean {
+  if (key.startsWith("sb_secret_")) return true;
+  try {
+    return JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString()).role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
+/** Returns null when Supabase is not set up, the URL is not a web address or the key is a secret one. */
 export function getSupabaseSettings(): SupabaseSettings | null {
   const url = read("SUPABASE_URL");
   const publishableKey = read("SUPABASE_PUBLISHABLE_KEY");
   if (!url || !publishableKey || !isHttpUrl(url)) return null;
+  if (isSecretKey(publishableKey)) {
+    console.error("[settings] SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key instead.");
+    return null;
+  }
   return { url: url.replace(/\/+$/, ""), publishableKey };
 }
 

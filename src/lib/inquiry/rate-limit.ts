@@ -9,7 +9,7 @@ const MAX_KEYS = 5000;
 export function createRateLimiter({ limit, windowMs }: RateLimitOptions) {
   const attempts = new Map<string, number[]>();
 
-  return function isAllowed(key: string, now: number = Date.now()): boolean {
+  function isAllowed(key: string, now: number = Date.now()): boolean {
     if (attempts.size > MAX_KEYS) {
       for (const [entry, times] of attempts) {
         if (times.every((time) => now - time >= windowMs)) attempts.delete(entry);
@@ -20,5 +20,8 @@ export function createRateLimiter({ limit, windowMs }: RateLimitOptions) {
     if (allowed) recent.push(now);
     attempts.set(key, recent);
     return allowed;
-  };
+  }
+
+  /** Clears one key, for example after the right password. */
+  return Object.assign(isAllowed, { forget: (key: string) => void attempts.delete(key) });
 }

@@ -4,16 +4,16 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { ROUTES } from "@/config/routes";
+import { ADMIN_ROUTES } from "@/config/admin";
 import { picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import type { ItemTable } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { GONE, idSchema, INVALID, itemTableSchema, saveItem } from "@/lib/admin/save-item";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { productToRow, serviceToRow } from "@/lib/catalog/rows";
+import { modelToRow, productToRow, serviceToRow } from "@/lib/catalog/rows";
 import { clientToRow, faqToRow, projectToRow } from "@/lib/site/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
-import { productSchema, serviceSchema } from "@/schemas/catalog";
+import { modelSchema, productSchema, serviceSchema } from "@/schemas/catalog";
 import { clientSchema, faqSchema, projectSchema } from "@/schemas/site";
 
 /** Products, services, projects, clients and questions: saving, showing, ordering and deleting. */
@@ -22,6 +22,12 @@ export async function saveProduct(id: string | null, input: unknown) {
   const admin = await requireAdmin();
   const { data } = productSchema.safeParse(input);
   return data ? saveItem(admin, "products", id, productToRow(data)) : failure(INVALID);
+}
+
+export async function saveModel(id: string | null, input: unknown) {
+  const admin = await requireAdmin();
+  const { data } = modelSchema.safeParse(input);
+  return data ? saveItem(admin, "product_models", id, modelToRow(data)) : failure(INVALID);
 }
 
 export async function saveService(id: string | null, input: unknown) {
@@ -68,11 +74,12 @@ export async function setPublished(table: string, id: string, isPublished: boole
 }
 
 const LIST_PATHS: Record<ItemTable, string> = {
-  products: ROUTES.adminProducts,
-  services: ROUTES.adminServices,
-  projects: ROUTES.adminProjects,
-  clients: ROUTES.adminClients,
-  faqs: ROUTES.adminFaqs,
+  products: ADMIN_ROUTES.products,
+  services: ADMIN_ROUTES.services,
+  projects: ADMIN_ROUTES.projects,
+  clients: ADMIN_ROUTES.clients,
+  faqs: ADMIN_ROUTES.faqs,
+  product_models: ADMIN_ROUTES.models,
 };
 
 /** Deletes one item from its own page, then opens the list it belonged to. */
@@ -81,6 +88,11 @@ export async function deleteItem(table: string, id: string): Promise<ActionResul
   const parsed = z.object({ table: itemTableSchema, id: idSchema }).safeParse({ table, id });
   if (!parsed.success) return failure(INVALID);
   const { data, error } = await client.from(parsed.data.table).delete().eq("id", parsed.data.id).select("*");
+  // The database keeps a product as long as models belong to it.
+  if (error?.code === "23503" && parsed.data.table === "products")
+    return failure(
+      "This product still has models. Open Product Range, then delete them or choose another product for them.",
+    );
   if (error) return databaseFailure(error);
   if (data.length === 0) return failure(GONE);
   updateTag(CONTENT_TAG);

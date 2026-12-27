@@ -12,7 +12,14 @@ export const INVALID = "Some fields need attention. Check the form and try again
 export const GONE = "This item no longer exists. Go back to the list and refresh.";
 
 export const idSchema = z.guid();
-export const itemTableSchema = z.enum(["products", "services", "projects", "clients", "faqs"]);
+export const itemTableSchema = z.enum([
+  "products",
+  "services",
+  "projects",
+  "clients",
+  "faqs",
+  "product_models",
+]);
 
 /** Creates (id is null) or updates one item. The caller has already checked the admin and the values. */
 export async function saveItem(

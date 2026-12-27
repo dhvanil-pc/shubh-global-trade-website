@@ -1,6 +1,7 @@
+import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { FormHelp } from "@/components/forms/form-help";
-import { WhatsAppButton } from "@/components/shared/call-buttons";
+import { CallButton, WhatsAppButton } from "@/components/shared/call-buttons";
 import { JsonLd } from "@/components/shared/json-ld";
 import { MapEmbed } from "@/components/shared/map-embed";
 import { PageHeader } from "@/components/shared/page-header";
@@ -17,10 +18,13 @@ import {
   phoneHref,
   shopPlace,
 } from "@/lib/site/contact";
-import { fill } from "@/lib/utils";
+import { cn, fill } from "@/lib/utils";
 
 export const generateMetadata = () => pageMetadata(ROUTES.contact);
 
+/** 44px high for a thumb on phones; the negative margin keeps that height out of the spacing. */
+const DETAIL_LINK =
+  "inline-flex items-center text-lede font-semibold text-navy hover:text-blue max-md:-my-2 max-md:min-h-11";
 const CRUMBS = [{ label: "Contact", href: ROUTES.contact }];
 
 export default async function ContactPage() {
@@ -35,71 +39,62 @@ export default async function ContactPage() {
         intro={fill(content.intro, { place: shopPlace(settings) })}
         crumbs={CRUMBS}
       >
-        <ul className="mt-3 flex flex-col flex-wrap md:mt-7 gap-x-10 md:flex-row xl:mt-9">
-          {phones.map((phone) => (
-            <li key={phone}>
-              <a
-                href={phoneHref(phone)}
-                className="figures inline-block py-2 max-md:inline-flex max-md:min-h-11 max-md:items-center text-[min(8.5vw,clamp(1.75rem,1.4rem+1.2vw,2.25rem))] leading-none whitespace-nowrap underline-offset-8 hover:underline"
-              >
-                {formatPhone(phone)}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <WhatsAppButton size="lg" variant="inverse" className="mt-3 md:mt-7" />
+        <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
+          <CallButton size="lg" variant="inverse" isShort="phone" className="max-sm:flex-1 max-sm:px-3" />
+          <WhatsAppButton size="lg" variant="outline-inverse" className="max-sm:flex-1 max-sm:px-3" />
+        </div>
       </PageHeader>
 
-      <div className="page-width section-space grid gap-9 md:gap-14 lg:grid-cols-[1.25fr_1fr] xl:gap-24">
+      <div className="page-width section-space grid items-start gap-9 md:gap-12 lg:grid-cols-[1.35fr_1fr] xl:gap-16">
         <section aria-labelledby="form-heading" data-clear-contact-bar="">
-          <h2 id="form-heading" className="mb-5 text-h2 md:mb-7">
+          <h2 id="form-heading" className="mb-4 text-h2 md:mb-6">
             {content.formHeading}
           </h2>
           <ContactForm phone={formatPhone(settings.phone)} help={<FormHelp />} />
         </section>
-        <div className="space-y-8 md:space-y-10">
-          <section data-reveal="" aria-labelledby="visit-heading">
-            <h2 id="visit-heading" className="mb-3 text-h3 md:mb-4">
-              Find us
-            </h2>
-            <address className="max-w-[36ch] text-lede not-italic">{fullAddress(settings)}</address>
-            <a
-              href={directionsHref(settings)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link mt-2 inline-flex min-h-11 items-center"
-            >
-              Get directions
-            </a>
-          </section>
-          <section data-reveal="" aria-labelledby="hours-heading">
-            <h2 id="hours-heading" className="mb-3 text-h3 md:mb-4">
-              {content.hoursHeading}
-            </h2>
-            <dl className="border-t-2 border-navy">
+        <section data-reveal="" aria-labelledby="details-heading">
+          <h2 id="details-heading" className="mb-4 text-h2 md:mb-6">
+            {content.detailsHeading}
+          </h2>
+          <dl className="divide-y divide-line border-t-2 border-b border-t-navy border-b-line">
+            <Detail icon={Phone} name="Call us">
+              <div className="flex flex-wrap gap-x-6 gap-y-1 max-md:gap-y-4">
+                {phones.map((phone) => (
+                  <a key={phone} href={phoneHref(phone)} className={cn(DETAIL_LINK, "figures")}>
+                    {formatPhone(phone)}
+                  </a>
+                ))}
+              </div>
+            </Detail>
+            <Detail icon={Mail} name="Email">
+              <a href={`mailto:${settings.email}`} className={cn(DETAIL_LINK, "wrap-anywhere")}>
+                {settings.email}
+              </a>
+            </Detail>
+            <Detail icon={MapPin} name="Visit our shop">
+              <address className="max-w-[36ch] not-italic">{fullAddress(settings)}</address>
+              <a
+                href={directionsHref(settings)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link inline-flex min-h-11 items-center md:mt-1 md:min-h-0"
+              >
+                Get directions
+              </a>
+            </Detail>
+            <Detail icon={Clock} name={content.hoursHeading}>
               {openingRows(settings.hours).map((entry) => (
-                <div
+                <p
                   key={entry.label}
-                  className="flex flex-wrap justify-between gap-x-6 border-b border-line py-3"
+                  className="flex justify-between gap-x-6 py-0.5 max-sm:flex-col max-sm:py-1"
                 >
-                  <dt>{entry.label}</dt>
-                  <dd className="figures text-navy">{entry.display}</dd>
-                </div>
+                  <span>{entry.label}</span>
+                  <span className="figures text-navy">{entry.display}</span>
+                </p>
               ))}
-            </dl>
-          </section>
-          <section data-reveal="" aria-labelledby="email-heading">
-            <h2 id="email-heading" className="mb-2 text-h3">
-              Email
-            </h2>
-            <a
-              href={`mailto:${settings.email}`}
-              className="text-link inline-block py-2 text-lede wrap-anywhere max-md:py-2.5"
-            >
-              {settings.email}
-            </a>
-          </section>
-        </div>
+            </Detail>
+          </dl>
+        </section>
       </div>
 
       {settings.mapEmbedUrl && (
@@ -113,5 +108,23 @@ export default async function ContactPage() {
         </section>
       )}
     </>
+  );
+}
+
+interface DetailProps {
+  icon: LucideIcon;
+  name: string;
+  children: React.ReactNode;
+}
+
+function Detail({ icon: Icon, name, children }: DetailProps) {
+  return (
+    <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3.5 py-4">
+      <dt className="contents">
+        <Icon aria-hidden className="size-7 stroke-[1.6] text-blue" />
+        <span className="text-lg leading-7 font-semibold text-navy">{name}</span>
+      </dt>
+      <dd className="col-start-2 mt-0.5">{children}</dd>
+    </div>
   );
 }

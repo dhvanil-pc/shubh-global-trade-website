@@ -1,5 +1,4 @@
 import { IndustryExplorer, type Industry } from "@/components/home/industry-explorer";
-import { SectionHeading } from "@/components/shared/section-heading";
 import { productPath, servicePath } from "@/config/routes";
 import { homeContent } from "@/content/home";
 import type { Product, Service } from "@/types/catalog";
@@ -23,9 +22,17 @@ export function Industries({ products, services }: IndustriesProps) {
   return (
     <section aria-labelledby="industries-heading" className="bg-tide">
       <div className="page-width section-space">
-        <SectionHeading id="industries-heading" heading={heading} intro={intro}>
-          <IndustryExplorer industries={industries} />
-        </SectionHeading>
+        <IndustryExplorer
+          industries={industries}
+          heading={
+            <div data-reveal="">
+              <h2 id="industries-heading" className="text-section leading-[1.05]">
+                {heading}
+              </h2>
+              <p className="mt-2.5 max-w-[46ch] text-body-lg leading-normal text-ink md:mt-3.5">{intro}</p>
+            </div>
+          }
+        />
       </div>
     </section>
   );

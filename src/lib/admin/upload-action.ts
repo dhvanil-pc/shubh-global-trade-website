@@ -14,7 +14,7 @@ export async function uploadImage(formData: FormData): Promise<ActionResult<{ sr
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectImageType(bytes);
-  if (!type) return failure("Use a JPEG, PNG, WebP or AVIF photo.");
+  if (!type) return failure("This file cannot be used. Choose a JPEG or PNG photo.");
 
   const path = `uploads/${randomUUID()}.${type.extension}`;
   const { error } = await client.storage
@@ -22,9 +22,7 @@ export async function uploadImage(formData: FormData): Promise<ActionResult<{ sr
     .upload(path, bytes, { contentType: type.mime, cacheControl: "31536000" });
   if (error) {
     console.error(`[admin] Upload failed: ${error.message}`);
-    return failure(
-      "The photo was not uploaded. Check that step 2 of the database setup was run, then try again.",
-    );
+    return failure("The photo was not added. Wait a moment and try again.");
   }
   return { ok: true, data: { src: client.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl } };
 }
