@@ -10,7 +10,7 @@ export function PanelLoading() {
       </p>
       <div aria-hidden="true" className="space-y-3 motion-safe:animate-pulse">
         {[0, 1, 2, 3].map((row) => (
-          <div key={row} className="flex items-center gap-4 rounded-card bg-white p-4">
+          <div key={row} className="flex items-center gap-4 admin-card p-4">
             <div className="size-16 shrink-0 rounded-control bg-stage md:size-20" />
             <div className="grow space-y-3">
               <div className="h-5 w-3/5 rounded-control bg-stage" />

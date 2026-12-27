@@ -101,41 +101,88 @@ test("the dashboard shows enquiries, recent changes and no warnings", async ({ p
   await expect(page).toHaveTitle("Dashboard | SGT Admin");
   await expect(page.getByRole("link", { name: "SGT Admin, go to the dashboard" })).toBeVisible();
   const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: "New enquiries 1 To answer" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Enquiries this month 7 16 last month" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Products on website 1 None hidden" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Services on website 0 None yet" })).toBeVisible();
+  await expect(main.getByText("An overview of your website and customer enquiries.")).toBeVisible();
+  await expect(main.getByRole("link", { name: "View Website" })).toHaveAttribute("href", "/");
+  await expect(main.getByRole("link", { name: "New Enquiries 1 Latest 23 Nov" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Monthly Enquiries 7 16 last month" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Published Products 1 None hidden" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Published Services 0 None yet" })).toBeVisible();
+  for (const [name, path] of [
+    ["Add Product", "/products/new"],
+    ["Add Service", "/services/new"],
+    ["Add Project", "/projects/new"],
+    ["View Enquiries", "/enquiries"],
+    ["View all new enquiries", "/enquiries?status=new"],
+    [`${PRODUCT} 22 requests`, `/enquiries?q=${encodeURIComponent(PRODUCT)}`],
+    ["FAQs 1 hidden, 1 on website", "/faqs"],
+  ])
+    await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/sgtadmin${path}`);
+  await expect(main.getByText(/^7 enquiries in total\. Busiest day: .+, with 5\.$/)).toBeVisible();
+  await expect(main.getByRole("table", { name: "Enquiries on each day" }).getByRole("row")).toHaveCount(31);
   await expect(main.getByRole("link", { name: "Call Visitor 01, +91 98765 43200" })).toHaveAttribute(
     "href",
     "tel:+919876543200",
   );
   await expect(main.getByText("About Words in Google changed")).toBeVisible();
   await expect(main.getByText(/attention/i)).toHaveCount(0);
-  await main.getByText("How do I hide something?").click();
+  await main.getByText("Help: short steps for everyday tasks").click();
   await expect(main.getByText("Press the switch beside the item.")).toBeVisible();
   // The whole row opens the enquiry, also a press on the date under the name.
   const name = main.getByRole("link", { name: "Open the enquiry from Visitor 01" });
   await name.scrollIntoViewIfNeeded();
   const box = (await name.boundingBox())!;
-  await page.mouse.click(box.x + 10, box.y + box.height + 36);
+  await page.mouse.click(box.x + 10, box.y + box.height + 30);
   await expect(page).toHaveURL(`${SITE}${ENQUIRY}`);
+});
+
+test("a waiting person is marked as contacted on the dashboard, and Undo puts them back", async ({
+  page,
+  request,
+}) => {
+  await signIn(page);
+  await forgetWrites(request);
+  await page.getByRole("button", { name: "Mark as Contacted: Visitor 01" }).click();
+  await expect(page.getByText("Visitor 01 is marked as contacted.")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("Visitor 01 is waiting for an answer again.")).toBeVisible();
+  expect(await readWrites(request)).toMatchObject([
+    { table: "enquiries", body: { status: "contacted" } },
+    { table: "enquiries", body: { status: "new" } },
+  ]);
+});
+
+test("the menu can be made small, and stays so", async ({ page }) => {
+  await signIn(page);
+  const side = page.getByRole("navigation", { name: "Admin" });
+  const products = side.getByRole("link", { name: "Products", exact: true });
+  const wide = (await products.boundingBox())!.width;
+  await page.getByRole("button", { name: "Make the menu small" }).click();
+  await expect.poll(async () => (await products.boundingBox())!.width).toBeLessThan(wide / 2);
+  // Without the arrows, Product Range always shows. Every page keeps its name for a screen reader.
+  await expect(side.getByRole("link", { name: "Product Range" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Open the menu" })).toBeVisible();
+  expect((await products.boundingBox())!.width).toBeLessThan(wide / 2);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((violation) => violation.id)).toEqual([]);
+  await page.getByRole("button", { name: "Open the menu" }).click();
+  await expect.poll(async () => (await products.boundingBox())!.width).toBe(wide);
 });
 
 test("the menu has every page, also on a phone", async ({ page }) => {
   await signIn(page);
   const pages = [
     "Dashboard",
+    "Enquiries",
     "Products",
     "Product Range",
     "Categories",
     "Services",
-    "Enquiries",
     "Projects",
     "Clients",
     "FAQs",
     "Website Settings",
     "SEO Settings",
-    "Admin Profile",
   ];
   const side = page.getByRole("navigation", { name: "Admin" });
   // Product Range stays folded away until the arrow beside Products is pressed.
@@ -143,12 +190,13 @@ test("the menu has every page, also on a phone", async ({ page }) => {
   await side.getByRole("button", { name: "Show Product Range" }).click();
   await expect(side.getByRole("link")).toHaveText(pages.map((name) => new RegExp(`^${name}`)));
   await expect(side.getByRole("link", { name: "Enquiries 1 new" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Admin Profile" })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 740 });
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
-  await menu.getByRole("button", { name: "Show Product Range" }).click();
-  for (const name of pages) await expect(menu.getByRole("link", { name })).toBeInViewport();
+  for (const name of [...pages, "Admin Profile"])
+    await expect(menu.getByRole("link", { name })).toBeInViewport();
   await menu.getByRole("link", { name: "FAQs" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "FAQs" })).toBeVisible();
   await expect(menu).toBeHidden();
@@ -469,12 +517,12 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("The whole website shows the new details now.")).toBeVisible();
   };
-  await expect(menu.getByRole("link")).toHaveCount(11);
-  await expect(page.getByRole("switch", { name: /in the menu$/ })).toHaveCount(10);
+  await expect(menu.getByRole("link")).toHaveCount(10);
+  await expect(page.getByRole("switch", { name: /in the menu$/ })).toHaveCount(9);
   await page.getByRole("switch", { name: "Show FAQs in the menu" }).click();
   await page.getByRole("switch", { name: "Show Enquiries in the menu" }).click();
   await save();
-  await expect(menu.getByRole("link")).toHaveCount(9);
+  await expect(menu.getByRole("link")).toHaveCount(8);
   await expect(menu.getByRole("link", { name: /FAQs|Enquiries/ })).toHaveCount(0);
 
   // The page itself still works, and the bar of a phone follows the setting too.
@@ -490,7 +538,7 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
   await page.getByRole("switch", { name: "Show FAQs in the menu" }).click();
   await page.getByRole("switch", { name: "Show Enquiries in the menu" }).click();
   await save();
-  await expect(menu.getByRole("link")).toHaveCount(11);
+  await expect(menu.getByRole("link")).toHaveCount(10);
   expect(await readWrites(request)).toMatchObject([
     { table: "site_settings", body: { hidden_menus: ["/admin/enquiries", "/admin/faqs"] } },
     { table: "site_settings", body: { hidden_menus: [] } },
@@ -816,6 +864,8 @@ test("a model goes from the admin panel to an enquiry", async ({ page, request }
     "href",
     /Database%20Only%20Model%20100%20LPH/,
   );
+  // The window fades in. Colours can only be measured once it is there completely.
+  await window.evaluate((node) => Promise.all(node.getAnimations().map(({ finished }) => finished)));
   expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await findProblems(page), "the model window at 320px").toEqual([]);

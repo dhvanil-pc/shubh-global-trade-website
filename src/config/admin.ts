@@ -27,20 +27,27 @@ export const ADMIN_ROUTES = {
 /** The name of the admin panel, beside the logo and in the browser tab. */
 export const ADMIN_NAME = "SGT Admin";
 
-/** In the order the owner asked for. */
-export const ADMIN_NAV: NavItem[] = [
-  { label: "Dashboard", href: ADMIN_ROUTES.home },
-  { label: "Products", href: ADMIN_ROUTES.products },
-  { label: "Product Range", href: ADMIN_ROUTES.models, isSub: true },
-  { label: "Categories", href: ADMIN_ROUTES.categories },
-  { label: "Services", href: ADMIN_ROUTES.services },
-  { label: "Enquiries", href: ADMIN_ROUTES.enquiries },
-  { label: "Projects", href: ADMIN_ROUTES.projects },
-  { label: "Clients", href: ADMIN_ROUTES.clients },
-  { label: "FAQs", href: ADMIN_ROUTES.faqs },
-  { label: "Website Settings", href: ADMIN_ROUTES.settings },
-  { label: "SEO Settings", href: ADMIN_ROUTES.seo },
-  { label: "Admin Profile", href: ADMIN_ROUTES.profile },
+/** Remembers in this browser that the menu was made small. */
+export const MENU_COOKIE = "menu-size";
+
+/** The headings of the menu. Admin Profile is not under one: it is the block with the name, at the bottom. */
+export type MenuGroup = "Overview" | "Catalogue" | "Content" | "Settings";
+export interface AdminNavItem extends NavItem {
+  group: MenuGroup;
+}
+
+export const ADMIN_NAV: AdminNavItem[] = [
+  { label: "Dashboard", href: ADMIN_ROUTES.home, group: "Overview" },
+  { label: "Enquiries", href: ADMIN_ROUTES.enquiries, group: "Overview" },
+  { label: "Products", href: ADMIN_ROUTES.products, group: "Catalogue" },
+  { label: "Product Range", href: ADMIN_ROUTES.models, isSub: true, group: "Catalogue" },
+  { label: "Categories", href: ADMIN_ROUTES.categories, group: "Catalogue" },
+  { label: "Services", href: ADMIN_ROUTES.services, group: "Catalogue" },
+  { label: "Projects", href: ADMIN_ROUTES.projects, group: "Content" },
+  { label: "Clients", href: ADMIN_ROUTES.clients, group: "Content" },
+  { label: "FAQs", href: ADMIN_ROUTES.faqs, group: "Content" },
+  { label: "Website Settings", href: ADMIN_ROUTES.settings, group: "Settings" },
+  { label: "SEO Settings", href: ADMIN_ROUTES.seo, group: "Settings" },
 ];
 
 /** These always stay in the menu: the first page, and the page where the others are shown and hidden. */

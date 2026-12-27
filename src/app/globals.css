@@ -23,6 +23,15 @@
   --warning-soft: #fff6e0;
   --success-soft: #e9f6ec;
 
+  /* The admin panel only: its ground, and one colour for each kind of figure. */
+  --canvas: #f5f7fb;
+  --orange: #b4410e;
+  --orange-soft: #fff0e6;
+  --purple: #6d3fc4;
+  --purple-soft: #f1ecfd;
+  --blue-soft: #e8f1fb;
+  --card-radius: 8px;
+
   --ease-flow: cubic-bezier(0.2, 0, 0, 1);
   --container: 86rem;
   /* The vw limit leaves room for words when someone doubles their text size on a phone. */
@@ -62,6 +71,12 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-success-soft: var(--success-soft);
+  --color-canvas: var(--canvas);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-blue-soft: var(--blue-soft);
 
   /* Names shadcn/ui components expect, mapped to the brand. */
   --color-background: #ffffff;
@@ -74,7 +89,7 @@
   --color-ring: var(--blue);
 
   --radius-control: 6px;
-  --radius-card: 8px;
+  --radius-card: var(--card-radius);
   --shadow-raised: 0 10px 30px rgb(1 27 56 / 0.18);
 
   /* The vw limits keep headings on the screen when someone doubles their text size on a phone. */
@@ -89,6 +104,9 @@
   --text-card: min(7.5vw, clamp(1.3125rem, 1.2rem + 0.35vw, 1.5rem));
   --text-h3: min(7vw, clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem));
   --text-lede: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  /* Admin panel: the name of a page, and the name of a card. */
+  --text-page: min(9vw, clamp(1.75rem, 1.6rem + 0.6vw, 2rem));
+  --text-panel: min(7vw, clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem));
 }
 
 @layer base {
@@ -202,6 +220,19 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/* Admin panel: lighter lines and rounder cards than the website, set once around every page of the panel. */
+@utility admin-look {
+  --line: #e2e8f0;
+  --card-radius: 14px;
+}
+/* Every white card of the admin panel. */
+@utility admin-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: 0 1px 2px rgb(1 27 56 / 0.05);
 }
 
 @utility text-link {

@@ -65,7 +65,10 @@ export default async function EnquiriesPage({ searchParams }: PageProps) {
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <nav aria-label="Show enquiries" className="flex rounded-control bg-white p-0.5 max-sm:w-full">
+        <nav
+          aria-label="Show enquiries"
+          className="flex rounded-control border border-line bg-white p-0.5 max-sm:w-full"
+        >
           {[null, ...ENQUIRY_STATUSES].map((status) => (
             <AdminLink
               key={status ?? "all"}
@@ -169,7 +172,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps) {
 function NothingHere({ view }: { view: View }) {
   const isFiltered = Boolean(view.status || view.query);
   return (
-    <div className="rounded-card bg-white p-6 text-lg md:p-9">
+    <div className="admin-card p-6 text-lg md:p-9">
       <p>
         {isFiltered
           ? view.query
@@ -190,7 +193,7 @@ function NothingHere({ view }: { view: View }) {
 function EnquiryRow({ enquiry, companyName }: { enquiry: EnquirySummary; companyName: string }) {
   const about = [enquiry.item || "Contact form", enquiry.location].filter(Boolean).join(", ");
   return (
-    <li className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-card bg-white p-3.5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--stage),white_55%)] md:gap-x-6 md:p-4 xl:grid-cols-[minmax(0,1fr)_10rem_6rem_auto]">
+    <li className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 admin-card p-3.5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--stage),white_55%)] md:gap-x-6 md:p-4 xl:grid-cols-[minmax(0,1fr)_10rem_6rem_auto]">
       <div>
         <h2 className="text-lg leading-snug wrap-anywhere md:text-xl">
           <AdminLink

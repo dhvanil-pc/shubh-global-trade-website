@@ -16,7 +16,7 @@ interface AdminHeadingProps {
 
 export function AdminHeading({ title, intro, back, action, publicHref, children }: AdminHeadingProps) {
   return (
-    <div className="mb-6 lg:mb-8">
+    <div className="mb-5 lg:mb-6">
       {back && (
         <AdminLink
           href={back.href}
@@ -27,9 +27,9 @@ export function AdminHeading({ title, intro, back, action, publicHref, children 
         </AdminLink>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0">
-          <h1 className="text-h2">{title}</h1>
-          {intro && <p className="mt-2 max-w-[60ch]">{intro}</p>}
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="text-page">{title}</h1>
+          {intro && <p className="mt-1.5 max-w-[60ch] text-slate">{intro}</p>}
         </div>
         {action && (
           <Button asChild className="max-sm:w-full">

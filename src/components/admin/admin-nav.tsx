@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   CircleQuestionMark,
-  CircleUser,
   ExternalLink,
   Handshake,
   Images,
@@ -21,13 +20,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { ADMIN_NAV, ADMIN_ROUTES } from "@/config/admin";
+import { ADMIN_NAV, ADMIN_ROUTES, type AdminNavItem } from "@/config/admin";
 import { AdminLink } from "@/components/admin/admin-link";
-import { SignOutButton, SignOutIcon } from "@/components/admin/sign-out-button";
+import { AdminAccount, type AccountProps } from "@/components/admin/admin-account";
+import { SignOutButton } from "@/components/admin/sign-out-button";
 import { isActivePath } from "@/components/layout/main-nav";
-import { type NavItem } from "@/config/navigation";
 import { ROUTES } from "@/config/routes";
-import { signOut } from "@/lib/admin/auth-actions";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -42,7 +40,6 @@ const ICONS: Record<string, LucideIcon> = {
   [ADMIN_ROUTES.faqs]: CircleQuestionMark,
   [ADMIN_ROUTES.settings]: Settings,
   [ADMIN_ROUTES.seo]: Search,
-  [ADMIN_ROUTES.profile]: CircleUser,
 };
 
 /**
@@ -51,12 +48,11 @@ const ICONS: Record<string, LucideIcon> = {
  */
 const DAILY: string[] = [ADMIN_ROUTES.home, ADMIN_ROUTES.enquiries, ADMIN_ROUTES.products];
 
-interface NavLinkProps extends NavItem {
+interface NavLinkProps extends AdminNavItem {
   newEnquiries: number;
   isAhead?: boolean;
-  /** A page under the one above it: set in a little. */
-  isSub?: boolean;
   className: string;
+  labelClassName?: string;
   iconClassName: string;
   badgeClassName: string;
   onClick?: () => void;
@@ -67,8 +63,8 @@ function NavLink({
   label,
   newEnquiries,
   isAhead = DAILY.includes(href),
-  isSub,
   className,
+  labelClassName,
   iconClassName,
   badgeClassName,
   onClick,
@@ -81,11 +77,11 @@ function NavLink({
       href={href}
       isAhead={isAhead}
       onClick={onClick}
-      className={cn(className, isSub && "pl-8")}
+      className={className}
       aria-current={isActive ? "page" : undefined}
     >
       <Icon aria-hidden className={iconClassName} />
-      <span>{label}</span>
+      <span className={labelClassName}>{label}</span>
       {href === ADMIN_ROUTES.enquiries && newEnquiries > 0 && (
         <span
           className={cn(
@@ -102,15 +98,13 @@ function NavLink({
 }
 
 const ROW =
-  "group/link flex w-full items-center gap-3 rounded-control px-3 text-white hover:bg-navy-line aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-navy";
-/** Computers: compact, so that all pages fit without scrolling. Lower still on a very low window. */
-const SIDE_ROW = `${ROW} min-h-10 text-[0.9375rem] font-medium [@media(max-height:46rem)]:min-h-9`;
+  "group/link flex w-full items-center rounded-control text-white transition-colors duration-150 hover:bg-navy-line aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-navy";
+/** Computers: compact, so that all pages fit without scrolling. In the small menu only the icon is left. */
+const SIDE_ROW = `${ROW} min-h-10 gap-3 px-3 text-[0.9375rem] font-medium group-data-small/panel:justify-center group-data-small/panel:px-0 [@media(max-height:50rem)]:min-h-8.5`;
 /** Phones: a full 44px for the finger. */
-const MENU_ROW = `${ROW} min-h-11 text-base font-medium`;
+const MENU_ROW = `${ROW} min-h-11 gap-2.5 px-2.5 text-base leading-tight font-medium`;
 const ROW_ICON = "size-5 shrink-0 stroke-[1.75] text-sky group-aria-[current=page]/link:text-blue";
-const ROW_BADGE = "ml-auto h-6 min-w-6";
-/** A thin line between the content of the website and its settings. */
-const GROUP_START = "mt-2 border-t border-navy-line pt-2";
+const HEADING = "px-3 text-sm leading-none font-semibold text-sky";
 const TAB =
   "relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-sm leading-none font-semibold text-slate before:absolute before:inset-x-3 before:top-0 before:h-[3px] aria-[current=page]:text-blue aria-[current=page]:before:bg-blue";
 
@@ -118,74 +112,81 @@ interface AdminMenuProps {
   newEnquiries: number;
   /** Turned off under Website Settings. The pages themselves keep working. */
   hiddenMenus: string[];
+  account: AccountProps;
 }
 
 const shownMenus = (hidden: string[]) => ADMIN_NAV.filter(({ href }) => !hidden.includes(href));
 
-/**
- * A page under another one (Product Range under Products) shows once the arrow beside its parent is pressed,
- * and by itself while it is the page on screen.
- */
-function useSubMenu(menus: NavItem[]) {
-  const pathname = usePathname();
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const subIndex = menus.findIndex((item) => item.isSub);
-  const sub = menus[subIndex];
-  const parent = menus[subIndex - 1];
-  const isOpen = choice ?? (sub !== undefined && isActivePath(pathname, sub.href));
-  return {
-    shown: isOpen || !parent ? menus : menus.filter((item) => item !== sub),
-    /** The arrow of the row above the sub page. It goes right after that row's link. */
-    toggleFor: (item: NavItem) =>
-      sub && item === parent ? (
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-label={`${isOpen ? "Hide" : "Show"} ${sub.label}`}
-          onClick={() => setChoice(!isOpen)}
-          className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-control text-sky peer-aria-[current=page]:text-blue"
-        >
-          <ChevronDown aria-hidden className={cn("size-5 transition-transform", isOpen && "rotate-180")} />
-        </button>
-      ) : null,
-  };
+/** The pages under their headings. A heading without pages is left out. */
+function inGroups(menus: AdminNavItem[]) {
+  return [...new Set(menus.map(({ group }) => group))].map((group) => ({
+    group,
+    pages: menus.filter((item) => item.group === group),
+  }));
 }
 
-/** Computers: the pages in the navy side panel. On a very low window only this list scrolls. */
-export function SideNav({ newEnquiries, hiddenMenus }: AdminMenuProps) {
-  const { shown, toggleFor } = useSubMenu(shownMenus(hiddenMenus));
+/**
+ * Computers: the pages in the navy side panel, under small headings. On a very low window only this list
+ * scrolls. Product Range is folded away until the arrow beside Products is pressed; it shows by itself while it
+ * is the page on screen, and always in the small menu, which has no arrows.
+ */
+export function SideNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) {
+  const pathname = usePathname();
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const menus = shownMenus(hiddenMenus);
+  const sub = menus.find((item) => item.isSub);
+  const parent = sub && menus.find(({ href }) => href === ADMIN_ROUTES.products);
+  const isOpen = !parent || (choice ?? isActivePath(pathname, sub.href));
   return (
     <>
       <nav
         aria-label="Admin"
-        className="min-h-0 grow [scrollbar-width:thin] [scrollbar-color:var(--navy-line)_transparent] overflow-y-auto px-3 py-3 max-lg:hidden"
+        className="min-h-0 grow [scrollbar-width:thin] [scrollbar-color:var(--navy-line)_transparent] overflow-x-hidden overflow-y-auto px-3 py-3 max-lg:hidden"
       >
-        <ul className="space-y-0.5">
-          {shown.map((item) => (
-            <li
-              key={item.href}
-              className={cn("relative", item.href === ADMIN_ROUTES.settings && GROUP_START)}
-            >
-              <NavLink
-                {...item}
-                newEnquiries={newEnquiries}
-                className={cn("peer", SIDE_ROW)}
-                iconClassName={ROW_ICON}
-                badgeClassName={ROW_BADGE}
-              />
-              {toggleFor(item)}
-            </li>
-          ))}
-        </ul>
+        {inGroups(menus).map(({ group, pages }) => (
+          <div
+            key={group}
+            className="not-first:mt-3 group-data-small/panel:not-first:mt-2 group-data-small/panel:not-first:border-t group-data-small/panel:not-first:border-navy-line group-data-small/panel:not-first:pt-2"
+          >
+            <p className={cn(HEADING, "pb-1.5 group-data-small/panel:sr-only")}>{group}</p>
+            <ul className="space-y-0.5">
+              {pages.map((item) => (
+                <li
+                  key={item.href}
+                  title={item.label}
+                  className={cn("relative", item === sub && !isOpen && "hidden group-data-small/panel:block")}
+                >
+                  <NavLink
+                    {...item}
+                    newEnquiries={newEnquiries}
+                    className={cn("peer", SIDE_ROW, item.isSub && "pl-8")}
+                    labelClassName="whitespace-nowrap group-data-small/panel:sr-only"
+                    iconClassName={ROW_ICON}
+                    badgeClassName="ml-auto h-6 min-w-6 group-data-small/panel:absolute group-data-small/panel:-top-0.5 group-data-small/panel:right-0 group-data-small/panel:h-5 group-data-small/panel:min-w-5"
+                  />
+                  {sub && item === parent && (
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-label={`${isOpen ? "Hide" : "Show"} ${sub.label}`}
+                      onClick={() => setChoice(!isOpen)}
+                      className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-control text-sky group-data-small/panel:hidden peer-aria-[current=page]:text-blue"
+                    >
+                      <ChevronDown
+                        aria-hidden
+                        className={cn("size-5 transition-transform", isOpen && "rotate-180")}
+                      />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
-      <div className="shrink-0 border-t border-navy-line px-3 py-2 max-lg:hidden">
-        <WebsiteLink className={SIDE_ROW} />
-        <form action={signOut}>
-          <button type="submit" data-sign-out="" className={SIDE_ROW}>
-            <SignOutIcon className={ROW_ICON} />
-            Sign out
-          </button>
-        </form>
+      <div className="shrink-0 space-y-1 border-t border-navy-line px-3 py-2.5 max-lg:hidden">
+        <WebsiteLink className={SIDE_ROW} labelClassName="group-data-small/panel:sr-only" />
+        <AdminAccount {...account} />
       </div>
     </>
   );
@@ -195,9 +196,8 @@ export function SideNav({ newEnquiries, hiddenMenus }: AdminMenuProps) {
  * Phones and tablets: the daily pages and a menu with all of them, in reach of the thumb. It steps
  * aside on a page with a save bar, so that saving is the only thing down there.
  */
-export function BottomNav({ newEnquiries, hiddenMenus }: AdminMenuProps) {
+export function BottomNav({ newEnquiries, hiddenMenus, account }: AdminMenuProps) {
   const menus = shownMenus(hiddenMenus);
-  const { shown, toggleFor } = useSubMenu(menus);
   const menuRef = useRef<HTMLDialogElement>(null);
   const [isMenuUsed, setIsMenuUsed] = useState(false);
   const open = () => {
@@ -239,8 +239,8 @@ export function BottomNav({ newEnquiries, hiddenMenus }: AdminMenuProps) {
         className="on-navy m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-card bg-navy text-white backdrop:bg-deep/60"
       >
         <div className="mx-auto max-w-xl px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center justify-between pl-3.5">
-            <h2 className="text-h3">Menu</h2>
+          <div className="flex items-center justify-between pl-3">
+            <h2 className="text-panel">Menu</h2>
             <button
               type="button"
               aria-label="Close menu"
@@ -250,28 +250,32 @@ export function BottomNav({ newEnquiries, hiddenMenus }: AdminMenuProps) {
               <X aria-hidden className="size-6" />
             </button>
           </div>
-          <ul className="mt-1 space-y-0.5">
-            {shown.map((item) => (
-              <li
-                key={item.href}
-                className={cn("relative", item.href === ADMIN_ROUTES.settings && GROUP_START)}
-              >
-                <NavLink
-                  {...item}
-                  newEnquiries={newEnquiries}
-                  className={cn("peer", MENU_ROW)}
-                  iconClassName={ROW_ICON}
-                  badgeClassName={ROW_BADGE}
-                  isAhead={isMenuUsed}
-                  onClick={close}
-                />
-                {toggleFor(item)}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 grid grid-cols-2 items-center gap-3 border-t border-navy-line pt-3">
-            <WebsiteLink className={MENU_ROW} />
-            <SignOutButton isOnDark />
+          {inGroups(menus).map(({ group, pages }) => (
+            <div key={group} className="mt-3 first-of-type:mt-1">
+              <p className={cn(HEADING, "pb-1.5")}>{group}</p>
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+                {pages.map((item) => (
+                  <li key={item.href} className="relative">
+                    <NavLink
+                      {...item}
+                      newEnquiries={newEnquiries}
+                      className={MENU_ROW}
+                      iconClassName={ROW_ICON}
+                      badgeClassName="ml-auto h-6 min-w-6"
+                      isAhead={isMenuUsed}
+                      onClick={close}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="mt-3 space-y-2 border-t border-navy-line pt-3">
+            <AdminAccount {...account} onClick={close} hasSignOut={false} />
+            <div className="grid grid-cols-2 items-center gap-2">
+              <WebsiteLink className={MENU_ROW} />
+              <SignOutButton isOnDark />
+            </div>
           </div>
         </div>
       </dialog>
@@ -279,11 +283,11 @@ export function BottomNav({ newEnquiries, hiddenMenus }: AdminMenuProps) {
   );
 }
 
-function WebsiteLink({ className }: { className: string }) {
+function WebsiteLink({ className, labelClassName }: { className: string; labelClassName?: string }) {
   return (
-    <a href={ROUTES.home} target="_blank" rel="noopener" className={className}>
+    <a href={ROUTES.home} target="_blank" rel="noopener" title="View Website" className={className}>
       <ExternalLink aria-hidden className={ROW_ICON} />
-      See website
+      <span className={labelClassName}>View Website</span>
     </a>
   );
 }

@@ -62,7 +62,7 @@ export function OrderList({ table, items, hasPhotos = true, hint, onClose }: Ord
       <p className="mt-1 mb-4 max-w-[60ch]">{hint}</p>
       <ol ref={listRef} className="space-y-2">
         {order.map((item, index) => (
-          <li key={item.id} className="flex items-center gap-3 rounded-card bg-white p-2.5 md:gap-4 md:pr-4">
+          <li key={item.id} className="flex items-center gap-3 admin-card p-2.5 md:gap-4 md:pr-4">
             <span className="figures w-7 shrink-0 text-center text-lg text-blue">{index + 1}</span>
             {hasPhotos && (
               <CatalogPhoto

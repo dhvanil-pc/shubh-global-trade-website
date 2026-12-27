@@ -247,7 +247,7 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
       <FoldedSection
         {...section("menu")}
         title="Admin menu"
-        hint="Turn off a menu you do not use. Nothing is deleted, and the website stays the same. Dashboard and Website Settings always stay."
+        hint="Turn off a menu you do not use. Nothing is deleted, and the website stays the same. Dashboard, Website Settings and your profile always stay."
       >
         <Controller
           control={form.control}

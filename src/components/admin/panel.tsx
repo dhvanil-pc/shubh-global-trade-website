@@ -15,17 +15,17 @@ interface PanelProps {
 export function Panel({ title, hint, action, className, children }: PanelProps) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cn("rounded-card bg-white p-5 md:p-7", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+    <section aria-labelledby={id} className={cn("admin-card p-5 md:p-6", className)}>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0 sm:flex-1">
-          <h2 id={id} className="text-h3">
+          <h2 id={id} className="text-panel">
             {title}
           </h2>
           {hint && <p className="mt-1 max-w-[60ch] text-slate">{hint}</p>}
         </div>
         {action}
       </div>
-      {children && <div className="mt-5">{children}</div>}
+      {children && <div className="mt-4">{children}</div>}
     </section>
   );
 }

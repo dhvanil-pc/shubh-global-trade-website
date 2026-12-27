@@ -97,7 +97,7 @@ export function ItemList({
   if (items.length === 0) {
     return (
       <>
-        <p className="rounded-card bg-white p-6 text-lg md:p-9">
+        <p className="admin-card p-6 text-lg md:p-9">
           You have no {noun}s yet. Press Add {noun} to create the first one.
         </p>
         <Notice notice={notice} onClose={() => setNotice(null)} />
@@ -155,7 +155,7 @@ export function ItemList({
         <div
           role="group"
           aria-label={`Show ${noun}s`}
-          className="flex rounded-control bg-white p-0.5 max-sm:w-full"
+          className="flex rounded-control border border-line bg-white p-0.5 max-sm:w-full"
         >
           {FILTERS.map(({ key, label }) => (
             <button
@@ -199,7 +199,7 @@ export function ItemList({
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-card bg-white p-6">
+        <div className="admin-card p-6">
           <p>
             {words
               ? `No ${noun} matches "${query.trim()}".`
@@ -247,7 +247,7 @@ interface ItemRowProps {
 /** The whole row opens the item. The switch and the website link sit above that and work on their own. */
 function ItemRow({ item, hasPhoto, onChange }: ItemRowProps) {
   return (
-    <li className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-white p-3.5 md:gap-x-6 md:p-4">
+    <li className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 admin-card p-3.5 md:gap-x-6 md:p-4">
       {hasPhoto && (
         <CatalogPhoto
           image={item.image ?? undefined}
