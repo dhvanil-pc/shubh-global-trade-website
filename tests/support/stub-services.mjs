@@ -167,6 +167,15 @@ const summary = {
   services: { total: 0, visible: 0 },
   projects: { total: 1, visible: 1 },
   clients: { total: 1, visible: 1 },
+  models: { total: 1, visible: 1 },
+  faqs: { total: 2, visible: 1 },
+  // 30 days up to today: 5 enquiries on the tenth day and 2 on the last one.
+  trend: Array.from({ length: 30 }, (_, index) => ({
+    day: new Date(Date.now() - (29 - index) * 86_400_000).toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    }),
+    count: { 9: 5, 29: 2 }[index] ?? 0,
+  })),
   enquiries: { new: 1, contacted: 0, total: 23, this_month: 7, last_month: 16 },
   pending: [enquiries[0]],
   most_asked: [{ item: product.name, count: 22 }],
@@ -247,6 +256,8 @@ function summaryNow() {
     services: shown("services"),
     projects: shown("projects"),
     clients: shown("clients"),
+    models: shown("product_models"),
+    faqs: shown("faqs"),
     enquiries: {
       ...summary.enquiries,
       new: withStatus("new").length,

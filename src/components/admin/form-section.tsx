@@ -57,11 +57,11 @@ export function FoldedSection({ title, hint, isOpen, onOpenChange, children }: F
     <details
       open={isOpen}
       onToggle={(event) => onOpenChange(event.currentTarget.open)}
-      className="disclosure group/section rounded-card bg-white"
+      className="disclosure group/section admin-card"
     >
-      <summary className="flex min-h-14 list-none items-center justify-between gap-5 rounded-card p-5 md:p-7 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-14 list-none items-center justify-between gap-5 rounded-card p-5 md:p-6 [&::-webkit-details-marker]:hidden">
         <div>
-          <h2 className="text-h3">{title}</h2>
+          <h2 className="text-panel">{title}</h2>
           {hint && <p className="mt-1 max-w-[60ch] text-slate">{hint}</p>}
         </div>
         <ChevronDown
@@ -69,7 +69,7 @@ export function FoldedSection({ title, hint, isOpen, onOpenChange, children }: F
           className="size-6 shrink-0 text-blue transition-transform duration-200 group-open/section:rotate-180"
         />
       </summary>
-      <div className="space-y-6 px-5 pb-5 md:px-7 md:pb-7">{children}</div>
+      <div className="space-y-6 px-5 pb-5 md:px-6 md:pb-6">{children}</div>
     </details>
   );
 }

@@ -74,7 +74,7 @@ export function SeoManager({ pages, products, services, website, companyName }: 
       <div
         role="group"
         aria-label="What to change"
-        className="mb-3 flex rounded-control bg-white p-0.5 sm:w-fit md:mb-5"
+        className="mb-3 flex rounded-control border border-line bg-white p-0.5 sm:w-fit md:mb-5"
       >
         {PARTS.map(({ key, label }) => (
           <button
@@ -110,7 +110,7 @@ export function SeoManager({ pages, products, services, website, companyName }: 
           })}
 
         {items?.length === 0 && part !== "pages" && part !== "website" && (
-          <p className="rounded-card bg-white p-6">{ITEM_PARTS[part].none}</p>
+          <p className="admin-card p-6">{ITEM_PARTS[part].none}</p>
         )}
         {(part === "products" || part === "services") &&
           items?.map((item) => {

@@ -20,3 +20,36 @@ export function formatWhen(iso: string, now = new Date()): string {
   });
   return `${day}, ${time}`;
 }
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const ago = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+
+/** "Just now", "5 minutes ago", "3 hours ago", "2 days ago", and the date from one week on. */
+export function formatAgo(iso: string, now = new Date()): string {
+  const passed = now.getTime() - new Date(iso).getTime();
+  if (passed < MINUTE) return "Just now";
+  if (passed < HOUR) return ago(Math.floor(passed / MINUTE), "minute");
+  if (passed < DAY) return ago(Math.floor(passed / HOUR), "hour");
+  if (passed < 7 * DAY) return ago(Math.floor(passed / DAY), "day");
+  return formatWhen(iso, now).split(",")[0];
+}
+
+/** "Sunday, 27 December 2026" */
+export const formatToday = (now = new Date()) =>
+  now.toLocaleDateString("en-GB", {
+    timeZone: ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+/** A day from the database, written as 2026-12-31, as "31 Dec" or "Thu, 31 Dec". */
+export const formatDay = (day: string, withWeekday = false) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    weekday: withWeekday ? "short" : undefined,
+    day: "numeric",
+    month: "short",
+  });

@@ -386,6 +386,11 @@ export interface DashboardSummary {
   services: Shown;
   projects: Shown;
   clients: Shown;
+  /** The last three are missing until the newest version of the database function is in place. */
+  models?: Shown;
+  faqs?: Shown;
+  /** One entry for each of the last 30 days, the oldest first. The day is written as 2026-12-31. */
+  trend?: { day: string; count: number }[];
   enquiries: { new: number; contacted: number; total: number; this_month: number; last_month: number };
   /** The five latest without an answer. */
   pending: (Pick<Enquiry, "id" | "kind" | "name" | "phone" | "item" | "location"> & { created_at: string })[];

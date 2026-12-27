@@ -8,16 +8,16 @@ export const STATUS_LABELS: Record<EnquiryStatus, string> = {
 };
 
 const COLOURS: Record<EnquiryStatus, string> = {
-  new: "bg-blue text-white",
-  contacted: "bg-tide text-navy",
-  closed: "bg-mist text-slate",
+  new: "bg-orange-soft text-orange",
+  contacted: "bg-blue-soft text-blue",
+  closed: "bg-success-soft text-green",
 };
 
 export function EnquiryBadge({ status }: { status: EnquiryStatus }) {
   return (
     <span
       className={cn(
-        "inline-block rounded-control px-2.5 py-1 text-sm leading-tight font-semibold",
+        "inline-block rounded-full px-2.5 py-1 text-sm leading-tight font-semibold",
         COLOURS[status],
       )}
     >

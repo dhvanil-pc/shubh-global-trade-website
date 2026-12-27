@@ -47,7 +47,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         back={{ label: "All enquiries", href: ADMIN_ROUTES.enquiries }}
       />
       <div className="grid items-start gap-3 md:gap-5 xl:grid-cols-2 xl:grid-rows-[auto_1fr]">
-        <section aria-label="Answer them" className="rounded-card bg-white p-5 md:p-7 xl:col-start-2">
+        <section aria-label="Answer them" className="admin-card p-5 md:p-6 xl:col-start-2">
           <h2 className="figures text-title leading-none">{links.number}</h2>
           <div className="mt-4 mb-5 grid grid-cols-2 gap-2.5 max-sm:[&_a]:px-2 max-[359px]:grid-cols-[2fr_3fr]">
             <Button asChild>

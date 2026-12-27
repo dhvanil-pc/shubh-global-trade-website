@@ -1,5 +1,6 @@
 import { plainRupees } from "../../src/lib/seo/structured-data";
 import { expect, test } from "@playwright/test";
+import { formatAgo, formatToday } from "@/lib/admin/dates";
 import { catalogSeed } from "../../src/content/catalog-seed";
 import { savedClients } from "../../src/content/clients";
 import { savedFaqs } from "../../src/content/faqs";
@@ -39,6 +40,23 @@ import {
 } from "../../src/schemas/site";
 
 const shownProducts = catalogSeed.products.filter((product) => product.isPublished);
+
+test("the dashboard says how long ago something was", () => {
+  const now = new Date("2026-12-27T10:00:00Z");
+  const before = (minutes: number) =>
+    formatAgo(new Date(now.getTime() - minutes * 60_000).toISOString(), now);
+  expect([0, 1, 59, 60, 24 * 60, 6 * 24 * 60, 8 * 24 * 60].map(before)).toEqual([
+    "Just now",
+    "1 minute ago",
+    "59 minutes ago",
+    "1 hour ago",
+    "1 day ago",
+    "6 days ago",
+    "19 Dec",
+  ]);
+  // The day changes at midnight in India, not in London.
+  expect(formatToday(new Date("2026-12-27T19:00:00Z"))).toBe("Monday, 28 December 2026");
+});
 
 test("phone numbers", () => {
   for (const good of [

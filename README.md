@@ -57,19 +57,19 @@ Menu names in Supabase change from time to time. If a name differs, look for the
 
 ### Using the admin panel (SGT Admin)
 
-| Page                 | What you do there                                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Dashboard**        | See new enquiries, what is on the website, what was changed lately and what people ask for most. The Help part has short steps                               |
-| **Products**         | Add, change, hide or delete products. The first three also show on the homepage                                                                              |
-| **Categories**       | Group the products on the Products page. **Choose products** decides what is in a category                                                                   |
-| **Services**         | The same as Products, for your services                                                                                                                      |
-| **Enquiries**        | Every message from the forms, the newest first. Call, WhatsApp or email the person, mark it New, Contacted or Closed, and write a note that only you can see |
-| **Projects**         | Photos of finished work. **Show on the homepage too** puts one on the homepage (the first 7)                                                                 |
-| **Clients**          | Names and logos. Five stand in a row on a computer, two on a phone                                                                                           |
-| **FAQs**             | The questions and answers on the FAQs page and the homepage                                                                                                  |
-| **Website Settings** | Phone numbers, email, WhatsApp, address, map, opening hours and social links. Every page follows. The last part shows or hides the menus of the panel        |
-| **SEO Settings**     | The words Google shows for each page, product and service, the picture beside a shared link, and the codes of Google Search Console and Bing                 |
-| **Admin Profile**    | Your name, your password and signing out                                                                                                                     |
+| Page                 | What you do there                                                                                                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard**        | New enquiries with Call, WhatsApp and **Mark as Contacted**, enquiries of the last 30 days, what people ask for most, what is on the website and what was changed lately. **Help** at the bottom has short steps |
+| **Products**         | Add, change, hide or delete products. The first three also show on the homepage                                                                                                                                  |
+| **Categories**       | Group the products on the Products page. **Choose products** decides what is in a category                                                                                                                       |
+| **Services**         | The same as Products, for your services                                                                                                                                                                          |
+| **Enquiries**        | Every message from the forms, the newest first. Call, WhatsApp or email the person, mark it New, Contacted or Closed, and write a note that only you can see                                                     |
+| **Projects**         | Photos of finished work. **Show on the homepage too** puts one on the homepage (the first 7)                                                                                                                     |
+| **Clients**          | Names and logos. Five stand in a row on a computer, two on a phone                                                                                                                                               |
+| **FAQs**             | The questions and answers on the FAQs page and the homepage                                                                                                                                                      |
+| **Website Settings** | Phone numbers, email, WhatsApp, address, map, opening hours and social links. Every page follows. The last part shows or hides the menus of the panel                                                            |
+| **SEO Settings**     | The words Google shows for each page, product and service, the picture beside a shared link, and the codes of Google Search Console and Bing                                                                     |
+| **Admin Profile**    | Your name, your password and signing out                                                                                                                                                                         |
 
 - A login ends after 8 hours without use, and after 3 days in any case. Then sign in again.
 - After 5 wrong passwords, wait 15 minutes.

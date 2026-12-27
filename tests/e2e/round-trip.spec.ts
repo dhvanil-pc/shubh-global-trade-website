@@ -276,6 +276,19 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   await visitor.waitForTimeout(3500);
   await visitor.getByRole("button", { name: /^Send/ }).click();
   await expect(visitor.getByText("Your message was sent")).toBeVisible();
+  // On the dashboard the person leaves the list when marked, and Undo brings them back.
+  await page.goto(`${SITE}/sgtadmin`);
+  const waiting = page.getByRole("link", { name: "Open the enquiry from Round Trip Person" });
+  const figure = page.getByRole("link", { name: /^New Enquiries 2 / });
+  await expect(figure).toBeVisible();
+  await page.getByRole("button", { name: "Mark as Contacted: Round Trip Person" }).click();
+  await expect(page.getByText("Round Trip Person is marked as contacted.")).toBeVisible();
+  await expect(waiting).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^New Enquiries 1 / })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(waiting).toBeVisible();
+  await expect(figure).toBeVisible();
+
   await page.goto(`${SITE}/sgtadmin/enquiries`);
   await page.getByRole("link", { name: "Round Trip Person", exact: true }).click();
   await page.getByRole("button", { name: "Contacted" }).click();

@@ -120,7 +120,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
           )}
 
           {categories.length === 0 && open?.kind !== "new" && (
-            <p className="rounded-card bg-white p-6 text-lg">
+            <p className="admin-card p-6 text-lg">
               You have no categories yet. Press Add category to create the first one.
             </p>
           )}

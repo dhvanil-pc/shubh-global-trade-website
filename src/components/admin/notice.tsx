@@ -14,7 +14,7 @@ export function Notice({ notice, onClose }: { notice: NoticeContent | null; onCl
   return (
     <div
       role={notice && !notice.ok ? "alert" : "status"}
-      className="pointer-events-none fixed inset-x-5 bottom-20 z-40 flex justify-center lg:bottom-6 lg:left-[19rem]"
+      className="pointer-events-none fixed inset-x-5 bottom-20 z-40 flex justify-center lg:bottom-6 lg:left-[calc(var(--menu)+4rem)]"
     >
       {notice && (
         <div className="on-navy status-in pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-card bg-deep py-2 pr-2 pl-4 text-white shadow-raised">
