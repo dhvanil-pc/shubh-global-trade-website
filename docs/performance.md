@@ -57,3 +57,42 @@ Clicks on the built site, with a stand-in database that answers as slowly as Mum
 
 - Public pages answer `private, no-cache` instead of `no-store`, so the browser may keep them for the Back button. Admin pages stay `no-store`.
 - Lighthouse before and after: `docs/seo-report-2026-12-26.md`. The amount loaded on a first visit did not change.
+
+## Added on 28 December 2026
+
+Three versions of the built site were measured in turns on the same Linux machine: before the work of this day, with the new design, and with the new design made faster. Lighthouse 3 times per page, middle value, a phone on slow 4G. The site was already fast: the pages score 99 or 100 for speed and 100 for the other three, and nothing moves while loading.
+
+| What (phone, unless it says otherwise)                       | Before         | New design | Now        |
+| ------------------------------------------------------------ | -------------- | ---------- | ---------- |
+| Products and Services, main picture there                    | 2.56 s         | 1.66 s     | 1.66 s     |
+| Homepage, main picture there                                 | 2.11 s         | 2.11 s     | 2.11 s     |
+| About, main picture there (new photo)                        | 1.43 s         | 2.03 s     | 2.03 s     |
+| Contact and Request a quote, script files                    | 233 KB         | 233 KB     | 196 KB     |
+| Other public pages, script files                             | 178 to 204     | 178 to 206 | 173 to 202 |
+| Homepage on a computer, everything                           | 946 KB         | 954 KB     | 746 KB     |
+| About, everything                                            | 475 KB         | 503 KB     | 470 KB     |
+| Enquiries in the panel, script files of the page             | 207 KB         | 208 KB     | 177 KB     |
+| Saving a product, database at 80 ms                          | 0.38 to 0.41 s | 0.38 s     | 0.31 s     |
+| Another page of the panel after a minute, database questions | 2              | 18 to 22   | 4          |
+| Any page of the panel opened or clicked, database at 80 ms   | 0.1 s          | 0.1 s      | 0.1 s      |
+
+From a press to the answer on the screen, on a phone with a processor four times slower: 56 to 88 ms for the menu, an industry, a question, the quote window, a larger photo and an empty form.
+
+Before this day the menu did not read its number again at all while pages changed, which is why it asked only 2 questions.
+
+What made the difference:
+
+- The first picture of Products, Services and Projects is asked for with the page and not after it.
+- The buttons took one or two words from the page texts, and with them every page loaded the texts of the whole website. Those words have a small file of their own (`src/content/labels.ts`).
+- The rules of the contact and quote form come with the first field that is reached. The Enquiries page no longer loads them at all.
+- Five of the six tall photos of "Industries we serve" wait until the list is reached. Logos and page headers load in the size they are shown.
+- The menu of the panel reads its number of new enquiries on its own, and saving an item no longer reads the whole item first.
+
+Tried and left out:
+
+- The styles inside the page instead of in a file: the first words came 0.2 s later.
+- Styles without those of the panel: a quarter smaller, but the first words came no sooner, and there would be two style files to look after.
+- A font without accented letters: 12 KB less, nothing sooner.
+- A larger main photo on product and service pages for laptops: hardly sharper, and there 0.06 to 0.08 s later.
+- Fewer picture widths, form rules without their helper, and sharing one database answer between visitors who arrive at the same moment: too little gain, or a risk of showing old content after a save.
+- More database indexes: not needed below about 50,000 enquiries.
