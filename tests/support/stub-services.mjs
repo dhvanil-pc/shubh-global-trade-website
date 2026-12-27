@@ -277,7 +277,15 @@ function change(table, method, params, body) {
     const key = table === "page_seo" ? "path" : "id";
     const old = tables[table].find((row) => row[key] === values[key] && values[key] !== undefined);
     if (old) return Object.assign(old, values, { updated_at: now });
-    const row = { ...(key === "id" && { id: randomUUID() }), created_at: now, updated_at: now, ...values };
+    // A column that is not filled in is empty, not missing.
+    const isItem = table === "products" || table === "services";
+    const row = {
+      ...(key === "id" && { id: randomUUID() }),
+      ...(isItem && { seo_title: null, seo_description: null }),
+      created_at: now,
+      updated_at: now,
+      ...values,
+    };
     if (table === "enquiries")
       Object.assign(row, { status: "new", note: "", search_text: `${row.name} ${row.item}`.toLowerCase() });
     tables[table].push(row);
