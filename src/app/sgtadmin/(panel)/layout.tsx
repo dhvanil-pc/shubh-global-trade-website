@@ -26,14 +26,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link
             href={ADMIN_ROUTES.home}
             aria-label={`${ADMIN_NAME}, go to the dashboard`}
-            className="flex min-h-15 shrink-0 items-center gap-3 overflow-hidden px-5 group-data-small/panel:lg:px-2 lg:gap-2.5 lg:border-b lg:border-navy-line lg:px-4"
+            className="flex min-h-15 shrink-0 items-center gap-3 overflow-hidden px-5 group-data-small/panel:lg:justify-center group-data-small/panel:lg:px-0 lg:h-(--brand) lg:min-h-0 lg:border-b lg:border-navy-line lg:pr-3"
           >
-            <Logo
-              isOnDark
-              priority
-              className="h-9 shrink-0 group-data-small/panel:lg:h-auto group-data-small/panel:lg:w-full lg:h-7.5"
-            />
-            <span className="border-l border-sky pl-3 leading-tight font-semibold whitespace-nowrap group-data-small/panel:lg:hidden lg:pl-2.5 lg:text-[0.9375rem]">
+            {/* In the small menu only the drop of the logo shows, large enough to be known. */}
+            <span className="shrink-0 overflow-hidden group-data-small/panel:lg:w-[1.875rem]">
+              <Logo isOnDark priority className="h-9 max-w-none lg:h-8.5 group-data-small/panel:lg:h-10" />
+            </span>
+            <span className="border-l border-sky/60 pl-3 leading-6 font-semibold whitespace-nowrap group-data-small/panel:lg:hidden">
               {ADMIN_NAME}
             </span>
           </Link>

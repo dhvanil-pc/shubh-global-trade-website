@@ -25,19 +25,20 @@ export function PanelShell({ startsSmall, header, children }: PanelShellProps) {
   return (
     <div
       data-small={isSmall ? "" : undefined}
-      className="group/panel [--menu:14.5rem] data-small:[--menu:4.5rem] lg:grid lg:min-h-dvh lg:grid-cols-[var(--menu)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 motion-reduce:transition-none"
+      className="group/panel [--menu:15.75rem] data-small:[--menu:4.5rem] lg:grid lg:min-h-dvh lg:grid-cols-[var(--menu)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 motion-reduce:transition-none"
     >
-      <header className="on-navy bg-navy text-white lg:sticky lg:top-0 lg:z-30 lg:flex lg:h-dvh lg:min-w-0 lg:flex-col">
+      <header className="on-navy side-menu bg-navy text-white lg:sticky lg:top-0 lg:z-30 lg:flex lg:h-dvh lg:min-w-0 lg:flex-col">
         {header}
-        {/* A small round button on the edge of the menu. The space around it can be pressed too. */}
+        {/* A small round button on the edge of the menu, level with the line under the logo. The space around it
+            can be pressed too. */}
         <button
           type="button"
           aria-expanded={!isSmall}
           aria-label={isSmall ? "Open the menu" : "Make the menu small"}
           onClick={toggle}
-          className="absolute top-15 right-0 grid size-8 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-blue outline-blue! transition-colors duration-150 before:absolute before:-inset-1.5 hover:text-navy max-lg:hidden"
+          className="absolute top-(--brand) right-0 grid size-7 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-blue outline-blue! transition-colors duration-150 before:absolute before:-inset-2 hover:border-blue hover:bg-blue hover:text-white max-lg:hidden"
         >
-          <Icon aria-hidden className="size-4.5 stroke-[1.75]" />
+          <Icon aria-hidden className="size-4 stroke-[1.75]" />
         </button>
       </header>
       {children}

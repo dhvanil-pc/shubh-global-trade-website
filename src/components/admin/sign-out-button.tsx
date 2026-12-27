@@ -38,7 +38,7 @@ export function SignOutIconButton() {
         aria-label="Sign out"
         data-tip="Sign out"
         data-tip-always="true"
-        className="grid size-9.5 place-items-center rounded-control text-sky transition-colors duration-150 group-data-small/panel:w-12 hover:bg-navy-line hover:text-white [@media(max-height:50rem)]:h-8"
+        className="grid h-(--account) w-10 place-items-center rounded-control text-white transition-colors duration-150 group-data-small/panel:h-(--row) group-data-small/panel:w-12 hover:bg-navy-line"
       >
         <SignOutIcon className="size-5 stroke-[1.75]" />
       </button>

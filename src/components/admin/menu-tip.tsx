@@ -4,13 +4,18 @@ import { useState } from "react";
 
 interface Tip {
   text: string;
+  /** A second line, such as the email address under a name. */
+  more?: string;
   top: number;
   left: number;
+  isAbove: boolean;
 }
 
 /**
- * The name of an icon in the small menu. Anything inside with `data-tip` gets one, for the pointer and for the
- * keyboard; with `data-tip-always` also while the menu is wide. It is only for the eye: every icon carries its name for screen readers already.
+ * The name of an icon in the small menu, for the pointer and for the keyboard. Anything inside with `data-tip` gets
+ * one; `data-tip-more` adds a second line. While the menu is wide, only what carries `data-tip-always` has a tip:
+ * "true" beside it, "above" over it, where something else stands beside it. It is only for the eye: a screen reader
+ * finds the same words in the menu already.
  */
 export function useMenuTip() {
   const [tip, setTip] = useState<Tip | null>(null);
@@ -18,9 +23,17 @@ export function useMenuTip() {
   function show(event: React.SyntheticEvent) {
     const target = event.target as Element;
     const place = target.closest<HTMLElement>("[data-tip]");
-    if (!place || !(place.closest("[data-small]") || place.dataset.tipAlways)) return setTip(null);
-    const { top, height, right } = place.getBoundingClientRect();
-    setTip({ text: place.dataset.tip ?? "", top: top + height / 2, left: right + 14 });
+    const isSmall = place?.closest("[data-small]");
+    if (!place || !(isSmall || place.dataset.tipAlways)) return setTip(null);
+    const { top, height, left, right } = place.getBoundingClientRect();
+    const isAbove = !isSmall && place.dataset.tipAlways === "above";
+    setTip({
+      text: place.dataset.tip ?? "",
+      more: place.dataset.tipMore,
+      top: isAbove ? top - 6 : top + height / 2,
+      left: isAbove ? left : right + 14,
+      isAbove,
+    });
   }
   const hide = () => setTip(null);
   return [
@@ -35,9 +48,10 @@ export function MenuTip({ tip }: { tip: Tip | null }) {
     <span
       aria-hidden
       style={{ top: tip.top, left: tip.left }}
-      className="status-in pointer-events-none fixed z-50 -translate-y-1/2 rounded-control bg-deep px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white shadow-raised max-lg:hidden"
+      className={`status-in pointer-events-none fixed z-50 max-w-80 rounded-control bg-deep px-3 py-1.5 text-sm font-semibold text-white shadow-raised max-lg:hidden ${tip.isAbove ? "-translate-y-full" : "-translate-y-1/2"}`}
     >
-      {tip.text}
+      <span className="block wrap-anywhere">{tip.text}</span>
+      {tip.more && <span className="block font-normal text-sky wrap-anywhere">{tip.more}</span>}
     </span>
   );
 }

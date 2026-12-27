@@ -313,8 +313,53 @@ test("the menu can be made small, and stays so", async ({ page }) => {
   expect((await products.boundingBox())!.width).toBeLessThan(wide / 2);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((violation) => violation.id)).toEqual([]);
+  // The name and email address of the account stand beside its letter.
+  const tip = page.locator("header span[aria-hidden]").filter({ hasText: "admin@example.com" });
+  await page.getByRole("banner").getByRole("link", { name: "Admin Profile" }).hover();
+  await expect(tip).toBeVisible();
   await page.getByRole("button", { name: "Open the menu" }).click();
   await expect.poll(async () => (await products.boundingBox())!.width).toBe(wide);
+  await page.getByRole("banner").getByRole("link", { name: "Admin Profile" }).hover();
+  await expect(tip).toBeVisible();
+});
+
+test("the sizes of the side menu, wide and small", async ({ page }) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const header = page.getByRole("banner");
+  const side = page.getByRole("navigation", { name: "Admin" });
+  const width = async () => (await header.boundingBox())!.width;
+  expect(await width()).toBeGreaterThanOrEqual(250);
+  expect(await width()).toBeLessThanOrEqual(260);
+  expect((await side.getByRole("link", { name: "Projects" }).boundingBox())!.height).toBe(44);
+  const icon = side.getByRole("link", { name: "Projects" }).locator("svg");
+  expect(await icon.boundingBox()).toMatchObject({ width: 20, height: 20 });
+  const heading = side.getByText("Catalogue");
+  await expect(heading).toHaveCSS("text-transform", "uppercase");
+  await expect(heading).toHaveCSS("font-size", "12px");
+  await expect(heading).toHaveCSS("letter-spacing", "0.8px");
+  await page.getByRole("button", { name: "Make the menu small" }).click();
+  await expect.poll(width).toBe(72);
+});
+
+test("the number of new enquiries follows every change, and is gone at zero", async ({ page, request }) => {
+  await request.post(CONTROL, { data: { keepsChanges: true } });
+  try {
+    await signIn(page);
+    const link = page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: /^Enquiries/ });
+    await expect(link).toHaveText(/^Enquiries1 new$/);
+    await page.goto(`${SITE}/sgtadmin/enquiries?status=new`);
+    await page
+      .getByRole("main")
+      .getByRole("combobox", { name: /status/i })
+      .first()
+      .selectOption("contacted");
+    await expect(link).toHaveText(/^Enquiries$/);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(link).toHaveText(/^Enquiries1 new$/);
+  } finally {
+    await request.post(CONTROL, { data: { keepsChanges: false } });
+  }
 });
 
 test("the menu has every page, also on a phone", async ({ page }) => {
@@ -348,20 +393,61 @@ test("the menu has every page, also on a phone", async ({ page }) => {
   await menu.getByRole("link", { name: "FAQs" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "FAQs" })).toBeVisible();
   await expect(menu).toBeHidden();
+  // The open menu leaves no step of its own behind.
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(menu).toBeHidden();
+});
+
+test("the menu of a phone closes with Back, Escape, its button and a press beside it", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/services`);
+  await page.setViewportSize({ width: 390, height: 740 });
+  const button = page.getByRole("button", { name: "Menu", exact: true });
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  const ways = {
+    back: () => page.goBack(),
+    escape: () => page.keyboard.press("Escape"),
+    button: () => menu.getByRole("button", { name: "Close menu" }).click(),
+    beside: () => page.mouse.click(195, 20),
+  };
+  for (const [way, close] of Object.entries(ways)) {
+    await button.click();
+    await expect(menu, way).toBeVisible();
+    await close();
+    await expect(menu, way).toBeHidden();
+    await expect(button, way).toBeFocused();
+    await expect(page, way).toHaveURL(/\/sgtadmin\/services$/);
+  }
+  // All of them gave their step back, so one step leads to the page before.
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
 });
 
 test("the side menu fits a low window and nothing overlaps", async ({ page }) => {
   await signIn(page);
   await page.setViewportSize({ width: 1280, height: 620 });
   const side = page.getByRole("navigation", { name: "Admin" });
+  const fits = () => side.evaluate((nav) => nav.scrollHeight <= nav.clientHeight);
+  const pinned = ["View Website", "Admin Profile"].map((name) =>
+    page.getByRole("banner").getByRole("link", { name }),
+  );
+  await side.getByRole("button", { name: "Show Product Range" }).click();
   const brand = (await page.getByRole("link", { name: "SGT Admin, go to the dashboard" }).boundingBox())!;
   const first = (await side.getByRole("link", { name: "Dashboard" }).boundingBox())!;
   expect(first.y).toBeGreaterThanOrEqual(brand.y + brand.height);
-  expect(await side.evaluate((nav) => nav.scrollHeight <= nav.clientHeight)).toBe(true);
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport({ ratio: 1 });
-  // Lower still: only the list scrolls, the name and "Sign out" stay in place.
+  // With Product Range unfolded, at every step of the row height.
+  for (const height of [620, 672, 752, 768, 832, 1080]) {
+    await page.setViewportSize({ width: 1280, height });
+    await expect.poll(fits, `${height}px`).toBe(true);
+    for (const part of [...pinned, page.getByRole("button", { name: "Sign out" })])
+      await expect(part, `${height}px`).toBeInViewport({ ratio: 1 });
+  }
+  // Lower still: only the list scrolls, "View Website", the name and "Sign out" stay in place.
   await page.setViewportSize({ width: 1280, height: 480 });
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport({ ratio: 1 });
+  expect(await fits()).toBe(false);
+  for (const part of [...pinned, page.getByRole("button", { name: "Sign out" })])
+    await expect(part).toBeInViewport({ ratio: 1 });
 });
 
 test("fields have one edge when they are used", async ({ page }) => {
