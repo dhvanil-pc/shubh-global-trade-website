@@ -233,9 +233,9 @@ export const catalogSeed: Catalog = {
             "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
         },
       ],
-      seoTitle: "Industrial RO Plant 500-50,000 LPH, Ahmedabad & Gujarat",
+      seoTitle: "Industrial RO Plant 500-50,000 LPH, Ahmedabad & Gandhinagar",
       seoDescription:
-        "Industrial RO plants from 500 to 50,000 LPH with PLC automation and stainless steel construction, for pharma, food, chemical and textile units in Gujarat.",
+        "Industrial RO plants from 500 to 50,000 LPH with PLC automation and stainless steel, for pharma, food, chemical and textile units in Ahmedabad and Gandhinagar.",
       sortOrder: 20,
       isPublished: true,
     },
@@ -338,7 +338,7 @@ export const catalogSeed: Catalog = {
             "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
         },
       ],
-      seoTitle: "Water Softener Plant 100-10,000 LPH, Ahmedabad",
+      seoTitle: "Water Softener Plant 100-10,000 LPH, Ahmedabad & Gandhinagar",
       seoDescription:
         "Ion exchange water softener plants from 100 to 10,000 LPH for boilers, cooling towers, hotels and housing societies in Ahmedabad and Gandhinagar.",
       sortOrder: 30,
@@ -447,7 +447,7 @@ export const catalogSeed: Catalog = {
             "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
         },
       ],
-      seoTitle: "Home RO Water Purifier in Gandhinagar, RO+UV+UF",
+      seoTitle: "Home RO Water Purifier, Gandhinagar & Ahmedabad",
       seoDescription:
         "Home RO water purifier with RO, UV and UF stages, an 8 to 12 litre tank and a TDS controller. Under-counter option for flats and houses in Gandhinagar.",
       sortOrder: 40,
@@ -507,9 +507,9 @@ export const catalogSeed: Catalog = {
         "Annual maintenance contracts (AMC)",
       ],
       suitedFor: ["Factories", "Hospitals", "Hotels", "Large commercial premises"],
-      seoTitle: "RO Plant Installation, Maintenance & AMC, Ahmedabad",
+      seoTitle: "RO Plant Installation & AMC, Ahmedabad & Gandhinagar",
       seoDescription:
-        "Site survey, capacity planning, installation, preventive maintenance and annual contracts for commercial and industrial RO plants in Ahmedabad and Gujarat.",
+        "Site survey, capacity planning, installation, preventive maintenance and annual contracts for commercial and industrial RO plants in Ahmedabad and Gandhinagar.",
       sortOrder: 20,
       isPublished: true,
     },
@@ -535,7 +535,7 @@ export const catalogSeed: Catalog = {
         "Service and AMC",
       ],
       suitedFor: ["Homes", "Housing societies", "Hotels and laundries", "Industry"],
-      seoTitle: "Water Softener Service & Resin Replacement, Ahmedabad",
+      seoTitle: "Water Softener Service, Ahmedabad & Gandhinagar",
       seoDescription:
         "Water softener service in Ahmedabad and Gandhinagar: hardness testing, sizing, installation, resin replacement, servicing and AMC for homes and industry.",
       sortOrder: 30,
@@ -564,7 +564,7 @@ export const catalogSeed: Catalog = {
         "Maintenance support",
       ],
       suitedFor: ["Homes", "Apartments", "Commercial buildings"],
-      seoTitle: "Pressure Booster Pump Sales & Repair, Gandhinagar",
+      seoTitle: "Pressure Pump Sales & Repair, Gandhinagar & Ahmedabad",
       seoDescription:
         "Pressure booster pumps for homes, apartments and commercial buildings in Gandhinagar and Ahmedabad: selection, sales, installation, repair and spare parts.",
       sortOrder: 40,
@@ -588,7 +588,7 @@ export const catalogSeed: Catalog = {
       ],
       includes: ["Scheduled servicing", "Filter changes", "Preventive checks"],
       suitedFor: ["Homes", "Offices", "Housing societies", "Hotels", "Hospitals", "Factories"],
-      seoTitle: "AMC for RO Systems and Water Softeners, Ahmedabad",
+      seoTitle: "AMC for RO & Water Softeners, Ahmedabad & Gandhinagar",
       seoDescription:
         "Annual maintenance contract (AMC) for RO systems and water softeners in Gandhinagar and Ahmedabad: servicing, filter changes and preventive checks.",
       sortOrder: 50,
