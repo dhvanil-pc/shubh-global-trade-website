@@ -5,6 +5,14 @@ function read(name: string): string | null {
   return process.env[name]?.trim() || null;
 }
 
+const said = new Set<string>();
+
+/** For a wrong setting, which would otherwise be written down again with every request. Never put a value in it. */
+export function sayOnce(line: string) {
+  if (!said.has(line)) console.error(line);
+  said.add(line);
+}
+
 function isHttpUrl(value: string): boolean {
   try {
     return ["http:", "https:"].includes(new URL(value).protocol);
@@ -35,13 +43,26 @@ function isSecretKey(key: string): boolean {
   }
 }
 
-/** Returns null when Supabase is not set up, the URL is not a web address or the key is a secret one. */
+/**
+ * Returns null when Supabase is not set up, the URL is not a web address or the key is a secret one. The website
+ * then looks normal with the saved copy of its content, so the log has to say which setting is wrong.
+ */
 export function getSupabaseSettings(): SupabaseSettings | null {
   const url = read("SUPABASE_URL");
   const publishableKey = read("SUPABASE_PUBLISHABLE_KEY");
-  if (!url || !publishableKey || !isHttpUrl(url)) return null;
+  if (!url && !publishableKey) return null;
+  if (!url || !publishableKey) {
+    sayOnce(
+      `[settings] ${url ? "SUPABASE_PUBLISHABLE_KEY" : "SUPABASE_URL"} is missing, so Supabase is not used.`,
+    );
+    return null;
+  }
+  if (!isHttpUrl(url)) {
+    sayOnce("[settings] SUPABASE_URL is not a web address. Start with https:// and use no quotation marks.");
+    return null;
+  }
   if (isSecretKey(publishableKey)) {
-    console.error("[settings] SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key instead.");
+    sayOnce("[settings] SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key instead.");
     return null;
   }
   return { url: url.replace(/\/+$/, ""), publishableKey };

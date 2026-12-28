@@ -48,7 +48,13 @@ async function store(kind: "quote" | "contact", answers: Answers) {
 /** Who gets the enquiries is set in the admin panel. Without a list: the email address of the business. */
 async function notify(email: Omit<EmailMessage, "to">) {
   const { inquiryEmails, email: businessEmail } = await getSettings();
-  return sendEmail({ ...email, to: inquiryEmails.length > 0 ? inquiryEmails : [businessEmail] });
+  const result = await sendEmail({
+    ...email,
+    to: inquiryEmails.length > 0 ? inquiryEmails : [businessEmail],
+  });
+  if (result === "not-configured")
+    console.warn("[email] Not set up, so no email was sent for a new enquiry.");
+  return result;
 }
 
 /**

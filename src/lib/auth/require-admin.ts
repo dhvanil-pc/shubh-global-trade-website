@@ -35,8 +35,11 @@ const findLogin = cache(async (): Promise<Session | Nobody> => {
 
   const client = await createSessionClient(connection);
   const { data: auth, error } = await client.auth.getClaims();
-  if (error || !auth)
-    return { ok: false, problem: error?.name === "AuthRetryableFetchError" ? "unavailable" : undefined };
+  if (error?.name === "AuthRetryableFetchError") {
+    console.error(`[admin] The login service did not answer: ${error.message}`);
+    return { ok: false, problem: "unavailable" };
+  }
+  if (error || !auth) return { ok: false };
 
   const { sub: userId, email = "", user_metadata: details } = auth.claims;
   const name = typeof details?.display_name === "string" ? details.display_name : "";
@@ -55,7 +58,10 @@ const findAdmin = cache(async (): Promise<Session | Nobody> => {
     .select("user_id")
     .eq("user_id", session.userId)
     .maybeSingle();
-  if (error) return { ok: false, problem: "unavailable" };
+  if (error) {
+    console.error(`[admin] The list of admins could not be read: ${error.code ?? ""} ${error.message}`);
+    return { ok: false, problem: "unavailable" };
+  }
   return admin ? session : { ok: false, problem: "not-admin" };
 });
 
