@@ -108,7 +108,7 @@ export function usePhotoViewer(images: CatalogImage[]) {
             />
           </div>
           <div className="flex items-center gap-4 p-4">
-            <p className="grow pl-1">{image.alt}</p>
+            <p className="min-w-0 grow pl-1">{image.alt}</p>
             {images.length > 1 && (
               <>
                 <Button

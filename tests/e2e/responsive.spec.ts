@@ -237,6 +237,19 @@ test("lists and their order fit with long names", async ({ page, request }) => {
   }
 });
 
+test("doubled text on a small phone does not break words into letters", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const path of ["/products/commercial-ro", "/services/industrial-commercial-ro"]) {
+    await page.goto(path);
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await expect(page.getByRole("heading", { level: 2, name: /products/i }).last()).toBeVisible();
+    const broken = (await page.evaluate(findMisfits)).filter((problem) =>
+      /^broken word: .{2,8}$/.test(problem),
+    );
+    expect(broken, path).toEqual([]);
+  }
+});
+
 test("the phone menu closes when the Tab key leaves it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto("/products");

@@ -29,7 +29,7 @@ export function RelatedProducts({ products }: { products: Product[] }) {
               prefetch
               href={productPath(item.slug)}
               className={cn(
-                "photo-zoom card-line group grid h-full grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-card bg-mist pr-3",
+                "photo-zoom card-line group grid h-full grid-cols-[min(5.5rem,27.5vw)_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-card bg-mist pr-3",
                 isFew
                   ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6 sm:pr-6"
                   : "sm:flex sm:flex-col sm:items-stretch sm:gap-0 sm:pr-0",

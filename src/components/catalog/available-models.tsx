@@ -63,7 +63,7 @@ function ModelCard({ product, model, layout }: ModelCardProps) {
   return (
     <li
       className={cn(
-        "grid grid-cols-[6rem_minmax(0,1fr)] content-start gap-3 rounded-card bg-mist p-3",
+        "grid grid-cols-[min(6rem,30vw)_minmax(0,1fr)] content-start gap-3 rounded-card bg-mist p-3",
         layout === "grid" && "sm:flex sm:flex-col sm:gap-0 sm:p-0",
         layout === "two" &&
           "sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-x-5 sm:gap-y-4 md:max-lg:flex md:max-lg:flex-col md:max-lg:gap-0 md:max-lg:p-0 lg:p-5",
