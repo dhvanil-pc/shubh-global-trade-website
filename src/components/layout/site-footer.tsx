@@ -41,7 +41,7 @@ export async function SiteFooter() {
   const settings = await getSettings();
   return (
     <footer className="contact-space on-navy bg-deep text-sky">
-      <div className="page-width grid gap-x-8 gap-y-5 pt-9 pb-5 md:gap-y-10 md:pt-14 md:pb-12 md:grid-cols-[0.6fr_1fr_1.5fr] lg:grid-cols-[1.05fr_0.55fr_0.95fr_1.55fr] lg:gap-x-8 xl:gap-x-14 xl:pt-18 xl:pb-14">
+      <div className="page-width grid gap-x-8 gap-y-5 pt-9 pb-5 md:gap-y-10 md:pt-14 md:pb-12 md:max-lg:gap-x-6 md:grid-cols-[0.55fr_1.11fr_1.44fr] lg:grid-cols-[1.04fr_0.55fr_1.1fr_1.41fr] xl:grid-cols-[1.05fr_0.55fr_1fr_1.5fr] lg:gap-x-7 xl:gap-x-14 xl:pt-18 xl:pb-14">
         <div className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-3 md:max-lg:col-span-3 md:max-lg:flex md:max-lg:flex-wrap md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-x-8 md:max-lg:gap-y-5">
           <div className="max-md:contents">
             <Logo

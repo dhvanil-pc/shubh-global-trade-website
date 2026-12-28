@@ -2,7 +2,7 @@
 
 ## Contact and company
 
-- Email: the website shows info@shubhglobal.com, but Facebook shows info@shubhglobaltrade.com. Which one works?
+- Email: since 28 December 2026 the website shows info@shubhglobaltrade.com, as you asked. Please send a message to it from another account: does it arrive?
 - Address spelling: "Shiv Sahjananad" on the website, "Shiv Sahjanand" on Instagram.
 - The Google Maps place, the Facebook address and Justdial say "Shubh Aqua Service". Is it the same business, and which name should customers see?
 

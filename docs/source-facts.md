@@ -8,7 +8,7 @@ Source: https://shubhglobaltrade.com (pages plus JavaScript bundle), read 24 Dec
 
 - Name: Shubh Global Trade. Logo: `logo-zVr8iTKQ.png` (water drop containing a globe and an S, navy/cyan/green).
 - Phones: +91 98988 17740 (main, also the WhatsApp link used on the site), +91 97121 32122 (contact page only).
-- Email: info@shubhglobal.com (note: a different domain from the website).
+- Email: info@shubhglobaltrade.com, given by the owner on 28 December 2026. The old website showed info@shubhglobal.com, which could not receive mail on 26 December.
 - Address, as written: Shop No 17, Shiv Sahjananad, Near Shree Hari Eureka, Opposite Haridev Aatreya, Aatreya Road, Sargasan, Gandhinagar, Gujarat, 382421.
 - Hours: Monday to Saturday 9:30 AM to 6:00 PM, Sunday 9:30 AM to 1:00 PM.
 - Social: facebook.com/shubh_aqua_service, instagram.com/shubhglobaltrade

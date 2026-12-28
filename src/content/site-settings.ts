@@ -9,7 +9,7 @@ const WORKDAY = { opens: "09:30", closes: "18:00" };
  */
 export const savedSettings: SiteSettings = {
   companyName: "Shubh Global Trade",
-  email: "info@shubhglobal.com",
+  email: "info@shubhglobaltrade.com",
   phone: "+919898817740",
   phoneSecondary: "+919712132122",
   whatsappNumber: "+919898817740",

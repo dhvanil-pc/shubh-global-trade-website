@@ -23,7 +23,7 @@ The live database was only read. Its content, its tables and its rules were not 
 1. **No backup.** The free plan of Supabase keeps none. Make one every month, or take the paid plan, and try once to put one back ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)).
 2. **No host yet.** The website has never run on a real host with the real domain, the real email service and the real login service. Follow [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md).
 3. **The code on GitHub is public.** Make it private.
-4. **The business email could not receive mail** when it was checked on 26 December 2026.
+4. **The new business email is not tested yet.** The old address could not receive mail. The website shows info@shubhglobaltrade.com since 28 December 2026: send a message to it and see that it arrives.
 5. **Three claims need a proof from the owner:** the ISO certificate, "500+ clients" and the founding year ([questions-for-owner.md](questions-for-owner.md)).
 6. **Nothing runs the tests by itself.** Run them before every new version ([TEST_REPORT.md](TEST_REPORT.md)).
 

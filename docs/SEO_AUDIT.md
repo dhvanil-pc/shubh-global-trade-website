@@ -44,7 +44,7 @@ No title, description, page text or business fact was changed.
 
 1. **Press "Get directions" once.** Does it open your shop? We did not open it ourselves, because the check may not send your details to other services.
 2. **The name in Google Maps.** The place on the map is called "Shubh Aqua Service", the website says "Shubh Global Trade". Google compares name, address and phone. Which name is right?
-3. **The business email.** The address on the website could not receive mail when we checked on 26 December. It is also given to search engines.
+3. **The business email.** The old address could not receive mail, so it was changed to info@shubhglobaltrade.com on 28 December 2026. Send a message to it to see that it arrives. It is also given to search engines.
 4. **Two client names.** "Bapu College" has a logo that says "Bapu Gujarat Knowledge Village", and "Kishor Classes" one that says "Kishor Institute". Which names do they use?
 5. **If your phone or opening hours change:** the words for the Contact page in SEO Settings contain them. Change them there too.
 
