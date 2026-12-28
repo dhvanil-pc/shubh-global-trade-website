@@ -61,7 +61,7 @@ export function usePhotoViewer(images: CatalogImage[]) {
         if (event.key === "ArrowRight") move(1);
         if (event.key === "ArrowLeft") move(-1);
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-card bg-white p-0 text-ink backdrop:bg-deep/85"
+      className="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-card bg-white p-0 text-ink backdrop:bg-deep/85"
     >
       {image && (
         <>

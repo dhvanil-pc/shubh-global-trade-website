@@ -70,10 +70,11 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
           if (event.key === "ArrowRight") move(1);
           if (event.key === "ArrowLeft") move(-1);
         }}
-        className="m-auto max-h-[94dvh] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-card bg-white p-0 shadow-raised outline-none backdrop:bg-deep/85"
+        className="m-auto max-h-[94dvh] w-[calc(100%-2rem)] max-w-5xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-card bg-white p-0 shadow-raised outline-none backdrop:bg-deep/85"
       >
         {photo && (
-          <div className="flex max-h-[94dvh] flex-col">
+          /* On a very low window, such as a phone held sideways, the photo keeps its size and the window scrolls. */
+          <div className="flex flex-col [@media(min-height:500px)]:max-h-[94dvh]">
             <div className="flex items-center justify-between gap-3 py-2 pr-2 pl-5">
               <p className="text-slate tabular-nums" aria-live="polite">
                 Photo {(current ?? 0) + 1} of {photos.length}
