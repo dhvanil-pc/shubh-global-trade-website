@@ -15,6 +15,14 @@ const RETRY_AFTER_MS = 15_000;
 let retryAt = 0;
 let loggedNotConfigured = false;
 
+/** One number for the whole server, also where Next.js loads this file a second time. */
+const changes = ((globalThis as { contentChanges?: { count: number } }).contentChanges ??= { count: 0 });
+
+/** Called after every change from the panel, see createSessionClient(). */
+export function noteChange(): void {
+  changes.count += 1;
+}
+
 export type ContentSource = "database" | "fallback-not-configured" | "fallback-unavailable";
 
 /** A client with the rights of a visitor: published content only. */
@@ -55,9 +63,27 @@ interface ReaderOptions<T> {
  * An empty or shorter answer from Supabase is a real answer and is shown as it is.
  */
 export function createCachedReader<T extends object>({ name, read, saved }: ReaderOptions<T>) {
+  let underway: { since: number; answer: Promise<T> } | null = null;
+
+  /**
+   * Visitors who arrive while the copy is renewed wait for the same answer, so a crowd costs one read. A read that
+   * began before a change is done again: Next.js would keep what stood there before as if it were new.
+   */
+  function readOnce(connection: SupabaseSettings): Promise<T> {
+    const since = changes.count;
+    if (underway?.since === since) return underway.answer;
+    const answer = read(createVisitorClient(connection))
+      .then((found) => (since === changes.count ? found : readOnce(connection)))
+      .finally(() => {
+        if (underway?.answer === answer) underway = null;
+      });
+    underway = { since, answer };
+    return answer;
+  }
+
   /** Errors are not cached, so a failed read can never replace the last good answer. */
   const readCached = (connection: SupabaseSettings) =>
-    unstable_cache(() => read(createVisitorClient(connection)), [name, connection.url], {
+    unstable_cache(() => readOnce(connection), [name, connection.url], {
       tags: [CONTENT_TAG],
       revalidate: REVALIDATE_SECONDS,
     })();
