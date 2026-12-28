@@ -52,7 +52,11 @@ export function Notice({ notice, onClose }: { notice: NoticeContent | null; onCl
           {notice.undo && (
             <button
               type="button"
-              onClick={notice.undo}
+              // The button goes away with its message, so it can no longer say that the keyboard left it.
+              onClick={() => {
+                setIsHeld(false);
+                notice.undo?.();
+              }}
               className="min-h-11 rounded-control px-3 font-semibold underline underline-offset-4 hover:text-sky"
             >
               Undo

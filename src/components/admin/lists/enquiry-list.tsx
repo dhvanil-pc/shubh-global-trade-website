@@ -2,10 +2,10 @@
 
 import { CalendarClock } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useOptimistic, useRef, useState, useTransition } from "react";
 import { ADMIN_ROUTES } from "@/config/admin";
 import { AdminLink } from "@/components/admin/admin-link";
-import { STATUS_LABELS } from "@/components/admin/enquiry-badge";
+import { KIND_LABELS, STATUS_LABELS } from "@/components/admin/enquiry-badge";
 import { EnquiryContact } from "@/components/admin/enquiry-contact";
 import { EnquiryDrawer } from "@/components/admin/enquiry-drawer";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatWhen } from "@/lib/admin/dates";
 import { setEnquiryStatus } from "@/lib/admin/enquiry-actions";
-import { enquiryLinks } from "@/lib/admin/enquiry-links";
+import { enquiryLinks, followUpOf } from "@/lib/admin/enquiry-links";
 import {
   ALL_ENQUIRIES,
   enquiriesPath,
@@ -24,8 +24,6 @@ import {
   ENQUIRY_SORTS,
   isNarrowed,
   usualSort,
-  type EnquiryDates,
-  type EnquirySort,
   type EnquiryView,
 } from "@/lib/admin/enquiry-view";
 import { cn } from "@/lib/utils";
@@ -73,6 +71,10 @@ export function EnquiryList(props: EnquiryListProps) {
     const [, query = ""] = enquiriesPath({ ...props.view, open: "" }).split("?");
     rememberListState(ADMIN_ROUTES.enquiries, query && `?${query}`);
   }, [props.view]);
+  // Closed and gone from the address: the forward button may open it again.
+  useEffect(() => {
+    if (props.view.open) return () => setClosedId("");
+  }, [props.view.open]);
 
   function go(part: Partial<EnquiryView>) {
     const now = latest.current;
@@ -84,6 +86,16 @@ export function EnquiryList(props: EnquiryListProps) {
       router.replace(enquiriesPath(next), { scroll: false });
     });
   }
+
+  /**
+   * The last enquiry of a page can be deleted or change its status. The list goes to its first page itself, so
+   * the message with Undo stays.
+   */
+  const isPastEnd = items.length === 0 && props.view.page > 1;
+  const goToStart = useEffectEvent(() => go({ page: 1 }));
+  useEffect(() => {
+    if (isPastEnd) goToStart();
+  }, [isPastEnd]);
 
   function open(event: React.MouseEvent, id: string) {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -104,7 +116,11 @@ export function EnquiryList(props: EnquiryListProps) {
     isPushed.current = false;
   }
 
-  function changeStatus({ id, name, status: before }: EnquirySummary, status: EnquiryStatus, canUndo = true) {
+  function changeStatus(
+    { id, name, status: before }: Pick<EnquirySummary, "id" | "name" | "status">,
+    status: EnquiryStatus,
+    canUndo = true,
+  ) {
     startTransition(async () => {
       showStatus({ id, status });
       const result = await setEnquiryStatus(id, status).catch(() => null);
@@ -113,9 +129,7 @@ export function EnquiryList(props: EnquiryListProps) {
           ? {
               ok: true,
               text: `${name} is now marked "${STATUS_LABELS[status]}".${status === "follow_up" ? " Open the enquiry to choose a date." : ""}`,
-              undo: canUndo
-                ? () => changeStatus({ id, name, status } as EnquirySummary, before, false)
-                : undefined,
+              undo: canUndo ? () => changeStatus({ id, name, status }, before, false) : undefined,
             }
           : { ok: false, text: result?.message ?? "The change was not saved. Try again." },
       );
@@ -128,10 +142,10 @@ export function EnquiryList(props: EnquiryListProps) {
     { key: "" as const, label: "All", count: everything },
     ...ENQUIRY_STATUSES.map((key) => ({ key, label: STATUS_LABELS[key], count: counts[key] })),
   ];
-  const chooseStatus = (key: string) =>
-    go({ status: ENQUIRY_STATUSES.find((status) => status === key) ?? null });
+  const chooseStatus = (status: EnquiryStatus | "") => go({ status: status || null });
 
-  if (everything === 0 && !isNarrowed(view)) {
+  // The numbers belong to the view the server has read, not to the one that is on its way.
+  if (everything === 0 && !isNarrowed(props.view)) {
     return (
       <EmptyList>No enquiries yet. When a visitor sends a form on your website, it appears here.</EmptyList>
     );
@@ -164,14 +178,14 @@ export function EnquiryList(props: EnquiryListProps) {
         <FilterSelect
           label="Received"
           value={view.dates}
-          onChange={(dates) => go({ dates: dates as EnquiryDates, from: "", to: "" })}
-          options={[...ENQUIRY_DATES]}
+          onChange={(dates) => go({ dates, from: "", to: "" })}
+          options={ENQUIRY_DATES}
           className="basis-28 sm:max-w-40"
         />
         <FilterSelect
           label="Sort enquiries"
           value={view.sort}
-          onChange={(sort) => go({ sort: sort as EnquirySort })}
+          onChange={(sort) => go({ sort })}
           options={ENQUIRY_SORTS.filter(({ value }) => canFollowUp || value !== "due")}
           className="basis-28 sm:max-w-40"
         />
@@ -186,7 +200,7 @@ export function EnquiryList(props: EnquiryListProps) {
         {isNarrowed(props.view) && `${total} found`}
       </p>
 
-      {rows.length === 0 ? (
+      {isPastEnd ? null : rows.length === 0 ? (
         <EmptyList
           action={
             <Button type="button" variant="outline" onClick={() => go({ ...ALL_ENQUIRIES })}>
@@ -303,9 +317,8 @@ interface EnquiryRowProps {
 /** The whole row opens the enquiry. The status and the two contact buttons sit above that. */
 function EnquiryRow(props: EnquiryRowProps) {
   const { enquiry, href, companyName, readAt, canFollowUp, isOpen, onOpen, onStatus } = props;
-  const { name, phone, item, kind, capacity, location, status, createdAt } = enquiry;
-  const followUpAt = status === "follow_up" ? enquiry.followUpAt : null;
-  const isOverdue = followUpAt !== null && new Date(followUpAt).getTime() < readAt;
+  const { name, item, kind, capacity, location, status, createdAt } = enquiry;
+  const { at: followUpAt, isOverdue } = followUpOf(enquiry, readAt);
   return (
     <div
       role="row"
@@ -328,12 +341,12 @@ function EnquiryRow(props: EnquiryRowProps) {
           </AdminLink>
         </h2>
         <p className="figures mt-0.5 text-[0.9375rem] text-slate lg:text-sm">
-          {/\d/.test(phone) ? enquiryLinks(enquiry, "").number : phone}
+          {enquiryLinks(enquiry, companyName).number}
         </p>
       </div>
       <div role="cell" className="min-w-0 text-[0.9375rem] leading-snug max-xl:col-span-2 max-xl:row-start-2">
         <p className="wrap-anywhere text-ink">
-          {item || (kind === "quote" ? "Quote request" : "Message from the contact page")}
+          {item || KIND_LABELS[kind]}
           {capacity && <span className="text-slate">, {capacity}</span>}
         </p>
         {followUpAt && (

@@ -1,14 +1,15 @@
 import { Mail, Phone } from "lucide-react";
 import { CopyButton } from "@/components/admin/copy-button";
+import { FollowUp } from "@/components/admin/follow-up";
 import { WhatsAppIcon } from "@/components/shared/brand-icons";
 import { Button } from "@/components/ui/button";
-import { enquiryLinks } from "@/lib/admin/enquiry-links";
+import { toFields } from "@/lib/admin/dates";
+import { enquiryLinks, followUpOf } from "@/lib/admin/enquiry-links";
 import type { Enquiry } from "@/types/enquiry";
 
 /** Number and email with a copy button, then Call, WhatsApp and Email. On the page and in the side panel. */
 export function ContactCustomer({ enquiry, companyName }: { enquiry: Enquiry; companyName: string }) {
-  const links = enquiryLinks(enquiry, companyName);
-  const hasNumber = /\d/.test(enquiry.phone);
+  const { hasNumber, ...links } = enquiryLinks(enquiry, companyName);
   const button = "grow gap-1.5 px-2";
   return (
     <>
@@ -114,5 +115,20 @@ export function EnquiryFacts({ enquiry }: { enquiry: Enquiry }) {
         <p className="text-slate">They left only their contact details.</p>
       )}
     </>
+  );
+}
+
+/** When to talk to them again. The key: another time is another follow-up, so its boxes start afresh. */
+export function ScheduleFollowUp({ enquiry, readAt }: { enquiry: Enquiry; readAt: number }) {
+  const { at, isOverdue } = followUpOf(enquiry, readAt);
+  return (
+    <FollowUp
+      key={at}
+      id={enquiry.id}
+      at={at}
+      note={at ? enquiry.followUpNote : ""}
+      isOverdue={isOverdue}
+      today={toFields(new Date(readAt).toISOString()).date}
+    />
   );
 }

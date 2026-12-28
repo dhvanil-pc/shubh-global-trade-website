@@ -11,6 +11,7 @@ import { savedPages } from "../../src/content/page-meta";
 import { savedProjects } from "../../src/content/projects";
 import { savedSettings } from "../../src/content/site-settings";
 import { toCsv } from "../../src/lib/admin/csv";
+import { enquiryLinks, followUpOf } from "../../src/lib/admin/enquiry-links";
 import {
   ALL_ENQUIRIES,
   dateRange,
@@ -383,6 +384,31 @@ test("the dates of the enquiry list are days in India", () => {
   expect(time(range("month").from)).toBe("2026-11-30T18:30:00.000Z");
   const own = range("custom", "2026-12-05", "2026-12-03");
   expect([own.from, own.before].map(time)).toEqual(["2026-12-02T18:30:00.000Z", "2026-12-05T18:30:00.000Z"]);
+});
+
+test("a number is complete before it is called, and a line without digits is no number", () => {
+  const enquiry = { name: "Asha", item: "Industrial RO" };
+  expect(enquiryLinks({ ...enquiry, phone: "098988 12345" }, "Our company")).toMatchObject({
+    hasNumber: true,
+    number: "+91 98988 12345",
+    call: "tel:+919898812345",
+  });
+  expect(enquiryLinks({ ...enquiry, phone: "---" }, "Our company")).toMatchObject({
+    hasNumber: false,
+    number: "---",
+  });
+});
+
+test("a follow-up counts only while the status is Follow-up", () => {
+  const at = "2026-12-28T10:00:00Z";
+  const due = Date.parse(at);
+  expect(followUpOf({ status: "follow_up", followUpAt: at }, due - 1)).toEqual({ at, isOverdue: false });
+  expect(followUpOf({ status: "follow_up", followUpAt: at }, due + 1)).toEqual({ at, isOverdue: true });
+  expect(followUpOf({ status: "contacted", followUpAt: at }, due + 1)).toEqual({
+    at: null,
+    isOverdue: false,
+  });
+  expect(followUpOf({ status: "follow_up", followUpAt: null }, due)).toEqual({ at: null, isOverdue: false });
 });
 
 test("the enquiry file opens safely in Excel", () => {

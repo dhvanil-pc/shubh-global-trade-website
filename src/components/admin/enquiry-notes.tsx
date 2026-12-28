@@ -19,12 +19,15 @@ export function EnquiryNotes({ enquiryId, notes }: { enquiryId: string; notes: E
   const [draft, setDraft] = useState("");
   /** The note that is being changed. One at a time. */
   const [edited, setEdited] = useState<EnquiryNote | null>(null);
-  const [isPending, startTransition] = useTransition();
+  /** The new note and a change to an old one are saved apart, so each button waits for its own. */
+  const [isAdding, startAdding] = useTransition();
+  const [isChanging, startChanging] = useTransition();
   const before = notes.find(({ id }) => id === edited?.id);
   const isEditDirty = Boolean(edited && before && edited.text !== before.text);
 
   function save(noteId: string | null, text: string) {
-    startTransition(async () => {
+    const start = noteId ? startChanging : startAdding;
+    start(async () => {
       const result = await saveEnquiryNote(enquiryId, noteId, text).catch(() => null);
       if (!result?.ok)
         return setNotice({ ok: false, text: result?.message ?? "The note was not saved. Try again." });
@@ -53,7 +56,7 @@ export function EnquiryNotes({ enquiryId, notes }: { enquiryId: string; notes: E
         size="sm"
         className="mt-2.5 px-5"
         disabled={!draft.trim()}
-        isBusy={isPending && !edited}
+        isBusy={isAdding}
         onClick={() => save(null, draft)}
       >
         Save Note
@@ -81,7 +84,7 @@ export function EnquiryNotes({ enquiryId, notes }: { enquiryId: string; notes: E
                       size="sm"
                       className="px-5"
                       disabled={!edited.text.trim() || !isEditDirty}
-                      isBusy={isPending}
+                      isBusy={isChanging}
                       onClick={() => save(note.id, edited.text)}
                     >
                       Save changes

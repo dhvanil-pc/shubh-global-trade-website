@@ -1,13 +1,14 @@
 import { ChevronDown } from "lucide-react";
 import { DeleteDialog } from "@/components/admin/delete-dialog";
+import { KIND_LABELS } from "@/components/admin/enquiry-badge";
 import { EnquiryHistory } from "@/components/admin/enquiry-history";
 import { EnquiryNotes } from "@/components/admin/enquiry-notes";
-import { ContactCustomer, EnquiryFacts } from "@/components/admin/enquiry-parts";
+import { ContactCustomer, EnquiryFacts, ScheduleFollowUp } from "@/components/admin/enquiry-parts";
 import { EnquiryStatusButtons } from "@/components/admin/enquiry-status";
-import { FollowUp } from "@/components/admin/follow-up";
 import { NoticeArea } from "@/components/admin/notice-area";
-import { formatWhen, toFields } from "@/lib/admin/dates";
+import { formatWhen } from "@/lib/admin/dates";
 import { deleteEnquiry } from "@/lib/admin/enquiry-actions";
+import { followUpOf } from "@/lib/admin/enquiry-links";
 import { cn } from "@/lib/utils";
 import type { EnquiryDetails } from "@/types/enquiry";
 
@@ -18,14 +19,12 @@ interface EnquiryPanelProps extends EnquiryDetails {
 
 /** What stands in the side panel: the parts of the full page, in the order of a call, without cards. */
 export function EnquiryPanel({ enquiry, record, readAt, companyName }: EnquiryPanelProps) {
-  const followUpAt = enquiry.status === "follow_up" ? enquiry.followUpAt : null;
   return (
     <NoticeArea key={enquiry.id}>
       <div className="divide-y divide-line [&>*]:px-4 [&>*]:py-4 sm:[&>*]:px-5">
         <Part title="Contact Customer" isTitleHidden>
           <p className="mb-3 text-slate">
-            {enquiry.kind === "quote" ? "Quote request" : "Message from the contact page"},{" "}
-            {formatWhen(enquiry.createdAt)}
+            {KIND_LABELS[enquiry.kind]}, {formatWhen(enquiry.createdAt)}
           </p>
           <ContactCustomer enquiry={enquiry} companyName={companyName} />
         </Part>
@@ -36,21 +35,14 @@ export function EnquiryPanel({ enquiry, record, readAt, companyName }: EnquiryPa
           <EnquiryStatusButtons
             id={enquiry.id}
             status={enquiry.status}
-            hasFollowUp={followUpAt !== null}
+            hasFollowUp={followUpOf(enquiry, readAt).at !== null}
             canFollowUp={record !== null}
           />
         </Part>
         {record && (
           <>
             <Part title="Schedule Follow-up">
-              <FollowUp
-                key={followUpAt}
-                id={enquiry.id}
-                at={followUpAt}
-                note={followUpAt ? enquiry.followUpNote : ""}
-                isOverdue={followUpAt !== null && new Date(followUpAt).getTime() < readAt}
-                today={toFields(new Date(readAt).toISOString()).date}
-              />
+              <ScheduleFollowUp enquiry={enquiry} readAt={readAt} />
             </Part>
             <Part title="Internal Notes" hint="Only you can see them.">
               <EnquiryNotes enquiryId={enquiry.id} notes={record.notes} />

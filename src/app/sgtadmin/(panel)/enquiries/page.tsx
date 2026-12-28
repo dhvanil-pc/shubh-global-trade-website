@@ -1,12 +1,11 @@
 import { Download } from "lucide-react";
-import { redirect } from "next/navigation";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { EnquiryPanel } from "@/components/admin/enquiry-panel";
 import { KeepFresh } from "@/components/admin/keep-fresh";
 import { EnquiryList } from "@/components/admin/lists/enquiry-list";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { enquiriesFilePath, enquiriesPath, viewFrom, type SearchParams } from "@/lib/admin/enquiry-view";
+import { enquiriesFilePath, viewFrom, type SearchParams } from "@/lib/admin/enquiry-view";
 import { countEnquiries, ENQUIRIES_PER_PAGE, findEnquiry, listEnquiries } from "@/lib/admin/queries";
 import { getSettings } from "@/lib/site";
 
@@ -21,8 +20,6 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
     getSettings(),
     view.open ? findEnquiry(view.open) : null,
   ]);
-  // The last enquiry of a page can be deleted or change its status.
-  if (items.length === 0 && view.page > 1) redirect(enquiriesPath({ ...view, page: 1 }));
 
   return (
     <>

@@ -59,22 +59,23 @@ export function SearchBox({ label, placeholder = label, value, onSearch, classNa
   );
 }
 
-interface FilterSelectProps {
+interface FilterSelectProps<Value extends string> {
   label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  value: Value;
+  onChange: (value: Value) => void;
+  options: readonly { value: Value; label: string }[];
   className?: string;
 }
 
 /** A dropdown above a list, for example to choose a category or the order. */
-export function FilterSelect({ label, value, onChange, options, className }: FilterSelectProps) {
+export function FilterSelect<Value extends string>(props: FilterSelectProps<Value>) {
+  const { label, value, onChange, options, className } = props;
   return (
     <div className={cn("grow basis-36 sm:max-w-52", className)}>
       <NativeSelect
         aria-label={label}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(event.target.value as Value)}
         className="truncate border-line pr-9"
       >
         {options.map((option) => (

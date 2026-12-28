@@ -11,7 +11,8 @@ interface EnquiryContactProps {
 
 /** Call and WhatsApp on a row that opens the enquiry: two squares that sit above it and work on their own. */
 export function EnquiryContact({ enquiry, companyName }: EnquiryContactProps) {
-  const { number, call, whatsapp } = enquiryLinks(enquiry, companyName);
+  const { hasNumber, number, call, whatsapp } = enquiryLinks(enquiry, companyName);
+  if (!hasNumber) return null;
   return (
     <div className="flex shrink-0 gap-2">
       <Button asChild variant="outline" size="icon" className="relative z-10 border-line">

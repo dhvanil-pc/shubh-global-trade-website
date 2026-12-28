@@ -19,7 +19,9 @@ export function KeepFresh({ readAt }: { readAt: number }) {
 
   useEffect(() => {
     function refreshIfOld() {
-      if (document.visibilityState !== "visible" || Date.now() - latest.current < FRESH_FOR_MS) return;
+      // The page carries the time of the server. On a computer whose clock is behind, that lies ahead.
+      const age = Math.abs(Date.now() - latest.current);
+      if (document.visibilityState !== "visible" || age < FRESH_FOR_MS) return;
       latest.current = Date.now();
       router.refresh();
     }

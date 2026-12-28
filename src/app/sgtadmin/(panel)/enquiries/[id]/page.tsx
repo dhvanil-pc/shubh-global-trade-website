@@ -12,19 +12,19 @@ import { ADMIN_ROUTES } from "@/config/admin";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { AdminLink } from "@/components/admin/admin-link";
 import { DeleteSection } from "@/components/admin/delete-section";
-import { EnquiryBadge } from "@/components/admin/enquiry-badge";
+import { EnquiryBadge, KIND_LABELS } from "@/components/admin/enquiry-badge";
 import { EnquiryHistory } from "@/components/admin/enquiry-history";
 import { EnquiryNotes } from "@/components/admin/enquiry-notes";
-import { ContactCustomer, EnquiryFacts } from "@/components/admin/enquiry-parts";
+import { ContactCustomer, EnquiryFacts, ScheduleFollowUp } from "@/components/admin/enquiry-parts";
 import { EnquiryStatusButtons } from "@/components/admin/enquiry-status";
-import { FollowUp } from "@/components/admin/follow-up";
 import { ItemGone } from "@/components/admin/item-gone";
 import { KeepFresh } from "@/components/admin/keep-fresh";
 import { NoticeArea } from "@/components/admin/notice-area";
 import { Panel } from "@/components/admin/panel";
 import { Button } from "@/components/ui/button";
-import { formatWhen, toFields } from "@/lib/admin/dates";
+import { formatWhen } from "@/lib/admin/dates";
 import { deleteEnquiry } from "@/lib/admin/enquiry-actions";
+import { followUpOf } from "@/lib/admin/enquiry-links";
 import { findEnquiry } from "@/lib/admin/queries";
 import { getSettings } from "@/lib/site";
 import type { EnquiryDetails } from "@/types/enquiry";
@@ -42,8 +42,6 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
   ]);
   if (!found) return <ItemGone />;
   const { enquiry, record, previous, next, readAt } = found;
-  const kind = enquiry.kind === "quote" ? "Quote request" : "Message from the contact page";
-  const followUpAt = enquiry.status === "follow_up" ? enquiry.followUpAt : null;
 
   return (
     // The key: "Next" opens the same page, and nothing typed for one person may stay for the next.
@@ -54,7 +52,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         badge={<EnquiryBadge status={enquiry.status} />}
         intro={
           <>
-            {kind}, received {formatWhen(enquiry.createdAt)}
+            {KIND_LABELS[enquiry.kind]}, received {formatWhen(enquiry.createdAt)}
             {/* On a phone the details stand below the first screen, so the main one is said here too. */}
             {enquiry.item && <span className="block font-medium text-ink sm:hidden">{enquiry.item}</span>}
           </>
@@ -71,20 +69,13 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
             <EnquiryStatusButtons
               id={enquiry.id}
               status={enquiry.status}
-              hasFollowUp={followUpAt !== null}
+              hasFollowUp={followUpOf(enquiry, readAt).at !== null}
               canFollowUp={record !== null}
             />
           </Panel>
           {record && (
             <Panel title="Schedule Follow-up" icon={CalendarClock} className="max-xl:order-2">
-              <FollowUp
-                key={followUpAt}
-                id={enquiry.id}
-                at={followUpAt}
-                note={followUpAt ? enquiry.followUpNote : ""}
-                isOverdue={followUpAt !== null && new Date(followUpAt).getTime() < readAt}
-                today={toFields(new Date(readAt).toISOString()).date}
-              />
+              <ScheduleFollowUp enquiry={enquiry} readAt={readAt} />
             </Panel>
           )}
         </div>

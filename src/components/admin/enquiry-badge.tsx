@@ -1,5 +1,11 @@
 import { cn } from "@/lib/utils";
-import type { EnquiryStatus } from "@/types/enquiry";
+import type { Enquiry, EnquiryStatus } from "@/types/enquiry";
+
+/** What an enquiry is when it names no product or service. */
+export const KIND_LABELS: Record<Enquiry["kind"], string> = {
+  quote: "Quote request",
+  contact: "Message from the contact page",
+};
 
 export const STATUS_LABELS: Record<EnquiryStatus, string> = {
   new: "New",
