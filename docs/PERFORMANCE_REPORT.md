@@ -125,7 +125,7 @@ Searching the enquiries while typing a number with +91 found nothing until the n
 
 ## What was checked and found good
 
-**A save shows everywhere.** 13 addresses were read before and after hiding and showing a product and a service: all fixed pages with the quote form in them, two product and service pages, and the sitemap. Hidden items were gone at once, their own page answered "not found", and they came back on the same pages. One thing remains: a question whose answer links to a hidden product keeps that link, and it leads to "not found".
+**A save shows everywhere.** 13 addresses were read before and after hiding and showing a product and a service: all fixed pages with the quote form in them, two product and service pages, and the sitemap. Hidden items were gone at once, their own page answered "not found", and they came back on the same pages. A link under an answer to a hidden product was still there, and led to "not found". It is left out now (`src/components/shared/faq-list.tsx`).
 
 **An outage.** With a copy, visitors keep seeing it. Without one, the first visitors wait until the database is given up after 5 seconds (6 to 9 seconds in all, with 50 at once), then everyone sees the saved copy that ships with the site, and the database is tried again after 15 seconds. All 50 visitors got a page each time. A failed read is never kept.
 
@@ -193,7 +193,7 @@ Nothing was applied. The times come from a throwaway PostgreSQL 16 with the sche
 
 ## Advice for the hosting
 
-- Use the homepage as the address of the health check. The host then makes the slow first page, not a visitor.
+- Use `/robots.txt` as the address of the health check, as in `DEPLOYMENT_CHECKLIST.md`. It needs no database. The homepage can wait more than 5 seconds during an outage, and a host may then restart a website that is fine. After a new version, open the homepage once yourself, so that you and not a visitor get the slow first page.
 - 512 MB of memory is enough. One server process is assumed: with several, a save would clear the copy of one process only, and the others could show old content for up to 5 minutes.
 - Next.js closes a quiet connection after 5 seconds. Some hosts keep connections open longer and then show an occasional error 502. If that happens, start with `next start --keepAliveTimeout` and a longer time than the host uses.
 - Choose a region near the database.

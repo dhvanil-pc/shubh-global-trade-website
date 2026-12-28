@@ -77,8 +77,9 @@ These parts were read and nothing had to be changed: times and dates (always Ind
 
 ## What remains
 
-| Point                                                                                                       | Effect                                                       | Advice                                                            |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| A changed web address has no automatic redirect                                                             | Old links to that page stop working. The form says so        | Change an address only when it is needed                          |
-| Two groups of projects whose names differ only in capital letters are two groups (from the code, not tried) | Two headings, and the jump button of both leads to the first | Choose the group from the list in the form                        |
-| No types made from the database                                                                             | A renamed column shows only when the code runs               | When the database changes next, let Supabase write the types file |
+| Point                                                                                                       | Effect                                                            | Advice                                                            |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| A changed web address has no automatic redirect                                                             | Old links to that page stop working. The form says so             | Change an address only when it is needed                          |
+| Two groups of projects whose names differ only in capital letters are two groups (from the code, not tried) | Two headings, and the jump button of both leads to the first      | Choose the group from the list in the form                        |
+| A product and a service with the same web address (possible, because each kind has its own list)            | "Enquire now" on the product then chooses the service in the form | Give each its own address, as now                                 |
+| No types made from the database                                                                             | A renamed column shows only when the code runs                    | When the database changes next, let Supabase write the types file |
