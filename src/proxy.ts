@@ -11,6 +11,7 @@ import { COOKIE_OPTIONS, withIdleLimit } from "@/lib/supabase/session-cookies";
  * checks that itself with requireAdmin(), and the database checks it again.
  */
 export async function proxy(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith(ADMIN_ROUTES.home)) return NextResponse.next();
   // The panel shows what strangers wrote. Should a script ever get into a page, the browser refuses it: only
   // scripts with this number run, and it is a new one each time. Next.js reads it from the request.
   const policy = contentSecurityPolicy(`'nonce-${crypto.randomUUID()}'`);
@@ -60,4 +61,12 @@ async function answer(request: NextRequest): Promise<NextResponse> {
   return response;
 }
 
-export const config = { matcher: "/sgtadmin/:path*" };
+/**
+ * Next.js copies this line into a file that every visitor can open, so it must not name the panel. It names what
+ * visitors use instead, and proxy() leaves the rest of the unknown addresses alone. A new public page is added
+ * here too; without it that page only loads a little slower.
+ */
+export const config = {
+  matcher:
+    "/((?!$|_next|images|product|services|projects|about|contact|faqs|request-a-quote|privacy|robots|sitemap|icon|apple-icon).*)",
+};
