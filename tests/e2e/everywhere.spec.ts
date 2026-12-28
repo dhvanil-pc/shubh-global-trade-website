@@ -38,7 +38,7 @@ const CATEGORY = {
   description: "",
   sort_order: 1,
 };
-const MAP = "https://www.google.com/maps/embed?pb=!1m18!2d72.5!3d23.5";
+const MAP = "https://www.google.com/maps/embed?pb=!1m18!2d72.5!3d23.5!3m3!1m2!1s0x395c2b:0x10!2sShop";
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -330,7 +330,7 @@ test("every contact detail of Website Settings reaches every page that shows it"
     telephone: "+919800011111",
     email: "office@example.org",
     address: { addressLocality: "Newtown", postalCode: "400001" },
-    geo: { latitude: 23.5, longitude: 72.5 },
+    hasMap: "https://www.google.com/maps?cid=16",
     areaServed: ["Newtown", "Oldtown", "Test State"],
   });
   await visitor.goto("/products/test-product-1");

@@ -87,10 +87,9 @@ test("on a slow line the panel never says that there are no enquiries", async ({
   const letGo = await holdAnswers(page, (method, { search }) => method === "GET" && !search.includes("q="));
   await page.goto(`${ENQUIRIES}?q=nobody`);
   await expect(page.getByText('No enquiry matches "nobody".')).toBeVisible();
-  const showAll = page.getByRole("button", { name: "Show all enquiries" });
-  await showAll.click();
+  await page.getByRole("button", { name: "Show all enquiries" }).click();
   // The press is answered at once, the rows follow later.
-  await expect(showAll).toBeHidden();
+  await expect(page.getByLabel("Search enquiries")).toHaveValue("");
   await expect(page.getByText(/^No enquiries yet/)).toHaveCount(0);
   letGo();
   await expect(page.getByText("1 to 20 of 23")).toBeVisible();
