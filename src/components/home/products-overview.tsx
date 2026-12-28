@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
-import { OverviewCard } from "@/components/shared/overview-card";
+import { OverviewCards } from "@/components/shared/overview-card";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { productPath, ROUTES } from "@/config/routes";
@@ -32,20 +32,17 @@ export function ProductsOverview({ products }: { products: Product[] }) {
           }
         >
           {products.length > 0 ? (
-            <ul className="grid gap-4 md:grid-cols-3 md:gap-4.5 xl:gap-7">
-              {products.slice(0, SHOWN).map((product) => (
-                <OverviewCard
-                  key={product.id}
-                  name={product.name}
-                  slug={product.slug}
-                  href={productPath(product.slug)}
-                  image={product.images[0]}
-                  capacity={product.capacityLabel}
-                  text={product.shortDescription}
-                  className="bg-white"
-                />
-              ))}
-            </ul>
+            <OverviewCards
+              items={products.slice(0, SHOWN).map((product) => ({
+                id: product.id,
+                name: product.name,
+                slug: product.slug,
+                href: productPath(product.slug),
+                image: product.images[0],
+                capacity: product.capacityLabel,
+                text: product.shortDescription,
+              }))}
+            />
           ) : (
             <EmptyCatalog what="products" />
           )}

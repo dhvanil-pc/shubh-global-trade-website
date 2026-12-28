@@ -5,6 +5,8 @@
   /* Navy, blue and cyan come from the logo. Vessel is the blue of the tanks in the site photos. */
   --navy: #02366b;
   --deep: #011b38;
+  /* The ground of "Our services" on the homepage only, chosen by the owner. */
+  --navy-services: #073b70;
   --blue: #0a56a4;
   --cyan: #38b6ee;
   --green: #1f7a3a;
@@ -54,6 +56,7 @@
 
   --color-navy: var(--navy);
   --color-deep: var(--deep);
+  --color-navy-services: var(--navy-services);
   --color-blue: var(--blue);
   --color-cyan: var(--cyan);
   --color-green: var(--green);
@@ -90,6 +93,10 @@
 
   --radius-control: 6px;
   --radius-card: var(--card-radius);
+  /* The service cards of the homepage. */
+  --radius-raised: 10px;
+  --shadow-service: 0 2px 8px rgb(1 27 56 / 0.22);
+  --shadow-service-up: 0 14px 30px rgb(1 27 56 / 0.4);
   --shadow-raised: 0 10px 30px rgb(1 27 56 / 0.18);
 
   /* The vw limits keep headings on the screen when someone doubles their text size on a phone. */
@@ -108,6 +115,9 @@
   --text-page: min(9vw, clamp(1.75rem, 1.6rem + 0.6vw, 2rem));
   --text-panel: min(7vw, clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem));
 }
+
+/* A phone held sideways: what stays on the screen is lower there. */
+@custom-variant low (@media (height < 30rem));
 
 @layer base {
   html {

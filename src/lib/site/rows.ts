@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { menuFromRow, menuToRow } from "@/config/admin";
+import { FIRST_LOGO, isFirstLogo, logoOnDarkFor } from "@/config/logo";
 import type { Client, Faq, PageSeo, Project, SiteSettings, WebsiteSeo } from "@/types/site";
 
 /** Database rows and their translation to the types used by the site. Rows are checked, not trusted. */
@@ -63,6 +64,8 @@ const settingsRow = z.object({
   // Missing in a database made before these settings existed.
   inquiry_emails: z.array(z.string()).default([]),
   hidden_menus: z.array(z.string()).default([]),
+  logo: sizedImage.nullish(),
+  logo_on_dark: sizedImage.nullish(),
 });
 
 // The pictures and codes are missing in a database made before they existed.
@@ -159,8 +162,11 @@ export function faqToRow(item: Omit<Faq, "id">) {
 
 export function settingsFromRow(input: unknown): SiteSettings {
   const row = settingsRow.parse(input);
+  const logo = row.logo ?? FIRST_LOGO;
   return {
     companyName: row.company_name,
+    logo,
+    logoOnDark: logoOnDarkFor(logo, row.logo_on_dark ?? null),
     email: row.email,
     phone: row.phone,
     phoneSecondary: row.phone_secondary,
@@ -183,6 +189,9 @@ export function settingsFromRow(input: unknown): SiteSettings {
 export function settingsToRow(item: SiteSettings) {
   return {
     company_name: item.companyName,
+    // The first logo is part of the website, so the database only holds one that was added.
+    logo: isFirstLogo(item.logo) ? null : item.logo,
+    logo_on_dark: isFirstLogo(item.logoOnDark) ? null : item.logoOnDark,
     email: item.email,
     phone: item.phone,
     phone_secondary: item.phoneSecondary,

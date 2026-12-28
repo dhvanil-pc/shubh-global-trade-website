@@ -6,6 +6,7 @@
 - Press "Get directions" on the Contact page once. Does it open your shop?
 - Address spelling: "Shiv Sahjananad" on the website, "Shiv Sahjanand" on Instagram.
 - The Google Maps place, the Facebook address and Justdial say "Shubh Aqua Service". Is it the same business, and which name should customers see?
+- The website now says that you repair Kent, Aquaguard and Livpure purifiers, and that these brands belong to other companies. Are you an authorised service centre of any of them? Until you confirm it, the website does not say so.
 
 ## Claims
 
@@ -30,7 +31,7 @@
 
 - Water softener salt use is published as 0.3 to 0.5 kg per litre. This looks high per litre of water; it may mean per litre of resin.
 - Gas geysers appear only inside an old banner picture. Do you sell them?
-- Pressure pumps have no specifications anywhere on the old site.
+- Pressure pumps are a product of their own since 28 December 2026, without technical figures, because the old site has none. Which makes, sizes and power do you sell? Add them under Products, Pressure Pumps, and add a photo of a pump: the one shown is also used for the pump service.
 - The commercial RO picture carries another maker's name ("WaTech") on the unit. Is that a brand you sell?
 
 ## Photos and clients

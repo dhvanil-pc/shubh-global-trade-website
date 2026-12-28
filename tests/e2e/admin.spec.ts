@@ -241,7 +241,7 @@ test("photos: dropped or chosen, refused with a reason, and never left behind", 
   // Left without saving: the file is taken out of the storage again.
   await page.getByRole("link", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Leave without saving" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Our Work" })).toBeVisible();
   await expect.poll(async () => (await readWrites(request)).map(({ table }) => table)).toEqual(["photos"]);
 });
 
@@ -302,7 +302,7 @@ test("the dashboard shows enquiries, recent changes and no warnings", async ({ p
   for (const [name, path] of [
     ["Add Product", "/products/new"],
     ["Add Service", "/services/new"],
-    ["Add Project", "/projects/new"],
+    ["Add Work Photo", "/projects/new"],
     ["View Enquiries", "/enquiries"],
     ["View all new enquiries", "/enquiries?status=new"],
     [`${PRODUCT} 22 requests`, `/enquiries?q=${encodeURIComponent(PRODUCT)}`],
@@ -375,8 +375,8 @@ test("the sizes of the side menu, wide and small", async ({ page }) => {
   const width = async () => (await header.boundingBox())!.width;
   expect(await width()).toBeGreaterThanOrEqual(250);
   expect(await width()).toBeLessThanOrEqual(260);
-  expect((await side.getByRole("link", { name: "Projects" }).boundingBox())!.height).toBe(44);
-  const icon = side.getByRole("link", { name: "Projects" }).locator("svg");
+  expect((await side.getByRole("link", { name: "Our Work" }).boundingBox())!.height).toBe(44);
+  const icon = side.getByRole("link", { name: "Our Work" }).locator("svg");
   expect(await icon.boundingBox()).toMatchObject({ width: 20, height: 20 });
   const heading = side.getByText("Catalogue");
   await expect(heading).toHaveCSS("text-transform", "uppercase");
@@ -469,7 +469,7 @@ test("the menu has every page, also on a phone", async ({ page }) => {
     "Product Range",
     "Categories",
     "Services",
-    "Projects",
+    "Our Work",
     "Clients",
     "FAQs",
     "Website Settings",
@@ -882,7 +882,7 @@ test("projects, clients and questions are saved", async ({ page, request }) => {
   await signIn(page);
   await forgetWrites(request);
   await page.goto(`${SITE}/sgtadmin/projects/new`);
-  await page.getByRole("button", { name: "Add project" }).click();
+  await page.getByRole("button", { name: "Add work photo" }).click();
   await expect(page.getByText("Add a photo.")).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles("public/images/projects/pool-filter-valves.webp");
   await page.getByLabel("What does this photo show?").fill("Pool filter with red handles");
@@ -892,7 +892,7 @@ test("projects, clients and questions are saved", async ({ page, request }) => {
   await expect(page.getByLabel("Name of the new group")).toBeFocused();
   await page.getByLabel("Name of the new group").fill("Pools");
   await page.getByLabel("Which part must stay in view?").selectOption("The top");
-  await page.getByRole("button", { name: "Add project" }).click();
+  await page.getByRole("button", { name: "Add work photo" }).click();
   // The list takes "?added=" out of its address as soon as it has said so.
   await expect(page).toHaveURL(/\/sgtadmin\/projects(\?added=.*)?$/);
   await expect(page.getByText("was added and is on the website.")).toBeVisible();

@@ -265,7 +265,10 @@ test("the quote window sends an enquiry and leaves the visitor where they were",
   await expect(window_.getByLabel("Name", { exact: true })).toHaveValue("");
 });
 
-test("the number of models decides the layout of the Product Range", async ({ page, request }) => {
+test("the models of the Product Range are cards of one size, however many there are", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(90_000);
   await page.goto(`${CONNECTED}/sgtadmin/login`);
   await page.getByLabel("Email address").fill("admin@example.com");
@@ -283,6 +286,7 @@ test("the number of models decides the layout of the Product Range", async ({ pa
   const { tables } = await (await request.get(`${CONTROL}?rows=product_models`)).json();
   const range = page.getByRole("region", { name: "Product Range" });
   const cards = range.locator("ul").first().locator("> li");
+  const sizes = [new Set<number>(), new Set<number>(), new Set<number>()];
   try {
     /* How many models, and how many of them stand beside each other at 390, 768 and 1366px. */
     for (const [count, ...beside] of [[0], [1, 1, 1, 1], [2, 1, 2, 2], [3, 1, 3, 3], [5, 1, 3, 3]]) {
@@ -306,8 +310,9 @@ test("the number of models decides the layout of the Product Range", async ({ pa
             const [photo, words] = [card.children[0], card.children[1]].map((part) =>
               part.getBoundingClientRect(),
             );
-            const { top } = card.getBoundingClientRect();
+            const { top, width } = card.getBoundingClientRect();
             return {
+              width: Math.round(width),
               top: Math.round(top),
               isBeside: words.left >= photo.right,
               isBelow: words.top >= photo.bottom,
@@ -315,13 +320,15 @@ test("the number of models decides the layout of the Product Range", async ({ pa
           }),
         );
         expect(boxes.filter(({ top }) => top === boxes[0].top).length, where).toBe(beside[step]);
-        // The words stand beside the photo or under it, never over it. One model is always a horizontal card.
+        // The words stand beside the photo on a phone and under it on wider screens, never over it.
         expect(
-          boxes.every(({ isBeside, isBelow }) => isBeside || (count > 1 && isBelow)),
+          boxes.every(({ isBeside, isBelow }) => (width < 640 ? isBeside : isBelow)),
           where,
         ).toBe(true);
+        for (const box of boxes) sizes[step].add(box.width);
       }
     }
+    for (const widths of sizes) expect([...widths]).toHaveLength(1);
   } finally {
     await showOnWebsite("first");
   }

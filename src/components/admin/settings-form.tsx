@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2, Clock, LayoutList, MapPin, Phone, Share2, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { EmailsField } from "@/components/admin/emails-field";
@@ -10,11 +11,13 @@ import { ItemForm } from "@/components/admin/item-form";
 import { keepTyping } from "@/components/admin/keep-typing";
 import { LinesField } from "@/components/admin/lines-field";
 import { MenusField } from "@/components/admin/menus-field";
+import { SizedPhotoField } from "@/components/admin/sized-photo-field";
 import { useSaving } from "@/components/admin/use-save-item";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { OPTIONAL_MENUS } from "@/config/admin";
+import { isFirstLogo, logoOnDarkFor } from "@/config/logo";
 import { saveSettings } from "@/lib/admin/settings-actions";
 import { rulesFrom } from "@/lib/form-rules";
 import { formatPhone, openingRows } from "@/lib/site/contact";
@@ -28,6 +31,7 @@ type SettingsInput = z.input<typeof settingsSchema>;
 /** Phone numbers are shown with spaces. They are stored without. */
 const toForm = (settings: SiteSettings): SettingsInput => ({
   ...settings,
+  logoOnDark: logoOnDarkFor(settings.logo, settings.logoOnDark),
   phone: formatPhone(settings.phone),
   phoneSecondary: settings.phoneSecondary && formatPhone(settings.phoneSecondary),
   whatsappNumber: formatPhone(settings.whatsappNumber),
@@ -42,6 +46,7 @@ interface SettingsFormProps {
 
 /** All business details in one form. Every section is closed at first and shows what is in it. */
 export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
+  const [isUploading, setIsUploading] = useState(false);
   const form = useForm<SettingsInput, unknown, SettingsValues>({
     resolver: rules,
     shouldFocusError: false,
@@ -56,9 +61,9 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
   });
 
   return (
-    <ItemForm form={form} saving={saving} label="Save changes" hasSwitch={false}>
+    <ItemForm form={form} saving={saving} label="Save changes" hasSwitch={false} isBusy={isUploading}>
       <Group title="Public website" hint="Visitors see these details on every page.">
-        <Business />
+        <Business onBusyChange={setIsUploading} />
         <Contact hasEmail={hasEmail} />
         <Address />
         <Hours />
@@ -87,7 +92,10 @@ function Group({ title, hint, children }: { title: string; hint: string; childre
 const useSettings = () => useFormContext<SettingsInput>();
 
 interface TextProps {
-  name: Exclude<keyof SettingsInput, "hours" | "areasServed" | "inquiryEmails" | "hiddenMenus">;
+  name: Exclude<
+    keyof SettingsInput,
+    "logo" | "logoOnDark" | "hours" | "areasServed" | "inquiryEmails" | "hiddenMenus"
+  >;
   label: string;
   hint?: string;
   placeholder?: string;
@@ -135,7 +143,7 @@ interface SectionProps {
 
 const Section = (props: SectionProps) => <FormSection {...props} isCollapsible />;
 
-function Business() {
+function Business({ onBusyChange }: { onBusyChange: (isBusy: boolean) => void }) {
   const name = useWatch<SettingsInput, "companyName">({ name: "companyName" });
   return (
     <Section title="Business Information" icon={Building2} summary={name || "No name yet"}>
@@ -146,7 +154,52 @@ function Business() {
         placeholder="Example: Shubh Global Trade"
         isRequired
       />
+      <Logos onBusyChange={onBusyChange} />
     </Section>
+  );
+}
+
+/** One logo for the website and the panel. The second box is only for the blue parts, and may stay empty. */
+function Logos({ onBusyChange }: { onBusyChange: (isBusy: boolean) => void }) {
+  const { control, setValue } = useSettings();
+  const [logo, logoOnDark] = useWatch({ control, name: ["logo", "logoOnDark"] });
+  return (
+    <div className="grid gap-x-8 gap-y-5 border-t border-line pt-4 xl:grid-cols-2">
+      <fieldset className="min-w-0">
+        <legend className="font-medium">Company logo</legend>
+        <p className="mt-1 mb-3 text-sm text-slate">
+          Shown at the top of the website, in this panel and in Google.
+        </p>
+        <SizedPhotoField
+          value={logo}
+          kind="logo"
+          name="company logo"
+          isRemovable={!isFirstLogo(logo)}
+          onChange={(next) => {
+            setValue("logo", next, { shouldDirty: true });
+            // The white letters of the first logo do not belong to another one.
+            if (isFirstLogo(logoOnDark)) setValue("logoOnDark", null, { shouldDirty: true });
+          }}
+          onBusyChange={onBusyChange}
+        />
+      </fieldset>
+      <fieldset className="min-w-0">
+        <legend className="font-medium">Logo for blue backgrounds</legend>
+        <p className="mt-1 mb-3 text-sm text-slate">
+          The same logo with white letters, for the bottom of the website and this menu. Without one, your
+          company logo stands there on a small white card.
+        </p>
+        <SizedPhotoField
+          value={logoOnDark}
+          kind="logo"
+          name="logo for blue backgrounds"
+          isOnDark
+          isRemovable={!isFirstLogo(logoOnDark)}
+          onChange={(next) => setValue("logoOnDark", next, { shouldDirty: true })}
+          onBusyChange={onBusyChange}
+        />
+      </fieldset>
+    </div>
   );
 }
 

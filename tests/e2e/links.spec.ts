@@ -142,13 +142,14 @@ test("a setting that is empty leaves its link out", async ({ browser }) => {
 
 test("the main menu, the footer and the menu of a phone lead to their pages", async ({ browser }) => {
   const names = {
+    Home: "/",
     Products: "/products",
     Services: "/services",
-    Projects: "/projects",
+    "Our Work": "/projects",
     About: "/about",
     Contact: "/contact",
   };
-  const all = { Home: "/", ...names, FAQs: "/faqs" };
+  const all = { ...names, FAQs: "/faqs" };
   const visitor = await newVisitor(browser);
   const isAt = async (path: string) => {
     await expect(visitor).toHaveURL(`${SITE}${path}`);

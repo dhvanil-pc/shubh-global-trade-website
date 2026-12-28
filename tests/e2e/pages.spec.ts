@@ -11,6 +11,7 @@ const PAGES = [
   "/products/industrial-ro",
   "/products/water-softener",
   "/products/residential-ro",
+  "/products/pressure-pump",
   "/services",
   "/services/ro-water-purifier-service",
   "/services/industrial-commercial-ro",
@@ -261,13 +262,105 @@ test("homepage sections come in the agreed order", async ({ page }) => {
     "Our products",
     "Our services",
     "Industries we serve",
-    "Completed projects",
+    "Our work",
     "Our Clients",
     "Why choose us",
     "How an installation works",
     "Questions about RO plants and water softeners",
     "Get a quote for your water system",
   ]);
+});
+
+test("product and service cards are equally large, and a short last row stands in the middle", async ({
+  page,
+}) => {
+  for (const [width, inRow] of [
+    [768, 2],
+    [1024, 3],
+    [1440, 3],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const shapes = new Set<string>();
+    for (const [name, count] of [
+      ["Our products", 3],
+      ["Our services", 5],
+    ] as const) {
+      const list = page.getByRole("region", { name }).locator("ul:has(h3)");
+      const boxes = await list.locator("> li").evaluateAll((all) =>
+        all.map((card) => {
+          const { left, right, top, height } = card.getBoundingClientRect();
+          const of = (part: Element) => part.getBoundingClientRect();
+          const buttons = [...card.querySelectorAll("a, button")].slice(-2).map(of);
+          const photo = of(card.querySelector("img")!);
+          const sentence = [...card.querySelectorAll("p")].at(-1)!;
+          // The same room under the name and under the buttons, however long the name and the sentence are.
+          const underName = of(sentence).top - of(sentence.previousElementSibling!).bottom;
+          const underButtons = top + height - buttons[0].bottom;
+          const widths = buttons.map((button) => button.width);
+          const shape = [right - left, photo.height, underName, underButtons, ...widths];
+          return {
+            left,
+            right,
+            top: Math.round(top),
+            height: Math.round(height),
+            shape: shape.map(Math.round).join(" "),
+            lines: new Set(buttons.map((button) => Math.round(button.top))).size,
+          };
+        }),
+      );
+      expect(boxes, name).toHaveLength(count);
+      for (const box of boxes) shapes.add(box.shape);
+      expect(new Set(boxes.map((box) => box.height)).size, `${name}: one height at ${width}`).toBe(1);
+      expect(boxes.filter((box) => box.top === boxes[0].top)).toHaveLength(inRow);
+      expect(new Set(boxes.map((box) => box.lines)), `buttons side by side at ${width}`).toEqual(
+        new Set([1]),
+      );
+      const last = boxes.filter((box) => box.top === boxes.at(-1)!.top);
+      const whole = (await list.boundingBox())!;
+      const middle = (last[0].left + last.at(-1)!.right) / 2;
+      expect(Math.abs(middle - whole.x - whole.width / 2), `middle at ${width}`).toBeLessThan(2);
+    }
+    expect([...shapes], `both sections alike at ${width}`).toHaveLength(1);
+  }
+});
+
+test("a service card rises under the pointer, but not when movement is not wanted", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/");
+    const services = page.getByRole("region", { name: "Our services" });
+    await expect(services).toHaveCSS("background-color", "rgb(7, 59, 112)");
+    const card = services.getByRole("article").first();
+    await card.hover();
+    const moves = reducedMotion === "no-preference";
+    await expect(card).toHaveCSS("translate", moves ? "0px -4px" : "none");
+    await expect(card.locator("img")).toHaveCSS("scale", moves ? "1.03" : "none");
+  }
+});
+
+test("the line at the top stays one low row with everything in it", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const strip = page.getByRole("complementary", { name: "Contact details" });
+    expect((await strip.boundingBox())!.height, `${width}`).toBe(40);
+    await expect(strip.getByText(/across gujarat/i).filter({ visible: true })).toHaveText(
+      width < 1024 ? "Serving across Gujarat" : "Ahmedabad • Gandhinagar • Across Gujarat",
+    );
+    const cut = await strip
+      .locator(".truncate")
+      .evaluateAll((all) => all.some((text) => text.scrollWidth > text.clientWidth + 1));
+    expect(cut, `words cut off at ${width}`).toBe(false);
+    const links = strip.getByRole("link");
+    await expect(links).toHaveCount(width < 768 ? 2 : 5);
+    await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");
+  }
+  const instagram = page.getByRole("complementary").getByRole("link", { name: "Instagram" });
+  await expect(instagram.getByText("Instagram")).toBeHidden();
+  await instagram.hover();
+  await expect(instagram.getByText("Instagram")).toBeVisible();
 });
 
 test("four trust points sit under the hero, two by two on phones", async ({ page }) => {
@@ -624,11 +717,9 @@ test("old addresses, sitemap, robots and 404", async ({ request }) => {
   expect(await redirectOf("/product/commercial-ro")).toEqual([308, "/products/commercial-ro"]);
   expect(await redirectOf("/product/domestic-ro")).toEqual([308, "/products/residential-ro"]);
   expect(await redirectOf("/product/no-longer-sold")).toEqual([307, "/products"]);
+  expect(await redirectOf("/testimonials")).toEqual([308, "/projects"]);
   expect(await redirectOf("/products?category=water-softener")).toEqual([308, "/products/water-softener"]);
-  expect(await redirectOf("/products?category=pressure-pump")).toEqual([
-    308,
-    "/services/pressure-pump-service",
-  ]);
+  expect(await redirectOf("/products?category=pressure-pump")).toEqual([308, "/products/pressure-pump"]);
   expect((await request.get("/products/no-longer-sold")).status()).toBe(404);
   expect((await request.get("/does-not-exist")).status()).toBe(404);
 
@@ -637,4 +728,74 @@ test("old addresses, sitemap, robots and 404", async ({ request }) => {
   expect(sitemap).toContain("<image:loc>");
   expect(sitemap).not.toContain("admin");
   expect(await (await request.get("/robots.txt")).text()).not.toContain("admin");
+});
+
+test("every page that was light all the way down has one dark section", async ({ page }) => {
+  for (const [path, name] of [
+    ["/products/industrial-ro", "Key Features"],
+    ["/services/industrial-commercial-ro", "What we do"],
+    ["/about", "Our mission"],
+    ["/faqs", "Still have a question?"],
+    ["/contact", "See our shop on the map"],
+  ]) {
+    await page.goto(path);
+    const dark = page.locator("main .bg-navy-services");
+    await expect(dark, path).toHaveCount(1);
+    await expect(dark.getByRole("heading", { name })).toHaveCSS("color", "rgb(255, 255, 255)");
+  }
+  // The Products page stays light: the owner tried a dark part there and asked to take it out.
+  for (const [path, count] of [
+    ["/products", 0],
+    ["/projects", 1],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator("main .bg-navy-services"), path).toHaveCount(count);
+  }
+});
+
+test("on a phone held sideways the header and the Call bar leave most of the screen free", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto("/");
+  const header = (await page.getByRole("banner").boundingBox())!;
+  const bar = (await page.getByRole("navigation", { name: "Call or message us" }).boundingBox())!;
+  expect(header.height + bar.height).toBeLessThan(375 * 0.3);
+});
+
+test("related products are cards of one size, however many there are", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const widths = new Set<number>();
+  for (const path of ["/products/industrial-ro", "/services/ro-water-purifier-service"]) {
+    await page.goto(path);
+    const cards = page.getByRole("navigation", { name: "Related products" }).getByRole("link");
+    for (const card of await cards.all()) widths.add(Math.round((await card.boundingBox())!.width));
+  }
+  expect([...widths]).toEqual([408]);
+});
+
+test("the Products page shows every product in the same way", async ({ page }) => {
+  await page.goto("/products");
+  const sheets = page.locator("main article");
+  await expect(sheets).toHaveCount(5);
+  // Each name is a heading of the page, and nothing stands between the products.
+  const names = await sheets.getByRole("heading", { level: 2 }).allTextContents();
+  expect(names).toHaveLength(5);
+  await expect(page.locator("main").getByRole("heading", { level: 3 })).toHaveCount(0);
+  await expect(page.getByText("These figures are a guide")).toHaveCount(0);
+  const boxes = await sheets.evaluateAll((all) =>
+    all.map((sheet) => {
+      const { top, bottom } = sheet.getBoundingClientRect();
+      const { width, height } = sheet.querySelector("a")!.getBoundingClientRect();
+      return { top, bottom, photo: [Math.round(width), Math.round(height)].join(" x ") };
+    }),
+  );
+  expect(new Set(boxes.map(({ photo }) => photo)).size).toBe(1);
+  const gaps = boxes.slice(1).map(({ top }, index) => Math.round(top - boxes[index].bottom));
+  expect(new Set(gaps).size, gaps.join(", ")).toBe(1);
+  // The note about figures stands under figures only.
+  await page.goto("/products/water-softener");
+  await expect(page.getByText("These figures are a guide")).toHaveCount(1);
+  await page.goto("/products/pressure-pump");
+  await expect(page.getByText("These figures are a guide")).toHaveCount(0);
 });

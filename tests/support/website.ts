@@ -129,6 +129,8 @@ export const settingsRow = (values: Row = {}): Row => ({
   map_embed_url: null,
   inquiry_emails: [],
   hidden_menus: [],
+  logo: null,
+  logo_on_dark: null,
   ...values,
 });
 export const many = (count: number, row: (number: number) => Row) =>

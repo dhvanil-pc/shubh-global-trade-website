@@ -6,7 +6,7 @@ For the owner. No technical knowledge needed. How each page of the panel works s
 
 | What         | What it is                                                                                                                        |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| The website  | Home, products, services, projects, about, contact, questions, request a quote, privacy                                           |
+| The website  | Home, products, services, our work, about, contact, questions, request a quote, privacy                                           |
 | SGT Admin    | The private panel where you read enquiries and change texts and photos. Ask your developer for its address, and do not publish it |
 | The database | All your content and all enquiries, at Supabase                                                                                   |
 | The code     | At GitHub. With it, any developer can work on the website                                                                         |
@@ -49,7 +49,7 @@ Read on 28 December 2026, in US dollars. Tax can come on top.
 - Make a backup: [BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md).
 - Send yourself a test message from the Contact page with your phone.
 - Look at the website as a customer: are the phone numbers, opening hours and photos still right?
-- Add photos of new work under **Projects**.
+- Add photos of new work under **Our Work**.
 
 **Every three months.** Ask your developer to install updates and to run the tests.
 
@@ -60,9 +60,10 @@ Read on 28 December 2026, in US dollars. Tax can come on top.
 | Answer an enquiry               | **Enquiries**, press the person, then Call or WhatsApp. Choose the status: Contacted, Follow-up or Closed                                                                        |
 | Get a list for Excel            | **Enquiries**, choose the dates, then **Export CSV**                                                                                                                             |
 | Change the phone number         | **Website Settings**, open **Contact Details**, change it, **Save changes**. Then look at the page Contact under **SEO Settings**: the number stands in the words for Google too |
+| Change the company logo         | **Website Settings**, open **Business Information**, **Replace** under **Company logo**, **Save changes**. A second box takes the logo with white letters for the blue parts     |
 | Change opening hours            | **Website Settings**, open **Business Hours**, **Save changes**. Then the same page under **SEO Settings**                                                                       |
 | Say who gets the enquiry emails | **Website Settings**, **Contact Details**, **Add email** (up to 3)                                                                                                               |
-| Add a photo of finished work    | **Projects**, **Add project**, choose the photo, fill in the words, turn the switch to "On website", **Add project**                                                             |
+| Add a photo of finished work    | **Our Work**, **Add work photo**, choose the photo, fill in the words, turn the switch to "On website", **Add work photo**                                                       |
 | Add or change a product         | **Products**, **Add product**, or press the product. Look at **Live Preview**, then save                                                                                         |
 | Take something off the website  | Turn its switch to "Hidden". Do not delete it: hidden things can come back                                                                                                       |
 | Put things in another order     | Open the list, **Change order**, drag, **Save order**                                                                                                                            |

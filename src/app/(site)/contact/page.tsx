@@ -25,7 +25,7 @@ export const generateMetadata = () => pageMetadata(ROUTES.contact);
 
 /** 44px high for a thumb on phones; the negative margin keeps that height out of the spacing. */
 const DETAIL_LINK =
-  "inline-flex items-center text-lede font-semibold text-navy transition-colors duration-150 hover:text-blue max-md:-my-2 max-md:min-h-11";
+  "inline-flex items-center text-lede font-semibold text-navy transition-colors duration-150 hover:text-blue max-lg:-my-2 max-lg:min-h-11";
 const HEADER_IMAGE: CatalogImage = {
   src: "/images/pages/phone-enquiry-office-desk.webp",
   alt: "Woman at an office desk talking on the phone, with a notebook in front of her",
@@ -67,7 +67,7 @@ export default async function ContactPage() {
           </h2>
           <dl className="divide-y divide-line border-t-2 border-b border-t-navy border-b-line">
             <Detail icon={Phone} name="Call us">
-              <div className="flex flex-wrap gap-x-6 gap-y-1 max-md:gap-y-4">
+              <div className="flex flex-wrap gap-x-6 gap-y-1 max-lg:gap-y-4">
                 {phones.map((phone) => (
                   <a key={phone} href={phoneHref(phone)} className={cn(DETAIL_LINK, "figures")}>
                     {formatPhone(phone)}
@@ -86,7 +86,7 @@ export default async function ContactPage() {
                 href={directionsHref(settings)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-link inline-flex min-h-11 items-center md:mt-1 md:min-h-0"
+                className="text-link inline-flex min-h-11 items-center lg:mt-1 lg:min-h-0"
               >
                 Get directions
               </a>

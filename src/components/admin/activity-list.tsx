@@ -9,7 +9,7 @@ const AREAS: Record<string, { noun: string; path: string; hasOwnPage: boolean }>
   products: { noun: "Product", path: ADMIN_ROUTES.products, hasOwnPage: true },
   services: { noun: "Service", path: ADMIN_ROUTES.services, hasOwnPage: true },
   categories: { noun: "Category", path: ADMIN_ROUTES.categories, hasOwnPage: false },
-  projects: { noun: "Project", path: ADMIN_ROUTES.projects, hasOwnPage: true },
+  projects: { noun: "Work photo", path: ADMIN_ROUTES.projects, hasOwnPage: true },
   clients: { noun: "Client", path: ADMIN_ROUTES.clients, hasOwnPage: true },
   faqs: { noun: "Question", path: ADMIN_ROUTES.faqs, hasOwnPage: true },
   product_models: { noun: "Model", path: ADMIN_ROUTES.models, hasOwnPage: true },

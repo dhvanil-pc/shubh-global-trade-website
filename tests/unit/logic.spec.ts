@@ -27,7 +27,13 @@ import { buildInquiryEmail } from "../../src/lib/inquiry/email-content";
 import { createRateLimiter } from "../../src/lib/inquiry/rate-limit";
 import { looksAutomated } from "../../src/lib/inquiry/spam";
 import { productFromRow, productToRow, searchWordsToRow } from "../../src/lib/catalog/rows";
-import { formatPhone, isPhoneNumber, openingRows, toInternational } from "../../src/lib/site/contact";
+import {
+  formatPhone,
+  isPhoneNumber,
+  openingRows,
+  servingText,
+  toInternational,
+} from "../../src/lib/site/contact";
 import {
   clientFromRow,
   clientToRow,
@@ -125,6 +131,7 @@ test("saved catalogue passes the admin rules and hides drafts", () => {
     "industrial-ro",
     "water-softener",
     "residential-ro",
+    "pressure-pump",
   ]);
 });
 
@@ -157,6 +164,11 @@ test("saved projects, clients, questions and settings pass the admin rules", () 
   }
   expect(settingsSchema.parse(savedSettings)).toEqual(savedSettings);
   expect(settingsFromRow(settingsToRow(savedSettings))).toEqual(savedSettings);
+  // The first logo ships with the website, so it is never stored, and its white letters never join another logo.
+  expect(settingsToRow(savedSettings)).toMatchObject({ logo: null, logo_on_dark: null });
+  const logo = { ...savedSettings.logo, src: "/images/projects/utc-ro-system.webp" };
+  const own = settingsToRow({ ...savedSettings, logo });
+  expect(settingsFromRow(own)).toMatchObject({ logo, logoOnDark: null });
   expect(savedClients).toHaveLength(9);
 });
 
@@ -448,4 +460,11 @@ test("SEO Settings names missing and double words, and says where the usual ones
   expect(words(empty)).toEqual(["No title", "Long text"]);
   expect(words(product)).toEqual(["Uses name and subtitle"]);
   expect(remarksOn(product, all).some(({ isProblem }) => isProblem)).toBe(false);
+});
+
+test("the places we serve read well, whatever their order in the panel", () => {
+  expect(servingText(["Gandhinagar", "Ahmedabad", "Gujarat"])).toBe(
+    "Ahmedabad • Gandhinagar • Across Gujarat",
+  );
+  expect(servingText(["Gujarat"])).toBe("Serving across Gujarat");
 });

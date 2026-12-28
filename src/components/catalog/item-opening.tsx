@@ -38,7 +38,7 @@ export function ItemOpening(props: ItemOpeningProps) {
             priority
             stage
             sizes="(min-width: 1024px) max(54vw, 816px), 100vw"
-            className="aspect-[3/2] md:aspect-[4/3] lg:aspect-auto"
+            className="aspect-[5/4] lg:aspect-auto"
           />
           {images.length > 0 && <EnlargePhoto images={images} />}
         </div>

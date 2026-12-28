@@ -16,6 +16,7 @@ const PAGES = [
   "/products/industrial-ro",
   "/products/water-softener",
   "/products/residential-ro",
+  "/products/pressure-pump",
   "/services",
   "/services/ro-water-purifier-service",
   "/services/industrial-commercial-ro",

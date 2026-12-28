@@ -18,7 +18,7 @@ export function Hero() {
   return (
     <section className="on-navy bg-navy text-white @container">
       <div className="grid lg:min-h-[min(39rem,calc(100svh-8rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] 2xl:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-        <div className="pad-page-start flex flex-col justify-center py-7 pr-(--gutter) max-[22.5rem]:py-6 md:py-14 xl:pr-12">
+        <div className="pad-page-start flex flex-col justify-center py-6 pr-(--gutter) max-[22.5rem]:py-4 md:py-14 xl:pr-12">
           <h1 className="text-h1-home">{hero.h1}</h1>
           <p className="mt-5 max-w-[42ch] text-[clamp(1.0625rem,1rem+0.25vw,1.25rem)] leading-[1.55] text-white max-md:mt-3.5 max-md:text-[clamp(1rem,4.3vw,1.0625rem)] max-md:leading-normal xl:mt-6">
             {hero.lead}

@@ -237,6 +237,11 @@ alter table public.site_settings drop constraint if exists site_settings_inquiry
 alter table public.site_settings
   add constraint site_settings_inquiry_emails_check check (cardinality(inquiry_emails) <= 3);
 
+-- The company logo, and the same one with white letters for navy grounds. Empty: the logo that ships with the website.
+alter table public.site_settings
+  add column if not exists logo jsonb check (jsonb_typeof(logo) = 'object'),
+  add column if not exists logo_on_dark jsonb check (jsonb_typeof(logo_on_dark) = 'object');
+
 -- Title and text in Google for the fixed pages. Products and services keep their own.
 create table if not exists public.page_seo (
   path text primary key check (path ~ '^/[a-z0-9/-]*$' and length(path) <= 80),

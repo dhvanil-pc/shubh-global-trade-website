@@ -149,7 +149,7 @@ export const catalogSeed: Catalog = {
       shortDescription:
         "Automated RO plants from 500 to 50,000 LPH for manufacturing, processing and power generation.",
       description:
-        "An industrial RO plant supplies treated water for production, processing or power generation from your own site.\n\nPLC-based controls mean less manual watching, and the plant can be configured to suit your process. Stainless steel construction is available.\n\nThe right design depends on your source water, the water quality your process needs and the hours the plant runs each day. We survey the site before we plan the capacity.",
+        "We manufacture, install and service industrial RO plants from 500 to 50,000 LPH, also in common sizes such as 1,000 and 2,000 LPH. The plant supplies treated water for production, processing or power generation from your own site.\n\nPLC-based controls mean less manual watching, and the plant can be configured to suit your process. Stainless steel construction is available.\n\nThe right design depends on your source water, the water quality your process needs and the hours the plant runs each day. We survey the site before we plan the capacity.",
       images: [
         {
           src: "/images/products/industrial-ro-plant-stainless-steel-skid.webp",
@@ -233,9 +233,9 @@ export const catalogSeed: Catalog = {
             "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
         },
       ],
-      seoTitle: "Industrial RO Plant 500-50,000 LPH, Ahmedabad & Gandhinagar",
+      seoTitle: "Industrial RO Plant Manufacturer in Ahmedabad & Gandhinagar",
       seoDescription:
-        "Industrial RO plants from 500 to 50,000 LPH with PLC automation and stainless steel, for pharma, food, chemical and textile units in Ahmedabad and Gandhinagar.",
+        "Manufacturer of industrial RO plants from 500 to 50,000 LPH in Gujarat, with PLC automation, for pharma, food, chemical and textile units. Installation and AMC.",
       sortOrder: 20,
       isPublished: true,
     },
@@ -246,9 +246,9 @@ export const catalogSeed: Catalog = {
       categoryId: "00000000-0000-4000-8000-000000000012",
       serviceId: "00000000-0000-4000-8000-000000000023",
       shortDescription:
-        "Ion exchange plants from 100 to 10,000 LPH that reduce water hardness, with automatic or manual regeneration.",
+        "Water softeners for homes, housing societies and industry, from 100 to 10,000 LPH, automatic or manual.",
       description:
-        "Hard water leaves white scale in pipes, geysers, boilers and equipment. A water softener plant takes out calcium and magnesium, the minerals that cause it, so there is less scale to deal with.\n\nIt works by ion exchange. The water passes through resin that holds back the hardness, and salt water then cleans the resin in a cycle called regeneration. This can be automatic or manual.\n\nSofteners suit housing societies, hotels, laundries, boilers and cooling towers. A softener does not purify drinking water; for that, choose an RO system.",
+        "Hard water leaves white scale in pipes, geysers, boilers and equipment. A water softener plant takes out calcium and magnesium, the minerals that cause it, so there is less scale to deal with.\n\nIt works by ion exchange. The water passes through resin that holds back the hardness, and salt water then cleans the resin in a cycle called regeneration. This can be automatic or manual.\n\nA water softener for home use treats the water for the bathrooms, the geyser and the washing machine, so less scale builds up in them. Softeners also suit housing societies, hotels, laundries, boilers and cooling towers.\n\nA softener does not purify drinking water; for that, choose an RO system.",
       images: [
         {
           src: "/images/products/water-softener-plant-blue-vessels.webp",
@@ -338,9 +338,9 @@ export const catalogSeed: Catalog = {
             "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
         },
       ],
-      seoTitle: "Water Softener Plant 100-10,000 LPH, Ahmedabad & Gandhinagar",
+      seoTitle: "Water Softener for Home & Industry, Ahmedabad & Gandhinagar",
       seoDescription:
-        "Ion exchange water softener plants from 100 to 10,000 LPH for boilers, cooling towers, hotels and housing societies in Ahmedabad and Gandhinagar.",
+        "Water softeners for homes, housing societies, hotels, boilers and industry in Ahmedabad and Gandhinagar. Ion exchange plants from 100 to 10,000 LPH.",
       sortOrder: 30,
       isPublished: true,
     },
@@ -453,6 +453,47 @@ export const catalogSeed: Catalog = {
       sortOrder: 40,
       isPublished: true,
     },
+    {
+      id: "00000000-0000-4000-8000-000000000035",
+      slug: "pressure-pump",
+      name: "Pressure Pumps",
+      categoryId: "00000000-0000-4000-8000-000000000013",
+      serviceId: "00000000-0000-4000-8000-000000000024",
+      shortDescription:
+        "Pressure booster pumps for homes, apartments and commercial buildings where water reaches the taps too slowly.",
+      description:
+        "A pressure booster pump pushes water to the taps and showers when the roof tank is too low to do it by itself. This is common on the floor just below the tank.\n\nTell us about your building and where the pressure is low. We help you choose a pump, then supply and install it.",
+      images: [
+        {
+          src: "/images/services/pressure-booster-pump-terrace-installation.webp",
+          alt: "Technician connecting a pressure booster pump with a blue tank on a terrace",
+          fit: "cover",
+        },
+      ],
+      capacityLabel: null,
+      capacityMinLph: null,
+      capacityMaxLph: null,
+      features: [
+        "Raises low water pressure at taps and showers",
+        "Helps on the floor just below the roof tank",
+        "For homes, apartments and commercial buildings",
+        "Repair and spare parts available",
+      ],
+      specifications: [
+        {
+          label: "Warranty",
+          value: "Available, depends on the product",
+        },
+      ],
+      applications: ["Homes", "Apartments", "Commercial buildings"],
+      capacityOptions: [],
+      faqs: [],
+      seoTitle: "Pressure Booster Pumps for Homes, Gandhinagar & Ahmedabad",
+      seoDescription:
+        "Pressure booster pumps for low water pressure in homes, apartments and commercial buildings in Gandhinagar and Ahmedabad. We help you choose, supply and install.",
+      sortOrder: 50,
+      isPublished: true,
+    },
   ],
   services: [
     {
@@ -462,7 +503,7 @@ export const catalogSeed: Catalog = {
       shortDescription:
         "RO purifier sales, installation, filter replacement, repair and AMC for homes and offices.",
       description:
-        "We sell, install and repair RO water purifiers for homes and offices.\n\nCall us when the water flow is slow, the taste has changed, the purifier leaks or the TDS has gone up. We find the fault, change filters and repair the unit.\n\nAn annual maintenance contract (AMC) is also available, for servicing, filter changes and preventive checks. Ask which visits and parts are included.",
+        "We sell, install and repair RO water purifiers for homes and offices. We also repair other makes, such as Kent, Aquaguard and Livpure.\n\nCall us when the water flow is slow, the taste has changed, the purifier leaks or the TDS has gone up. We find the fault, change filters and repair the unit.\n\nAn annual maintenance contract (AMC) is also available, for servicing, filter changes and preventive checks. Ask which visits and parts are included.\n\nWe visit homes and offices in Gandhinagar, for example in Sargasan, Kudasan and Vavol, and in Ahmedabad, for example in Bopal.",
       images: [
         {
           src: "/images/services/ro-water-purifier-filter-replacement.webp",
@@ -473,9 +514,9 @@ export const catalogSeed: Catalog = {
       ],
       includes: ["RO installation", "RO purifier sales", "Filter replacement", "RO repair", "AMC support"],
       suitedFor: ["Homes", "Offices"],
-      seoTitle: "RO Service in Gandhinagar: Repair, Filters & AMC",
+      seoTitle: "RO Service in Gandhinagar and Ahmedabad: Repair & AMC",
       seoDescription:
-        "RO water purifier service for homes and offices in Gandhinagar: installation, repair, filter replacement and AMC. Call or WhatsApp to book a visit.",
+        "RO service and repair in Gandhinagar (Sargasan, Kudasan, Vavol) and Ahmedabad (Bopal): filters, installation and AMC. Kent, Aquaguard, Livpure and other makes.",
       sortOrder: 10,
       isPublished: true,
     },
@@ -519,7 +560,7 @@ export const catalogSeed: Catalog = {
       name: "Water Softener Sales & Service",
       shortDescription: "Water hardness testing, softener sizing, installation, resin replacement and AMC.",
       description:
-        "We test your water for hardness, size the softener to your daily use, and install and commission it.\n\nIf scale is coming back, the softener may need salt, a service or new resin. We service softeners, replace resin and provide annual maintenance contracts (AMC).",
+        "We supply water softeners for homes, housing societies, hotels and industry. We test your water for hardness, size the softener to your daily use, and install and commission it.\n\nIf scale is coming back, the softener may need salt, a service or new resin. We service softeners, replace resin and provide annual maintenance contracts (AMC).",
       images: [
         {
           src: "/images/services/water-softener-plant-valve-service.webp",

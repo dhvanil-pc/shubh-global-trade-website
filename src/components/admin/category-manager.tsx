@@ -85,7 +85,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
     <>
       <AdminHeading
         title="Categories"
-        intro="The groups on your Products page. A product can be in one group."
+        intro="Groups that keep similar products together. A product can be in one group."
       >
         {open?.kind !== "order" && (
           <div className="flex flex-wrap gap-2.5 max-sm:w-full">
@@ -118,7 +118,7 @@ export function CategoryManager({ categories, products, nextOrder }: CategoryMan
         <OrderList
           table="categories"
           items={categories}
-          hint="Visitors see the categories in this order on the Products page."
+          hint="The Products page shows the products of the first category first."
           onClose={(result) => {
             setOpen(null);
             setNotice(result);

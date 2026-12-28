@@ -56,7 +56,7 @@ export const pageContent = {
     ],
   },
   projects: {
-    h1: "Completed RO and water softener projects",
+    h1: "Our RO and water softener work",
     intro:
       "RO systems, water coolers, a water softener and filters from our own jobs. Capacity is shown in LPH (litres per hour) where we have it.",
   },

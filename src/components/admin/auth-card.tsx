@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { ROUTES } from "@/config/routes";
+import { getSettings } from "@/lib/site";
 
 interface AuthCardProps {
   title: string;
@@ -9,11 +10,11 @@ interface AuthCardProps {
 }
 
 /** A white card on the company navy, for the pages before signing in. */
-export function AuthCard({ title, intro, children }: AuthCardProps) {
+export async function AuthCard({ title, intro, children }: AuthCardProps) {
   return (
     <main className="on-navy flex min-h-dvh flex-col items-center bg-navy px-5 py-10 md:justify-center md:py-16">
       <Link href={ROUTES.home} aria-label="Go to the website">
-        <Logo isOnDark priority className="h-16" />
+        <Logo settings={await getSettings()} isOnDark priority className="h-16" />
       </Link>
       <div className="mt-8 w-full max-w-lg rounded-card bg-white p-6 text-ink md:p-9">
         <h1 className="text-h2 text-navy!">{title}</h1>

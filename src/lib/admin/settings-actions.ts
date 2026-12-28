@@ -15,12 +15,16 @@ import { itemSeoSchema, pageSeoSchema, settingsSchema, websiteSeoSchema } from "
 export async function saveSettings(input: unknown): Promise<ActionResult> {
   const admin = await admitAdmin();
   if (!admin.ok) return admin;
-  const { client } = admin;
+  const { client, connection } = admin;
   const { data } = settingsSchema.safeParse(input);
   if (!data) return failure(INVALID);
-  const { error } = await client.from("site_settings").upsert({ id: true, ...settingsToRow(data) });
+  const row = settingsToRow(data);
+  if (!hasOnlyOwnImages(picturesIn(row), connection.url)) return failure(FOREIGN_PICTURE);
+  const { data: before } = await client.from("site_settings").select("*").eq("id", true).maybeSingle();
+  const { error } = await client.from("site_settings").upsert({ id: true, ...row });
   if (error) return databaseFailure(error);
   updateTag(CONTENT_TAG);
+  after(() => removeUnusedImages(client, connection.url, picturesIn(before ?? {})));
   return { ok: true, data: undefined };
 }
 

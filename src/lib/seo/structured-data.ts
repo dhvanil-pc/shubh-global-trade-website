@@ -31,7 +31,7 @@ export function localBusinessData(settings: SiteSettings) {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness"],
     ...businessBasics(settings),
-    logo: absoluteUrl("/images/brand/logo.webp"),
+    logo: new URL(settings.logo.src, SITE_URL).href,
     image: absoluteUrl("/images/brand/share.jpg"),
     email: settings.email,
     hasMap: directionsHref(settings),

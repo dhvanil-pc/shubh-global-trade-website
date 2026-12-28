@@ -112,7 +112,7 @@ test("the page of a product shows everything the panel knows about it", async ({
     "href",
     "/services/test-service-1",
   );
-  await expect(support.getByRole("link", { name: "See completed projects" })).toHaveAttribute(
+  await expect(support.getByRole("link", { name: "See our work" })).toHaveAttribute(
     "href",
     "/projects#test-group",
   );
@@ -210,10 +210,10 @@ test("a project photo on the homepage opens large, moves on in a circle and lead
 }) => {
   const visitor = await newVisitor(browser);
   await visitor.goto("/");
-  const projects = visitor.getByRole("region", { name: "Completed projects" });
+  const projects = visitor.getByRole("region", { name: "Our work" });
   await expect(projects.getByRole("button", { name: /View larger photo/ })).toHaveCount(3);
   await projects.getByRole("button", { name: "View larger photo: 200 LPH: Test Project 2" }).click();
-  const large = visitor.getByRole("dialog", { name: "Project photo" });
+  const large = visitor.getByRole("dialog", { name: "Photo of our work" });
   await expect(large.getByText("Photo 2 of 3")).toBeVisible();
   await expect(large.getByRole("button", { name: "Close photo" })).toBeFocused();
   await expect(large.getByRole("img", { name: "The back" })).toBeVisible();

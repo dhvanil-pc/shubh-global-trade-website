@@ -82,8 +82,10 @@ const nextConfig: NextConfig = {
       permanent: true,
     });
     return [
+      // A page of the old website. The photos of our work are the nearest thing to it.
+      { source: "/testimonials", destination: "/projects", permanent: true },
       oldCategory("water-softener", "/products/water-softener"),
-      oldCategory("pressure-pump", "/services/pressure-pump-service"),
+      oldCategory("pressure-pump", "/products/pressure-pump"),
     ];
   },
 };

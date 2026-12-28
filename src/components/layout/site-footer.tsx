@@ -1,19 +1,12 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/shared/brand-icons";
+import { externalProps, socialLinks } from "@/components/shared/social-links";
 import { Logo } from "@/components/layout/logo";
 import { FOOTER_NAV } from "@/config/navigation";
 import { ROUTES } from "@/config/routes";
 import { pageContent } from "@/content/pages";
 import { getSettings } from "@/lib/site";
-import {
-  directionsHref,
-  formatPhone,
-  fullAddress,
-  openingRows,
-  phoneHref,
-  whatsappHref,
-} from "@/lib/site/contact";
+import { directionsHref, formatPhone, fullAddress, openingRows, phoneHref } from "@/lib/site/contact";
 import type { SiteSettings } from "@/types/site";
 
 const contactLinks = ({ phone, phoneSecondary, email }: SiteSettings) => [
@@ -24,14 +17,6 @@ const contactLinks = ({ phone, phoneSecondary, email }: SiteSettings) => [
   { icon: Mail, label: email, href: `mailto:${email}` },
 ];
 
-const socialLinks = ({ whatsappNumber, whatsappMessage, instagramUrl, facebookUrl }: SiteSettings) =>
-  [
-    { icon: WhatsAppIcon, label: "WhatsApp", href: whatsappHref(whatsappNumber, whatsappMessage) },
-    { icon: InstagramIcon, label: "Instagram", href: instagramUrl },
-    { icon: FacebookIcon, label: "Facebook", href: facebookUrl },
-  ].filter((link): link is typeof link & { href: string } => Boolean(link.href));
-
-const externalProps = { target: "_blank", rel: "noopener noreferrer" };
 const linkClasses = "inline-flex min-h-11 items-center gap-3 lg:min-h-9.5";
 const headingClasses = "text-lg max-md:text-[1.0625rem]";
 const iconClasses = "size-[1.125rem] shrink-0 text-cyan";
@@ -45,9 +30,9 @@ export async function SiteFooter() {
         <div className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-3 md:max-lg:col-span-3 md:max-lg:flex md:max-lg:flex-wrap md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-x-8 md:max-lg:gap-y-5">
           <div className="max-md:contents">
             <Logo
-              alt={settings.companyName}
+              settings={settings}
               isOnDark
-              className="max-md:h-auto max-md:w-[min(9.375rem,39vw)] md:h-16"
+              className="max-md:h-auto max-md:max-h-24 max-md:w-[min(9.375rem,39vw)] md:h-16"
             />
             <p className="mt-5 max-w-[34ch] max-md:order-last max-md:col-span-full max-md:mt-0 max-md:max-w-none max-md:leading-normal">
               {pageContent.footer}

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { MapPin, Phone } from "lucide-react";
-import { InstagramIcon } from "@/components/shared/brand-icons";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { CallButton } from "@/components/shared/call-buttons";
 import { QuoteButton } from "@/components/shared/contact-buttons";
+import { externalProps, socialLinks } from "@/components/shared/social-links";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 import { getSettings } from "@/lib/site";
-import { directionsHref, formatPhone, phoneHref, shopPlace } from "@/lib/site/contact";
+import { formatPhone, phoneHref, servingShort, servingText } from "@/lib/site/contact";
 import type { SiteSettings } from "@/types/site";
 
 export async function SiteHeader() {
@@ -18,7 +18,7 @@ export async function SiteHeader() {
     <>
       <ContactStrip settings={settings} />
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="page-width flex h-16 items-center justify-between gap-4 md:h-20">
+        <div className="page-width flex h-16 items-center justify-between gap-4 md:h-20 low:h-14!">
           <Link
             prefetch
             href={ROUTES.home}
@@ -26,8 +26,8 @@ export async function SiteHeader() {
             className="min-w-0 shrink"
           >
             <Logo
-              alt={settings.companyName}
-              className="h-12 max-w-[min(44vw,100%)] object-contain object-left md:h-14 xl:h-16"
+              settings={settings}
+              className="h-12 max-w-[min(44vw,100%)] object-contain object-left md:h-14 xl:h-16 low:h-11!"
               priority
             />
           </Link>
@@ -45,7 +45,10 @@ export async function SiteHeader() {
               </a>
             </Button>
             <QuoteButton className="mx-3 text-[min(1.0625rem,2.3vw)] max-md:hidden lg:mx-0" />
-            <MobileMenu callButton={<CallButton size="lg" variant="outline-inverse" className="w-full" />} />
+            <MobileMenu
+              callButton={<CallButton size="lg" variant="outline-inverse" className="w-full" />}
+              contact={<MenuContact settings={settings} />}
+            />
           </div>
         </div>
       </header>
@@ -53,30 +56,103 @@ export async function SiteHeader() {
   );
 }
 
-/** Location, mobile number and Instagram, and nothing else. Scrolls away; the main bar stays. */
+/**
+ * Where we work, phone, email and social media in one low line. Scrolls away; the main bar stays.
+ * All widths inside are in "em" of a text size with a limit, so the line never breaks, also with doubled text.
+ * A phone shows only Call and WhatsApp here; the rest is in its menu.
+ */
 function ContactStrip({ settings }: { settings: SiteSettings }) {
-  const { phone, instagramUrl } = settings;
-  const linkClasses = "inline-flex min-h-10 items-center gap-2 font-medium hover:text-sky";
+  const { phone, email, areasServed } = settings;
   return (
-    <aside aria-label="Contact details" className="on-navy bg-navy text-base text-white max-md:hidden">
-      <div className="page-width flex items-center justify-between gap-8">
-        <a href={directionsHref(settings)} target="_blank" rel="noopener noreferrer" className={linkClasses}>
-          <MapPin aria-hidden className="size-4.5" />
-          {shopPlace(settings)}
-        </a>
-        <div className="flex items-center gap-8">
-          <a href={phoneHref(phone)} className={`${linkClasses} tabular-nums`}>
-            <Phone aria-hidden className="size-4.5" />
-            {formatPhone(phone)}
+    <aside
+      aria-label="Contact details"
+      className="on-navy relative z-41 bg-navy text-[min(0.875rem,4.5vw)] font-medium text-white md:text-[min(0.875rem,1.85vw)]"
+    >
+      <div className="page-width flex h-10 items-center justify-between gap-[1em] lg:gap-[1.5em] whitespace-nowrap">
+        {areasServed.length > 0 && (
+          <p className="flex min-w-0 items-center gap-[0.55em]">
+            <MapPin aria-hidden className={STRIP_ICON} />
+            <span className="truncate lg:hidden">{servingShort(areasServed)}</span>
+            <span className="truncate max-lg:hidden">{servingText(areasServed)}</span>
+          </p>
+        )}
+        <div className="ml-auto flex shrink-0 items-center max-md:-mr-[0.8em]">
+          <a href={phoneHref(phone)} className={`${STRIP_LINK} tabular-nums`}>
+            <Phone aria-hidden className={STRIP_ICON} />
+            <span className="max-md:sr-only">
+              <span className="sr-only">Call </span>
+              {formatPhone(phone)}
+            </span>
           </a>
-          {instagramUrl && (
-            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className={linkClasses}>
-              <InstagramIcon aria-hidden className="size-4.5" />
-              Instagram
-            </a>
-          )}
+          <StripLine />
+          <a href={`mailto:${email}`} className={`${STRIP_LINK} max-md:hidden`}>
+            <Mail aria-hidden className={STRIP_ICON} />
+            {email}
+          </a>
+          <StripLine />
+          <ul className="flex items-center md:-mr-[0.975em] lg:-mr-[0.65em]">
+            {socialLinks(settings).map(({ icon: Icon, label, href }) => (
+              <li key={label} className={label === "WhatsApp" ? undefined : "max-md:hidden"}>
+                <a
+                  href={href}
+                  {...externalProps}
+                  aria-label={label}
+                  className={`${STRIP_LINK} group relative justify-center md:w-[3.15em] md:px-0 lg:w-[2.6em]`}
+                >
+                  <Icon aria-hidden className={STRIP_ICON} />
+                  {/* The name of the icon, for the pointer and the keyboard. A screen reader has the label. */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none invisible absolute top-full left-1/2 -translate-x-1/2 rounded-control bg-deep px-2.5 py-1 text-white opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 max-md:hidden"
+                  >
+                    {label}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </aside>
+  );
+}
+
+const STRIP_ICON = "size-[1.2em] shrink-0";
+/** On a phone 44px high in a line of 40px: easy to press without a higher header. */
+const STRIP_LINK =
+  "flex h-10 items-center gap-[0.55em] transition-colors duration-150 hover:text-sky max-lg:h-11 max-md:w-[3.15em] max-md:justify-center";
+
+const StripLine = () => (
+  <span aria-hidden className="mx-[0.5em] h-4 lg:mx-[1.1em] w-px bg-sky/30 max-md:hidden" />
+);
+
+/** What the strip leaves out on a phone. */
+function MenuContact({ settings }: { settings: SiteSettings }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:hidden">
+      <a
+        href={`mailto:${settings.email}`}
+        className="inline-flex min-h-11 max-w-full items-center gap-2.5 active:text-sky"
+      >
+        <Mail aria-hidden className="size-4.5 shrink-0" />
+        <span className="min-w-0 wrap-anywhere">{settings.email}</span>
+      </a>
+      <ul className="flex">
+        {socialLinks(settings)
+          .filter(({ label }) => label !== "WhatsApp")
+          .map(({ icon: Icon, label, href }) => (
+            <li key={label}>
+              <a
+                href={href}
+                {...externalProps}
+                aria-label={label}
+                className="grid size-11 place-items-center active:text-sky"
+              >
+                <Icon aria-hidden className="size-5" />
+              </a>
+            </li>
+          ))}
+      </ul>
+    </div>
   );
 }

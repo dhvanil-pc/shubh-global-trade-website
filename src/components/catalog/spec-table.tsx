@@ -7,7 +7,7 @@ const HELP = productContent.specHelp;
 export function SpecTable({ specifications }: { specifications: Specification[] }) {
   return (
     <>
-      <dl className="rounded-card border border-line bg-white px-4 max-md:border-0 max-md:px-0 md:px-5">
+      <dl className="rounded-card border border-line bg-white px-4 max-md:border-0 max-md:px-0 max-md:in-[.on-navy]:px-4 md:px-5">
         {specifications.map((row) => (
           <div
             key={row.label}
@@ -27,11 +27,10 @@ export function SpecTable({ specifications }: { specifications: Specification[] 
           </div>
         ))}
       </dl>
-      <SpecNote className="mt-3" />
+      {/* The warranty is not a figure, so a product with nothing else has no note. */}
+      {specifications.some(({ label }) => !/warranty/i.test(label)) && (
+        <p className="mt-3 max-w-[52ch] text-[0.9375rem] text-slate in-[.on-navy]:text-sky">{SPEC_NOTE}</p>
+      )}
     </>
   );
-}
-
-export function SpecNote({ className }: { className?: string }) {
-  return <p className={`max-w-[52ch] text-[0.9375rem] text-slate ${className ?? ""}`}>{SPEC_NOTE}</p>;
 }

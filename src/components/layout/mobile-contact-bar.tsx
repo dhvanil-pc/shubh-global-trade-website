@@ -4,7 +4,7 @@ import { getSettings } from "@/lib/site";
 import { phoneHref, whatsappHref } from "@/lib/site/contact";
 
 const actionClasses =
-  "flex min-h-14 items-center justify-center gap-2 text-[min(1rem,5vw)] font-semibold text-blue active:bg-mist";
+  "flex min-h-14 low:min-h-12 items-center justify-center gap-2 text-[min(1rem,5vw)] font-semibold text-blue active:bg-mist";
 
 /**
  * Call and WhatsApp, always in thumb reach on phones.

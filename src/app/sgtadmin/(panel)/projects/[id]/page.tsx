@@ -7,7 +7,7 @@ import { ROUTES } from "@/config/routes";
 import { deleteItem } from "@/lib/admin/item-actions";
 import { findProject, listNames, listProjectGroups } from "@/lib/admin/queries";
 
-export const metadata = { title: "Edit project" };
+export const metadata = { title: "Edit work photo" };
 
 export default async function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,7 +24,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
       <AdminHeading
         title={name}
         intro="Visitors see your changes after you save. A star (*) marks what must be filled in."
-        back={{ label: "All projects", href: ADMIN_ROUTES.projects }}
+        back={{ label: "All work photos", href: ADMIN_ROUTES.projects }}
         publicHref={project.isPublished ? ROUTES.projects : undefined}
       />
       <ProjectForm
@@ -34,7 +34,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
         products={products}
         nextOrder={project.sortOrder}
       />
-      <DeleteSection noun="project" onDelete={deleteItem.bind(null, "projects", project.id)} name={name} />
+      <DeleteSection noun="work photo" onDelete={deleteItem.bind(null, "projects", project.id)} name={name} />
     </>
   );
 }

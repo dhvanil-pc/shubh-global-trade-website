@@ -21,7 +21,7 @@ export function FoldOnPhone({ id, title, children }: FoldOnPhoneProps) {
     <section
       data-reveal=""
       aria-labelledby={id}
-      className="min-w-0 max-md:rounded-card max-md:border max-md:border-line max-md:bg-white max-md:px-4"
+      className="min-w-0 max-md:rounded-card max-md:border max-md:border-line max-md:bg-white max-md:px-4 max-md:in-[.on-navy]:border-sky/30 max-md:in-[.on-navy]:bg-transparent"
     >
       <h2 id={id} className="text-h2 max-md:text-h3 md:mb-4">
         {isReady ? (
@@ -36,7 +36,10 @@ export function FoldOnPhone({ id, title, children }: FoldOnPhoneProps) {
               {title}
               <ChevronDown
                 aria-hidden
-                className={cn("size-6 shrink-0 text-blue transition-transform", isOpen && "rotate-180")}
+                className={cn(
+                  "size-6 shrink-0 text-blue in-[.on-navy]:text-sky transition-transform",
+                  isOpen && "rotate-180",
+                )}
               />
             </button>
             <span className="max-md:hidden">{title}</span>

@@ -44,7 +44,6 @@ export default async function ServicesPage() {
                 href={servicePath(service.slug)}
                 image={service.images[0]}
                 text={paragraphs(service.description)[0] ?? service.shortDescription}
-                nameAs="h2"
                 isFlipped={index % 2 === 1}
                 isFirst={index === 0}
               >

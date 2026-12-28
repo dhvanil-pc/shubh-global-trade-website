@@ -29,7 +29,9 @@ export function Industries({ products, services }: IndustriesProps) {
               <h2 id="industries-heading" className="text-section leading-[1.05]">
                 {heading}
               </h2>
-              <p className="mt-2.5 max-w-[46ch] text-body-lg leading-normal text-ink md:mt-3.5">{intro}</p>
+              <p className="mt-2.5 max-w-[46ch] text-body-lg leading-normal text-balance text-ink md:mt-3.5">
+                {intro}
+              </p>
             </div>
           }
         />

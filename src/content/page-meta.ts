@@ -7,13 +7,13 @@ import type { PageSeo } from "@/types/site";
 export const savedPages: PageSeo[] = [
   {
     path: "/",
-    title: "RO Plants & Water Softeners in Gandhinagar, Ahmedabad",
+    title: "RO Plant & Water Softener Supplier in Gandhinagar, Ahmedabad",
     description:
       "Shubh Global Trade supplies, installs and services RO plants, water softeners and pressure pumps in Gandhinagar, Ahmedabad and across Gujarat.",
   },
   {
     path: "/products",
-    title: "RO Plant & Water Softener Range, 10 to 50,000 LPH",
+    title: "Water Treatment Plants: RO & Softeners, 10 to 50,000 LPH",
     description:
       "Compare RO systems from 10 LPH for homes to 50,000 LPH for industry, plus water softening plants from 100 to 10,000 LPH. Specifications and uses listed.",
   },
@@ -25,7 +25,7 @@ export const savedPages: PageSeo[] = [
   },
   {
     path: "/projects",
-    title: "Completed RO & Softener Projects | Shubh Global Trade",
+    title: "RO Plant & Water Softener Installations in Gujarat",
     description:
       "Photos of completed work: RO systems from 25 to 120 LPH with water coolers, under-counter RO, a 1,500 litre softener with carbon filter, and a pool filter.",
   },

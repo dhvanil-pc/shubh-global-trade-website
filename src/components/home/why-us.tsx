@@ -14,10 +14,10 @@ export async function WhyUs() {
   const place = shopPlace(await getSettings());
   return (
     <section aria-labelledby="why-heading" className="bg-mist">
-      <div className="page-width section-space grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:gap-x-18">
+      <div className="page-width section-space grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:gap-x-14">
         <div
           data-reveal=""
-          className="grid grid-cols-2 gap-3 max-md:order-2 max-md:mt-5 max-md:h-[min(12rem,50vw)] max-md:grid-cols-[2fr_1fr] max-md:grid-rows-2 max-md:gap-2 md:max-lg:order-last md:max-lg:mt-8 md:max-lg:h-64 md:max-lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)]"
+          className="grid grid-cols-2 gap-3 max-md:order-2 max-md:mt-5 max-md:h-[min(12rem,50vw)] max-md:grid-cols-[2fr_1fr] max-md:grid-rows-2 md:max-lg:order-last md:max-lg:mt-8 md:max-lg:h-64 md:max-lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)]"
         >
           <WorkPhoto
             src="/images/pages/ro-plant-consultation.webp"
@@ -48,9 +48,9 @@ export async function WhyUs() {
               {fill(intro, { place })}
             </p>
             {/* The figures lead: they are the proof. Two by two, four in a row where there is room. */}
-            <CompanyFigures className="mt-5 md:mt-7 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" />
+            <CompanyFigures className="mt-5 md:mt-6" />
           </div>
-          <BenefitList className="max-md:order-3 max-md:mt-3 md:mt-7" />
+          <BenefitList className="mt-4 max-md:order-3 md:mt-6" />
         </div>
       </div>
     </section>
@@ -68,7 +68,7 @@ interface WorkPhotoProps {
 
 function WorkPhoto({ className, position, ...photo }: WorkPhotoProps) {
   return (
-    <div className={cn("relative overflow-hidden rounded-card bg-stage max-md:rounded-control", className)}>
+    <div className={cn("relative overflow-hidden rounded-raised bg-stage", className)}>
       <Image {...photo} alt={photo.alt} fill className="object-cover" style={{ objectPosition: position }} />
     </div>
   );

@@ -43,6 +43,15 @@ export function areasText(areas: string[]): string {
   return `We work in ${areas.slice(0, -1).join(", ")} and across ${areas.at(-1)}.`;
 }
 
+/** "Ahmedabad • Gandhinagar • Across Gujarat". The cities stand in alphabetical order. */
+export function servingText(areas: string[]): string {
+  const cities = areas.slice(0, -1).sort();
+  return cities.length ? [...cities, `Across ${areas.at(-1)}`].join(" • ") : servingShort(areas);
+}
+
+/** "Serving across Gujarat", where there is little room. */
+export const servingShort = (areas: string[]) => `Serving across ${areas.at(-1)}`;
+
 /**
  * Opens the shop itself in Google Maps. The map code from the panel holds the number Google gave the place
  * (after "!1s0x...:"). The position in that code is only the middle of the picture, not the pin, so it is never

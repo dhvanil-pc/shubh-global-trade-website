@@ -34,6 +34,7 @@ const FIELD_NAMES: Record<string, string> = {
   groupName: "Group",
   detail: "Second line",
   logo: "Logo",
+  logoOnDark: "Logo for blue backgrounds",
   question: "Question",
   answer: "Answer",
   linkLabel: "Words of the link",

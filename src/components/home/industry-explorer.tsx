@@ -94,19 +94,19 @@ export function IndustryExplorer({ heading, industries }: IndustryExplorerProps)
     <div className="lg:grid lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-x-10 xl:gap-x-14">
       <div>
         {heading}
-        <div data-reveal="" onPointerEnter={reach} onFocus={reach} className="mt-6 md:mt-8">
+        <div data-reveal="" onPointerEnter={reach} onFocus={reach} className="mt-4 md:mt-5">
           {industries.map((industry, index) => (
             <Disclosure
               key={industry.name}
               title={industry.name}
               icon={<IndustryIcon name={industry.icon} />}
               titleClassName="text-card transition-colors duration-150 max-md:group-open/row:text-white md:group-hover/row:text-blue md:group-open/row:text-blue"
-              summaryClassName="max-md:min-h-15 max-md:py-2.5 max-md:group-open/row:-mx-(--inset) max-md:group-open/row:mb-3 max-md:group-open/row:rounded-t-card max-md:group-open/row:bg-navy max-md:group-open/row:px-(--inset)"
+              summaryClassName="max-md:min-h-15 max-md:py-2.5 max-md:group-open/row:-mx-(--inset) max-md:group-open/row:mb-3 max-md:group-open/row:rounded-t-raised max-md:group-open/row:bg-navy max-md:group-open/row:px-(--inset) md:group-open/row:min-h-13 md:group-open/row:py-2.5"
               iconClassName="max-md:group-open/row:text-white"
               open={open.has(index)}
               onSummaryClick={(event) => toggle(event, index)}
               className={cn(
-                "relative -mx-(--inset) rounded-card px-(--inset) transition-[background-color,padding] duration-200 [--inset:min(0.75rem,3vw)] open:my-1 first:open:mt-0 open:bg-white hover:not-open:bg-white/45 open:pt-1.5 max-md:open:my-1.5 max-md:open:pt-0 max-md:first:open:mt-0 md:[--inset:1.25rem] xl:[--inset:1.5rem]",
+                "relative -mx-(--inset) rounded-raised px-(--inset) transition-[background-color,margin] duration-250 ease-(--ease-flow) [--inset:min(0.75rem,3vw)] open:my-1 first:open:mt-0 open:bg-white hover:not-open:bg-white/45 max-md:open:my-1.5 max-md:first:open:mt-0 md:[--inset:1.25rem] xl:[--inset:1.5rem]",
                 /* Thin lines between closed rows only: the open panel has its own edge. */
                 "before:absolute before:inset-x-(--inset) before:top-0 before:h-px before:bg-navy/20 first:before:hidden open:before:hidden [[open]+&]:before:hidden",
               )}
@@ -122,7 +122,7 @@ export function IndustryExplorer({ heading, industries }: IndustryExplorerProps)
             key={name}
             aria-hidden={index !== shown}
             className={cn(
-              "absolute inset-0 overflow-hidden rounded-card transition-opacity duration-300 motion-reduce:transition-none",
+              "absolute inset-0 overflow-hidden rounded-raised transition-opacity duration-300 motion-reduce:transition-none",
               index !== shown && "opacity-0",
             )}
           >
@@ -163,14 +163,14 @@ function IndustryDetails({ industry }: { industry: Industry }) {
   const { photo, systems, text } = industry;
   const [first] = systems;
   return (
-    <div className="gap-x-7 pt-1 pb-6 max-md:pt-0 max-md:pb-4 xl:pb-7 md:max-lg:grid md:max-lg:grid-cols-[min(17.5rem,38vw)_minmax(0,1fr)]">
-      <figure className="mb-3.5 md:mb-0 lg:hidden">
+    <div className="gap-x-6 pb-4 md:pb-5 md:max-lg:grid md:max-lg:grid-cols-[min(15rem,34vw)_minmax(0,1fr)]">
+      <figure className="mb-3 md:mb-0 lg:hidden">
         <div className="relative aspect-[16/10] overflow-hidden rounded-control md:aspect-[4/5]">
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="(min-width: 768px) 470px, 100vw"
+            sizes="(min-width: 768px) 420px, 100vw"
             className="object-cover object-(--phone) md:object-(--tall)"
             style={{ "--phone": photo.phonePosition, "--tall": photo.position } as React.CSSProperties}
           />
@@ -180,26 +180,24 @@ function IndustryDetails({ industry }: { industry: Industry }) {
         </figcaption>
       </figure>
       <div>
-        <p className="max-w-[50ch] text-[1.0625rem] leading-normal text-ink md:text-lg md:leading-relaxed">
-          {text}
-        </p>
+        <p className="max-w-[62ch] text-[1.0625rem] leading-normal text-pretty text-ink">{text}</p>
         {systems.length > 0 && (
           <>
-            <p className="mt-4 text-[0.9375rem] font-semibold text-slate max-md:mt-3">
+            <p className="mt-3 text-[0.9375rem] leading-normal font-semibold text-slate">
               {labels.industrySystems}
             </p>
-            <ul className="mt-1.5 max-w-md divide-y divide-line border-y border-line">
+            <ul className="mt-1 divide-y divide-line border-y border-line">
               {systems.map((system) => (
                 <li key={system.slug}>
                   <Link
                     prefetch
                     href={system.href}
-                    className="group/link flex min-h-11 items-center justify-between gap-3 py-2 text-[1.0625rem] leading-snug font-medium text-blue hover:text-navy"
+                    className="group/link flex min-h-11 items-center justify-between gap-4 py-1.5 text-[1.0625rem] leading-snug font-medium text-blue transition-colors duration-200 hover:text-navy"
                   >
                     {system.name}
                     <ArrowRight
                       aria-hidden
-                      className="size-5 shrink-0 stroke-[1.75] motion-safe:transition-transform motion-safe:group-hover/link:translate-x-1"
+                      className="size-5 shrink-0 stroke-[1.75] motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover/link:translate-x-1"
                     />
                   </Link>
                 </li>
@@ -207,12 +205,7 @@ function IndustryDetails({ industry }: { industry: Industry }) {
             </ul>
           </>
         )}
-        <EnquireButton
-          size="lg"
-          item={first?.slug}
-          name={first?.name}
-          className="mt-4 text-lg max-md:mt-2.5 max-sm:w-full sm:min-w-52"
-        />
+        <EnquireButton item={first?.slug} name={first?.name} className="mt-4 max-sm:w-full sm:min-w-45" />
       </div>
     </div>
   );

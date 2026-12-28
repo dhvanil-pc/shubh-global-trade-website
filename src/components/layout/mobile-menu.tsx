@@ -9,8 +9,8 @@ import { QuoteButton } from "@/components/shared/contact-buttons";
 import { Button } from "@/components/ui/button";
 import { MAIN_NAV } from "@/config/navigation";
 
-/** The call button comes from the server, which knows the phone number. */
-export function MobileMenu({ callButton }: { callButton: React.ReactNode }) {
+/** The call button and the other contact details come from the server, which knows the settings. */
+export function MobileMenu({ callButton, contact }: Record<"callButton" | "contact", React.ReactNode>) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -83,6 +83,7 @@ export function MobileMenu({ callButton }: { callButton: React.ReactNode }) {
             <li className="grid gap-3 py-5" onClick={() => setOpenOn(null)}>
               <QuoteButton size="lg" variant="inverse" className="w-full" />
               {callButton}
+              {contact}
             </li>
           </ul>
         </nav>

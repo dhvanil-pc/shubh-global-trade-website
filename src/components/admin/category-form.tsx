@@ -64,7 +64,7 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
         <Field
           id={`${prefix}-description`}
           label="Description"
-          hint="Visitors see it above the products."
+          hint="A note for you. Visitors do not see it."
           error={errors.description?.message}
         >
           {(control) => (

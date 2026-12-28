@@ -53,13 +53,13 @@ export default async function AboutPage() {
             <h2 id="why-heading" className="text-h2">
               {homeContent.why.heading}
             </h2>
-            <CompanyFigures className="mt-4 md:mt-5 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-[repeat(4,auto)] xl:justify-between" />
+            <CompanyFigures className="mt-4 md:mt-5" />
           </div>
           <BenefitList className="mt-4 md:mt-6" />
         </section>
       </div>
 
-      <section aria-label="Mission, vision and values" className="bg-mist @container">
+      <section aria-label="Mission, vision and values" className="on-navy bg-navy-services @container">
         <div className="grid lg:grid-cols-2">
           <div className="relative aspect-[3/2] md:aspect-[4/3] lg:aspect-auto lg:min-h-[30rem]">
             <Image
@@ -73,10 +73,10 @@ export default async function AboutPage() {
           <div className="pad-page-end flex flex-col justify-center gap-5 py-9 md:gap-7 max-lg:pl-(--gutter) md:py-16 lg:pl-14 xl:pl-20">
             {beliefs.map(({ title, text, Icon }) => (
               <div data-reveal="" key={title} className="flex gap-3.5 md:gap-5">
-                <Icon aria-hidden className="size-8 shrink-0 stroke-[1.6] text-blue md:size-9" />
+                <Icon aria-hidden className="size-8 shrink-0 stroke-[1.6] text-sky md:size-9" />
                 <div className="min-w-0">
                   <h2 className="text-h3">{title}</h2>
-                  <p className="mt-1 max-w-[54ch] text-ink md:mt-1.5">{text}</p>
+                  <p className="mt-1 max-w-[54ch] text-sky md:mt-1.5">{text}</p>
                 </div>
               </div>
             ))}

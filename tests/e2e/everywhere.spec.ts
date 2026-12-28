@@ -297,10 +297,14 @@ test("every contact detail of Website Settings reaches every page that shows it"
   for (const path of [...PAGES, "/products/test-product-1"]) {
     await visitor.goto(path);
     const strip = visitor.getByRole("complementary", { name: "Contact details" });
-    await expect(strip, path).toContainText("Harbour Side, Newtown");
+    await expect(strip, path).toContainText("Newtown • Oldtown • Across Test State");
     await expect(strip.getByRole("link", { name: "+91 98000 11111" }), path).toHaveAttribute(
       "href",
       "tel:+919800011111",
+    );
+    await expect(strip.getByRole("link", { name: "office@example.org" }), path).toHaveAttribute(
+      "href",
+      "mailto:office@example.org",
     );
     const foot = visitor.getByRole("contentinfo");
     for (const text of [
@@ -359,4 +363,72 @@ test("a new business name appears on every page, and the old one nowhere", async
   await expect(
     visitor.getByRole("heading", { level: 2, name: "Why choose Harbour Water Works" }),
   ).toBeVisible();
+});
+
+test("a logo from Website Settings shows in the header, the footer, the panel, the login and in Google", async ({
+  page,
+  browser,
+}) => {
+  await prepare(page);
+  const visitor = await newVisitor(browser);
+  /** The picture of the logo in each place, and whether it stands on a white card. */
+  const logoIn = async (where: Page, place: string) => {
+    const logo = where.locator(place).locator("img").first();
+    return {
+      src: decodeURIComponent((await logo.getAttribute("src"))!),
+      isOnCard:
+        (await logo.evaluate((img) => getComputedStyle(img).backgroundColor)) === "rgb(255, 255, 255)",
+    };
+  };
+  await visitor.goto("/");
+  expect((await logoIn(visitor, "header")).src).toContain("/images/brand/logo.webp");
+  expect(await logoIn(visitor, "footer")).toMatchObject({ isOnCard: false });
+
+  await page.goto(`${SITE}/sgtadmin/settings`);
+  await page.getByText("Business Information", { exact: true }).click();
+  // The first logo belongs to the website: it can be replaced, not removed.
+  await expect(page.getByRole("button", { name: "Remove", exact: true })).toHaveCount(0);
+  await page.getByLabel("Replace company logo: choose a file").setInputFiles(PHOTO);
+  await expect(page.getByRole("button", { name: "Remove", exact: true })).toHaveCount(1);
+  // The white letters of the old logo do not stay beside the new one.
+  await expect(page.getByAltText("The logo now")).toHaveCount(1);
+  await save(page);
+  await expect(page.getByText("Saved. The whole website shows the new details now.")).toBeVisible();
+
+  const UPLOAD = "/storage/v1/object/public/catalog/uploads/";
+  for (const path of ["/", "/products", "/contact"]) {
+    await visitor.goto(path);
+    expect((await logoIn(visitor, "header")).src, path).toContain(UPLOAD);
+    const footer = await logoIn(visitor, "footer");
+    expect(footer.src, path).toContain(UPLOAD);
+    expect(footer.isOnCard, path).toBe(true);
+  }
+  expect(await sourceOf(visitor, "/")).toMatch(
+    /"logo":"[^"]*\/storage\/v1\/object\/public\/catalog\/uploads\//,
+  );
+  await visitor.goto(`${SITE}/sgtadmin/login`);
+  expect((await logoIn(visitor, "main")).src).toContain(UPLOAD);
+  await page.goto(`${SITE}/sgtadmin`);
+  const panel = page.getByRole("link", { name: /go to the dashboard/ }).locator("img");
+  expect(decodeURIComponent((await panel.first().getAttribute("src"))!)).toContain(UPLOAD);
+
+  // A logo with white letters takes the place of the white card.
+  await page.goto(`${SITE}/sgtadmin/settings`);
+  await page.getByText("Business Information", { exact: true }).click();
+  await page.getByLabel("Choose a logo").setInputFiles("public/images/projects/softener-front-view.webp");
+  await expect(page.getByAltText("The logo now")).toHaveCount(2);
+  await save(page);
+  await expect(page.getByText("Saved. The whole website shows the new details now.")).toBeVisible();
+  await visitor.goto("/");
+  expect(await logoIn(visitor, "footer")).toMatchObject({ isOnCard: false });
+  expect((await logoIn(visitor, "footer")).src).not.toBe((await logoIn(visitor, "header")).src);
+
+  // Taken out again, the first logo comes back.
+  await page.getByRole("button", { name: "Remove", exact: true }).last().click();
+  await page.getByRole("button", { name: "Remove", exact: true }).first().click();
+  await save(page);
+  await expect(page.getByText("Saved. The whole website shows the new details now.")).toBeVisible();
+  await visitor.goto("/");
+  expect((await logoIn(visitor, "header")).src).toContain("/images/brand/logo.webp");
+  expect((await logoIn(visitor, "footer")).src).toContain("/images/brand/logo-on-dark.webp");
 });

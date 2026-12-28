@@ -89,7 +89,7 @@ export default async function ServicePage({ params }: PageProps) {
       </section>
 
       {includes.length > 0 && (
-        <section data-reveal="" aria-labelledby="included-heading" className="bg-mist">
+        <section data-reveal="" aria-labelledby="included-heading" className="on-navy bg-navy-services">
           <div className={BLOCK}>
             <h2 id="included-heading" className={HEADING}>
               {TEXT.includes}

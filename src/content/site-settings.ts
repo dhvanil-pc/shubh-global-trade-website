@@ -1,3 +1,4 @@
+import { FIRST_LOGO, FIRST_LOGO_ON_DARK } from "@/config/logo";
 import type { SiteSettings } from "@/types/site";
 
 const WORKDAY = { opens: "09:30", closes: "18:00" };
@@ -9,6 +10,8 @@ const WORKDAY = { opens: "09:30", closes: "18:00" };
  */
 export const savedSettings: SiteSettings = {
   companyName: "Shubh Global Trade",
+  logo: FIRST_LOGO,
+  logoOnDark: FIRST_LOGO_ON_DARK,
   email: "info@shubhglobaltrade.com",
   phone: "+919898817740",
   phoneSecondary: "+919712132122",

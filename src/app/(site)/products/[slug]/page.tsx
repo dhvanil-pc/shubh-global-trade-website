@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: PageProps) {
       <AvailableModels product={product} models={ownModels} />
 
       {(features.length > 0 || rows.length > 0) && (
-        <div className="bg-mist">
+        <div className="on-navy bg-navy-services">
           <div
             className={cn(
               BLOCK,

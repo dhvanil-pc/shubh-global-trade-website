@@ -74,7 +74,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
     <ItemForm
       form={form}
       saving={saving}
-      label={isNew ? "Add project" : "Save changes"}
+      label={isNew ? "Add work photo" : "Save changes"}
       isNew={isNew}
       isBusy={isUploading}
       listHref={ADMIN_ROUTES.projects}
@@ -124,7 +124,7 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
           <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-blue" {...register("showOnHome")} />
           <span>
             <span className="block font-medium">Show on the homepage too</span>
-            <span className="text-sm text-slate">The first 7 marked projects show there.</span>
+            <span className="text-sm text-slate">The first 7 marked photos show there.</span>
           </span>
         </label>
       </FormSection>
@@ -199,7 +199,7 @@ function GroupField({ groups }: { groups: string[] }) {
   const current = useWatch({ control, name: "groupName" });
   const [before, setBefore] = useState(current);
   const error = formState.errors.groupName?.message;
-  const hint = "Projects of one group stand together.";
+  const hint = "Photos of one group stand together.";
 
   function show(adding: boolean) {
     if (adding) setBefore(current);
@@ -254,7 +254,7 @@ function ProjectPreview({ isNew }: { isNew: boolean }) {
     name: ["image", "focus", "headline", "title", "isPublished"],
   });
   return (
-    <LivePreview hint="The photo on the Projects page." isNew={isNew} isPublished={isPublished}>
+    <LivePreview hint="The photo on the Our Work page." isNew={isNew} isPublished={isPublished}>
       {() => (
         <div className="mx-auto max-w-60">
           <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-control bg-stage">

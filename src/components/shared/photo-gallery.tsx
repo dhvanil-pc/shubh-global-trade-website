@@ -25,11 +25,13 @@ interface PhotoGalleryProps {
   layout: "showcase" | "grid";
   /** The first row is loaded early. For the first gallery on a page only. */
   preload?: boolean;
+  /** White captions, for a navy ground. The large view stays white. */
+  isOnNavy?: boolean;
 }
 
 const captionOf = (photo: ProjectPhoto) => `${photo.headline}: ${photo.title}`;
 
-export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
+export function PhotoGallery({ photos, layout, preload, isOnNavy }: PhotoGalleryProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<number | null>(null);
   const photo = current === null ? null : photos[current];
@@ -51,6 +53,7 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
       preload={preload && index < 2}
       onOpen={() => open(index)}
       {...options}
+      wrapper={cn(options.wrapper, isOnNavy && "on-navy")}
     />
   );
 
@@ -64,7 +67,7 @@ export function PhotoGallery({ photos, layout, preload }: PhotoGalleryProps) {
 
       <dialog
         ref={dialogRef}
-        aria-label="Project photo"
+        aria-label="Photo of our work"
         onClick={(event) => event.target === event.currentTarget && dialogRef.current?.close()}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") move(1);
@@ -253,10 +256,12 @@ function PhotoTile({ photo, frame, wrapper, sizes, preload, onOpen }: PhotoTileP
 function Caption({ photo }: { photo: ProjectPhoto }) {
   return (
     <p className="leading-snug">
-      <span className="figures block text-card leading-tight font-semibold text-navy max-md:text-[min(1.1875rem,7vw)]">
+      <span className="figures block text-card leading-tight font-semibold text-navy in-[.on-navy]:text-white max-md:text-[min(1.1875rem,7vw)]">
         {photo.headline}
       </span>
-      <span className="mt-0.5 block text-ink max-md:text-[0.9375rem]">{photo.title}</span>
+      <span className="mt-0.5 block text-ink in-[.on-navy]:text-sky max-md:text-[0.9375rem]">
+        {photo.title}
+      </span>
     </p>
   );
 }
@@ -272,7 +277,7 @@ function ProductLink({
     <Link
       prefetch
       href={product.href}
-      className={cn("text-link inline-flex min-h-11 items-center text-[0.9375rem] md:min-h-9", className)}
+      className={cn("text-link inline-flex min-h-11 items-center text-[0.9375rem] lg:min-h-9", className)}
     >
       {product.name}
     </Link>

@@ -32,7 +32,7 @@ export default async function FaqsPage() {
       <div className="page-width section-space grid items-start gap-x-16 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] xl:gap-x-20">
         <FaqList faqs={faqs} nameAs="h2" />
         <div className="[overflow-anchor:none] lg:sticky lg:top-28">
-          <AskUs nameAs="h2" />
+          <AskUs nameAs="h2" isOnNavy />
         </div>
       </div>
       <CtaBand />

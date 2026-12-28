@@ -77,6 +77,16 @@ export const savedFaqs: Faq[] = [
     isPublished: true,
   },
   {
+    id: "00000000-0000-4000-8000-000000003019",
+    question: "Do you repair Kent, Aquaguard and Livpure RO purifiers?",
+    answer:
+      "Yes. We repair and service RO purifiers of other makes too, such as Kent, Aquaguard and Livpure. These brands belong to other companies.\n\nWe visit homes and offices in Gandhinagar, for example in Sargasan, Kudasan and Vavol, and in Ahmedabad, for example in Bopal.\n\nTell us the make, the model and what is wrong. A photo on WhatsApp helps.",
+    linkLabel: "RO repair and filter replacement",
+    linkHref: "/services/ro-water-purifier-service",
+    sortOrder: 75,
+    isPublished: true,
+  },
+  {
     id: "00000000-0000-4000-8000-000000003008",
     question: "What TDS level needs an RO purifier?",
     answer:
@@ -94,6 +104,16 @@ export const savedFaqs: Faq[] = [
     linkLabel: "Softener testing, sizing and service",
     linkHref: "/services/water-softener-service",
     sortOrder: 90,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000003018",
+    question: "Which water softener do I need for my home or flat?",
+    answer:
+      "It depends on how hard your water is and how much water your home uses.\n\nThe softener treats the water for the bathrooms, the geyser and the washing machine, so less scale builds up in them. It does not purify drinking water. For that, choose a home RO purifier.\n\nTell us if it is a flat or a house, and the number of people and bathrooms. We can test your water for hardness first. The price depends on the size and the installation work.",
+    linkLabel: "See our water softeners",
+    linkHref: "/products/water-softener",
+    sortOrder: 95,
     isPublished: true,
   },
   {

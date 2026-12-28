@@ -27,11 +27,11 @@ export function ProjectList({
   return (
     <ListFrame
       table="projects"
-      noun="project"
+      noun="work photo"
       items={projects}
       addHref={`${ADMIN_ROUTES.projects}/new`}
       initialNotice={initialNotice}
-      orderHint="Visitors see the projects in this order, group by group. The first one featured on the homepage shows large there."
+      orderHint="Visitors see the photos in this order, group by group. The first one featured on the homepage shows large there."
       searchIn={(project) => `${project.name} ${project.groupName}`}
       group={{
         param: "group",

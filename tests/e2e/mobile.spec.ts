@@ -64,7 +64,7 @@ test("cards of one kind share one picture size and one button size", async ({ pa
       expect(new Set(sizes).size, `${name} at ${width}px: ${sizes.join(" | ")}`).toBe(1);
     }
     const photos = await page
-      .getByRole("region", { name: "Completed projects" })
+      .getByRole("region", { name: "Our work" })
       .getByRole("button")
       .evaluateAll((all) =>
         all
@@ -129,7 +129,11 @@ test("the open menu is not mixed up with the Call and WhatsApp bar", async ({ pa
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.locator(".contact-bar")).toBeHidden();
-  await expect(page.locator("#mobile-menu").getByRole("link", { name: /^Call/ })).toBeVisible();
+  const menu = page.locator("#mobile-menu");
+  await expect(menu.getByRole("link", { name: /^Call/ })).toBeVisible();
+  // What the low line at the top leaves out on a phone.
+  for (const name of ["info@shubhglobaltrade.com", "Instagram", "Facebook"])
+    await expect(menu.getByRole("link", { name })).toBeAttached();
   await page.keyboard.press("Escape");
   await expect(page.locator(".contact-bar")).toBeVisible();
 });

@@ -4,8 +4,8 @@ import { labels } from "@/content/labels";
 export const homeContent = {
   actions: labels.actions,
   hero: {
-    h1: "RO plants and water softeners in Gandhinagar",
-    lead: "We supply, install and service systems from 10\u00a0to\u00a050,000 litres per hour. We work with homes, businesses and industry in Ahmedabad and across Gujarat.",
+    h1: "RO Plants and Water Softeners Across Gujarat",
+    lead: "We supply, install and service water treatment systems from 10\u00a0to\u00a050,000 litres per hour for homes, businesses and industries in Ahmedabad, Gandhinagar and across Gujarat.",
   },
   /** Wording chosen by the owner, 24 December 2026. All four are published by the business itself; GeM registration stated by the owner, 25 December 2026. */
   facts: [
@@ -145,9 +145,9 @@ export const homeContent = {
     ],
   },
   projects: {
-    heading: "Completed projects",
+    heading: "Our work",
     intro: "RO systems, water coolers, a softener and filters we have installed. All photos are our own.",
-    link: "View all projects",
+    link: "View all work",
   },
   clients: {
     heading: "Our Clients",

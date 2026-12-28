@@ -26,9 +26,9 @@ export interface Picture {
   src: string;
 }
 
-/** The pictures of a product or service (images), a project (image), a client (logo) or a shared link. */
+/** The pictures of a product or service (images), a project (image), a client or the company (logo) or a shared link. */
 export function picturesIn(row: Record<string, unknown>): Picture[] {
-  return [row.images, row.image, row.logo, row.share_image]
+  return [row.images, row.image, row.logo, row.logo_on_dark, row.share_image]
     .flat()
     .filter((value): value is Picture => Boolean(value));
 }

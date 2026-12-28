@@ -47,7 +47,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Product Range", href: ADMIN_ROUTES.models, isSub: true, group: "Catalogue" },
   { label: "Categories", href: ADMIN_ROUTES.categories, group: "Catalogue" },
   { label: "Services", href: ADMIN_ROUTES.services, group: "Catalogue" },
-  { label: "Projects", href: ADMIN_ROUTES.projects, group: "Content" },
+  { label: "Our Work", href: ADMIN_ROUTES.projects, group: "Content" },
   { label: "Clients", href: ADMIN_ROUTES.clients, group: "Content" },
   { label: "FAQs", href: ADMIN_ROUTES.faqs, group: "Content" },
   { label: "Website Settings", href: ADMIN_ROUTES.settings, group: "Settings" },

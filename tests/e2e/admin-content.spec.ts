@@ -338,7 +338,7 @@ test("a list with nothing in it says how to start", async ({ page }) => {
   for (const [path, noun] of [
     ["products", "product"],
     ["services", "service"],
-    ["projects", "project"],
+    ["projects", "work photo"],
     ["clients", "client"],
     ["faqs", "question"],
   ]) {

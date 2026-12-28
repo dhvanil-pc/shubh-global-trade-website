@@ -15,6 +15,12 @@ interface SizedPhotoFieldProps {
   error?: string;
   /** The best shape, for example "A wide photo fits best." */
   hint?: string;
+  /** What the picture is called, when there is more than one on the page. */
+  name?: string;
+  /** Shows the picture on navy, for a logo with white letters. */
+  isOnDark?: boolean;
+  /** False for a picture that is always there, so it can only be replaced. */
+  isRemovable?: boolean;
   /** Words on the button that takes the picture out. */
   removeLabel?: string;
   onChange: (image: SizedImage | null) => void;
@@ -29,6 +35,7 @@ const HINTS: Record<PhotoKind, string> = {
 /** One picture, shown whole, with Replace and Remove. Nothing changes on the website before saving. */
 export function SizedPhotoField(props: SizedPhotoFieldProps) {
   const { value, kind, error, hint = HINTS[kind], removeLabel = "Remove", onChange, onBusyChange } = props;
+  const { name = kind, isOnDark, isRemovable = true } = props;
   const [removed, setRemoved] = useRemoved<SizedImage>();
 
   function add(photo: UploadedPhoto) {
@@ -44,6 +51,7 @@ export function SizedPhotoField(props: SizedPhotoFieldProps) {
             className={cn(
               "grid w-52 max-w-full shrink-0 place-items-center overflow-hidden rounded-control border border-line",
               kind === "logo" ? "h-32 bg-white p-4" : "h-40 bg-canvas",
+              isOnDark && "bg-navy",
             )}
           >
             <Image
@@ -59,26 +67,28 @@ export function SizedPhotoField(props: SizedPhotoFieldProps) {
             />
           </div>
           <div className="flex min-w-0 flex-1 basis-44 flex-wrap gap-2">
-            <ReplacePhoto kind={kind} name={`Replace ${kind}`} onAdd={add} onBusyChange={onBusyChange} />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-error hover:text-error"
-              onClick={() => {
-                setRemoved(value);
-                onChange(null);
-              }}
-            >
-              <Trash2 aria-hidden className="size-4!" />
-              {removeLabel}
-            </Button>
+            <ReplacePhoto kind={kind} name={`Replace ${name}`} onAdd={add} onBusyChange={onBusyChange} />
+            {isRemovable && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-error hover:text-error"
+                onClick={() => {
+                  setRemoved(value);
+                  onChange(null);
+                }}
+              >
+                <Trash2 aria-hidden className="size-4!" />
+                {removeLabel}
+              </Button>
+            )}
             <p className="basis-full text-sm text-slate">{hint}</p>
           </div>
         </div>
       ) : (
         <PhotoUpload
-          label={`Add a ${kind}`}
+          label={`Add a ${name}`}
           hint={hint}
           room={1}
           kind={kind}

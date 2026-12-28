@@ -17,8 +17,6 @@ interface ItemSheetProps {
   image?: CatalogImage;
   capacity?: string | null;
   text: string;
-  nameAs?: "h2" | "h3";
-  nameId?: string;
   /** Puts the picture on the right on wide screens. */
   isFlipped?: boolean;
   /** The first picture of the page is on the first screen, so it is loaded before everything else. */
@@ -28,8 +26,7 @@ interface ItemSheetProps {
 
 /** One entry of the Products or the Services page: large picture, name, use, a ruled list, two buttons. */
 export function ItemSheet(props: ItemSheetProps) {
-  const { id, name, slug, href, image, capacity, text, nameId, isFlipped, isFirst, children } = props;
-  const Name = props.nameAs ?? "h3";
+  const { id, name, slug, href, image, capacity, text, isFlipped, isFirst, children } = props;
   return (
     <article
       id={id}
@@ -51,20 +48,20 @@ export function ItemSheet(props: ItemSheetProps) {
           stage
           priority={isFirst}
           sizes="(min-width: 1280px) 680px, (min-width: 1024px) 52vw, 92vw"
-          className="aspect-[3/2] rounded-card md:aspect-[4/3]"
+          className="aspect-[5/4] rounded-card"
         />
       </Link>
       <div className="flex flex-col justify-center">
-        <Name id={nameId} className="text-title">
+        <h2 className="text-title">
           {/* The name is easy to press on a phone without moving anything around it. */}
           <Link
             prefetch
             href={href}
-            className="hover:text-blue max-md:-my-2.5 max-md:inline-block max-md:py-2.5"
+            className="hover:text-blue max-lg:-my-2.5 max-lg:inline-block max-lg:py-2.5"
           >
             {name}
           </Link>
-        </Name>
+        </h2>
         {capacity && <p className="figures mt-2 text-h3 max-md:mt-1 text-blue">{capacity}</p>}
         <p className="mt-4 max-w-[52ch] text-ink max-md:mt-2.5">{text}</p>
         {children}

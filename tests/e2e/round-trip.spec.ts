@@ -64,7 +64,9 @@ test("a category, a product and a model, from the panel to the website and gone 
   await expect(page.getByText(`${NAME} was added and is on the website.`)).toBeVisible();
 
   await visitor.goto(`${SITE}/products`);
-  await expect(visitor.getByRole("heading", { name: "Round Trip Group" })).toBeVisible();
+  await expect(visitor.getByRole("heading", { level: 2, name: NAME })).toBeVisible();
+  // Categories only decide the order: their names do not stand between the products.
+  await expect(visitor.getByText("Round Trip Group")).toHaveCount(0);
   await visitor.goto(`${SITE}/products/round-trip-ro`);
   const photo = visitor.getByRole("img", { name: "A pool filter for the test" }).first();
   await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
@@ -168,7 +170,7 @@ const KINDS: {
     path: "/services",
   },
   {
-    noun: "project",
+    noun: "work photo",
     list: "projects",
     hasPhoto: true,
     fields: {

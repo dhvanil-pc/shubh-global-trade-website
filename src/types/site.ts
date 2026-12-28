@@ -55,6 +55,9 @@ export type OpeningHours = Partial<Record<Weekday, { opens: string; closes: stri
 
 export interface SiteSettings {
   companyName: string;
+  logo: SizedImage;
+  /** The logo with white letters, for navy grounds. Empty: the normal logo on a small white card. */
+  logoOnDark: SizedImage | null;
   email: string;
   phone: string;
   phoneSecondary: string | null;

@@ -28,15 +28,21 @@ export function MapEmbed({ src, title, heading, note }: MapEmbedProps) {
     );
   }
   return (
-    <div className="flex flex-col gap-5 rounded-card bg-stage p-5 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8 xl:px-10">
+    <div className="flex flex-col gap-5 on-navy rounded-raised bg-navy-services p-5 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8 xl:px-10">
       <div className="flex gap-3.5 md:gap-5">
-        <MapPin aria-hidden className="size-7 shrink-0 stroke-[1.6] text-blue md:size-9" />
+        <MapPin aria-hidden className="size-7 shrink-0 stroke-[1.6] text-sky md:size-9" />
         <div className="min-w-0">
           <h2 className="text-h3">{heading}</h2>
-          <p className="mt-1 text-ink">{note}</p>
+          <p className="mt-1 text-sky">{note}</p>
         </div>
       </div>
-      <Button type="button" size="lg" className="max-md:w-full" onClick={() => setIsOpen(true)}>
+      <Button
+        type="button"
+        size="lg"
+        variant="inverse"
+        className="max-md:w-full"
+        onClick={() => setIsOpen(true)}
+      >
         Show Google map
       </Button>
     </div>

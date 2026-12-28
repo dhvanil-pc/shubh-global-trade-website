@@ -11,7 +11,7 @@ export const productContent = {
   specifications: "Technical Specifications",
   support: "Installation and support",
   related: "Related products",
-  projects: "See completed projects",
+  projects: "See our work",
   /** One plain line under a specification, by its name in small letters. Other names get none. */
   specHelp: {
     "operating pressure": "The water pressure the system works at, measured in PSI.",

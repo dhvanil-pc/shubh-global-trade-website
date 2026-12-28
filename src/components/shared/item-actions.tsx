@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { EnquireButton } from "@/components/shared/contact-buttons";
 import { Button } from "@/components/ui/button";
 import { labels } from "@/content/labels";
@@ -12,6 +13,8 @@ interface ItemActionsProps {
   href: string;
   /** Makes the whole card open the details. The card needs the "relative" class. */
   coversCard?: boolean;
+  /** A small arrow after "View details". Left out on the narrowest phones, where the buttons would not fit. */
+  hasArrow?: boolean;
   className?: string;
 }
 
@@ -19,8 +22,12 @@ interface ItemActionsProps {
  * The two buttons of every product and service: solid to enquire, outlined to read more.
  * Side by side at equal width when they fit, otherwise stacked with the enquiry on top.
  */
-export function ItemActions({ slug, name, href, coversCard, className }: ItemActionsProps) {
-  const buttonClasses = "grow basis-[7.75rem] px-3.5 max-md:basis-[7.25rem] max-md:px-2";
+export function ItemActions(props: ItemActionsProps) {
+  const { slug, name, href, coversCard, hasArrow, className } = props;
+  const buttonClasses = cn(
+    "grow basis-[7.75rem] px-3.5 max-md:basis-[7.25rem] max-md:px-2",
+    hasArrow && "gap-1.5 lg:max-xl:gap-1 lg:max-xl:px-2 [&_svg]:size-4 lg:max-xl:[&_svg]:size-3.5",
+  );
   return (
     <div className={cn("flex flex-wrap gap-2.5", className)}>
       <EnquireButton item={slug} name={name} className={cn(buttonClasses, "z-10")} />
@@ -35,6 +42,7 @@ export function ItemActions({ slug, name, href, coversCard, className }: ItemAct
             {labels.actions.details}
             <span className="sr-only"> of {name}</span>
           </span>
+          {hasArrow && <ArrowRight aria-hidden className="max-[22.5rem]:hidden" />}
         </Link>
       </Button>
     </div>

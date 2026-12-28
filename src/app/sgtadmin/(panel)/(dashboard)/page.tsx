@@ -37,7 +37,7 @@ const NEW_ENQUIRIES = `${ADMIN_ROUTES.enquiries}?status=new`;
 const QUICK_ACTIONS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Add Product", href: `${ADMIN_ROUTES.products}/new`, icon: PackagePlus },
   { label: "Add Service", href: `${ADMIN_ROUTES.services}/new`, icon: Wrench },
-  { label: "Add Project", href: `${ADMIN_ROUTES.projects}/new`, icon: FolderPlus },
+  { label: "Add Work Photo", href: `${ADMIN_ROUTES.projects}/new`, icon: FolderPlus },
   { label: "View Enquiries", href: ADMIN_ROUTES.enquiries, icon: Inbox },
 ];
 
@@ -70,7 +70,7 @@ const HOW_TO: { question: string; steps: string[]; needsAi?: boolean }[] = [
   {
     question: "How do I hide something?",
     steps: [
-      "Open the list, for example Products or Projects.",
+      "Open the list, for example Products or Our Work.",
       "Press the switch beside the item. Visitors stop seeing it at once.",
       "Nothing is deleted. Press the switch again to show it.",
     ],
@@ -304,7 +304,7 @@ function ContentSummary({ summary }: { summary: DashboardSummary }) {
     { label: "Products", href: ADMIN_ROUTES.products, shown: summary.products },
     { label: "Product Range", href: ADMIN_ROUTES.models, shown: summary.models },
     { label: "Services", href: ADMIN_ROUTES.services, shown: summary.services },
-    { label: "Projects", href: ADMIN_ROUTES.projects, shown: summary.projects },
+    { label: "Our Work", href: ADMIN_ROUTES.projects, shown: summary.projects },
     { label: "Clients", href: ADMIN_ROUTES.clients, shown: summary.clients },
     { label: "FAQs", href: ADMIN_ROUTES.faqs, shown: summary.faqs },
   ];

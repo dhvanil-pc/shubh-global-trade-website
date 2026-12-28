@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { OPTIONAL_MENUS } from "@/config/admin";
+import { FIRST_LOGO } from "@/config/logo";
 import { isPhoneNumber, toInternational } from "@/lib/site/contact";
 import { ownImageAddress } from "@/schemas/catalog";
 import { WEEK } from "@/types/site";
@@ -122,6 +123,11 @@ const day = z
 
 export const settingsSchema = z.object({
   companyName: text(80, "Enter the business name."),
+  // Taken out: the first logo comes back, so the website is never without one.
+  logo: sizedPicture(z.string().max(200))
+    .nullable()
+    .transform((value) => value ?? FIRST_LOGO),
+  logoOnDark: sizedPicture(z.string().max(200)).nullable(),
   email: z.email("Enter a valid email address.").max(200),
   phone,
   phoneSecondary: z

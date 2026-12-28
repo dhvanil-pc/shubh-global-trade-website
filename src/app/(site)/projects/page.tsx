@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 export const generateMetadata = () => pageMetadata(ROUTES.projects);
 
-const CRUMBS = [{ label: "Projects", href: ROUTES.projects }];
+const CRUMBS = [{ label: "Our Work", href: ROUTES.projects }];
 
 export default async function ProjectsPage() {
   const [{ projects }, { products }] = await Promise.all([getSiteContent(), getCatalog()]);
@@ -29,18 +29,32 @@ export default async function ProjectsPage() {
           items={groups.map(({ heading }) => ({ id: slugify(heading), name: heading }))}
         />
       )}
-      <div className={cn("page-width section-space", SHEETS)}>
-        {groups.map((group, index) => (
-          <section
-            key={group.heading}
-            id={slugify(group.heading)}
-            aria-label={group.heading}
-            className="scroll-mt-2 md:scroll-mt-4"
-          >
-            <h2 className="mb-3 text-h2 md:mb-6">{group.heading}</h2>
-            <PhotoGallery photos={toPhotos(group.projects, products)} layout="grid" preload={index === 0} />
-          </section>
-        ))}
+      <div className={cn("section-space", SHEETS)}>
+        {groups.map((group, index) => {
+          /* One group in the middle stands on navy, so a long page of photos is not white all the way. */
+          const isOnNavy = index === 1 && groups.length > 2;
+          return (
+            <section
+              key={group.heading}
+              id={slugify(group.heading)}
+              aria-label={group.heading}
+              className={cn(
+                "scroll-mt-2 md:scroll-mt-4",
+                isOnNavy && "bg-navy-services py-10 md:py-14 xl:py-16",
+              )}
+            >
+              <div className="page-width">
+                <h2 className={cn("mb-3 text-h2 md:mb-6", isOnNavy && "text-white")}>{group.heading}</h2>
+                <PhotoGallery
+                  photos={toPhotos(group.projects, products)}
+                  layout="grid"
+                  preload={index === 0}
+                  isOnNavy={isOnNavy}
+                />
+              </div>
+            </section>
+          );
+        })}
       </div>
       <CtaBand />
     </>
