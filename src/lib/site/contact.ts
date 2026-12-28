@@ -43,17 +43,16 @@ export function areasText(areas: string[]): string {
   return `We work in ${areas.slice(0, -1).join(", ")} and across ${areas.at(-1)}.`;
 }
 
-/** A Google Maps link contains the position of the shop. */
-export function mapPosition(embedUrl: string | null): { latitude: number; longitude: number } | null {
-  const longitude = /!2d(-?\d+(?:\.\d+)?)/.exec(embedUrl ?? "")?.[1];
-  const latitude = /!3d(-?\d+(?:\.\d+)?)/.exec(embedUrl ?? "")?.[1];
-  return latitude && longitude ? { latitude: Number(latitude), longitude: Number(longitude) } : null;
-}
-
+/**
+ * Opens the shop itself in Google Maps. The map code from the panel holds the number Google gave the place
+ * (after "!1s0x...:"). The position in that code is only the middle of the picture, usually some 200 metres beside
+ * the pin, so it is never used. Without a map code, Google Maps looks for the address.
+ */
 export function directionsHref(settings: SiteSettings): string {
-  const position = mapPosition(settings.mapEmbedUrl);
-  const target = position ? `${position.latitude},${position.longitude}` : fullAddress(settings);
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(target)}`;
+  const place = /!1s0x[0-9a-f]+(?::|%3A)(0x[0-9a-f]+)/i.exec(settings.mapEmbedUrl ?? "")?.[1];
+  return place
+    ? `https://www.google.com/maps?cid=${BigInt(place)}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress(settings))}`;
 }
 
 /** "18:00" becomes "6:00 PM". */

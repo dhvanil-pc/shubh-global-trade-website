@@ -1,7 +1,7 @@
 import type { Crumb } from "@/components/shared/breadcrumbs";
 import { absoluteUrl, productPath, ROUTES, servicePath } from "@/config/routes";
 import { SITE_URL } from "@/config/site";
-import { mapPosition, openingRows } from "@/lib/site/contact";
+import { directionsHref, openingRows } from "@/lib/site/contact";
 import type { Product, ProductModel, Service } from "@/types/catalog";
 import type { Faq, SiteSettings } from "@/types/site";
 
@@ -27,7 +27,6 @@ const businessBasics = (settings: SiteSettings) => ({
 
 /** Only facts that are also visible on the page. No ratings, prices or certificates. */
 export function localBusinessData(settings: SiteSettings) {
-  const position = mapPosition(settings.mapEmbedUrl);
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness"],
@@ -35,7 +34,7 @@ export function localBusinessData(settings: SiteSettings) {
     logo: absoluteUrl("/images/brand/logo.webp"),
     image: absoluteUrl("/images/brand/share.jpg"),
     email: settings.email,
-    ...(position && { geo: { "@type": "GeoCoordinates", ...position } }),
+    hasMap: directionsHref(settings),
     openingHoursSpecification: openingRows(settings.hours).map(({ days, times }) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: days,
