@@ -1,8 +1,33 @@
 # Project audit
 
-State: 28 December 2026, branch `281226_Changes`. This part covers the structure and the code. Security, speed, tests and SEO have their own documents.
+State: 28 December 2026, branch `281226_Changes`. The first part sums up the whole check before the handover. After that comes the detail for structure and code.
 
-How it was checked: all of `src` was read (307 TypeScript files, about 24,000 lines), except the longer website texts in `src/content`, some drawings and the parked size finder. The SQL files, the scripts and the unit tests were read too. The faults were repeated on a build of the old state where the table says so, with the stand-in database of the tests or with an empty Postgres 16 on this computer. Nothing was run on the live database.
+## The whole check in one table
+
+| Area                 | Main faults found and corrected                                                                                                                                                                           | Read more                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structure and code   | The starting content could not be loaded into a new database. Changing a web address closed the form. A note could be stored twice                                                                        | Below                                                                                                                                        |
+| Security             | No way in was found. The private address of the panel stood in a public file. A form accepted 6 MB from anyone                                                                                            | [SECURITY_REVIEW.md](SECURITY_REVIEW.md)                                                                                                     |
+| Speed                | Already fast. Old content could stay visible for up to 5 minutes after a save, in rare cases. 50 visitors at once asked the database up to 450 questions, now 9                                           | [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md)                                                                                               |
+| Forms and layout     | The page was lost when the quote form could not be loaded. An answer could link to a hidden product. Photo windows were cut off on very low screens. The phone menu stayed open when the keyboard left it | Tests: `tests/e2e/responsive.spec.ts`                                                                                                        |
+| Search engines       | "Get directions" led to the middle of the map picture instead of the shop. Some business data for Google had no address                                                                                   | [SEO_AUDIT.md](SEO_AUDIT.md)                                                                                                                 |
+| Tests                | Large parts of the panel, empty lists, outages and links had no test. Now they do                                                                                                                         | [TEST_REPORT.md](TEST_REPORT.md)                                                                                                             |
+| Hosting and handover | Nothing was written down about hosting, backup and accounts. Wrong settings left no line in the server log                                                                                                | [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md), [CLIENT_HANDOVER.md](CLIENT_HANDOVER.md), [BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md) |
+
+The live database was only read. Its content, its tables and its rules were not changed. The design was not changed, and no form field was added or taken away.
+
+## Open before the website goes online
+
+1. **No backup.** The free plan of Supabase keeps none. Make one every month, or take the paid plan, and try once to put one back ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)).
+2. **No host yet.** The website has never run on a real host with the real domain, the real email service and the real login service. Follow [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md).
+3. **The code on GitHub is public.** Make it private.
+4. **The business email could not receive mail** when it was checked on 26 December 2026.
+5. **Three claims need a proof from the owner:** the ISO certificate, "500+ clients" and the founding year ([questions-for-owner.md](questions-for-owner.md)).
+6. **Nothing runs the tests by itself.** Run them before every new version ([TEST_REPORT.md](TEST_REPORT.md)).
+
+## How the structure and the code were checked
+
+All of `src` was read (307 TypeScript files, about 24,000 lines), except the longer website texts in `src/content`, some drawings and the parked size finder. The SQL files, the scripts and the unit tests were read too. The faults were repeated on a build of the old state where the table says so, with the stand-in database of the tests or with an empty Postgres 16 on this computer. Nothing was run on the live database.
 
 ## Architecture in short
 
@@ -83,3 +108,10 @@ These parts were read and nothing had to be changed: times and dates (always Ind
 | Two groups of projects whose names differ only in capital letters are two groups (from the code, not tried) | Two headings, and the jump button of both leads to the first      | Choose the group from the list in the form                        |
 | A product and a service with the same web address (possible, because each kind has its own list)            | "Enquire now" on the product then chooses the service in the form | Give each its own address, as now                                 |
 | No types made from the database                                                                             | A renamed column shows only when the code runs                    | When the database changes next, let Supabase write the types file |
+
+## For the next developer
+
+- **A new public page** needs, besides the list in `.claude/rules/architecture.md`, its first word in the `matcher` of `src/proxy.ts`. Without it the page still works, but passes through the check of the panel for nothing. The matcher names the public pages and not the panel, because Next.js copies it into a file that everybody can read.
+- **A new page of the panel** is found by `tests/e2e/security.spec.ts`: the test compares its list with the pages of the finished website and names the one that is missing.
+- **Every change to the content** goes through `createSessionClient()`, which also notes the change for the shared copy. A change made another way must call `noteChange()` (`src/lib/supabase/cached-reader.ts`).
+- **One server only.** The limits on passwords and messages, and the shared copy of the content, are kept on the server itself.
