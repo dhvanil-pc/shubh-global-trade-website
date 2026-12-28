@@ -16,6 +16,8 @@ State: 28 December 2026, branch `281226_Changes`. The first part sums up the who
 
 The live database was only read. Its content, its tables and its rules were not changed. The design was not changed, and no form field was added or taken away.
 
+**Judgement on 28 December 2026:** ready for production 8 out of 10, ready for the handover 7 out of 10. The website itself is ready. What is missing are the points below, and most of them only the owner can do.
+
 ## Open before the website goes online
 
 1. **No backup.** The free plan of Supabase keeps none. Make one every month, or take the paid plan, and try once to put one back ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)).
