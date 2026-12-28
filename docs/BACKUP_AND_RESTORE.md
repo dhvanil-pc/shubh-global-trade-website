@@ -124,4 +124,4 @@ This has nothing to do with the database. See "Going back" in `docs/DEPLOYMENT_C
 
 Tried on 28 December 2026 on a test computer, with PostgreSQL 16 and made-up enquiries: the backup command, putting everything back into an empty database (13 tables, 250 enquiries, every row the same as before), the change of the photo addresses, and putting back one deleted question.
 
-Not tried: the same with the real Supabase project, the commands on a Windows computer, and uploading the photos again. Do the backup once together with your developer before the website goes online, and let him put it back into a second, empty Supabase project.
+Not tried: the same with the real Supabase project, the commands on a Windows computer, and uploading the photos again. Do the backup once together with your developer before the website goes online, and have it put back into a second, empty Supabase project.

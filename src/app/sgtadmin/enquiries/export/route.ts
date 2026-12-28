@@ -1,4 +1,4 @@
-import { STATUS_LABELS } from "@/components/admin/enquiry-badge";
+import { KIND_LABELS, STATUS_LABELS } from "@/components/admin/enquiry-badge";
 import { toCsv } from "@/lib/admin/csv";
 import { toFields } from "@/lib/admin/dates";
 import { enquiryLinks } from "@/lib/admin/enquiry-links";
@@ -37,10 +37,10 @@ export async function GET(request: Request) {
   const rows = enquiries.map((enquiry) => [
     stamp(enquiry.createdAt),
     enquiry.name,
-    /\d/.test(enquiry.phone) ? enquiryLinks(enquiry, "").number : enquiry.phone,
+    enquiryLinks(enquiry, "").number,
     enquiry.email,
     enquiry.company,
-    enquiry.item || (enquiry.kind === "quote" ? "Quote request" : "Message from the contact page"),
+    enquiry.item || KIND_LABELS[enquiry.kind],
     enquiry.capacity,
     enquiry.location,
     enquiry.message,

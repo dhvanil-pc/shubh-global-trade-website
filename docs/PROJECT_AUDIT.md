@@ -40,7 +40,7 @@ Two faults on the public website were found here and corrected with the part "fo
 
 ## Tidied
 
-- Rules around an enquiry that stood in three or four places are written once: the kind of an enquiry, when a follow-up counts and is overdue, and the complete phone number. The export file still has its own copy of two of them.
+- Rules around an enquiry that stood in three or four places are written once: the kind of an enquiry, when a follow-up counts and is overdue, and the complete phone number.
 - The message about pictures from other websites is written once.
 - The dropdowns above lists know their own values, so three type casts are gone.
 
@@ -71,13 +71,14 @@ The functions in use were compared with the guide in `node_modules/next/dist/doc
 
 ## Checked and good
 
+One suspicion was not a fault. "Show on the homepage too" seemed to undo an early click. In fact the box is locked, and still looks unticked, until the code of the page has loaded, and the test had read it too early. Measured again with real clicks: 0 of 60 were undone.
+
 These parts were read and nothing had to be changed: times and dates (always Indian time), undo in the lists, forms that keep words typed while saving, photos that are cleaned up only when nothing uses them, folding and searching lists, error pages with "Try again", loading shapes, the email of an enquiry, the AI texts and their check for invented facts, and the SQL functions.
 
 ## What remains
 
-| Point                                                                                                                                                   | Effect                                                       | Advice                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| A changed web address has no automatic redirect                                                                                                         | Old links to that page stop working. The form says so        | Change an address only when it is needed                          |
-| A click in the first moment after a form has loaded can jump back (3 of 25 runs by a program, none when it waited 0.7 seconds). The cause is not proven | A person is hardly that fast, and sees the box jump back     | Leave it                                                          |
-| Two groups of projects whose names differ only in capital letters are two groups (from the code, not tried)                                             | Two headings, and the jump button of both leads to the first | Choose the group from the list in the form                        |
-| No types made from the database                                                                                                                         | A renamed column shows only when the code runs               | When the database changes next, let Supabase write the types file |
+| Point                                                                                                       | Effect                                                       | Advice                                                            |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| A changed web address has no automatic redirect                                                             | Old links to that page stop working. The form says so        | Change an address only when it is needed                          |
+| Two groups of projects whose names differ only in capital letters are two groups (from the code, not tried) | Two headings, and the jump button of both leads to the first | Choose the group from the list in the form                        |
+| No types made from the database                                                                             | A renamed column shows only when the code runs               | When the database changes next, let Supabase write the types file |

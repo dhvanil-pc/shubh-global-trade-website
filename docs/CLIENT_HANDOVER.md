@@ -13,7 +13,7 @@ For the owner. No technical knowledge needed. How each page of the panel works s
 
 ## Your accounts
 
-Every account must be in **your** name, with **your** email address and **your** payment card. A developer gets his own access and never your password. Write passwords into a password manager, not into this file.
+Every account must be in **your** name, with **your** email address and **your** payment card. A developer gets an access of their own and never your password. Write passwords into a password manager, not into this file.
 
 | Account                    | What it is for                                    | If you lose it                                           |
 | -------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
@@ -82,7 +82,7 @@ Read on 28 December 2026, in US dollars. Tax can come on top.
 | A text or item is gone                           | Press **Undo** if it still shows. If not: [BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)                                      |
 | Somebody may know your password                  | Change it at once under **Admin Profile**                                                                                     |
 
-What to tell your developer: what you did, what you saw (a photo of the screen), and at what time. With the time he finds it in the log.
+What to tell your developer: what you did, what you saw (a photo of the screen), and at what time. With the time, it can be found in the log.
 
 ## Whom to ask
 
@@ -99,7 +99,7 @@ A new developer starts with `README.md`, then `docs/PROJECT_AUDIT.md`.
 - Never let the domain run out, and never move it without asking about your email first.
 - Never delete the project at Supabase. It cannot be brought back, not even by Supabase.
 - Never change or delete anything in the tables or the SQL Editor of Supabase without a backup from the same day.
-- Never give your panel password to anybody. A second person gets a login of his own.
+- Never give your panel password to anybody. A second person gets a login of their own.
 - Never send keys, passwords or a backup file by email or WhatsApp.
 - Never write a claim that is not true: no certificate, warranty or number you cannot prove.
 - Never let texts of "Write with AI" go online without reading them.
