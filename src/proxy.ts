@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_ROUTES } from "@/config/admin";
+import { contentSecurityPolicy } from "@/config/content-security-policy";
 import { getSupabaseSettings } from "@/config/server-settings";
 import { COOKIE_OPTIONS, withIdleLimit } from "@/lib/supabase/session-cookies";
 
@@ -10,6 +11,18 @@ import { COOKIE_OPTIONS, withIdleLimit } from "@/lib/supabase/session-cookies";
  * checks that itself with requireAdmin(), and the database checks it again.
  */
 export async function proxy(request: NextRequest) {
+  // The panel shows what strangers wrote. Should a script ever get into a page, the browser refuses it: only
+  // scripts with this number run, and it is a new one each time. Next.js reads it from the request.
+  const policy = contentSecurityPolicy(`'nonce-${crypto.randomUUID()}'`);
+  request.headers.set("Content-Security-Policy", policy);
+  const response = await answer(request);
+  response.headers.set("Content-Security-Policy", policy);
+  // A page that opened the panel, or was opened by it, cannot reach into it.
+  response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  return response;
+}
+
+async function answer(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
   const connection = getSupabaseSettings();
   if (!connection) return response;

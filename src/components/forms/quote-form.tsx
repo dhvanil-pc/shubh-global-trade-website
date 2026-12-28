@@ -38,7 +38,7 @@ const EMPTY: QuoteInput = {
   company: "",
   message: "",
   website: "",
-  startedAt: 0,
+  typingMs: 0,
 };
 
 export function QuoteForm({ groups, selected, capacity, message, phone, help }: QuoteFormProps) {

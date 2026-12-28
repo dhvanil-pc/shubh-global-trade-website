@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { FieldErrors, FieldValues } from "react-hook-form";
+import { useState, useTransition } from "react";
+import type { FieldErrors, FieldValues, UseFormReturn } from "react-hook-form";
+import { keepTyping } from "@/components/admin/keep-typing";
 import type { SaveMessage } from "@/components/admin/save-bar";
 import { withUploads } from "@/lib/admin/pending-uploads";
 import type { ActionResult } from "@/lib/admin/result";
@@ -108,30 +109,33 @@ export function useSaving<T>(run: (values: T) => Promise<SaveMessage | null>, fi
   return { message, onValid, onInvalid };
 }
 
-interface SaveItemOptions<T> {
+interface SaveItemOptions<Input extends FieldValues, T> {
+  form: UseFormReturn<Input, unknown, T>;
   /** Null for a new item. */
   id: string | null;
   listPath: string;
   save: (id: string | null, values: T) => Promise<ActionResult<{ id: string }>>;
-  onSaved: (values: T) => void;
 }
 
 /** Saving one item of a list. A new item opens the list, which says that it was added. */
-export function useSaveItem<T extends { isPublished: boolean }>({
+export function useSaveItem<Input extends FieldValues, T extends Input & { isPublished: boolean }>({
+  form,
   id,
   listPath,
   save,
-  onSaved,
-}: SaveItemOptions<T>) {
+}: SaveItemOptions<Input, T>) {
   const router = useRouter();
-  return useSaving<T>(async (values) => {
+  /** Until the list is on screen. The button stays busy, so a second press cannot add the item again. */
+  const [isLeaving, startLeaving] = useTransition();
+  const saving = useSaving<T>(async (values) => {
+    const startFrom = keepTyping(form);
     const result = await save(id, values);
     if (!result.ok) return { ok: false, text: result.message };
     if (id === null) {
-      router.push(`${listPath}?added=${result.data.id}`);
+      startLeaving(() => router.push(`${listPath}?added=${result.data.id}`));
       return null;
     }
-    onSaved(values);
+    startFrom(values);
     return {
       ok: true,
       text: values.isPublished
@@ -139,4 +143,5 @@ export function useSaveItem<T extends { isPublished: boolean }>({
         : "Saved. It is still hidden from visitors.",
     };
   });
+  return { ...saving, isLeaving };
 }

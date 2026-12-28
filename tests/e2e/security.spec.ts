@@ -8,6 +8,8 @@ const STUB = "http://127.0.0.1:3999";
 const ID = "00000000-0000-4000-8000-0000000000";
 const LOGIN = "/sgtadmin/login";
 const SECRETS = /Visitor 01|98765 43200|Database Only Product|admin@example\.com/;
+/** What an action says instead of doing anything. "null" is the answer of the number in the menu. */
+const REFUSED = /"ok":false,"message":"Your login has ended\.|^1:null$/m;
 const PAGES = [
   "",
   "/products",
@@ -111,34 +113,125 @@ test("no page of the panel opens or leaks anything to someone who is not an admi
       }
 });
 
-test("no action of the panel runs for someone who is not an admin", async ({ request }) => {
+/** The doors that Next.js opens for the actions of the panel, read from the finished website. */
+function adminActions() {
   const manifest = JSON.parse(readFileSync(".next/server/server-reference-manifest.json", "utf8"));
-  const actions = Object.entries(
+  return Object.entries(
     manifest.node as Record<string, { workers: object; filename: string; exportedName: string }>,
-  ).filter(
-    ([, { filename, exportedName }]) =>
-      filename.includes("lib/admin/") && !["signIn", "signOut"].includes(exportedName),
-  );
+  ).filter(([, { filename }]) => filename.includes("lib/admin/"));
+}
+const isGuarded = ([, { exportedName }]: ReturnType<typeof adminActions>[number]) =>
+  !["signIn", "signOut"].includes(exportedName);
+
+test("no action of the panel runs for someone who is not an admin", async ({ request }) => {
+  const actions = adminActions().filter(isGuarded);
   expect(actions.length).toBeGreaterThan(15);
   await request.post(`${STUB}/control`, { data: { writes: [], aiRequests: [] } });
   for (const [who, cookie] of Object.entries(await intruders(request)))
     for (const [id, { workers, exportedName }] of actions) {
       const page = Object.keys(workers)[0].replace(/^app|\/\([^)]+\)|\/page$/g, "");
-      const answer = await request.post(`${SITE}${page.replace(/\[\w+\]/, `${ID}aa`)}`, {
-        headers: {
-          "next-action": id,
-          origin: SITE,
-          "content-type": "text/plain;charset=UTF-8",
-          ...(cookie && { cookie }),
-        },
-        data: JSON.stringify(["products", `${ID}aa`, true]),
-        maxRedirects: 0,
-      });
-      expect(answer.headers()["x-action-redirect"], `${exportedName} ${who}`).toContain(LOGIN);
-      expect(await answer.text()).not.toMatch(SECRETS);
+      // Also through a public page, where the proxy does not stand in front.
+      for (const address of [page.replace(/\[\w+\]/, `${ID}aa`), "/contact"]) {
+        const answer = await request.post(`${SITE}${address}`, {
+          headers: {
+            "next-action": id,
+            origin: SITE,
+            "content-type": "text/plain;charset=UTF-8",
+            ...(cookie && { cookie }),
+          },
+          data: JSON.stringify(["products", `${ID}aa`, true]),
+          maxRedirects: 0,
+        });
+        const text = await answer.text();
+        expect(text, `${exportedName} ${who} through ${address}`).toMatch(REFUSED);
+        expect(text).not.toMatch(SECRETS);
+      }
     }
   const { writes, aiRequests } = await (await request.get(`${STUB}/control`)).json();
   expect({ writes, aiRequests }).toEqual({ writes: [], aiRequests: [] });
+});
+
+test("other ways of writing the address, and headers of the framework, open nothing", async ({ request }) => {
+  const ways: { path: string; headers?: Record<string, string> }[] = [
+    "/SGTADMIN/enquiries",
+    "/sgtadmin//enquiries",
+    "/%73gtadmin/enquiries",
+    "/sgtadmin%2fenquiries",
+    "/sgtadmin/enquiries.rsc",
+    "/sgtadmin/enquiries;a=b",
+    "/sgtadmin/(panel)/enquiries",
+    "/_next/data/x/sgtadmin/enquiries.json",
+    `/_next/image?url=${encodeURIComponent("/sgtadmin/enquiries/export")}&w=64&q=75`,
+    `/_next/image?url=${encodeURIComponent(`${STUB}/control`)}&w=64&q=75`,
+  ].map((path) => ({ path }));
+  for (const headers of [
+    { "x-middleware-subrequest": "src/proxy:src/proxy:src/proxy:src/proxy:src/proxy" },
+    { rsc: "1", "next-router-prefetch": "1" },
+    { rsc: "1", "next-router-prefetch": "1", "next-router-segment-prefetch": "/_tree" },
+    { "x-forwarded-host": "evil.example" },
+    { "x-matched-path": "/sgtadmin/enquiries" },
+  ] as Record<string, string>[])
+    ways.push({ path: "/sgtadmin/enquiries", headers });
+  for (const { path, headers } of ways) {
+    const answer = await request.get(`${SITE}${path}`, { headers, maxRedirects: 0 });
+    const what = `${path} ${JSON.stringify(headers ?? "")}`;
+    // The public products of the website stand on its page for an unknown address.
+    expect((await answer.text()).replaceAll("Database Only Product", ""), what).not.toMatch(SECRETS);
+    const { location, "x-nextjs-redirect": target = location } = answer.headers();
+    expect(target ? /^\/(sgtadmin|_next)/.test(target) : answer.status() >= 400, what).toBe(true);
+  }
+});
+
+test("an action is not taken from another website, and a made-up address does not help with guessing", async ({
+  request,
+}) => {
+  const signInAction = adminActions().find(([, { exportedName }]) => exportedName === "signIn")![0];
+  const tryLogin = (email: string, password: string, headers: Record<string, string>) =>
+    request.post(`${SITE}${LOGIN}`, {
+      headers: { "next-action": signInAction, "content-type": "text/plain;charset=UTF-8", ...headers },
+      data: JSON.stringify([{ email, password }]),
+      maxRedirects: 0,
+    });
+  for (const origin of ["https://evil.example", "null"]) {
+    const answer = await tryLogin("admin@example.com", "stub-only", { origin });
+    expect(answer.status(), origin).toBe(500);
+    expect(answer.headers()["set-cookie"], origin).toBeUndefined();
+  }
+  // One person who tries many names and says to be somebody else each time. The host's own header counts.
+  const words: string[] = [];
+  for (let turn = 1; turn <= 12; turn++) {
+    const answer = await tryLogin(`guess${turn}@example.com`, "guess", {
+      origin: SITE,
+      "x-forwarded-for": `198.51.100.${turn}`,
+      "x-visitor-ip": "203.0.113.66",
+    });
+    words.push(/Too many tries/.test(await answer.text()) ? "stopped" : "tried");
+  }
+  expect(words).toEqual([...Array(10).fill("tried"), "stopped", "stopped"]);
+});
+
+test("in the panel only the scripts of the page itself run", async ({ page }) => {
+  const complaints: string[] = [];
+  page.on("console", (message) => message.type() === "error" && complaints.push(message.text()));
+  const answer = await page.goto(`${SITE}${LOGIN}`);
+  const headers = answer!.headers();
+  const policy = headers["content-security-policy"];
+  expect(policy).toMatch(/script-src 'self' 'nonce-[\w-]{36}';/);
+  expect((await page.request.get(`${SITE}${LOGIN}`)).headers()["content-security-policy"]).not.toBe(policy);
+  expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+  await signIn(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible({ timeout: 20_000 });
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  expect(complaints).toEqual([]);
+  // A script that somebody brought into the page.
+  await page.evaluate(() => {
+    const script = document.createElement("script");
+    script.textContent = "document.title = 'taken over'";
+    document.body.append(script);
+  });
+  await expect(page).not.toHaveTitle("taken over");
+  expect(complaints.join()).toContain("Content Security Policy");
 });
 
 test("photos are added and removed only by an admin, and only from the panel", async ({ request }) => {

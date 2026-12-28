@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { PasswordInput } from "@/components/admin/password-input";
@@ -23,8 +24,14 @@ export function LoginForm() {
 
   async function send(values: LoginValues) {
     setProblem(null);
-    const result = await signIn(values);
-    if (result) setProblem(result.message);
+    try {
+      const result = await signIn(values);
+      if (result) setProblem(result.message);
+    } catch (error) {
+      // After the right password Next.js opens the panel by throwing.
+      unstable_rethrow(error);
+      setProblem("You are not signed in. Check your internet connection and try again.");
+    }
   }
 
   return (

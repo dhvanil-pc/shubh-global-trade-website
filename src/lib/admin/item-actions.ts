@@ -9,7 +9,7 @@ import { picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import type { ItemTable } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { GONE, idSchema, INVALID, itemTableSchema, oldPictures, saveItem } from "@/lib/admin/save-item";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { admitAdmin } from "@/lib/auth/require-admin";
 import { modelToRow, productToRow, serviceToRow } from "@/lib/catalog/rows";
 import { clientToRow, faqToRow, projectToRow } from "@/lib/site/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
@@ -19,31 +19,36 @@ import { clientSchema, faqSchema, projectSchema } from "@/schemas/site";
 /** Products, services, projects, clients and questions: saving, showing, ordering and deleting. */
 
 export async function saveProduct(id: string | null, input: unknown) {
-  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("products", id)]);
+  const [admin, before] = await Promise.all([admitAdmin(), oldPictures("products", id)]);
+  if (!admin.ok) return admin;
   const { data } = productSchema.safeParse(input);
   return data ? saveItem(admin, "products", id, productToRow(data), before) : failure(INVALID);
 }
 
 export async function saveModel(id: string | null, input: unknown) {
-  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("product_models", id)]);
+  const [admin, before] = await Promise.all([admitAdmin(), oldPictures("product_models", id)]);
+  if (!admin.ok) return admin;
   const { data } = modelSchema.safeParse(input);
   return data ? saveItem(admin, "product_models", id, modelToRow(data), before) : failure(INVALID);
 }
 
 export async function saveService(id: string | null, input: unknown) {
-  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("services", id)]);
+  const [admin, before] = await Promise.all([admitAdmin(), oldPictures("services", id)]);
+  if (!admin.ok) return admin;
   const { data } = serviceSchema.safeParse(input);
   return data ? saveItem(admin, "services", id, serviceToRow(data), before) : failure(INVALID);
 }
 
 export async function saveProject(id: string | null, input: unknown) {
-  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("projects", id)]);
+  const [admin, before] = await Promise.all([admitAdmin(), oldPictures("projects", id)]);
+  if (!admin.ok) return admin;
   const { data } = projectSchema.safeParse(input);
   return data ? saveItem(admin, "projects", id, projectToRow(data), before) : failure(INVALID);
 }
 
 export async function saveClient(id: string | null, input: unknown) {
-  const [admin, before] = await Promise.all([requireAdmin(), oldPictures("clients", id)]);
+  const [admin, before] = await Promise.all([admitAdmin(), oldPictures("clients", id)]);
+  if (!admin.ok) return admin;
   const { data } = clientSchema.safeParse(input);
   if (!data) return failure(INVALID);
   const logo = { ...data.logo, alt: `${data.name} logo` };
@@ -51,13 +56,16 @@ export async function saveClient(id: string | null, input: unknown) {
 }
 
 export async function saveFaq(id: string | null, input: unknown) {
-  const admin = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
   const { data } = faqSchema.safeParse(input);
   return data ? saveItem(admin, "faqs", id, faqToRow(data)) : failure(INVALID);
 }
 
 export async function setPublished(table: string, id: string, isPublished: boolean): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const parsed = z
     .object({ table: itemTableSchema, id: idSchema, isPublished: z.boolean() })
     .safeParse({ table, id, isPublished });
@@ -84,7 +92,9 @@ const LIST_PATHS: Record<ItemTable, string> = {
 
 /** Deletes one item from its own page, then opens the list it belonged to. */
 export async function deleteItem(table: string, id: string): Promise<ActionResult> {
-  const { client, connection } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client, connection } = admin;
   const parsed = z.object({ table: itemTableSchema, id: idSchema }).safeParse({ table, id });
   if (!parsed.success) return failure(INVALID);
   const { data, error } = await client.from(parsed.data.table).delete().eq("id", parsed.data.id).select("*");
@@ -102,7 +112,9 @@ export async function deleteItem(table: string, id: string): Promise<ActionResul
 
 /** Saves the order of a whole list in one step: everything gets its new place, or nothing does. */
 export async function saveOrder(table: string, ids: string[]): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const parsed = z
     .object({
       list: z.enum([...itemTableSchema.options, "categories"]),

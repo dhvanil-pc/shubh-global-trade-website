@@ -13,6 +13,13 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
+/**
+ * The header in which the hosting company writes the address of a visitor. Visitors can send "x-forwarded-for"
+ * themselves, and some hosts only add to it. There VISITOR_IP_HEADER names one that nobody can make up, such as
+ * "cf-connecting-ip" behind Cloudflare.
+ */
+export const getVisitorIpHeader = () => read("VISITOR_IP_HEADER") ?? "x-forwarded-for";
+
 export interface SupabaseSettings {
   url: string;
   publishableKey: string;

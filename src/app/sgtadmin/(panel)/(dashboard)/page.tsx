@@ -86,7 +86,7 @@ const HOW_TO: { question: string; steps: string[]; needsAi?: boolean }[] = [
   {
     question: "How do I change my phone number?",
     steps: [
-      "Open Website Settings and press Business details. Your address and opening hours are there too.",
+      "Open Website Settings and press Contact Details. Your address and opening hours are on the same page.",
       "Change it and press Save changes. Every page follows.",
     ],
   },

@@ -516,16 +516,18 @@ export async function findEnquiry(id: string): Promise<(EnquiryDetails & { readA
   };
 }
 
-/** For the number in the menu and on the "New" tab, read once. The menu must keep working when this fails. */
-export const countNewEnquiries = cache(async (): Promise<number> => {
-  const { client } = await requireLogin();
+/** The menu must keep working when this fails. */
+export async function newEnquiriesOf(client: AdminClient): Promise<number> {
   const { count, error } = await client
     .from("enquiries")
     .select("id", { count: "exact", head: true })
     .eq("status", "new");
   if (error) console.error(`[admin] New enquiries could not be counted: ${error.message}`);
   return count ?? 0;
-});
+}
+
+/** For the number in the menu and on the "New" tab, read once. */
+export const countNewEnquiries = cache(async () => newEnquiriesOf((await requireLogin()).client));
 
 // ---------------------------------------------------------------- dashboard
 

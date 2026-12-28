@@ -35,12 +35,14 @@ export async function withUploads<Result>(
   isDone: (result: Result) => boolean,
 ): Promise<Result> {
   isSaving = true;
+  // A photo that is added while this is being saved belongs to the next time.
+  const before = [...pending];
   try {
     const result = await save();
     if (isDone(result)) {
       const saved = JSON.stringify(values);
-      discard([...pending].filter((src) => !saved.includes(src)));
-      pending.clear();
+      discard(before.filter((src) => !saved.includes(src)));
+      for (const src of before) pending.delete(src);
     }
     return result;
   } finally {

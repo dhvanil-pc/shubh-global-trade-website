@@ -4,6 +4,7 @@ import { CircleCheck, LoaderCircle, X } from "lucide-react";
 import { Controller, useFormContext, type FieldErrors, type FieldValues } from "react-hook-form";
 import { AdminLink } from "@/components/admin/admin-link";
 import { useListHref } from "@/components/admin/back-link";
+import { SignInLink } from "@/components/admin/sign-in-link";
 import { StickyBar } from "@/components/admin/sticky-bar";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,8 @@ interface SaveBarProps {
   message: SaveMessage | null;
   /** A photo is still being added. */
   isBusy: boolean;
+  /** It is saved, and the next page is on the way. */
+  isLeaving?: boolean;
   isNew: boolean;
   /** False on a form about something that cannot be hidden, such as the settings. */
   hasSwitch: boolean;
@@ -31,9 +34,11 @@ interface SaveBarProps {
 }
 
 /** Always at the bottom of the screen: whether visitors can see the item, what is not saved yet, Cancel and Save. */
-export function SaveBar({ label, message, isBusy, isNew, hasSwitch, cancel }: SaveBarProps) {
+export function SaveBar(props: SaveBarProps) {
+  const { label, message, isBusy, isLeaving = false, isNew, hasSwitch, cancel } = props;
   const { formState } = useFormContext<{ isPublished: boolean }>();
-  const { isSubmitting, isDirty, errors } = formState;
+  const { isDirty, errors } = formState;
+  const isSaving = formState.isSubmitting || isLeaving;
   // The list of mistakes gets shorter while they are corrected, and goes away with the last one.
   const isSolved = message?.describe && Object.keys(errors).length === 0;
   return (
@@ -41,19 +46,20 @@ export function SaveBar({ label, message, isBusy, isNew, hasSwitch, cancel }: Sa
       {message && !message.ok && !isSolved && (
         <Alert variant="destructive" className="mb-2.5 py-2.5">
           {message.describe?.(errors) ?? message.text}
+          <SignInLink message={message.text} />
         </Alert>
       )}
       <div className="flex items-center gap-2 sm:gap-3">
         {hasSwitch ? (
-          <Visibility message={message} isNew={isNew} />
+          <Visibility message={message} isNew={isNew} isSaving={isSaving} />
         ) : (
           <div className="min-w-0 grow">
-            <Status message={message} idle="Everything is saved" />
+            <Status message={message} isSaving={isSaving} idle="Everything is saved" />
           </div>
         )}
-        <CancelButton cancel={cancel} isDisabled={isSubmitting || (!("href" in cancel) && !isDirty)} />
-        <Button type="submit" isBusy={isSubmitting || isBusy} className="max-sm:px-3.5">
-          {isSubmitting ? "Saving..." : isBusy ? "Adding photo..." : <Label words={label} />}
+        <CancelButton cancel={cancel} isDisabled={isSaving || (!("href" in cancel) && !isDirty)} />
+        <Button type="submit" isBusy={isSaving || isBusy} className="max-sm:px-3.5">
+          {isSaving ? "Saving..." : isBusy ? "Adding photo..." : <Label words={label} />}
         </Button>
       </div>
     </StickyBar>
@@ -72,7 +78,11 @@ function Label({ words }: { words: string }) {
 }
 
 /** The switch, and in words what it means now and what saving will do. */
-function Visibility({ message, isNew }: { message: SaveMessage | null; isNew: boolean }) {
+function Visibility({
+  message,
+  isNew,
+  isSaving,
+}: Pick<SaveBarProps, "message" | "isNew"> & { isSaving: boolean }) {
   const { control, formState } = useFormContext<{ isPublished: boolean }>();
   const isSwitched = Boolean(formState.dirtyFields.isPublished);
   return (
@@ -93,6 +103,7 @@ function Visibility({ message, isNew }: { message: SaveMessage | null; isNew: bo
             </p>
             <Status
               message={message}
+              isSaving={isSaving}
               unsaved={
                 isSwitched
                   ? value
@@ -111,6 +122,7 @@ function Visibility({ message, isNew }: { message: SaveMessage | null; isNew: bo
 
 interface StatusProps {
   message: SaveMessage | null;
+  isSaving: boolean;
   /** While something is changed. */
   unsaved?: string;
   /** While nothing is. */
@@ -118,12 +130,12 @@ interface StatusProps {
 }
 
 /** Saving, saved, not saved: always in the same place, in words. */
-function Status({ message, unsaved = "Unsaved changes", idle }: StatusProps) {
-  const { isDirty, isSubmitting } = useFormContext().formState;
+function Status({ message, isSaving, unsaved = "Unsaved changes", idle }: StatusProps) {
+  const { isDirty } = useFormContext().formState;
   const isSaved = message?.ok && !isDirty;
   return (
     <p role="status" className="flex min-w-0 items-center gap-1.5 text-[0.9375rem] text-slate max-sm:text-sm">
-      {isSubmitting ? (
+      {isSaving ? (
         <>
           <LoaderCircle aria-hidden className="size-4 shrink-0 motion-safe:animate-spin" />
           Saving...

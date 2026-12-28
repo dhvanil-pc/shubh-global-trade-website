@@ -1,11 +1,6 @@
-const MIN_FILL_MS = 2500;
-const MAX_FILL_MS = 24 * 60 * 60 * 1000;
+const MIN_TYPING_MS = 2500;
 
 /** True when the hidden field was filled in, or the form was sent faster than a person can type. */
-export function looksAutomated(
-  input: { website: string; startedAt: number },
-  now: number = Date.now(),
-): boolean {
-  const elapsed = now - input.startedAt;
-  return input.website.trim() !== "" || elapsed < MIN_FILL_MS || elapsed > MAX_FILL_MS;
+export function looksAutomated(input: { website: string; typingMs: number }): boolean {
+  return input.website.trim() !== "" || input.typingMs < MIN_TYPING_MS;
 }

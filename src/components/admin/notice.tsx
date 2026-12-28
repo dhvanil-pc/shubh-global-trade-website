@@ -2,6 +2,7 @@
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
+import { SignInLink } from "@/components/admin/sign-in-link";
 
 export interface NoticeContent {
   ok: boolean;
@@ -44,7 +45,10 @@ export function Notice({ notice, onClose }: { notice: NoticeContent | null; onCl
           ) : (
             <CircleAlert aria-hidden className="size-6 shrink-0 text-warning-soft" />
           )}
-          <p className="min-w-0 grow py-1.5 leading-snug">{notice.text}</p>
+          <p className="min-w-0 grow py-1.5 leading-snug">
+            {notice.text}
+            <SignInLink message={notice.text} />
+          </p>
           {notice.undo && (
             <button
               type="button"

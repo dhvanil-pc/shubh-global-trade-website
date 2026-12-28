@@ -6,14 +6,16 @@ import { savedPages } from "@/content/page-meta";
 import { hasOnlyOwnImages, picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { GONE, idSchema, INVALID } from "@/lib/admin/save-item";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { admitAdmin } from "@/lib/auth/require-admin";
 import { settingsToRow, websiteSeoToRow } from "@/lib/site/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
 import { itemSeoSchema, pageSeoSchema, settingsSchema, websiteSeoSchema } from "@/schemas/site";
 
 /** The one row of business details. It is made on the first save if the database is new. */
 export async function saveSettings(input: unknown): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const { data } = settingsSchema.safeParse(input);
   if (!data) return failure(INVALID);
   const { error } = await client.from("site_settings").upsert({ id: true, ...settingsToRow(data) });
@@ -26,7 +28,9 @@ const FOREIGN_PICTURE = "Upload photos here instead of linking to another websit
 
 /** Words in Google and the share picture of one of the fixed pages. */
 export async function savePageSeo(path: string, input: unknown): Promise<ActionResult> {
-  const { client, connection } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client, connection } = admin;
   const { data } = pageSeoSchema.safeParse(input);
   if (!data || !savedPages.some((page) => page.path === path)) return failure(INVALID);
   const { shareImage, ...words } = data;
@@ -48,7 +52,9 @@ export async function savePageSeo(path: string, input: unknown): Promise<ActionR
 
 /** Words in Google of a product or a service. Everything else about it stays as it is. */
 export async function saveItemSeo(table: string, id: string, input: unknown): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const { data } = itemSeoSchema.safeParse(input);
   if (!data || (table !== "products" && table !== "services")) return failure(INVALID);
   if (!idSchema.safeParse(id).success) return failure(GONE);
@@ -66,7 +72,9 @@ export async function saveItemSeo(table: string, id: string, input: unknown): Pr
 
 /** The share picture of the whole website, and the codes of Google and Bing. */
 export async function saveWebsiteSeo(input: unknown): Promise<ActionResult> {
-  const { client, connection } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client, connection } = admin;
   const { data } = websiteSeoSchema.safeParse(input);
   if (!data) return failure(INVALID);
   const row = websiteSeoToRow(data);

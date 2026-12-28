@@ -159,11 +159,13 @@ docs             Verified facts, redesign plan, SEO plan, performance, open ques
 
 Notes
 
-- Admin access is checked three times: the page or action (`requireAdmin`), the database rules, and the storage rules. `src/proxy.ts` refreshes the login and sends people without one to the login page, but it is not the check.
+- Admin access is checked three times: the page (`requireAdmin`) or action (`admitAdmin`), the database rules, and the storage rules. `src/proxy.ts` refreshes the login and sends people without one to the login page, but it is not the check.
 - The panel is at `/sgtadmin`; `/admin` answers 404. The address is kept out of robots.txt, the sitemap and everything a visitor receives (`src/config/admin.ts` says how). That is privacy, not protection.
 - `private.is_admin()` in the database also asks whether the login is still open, so a copied login stops working at once after signing out.
 - Login tries are counted in memory (`src/lib/auth/login-limit.ts`), separately on each server. Supabase has a limit of its own behind it.
-- Spam protection is a hidden field, a minimum typing time and a limit of 5 messages per visitor in 10 minutes. That limit is kept in memory, so it is counted separately on each server and reads the visitor address from `x-forwarded-for`. The database itself accepts at most 100 enquiries per hour.
+- **When the website goes online, set `VISITOR_IP_HEADER`** (`.env.example` says how). These limits count per visitor address, and without it a visitor can make up a new address for every try on some hosts. Wrong passwords for one email address stop after 30 tries in 15 minutes in any case.
+- Pages of the panel run only their own scripts: `src/proxy.ts` gives each answer a new number (nonce) and the browser refuses every other script.
+- Spam protection is a hidden field, a minimum typing time and a limit of 5 messages per visitor in 10 minutes. That limit is kept in memory, so it is counted separately on each server. The database itself accepts at most 100 enquiries per hour.
 - Visitors can add an enquiry but never read one. The database allows only the form's own columns, so nobody can set a status or a note from outside.
 - Public pages render on request with a cached database read, so a saved copy shown during an outage is never stored as the real page.
 - The font is Encode Sans (reduced to the weights and widths in use), under the SIL Open Font License. The licence is in `src/fonts`.

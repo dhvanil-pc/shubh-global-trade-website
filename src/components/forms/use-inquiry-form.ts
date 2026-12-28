@@ -6,7 +6,7 @@ import { useIsReady } from "@/components/shared/use-is-ready";
 import type { InquiryStatus } from "@/schemas/inquiry";
 
 /** Shared behaviour of the inquiry forms: validation, sending, status and focus. */
-export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
+export function useInquiryForm<T extends FieldValues & { typingMs: number }>(
   rules: Resolver<T, unknown, T>,
   defaultValues: DefaultValues<T>,
   submit: (input: T) => Promise<InquiryStatus>,
@@ -19,7 +19,7 @@ export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
   const form = useForm<T, unknown, T>({ resolver: rules, defaultValues });
 
   useEffect(() => {
-    openedAt.current = Date.now();
+    openedAt.current = performance.now();
   }, []);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useInquiryForm<T extends FieldValues & { startedAt: number }>(
   async function send(values: T) {
     setStatus(null);
     try {
-      setStatus(await submit({ ...values, startedAt: openedAt.current }));
+      setStatus(await submit({ ...values, typingMs: performance.now() - openedAt.current }));
     } catch {
       setStatus("failed");
     }

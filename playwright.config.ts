@@ -13,6 +13,7 @@ const BLANK = {
   INQUIRY_EMAIL_FROM: "",
   GEMINI_API_KEY: "",
   GEMINI_MODEL: "",
+  VISITOR_IP_HEADER: "",
 };
 const STUB = "http://127.0.0.1:3999";
 
@@ -40,6 +41,7 @@ export default defineConfig({
         INQUIRY_EMAIL_FROM: "Website <website@example.com>",
         GEMINI_API_KEY: "ai-stub",
         GEMINI_BASE_URL: STUB,
+        VISITOR_IP_HEADER: "x-visitor-ip",
       },
     },
   ],

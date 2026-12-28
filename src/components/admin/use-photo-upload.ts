@@ -40,6 +40,15 @@ export function usePhotoUpload({ kind, onAdd, onBusyChange }: PhotoUploadOptions
     latest.current = { onAdd, onBusyChange };
   });
 
+  /** The picture that should be replaced was removed in the meantime, so the new one is not wanted either. */
+  const isGone = useRef(false);
+  useEffect(() => {
+    isGone.current = false;
+    return () => {
+      isGone.current = true;
+    };
+  }, []);
+
   async function send(file: File, id: number): Promise<string | null> {
     const prepared = await shrinkPhoto(file, kind);
     if (prepared.file.size > MAX_IMAGE_BYTES)
@@ -49,6 +58,7 @@ export function usePhotoUpload({ kind, onAdd, onBusyChange }: PhotoUploadOptions
     );
     if (!result.ok) return result.message;
     trackUpload(result.data.src);
+    if (isGone.current) return null;
     if (!prepared.width || !prepared.height)
       return `${file.name} could not be read. Try a JPEG or PNG photo.`;
     latest.current.onAdd({ src: result.data.src, width: prepared.width, height: prepared.height });

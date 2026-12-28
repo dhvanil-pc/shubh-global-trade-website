@@ -140,6 +140,31 @@ test("one of the two ways is enough, but nothing is reported as sent when both f
   }
 });
 
+test("a phone with a wrong clock, or a form left open for days, can still send", async ({
+  browser,
+  request,
+}) => {
+  await setStub(request, { emails: [], writes: [] });
+  const DAY = 24 * 3_600_000;
+  for (const shift of [30_000, -3 * DAY]) {
+    const context = await browser.newContext({ extraHTTPHeaders: { "x-visitor-ip": "192.0.2.9" } });
+    const page = await context.newPage();
+    await page.addInitScript((ms) => {
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + ms;
+    }, shift);
+    await page.goto(`${CONNECTED}/contact`);
+    await page.getByLabel("Name", { exact: true }).fill("Test Person");
+    await page.getByLabel("Phone number").fill("98765 43210");
+    await page.getByLabel("How can we help?").fill("Our softener needs new resin.");
+    await page.waitForTimeout(TYPING_TIME);
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText("Your message was sent"), `${shift} ms`).toBeVisible();
+    await context.close();
+  }
+  expect((await readStub(request)).writes).toHaveLength(2);
+});
+
 test("the database wins over the saved copy", async ({ page, request }) => {
   await page.goto(`${CONNECTED}/products`);
   await expect(page.getByRole("link", { name: "Database Only Product", exact: true }).first()).toBeVisible();
@@ -199,7 +224,7 @@ test("the quote window sends an enquiry and leaves the visitor where they were",
 }) => {
   await setStub(request, { emailFails: false, databaseFails: false, emails: [], writes: [] });
   // A visitor of its own: the tests before this one may have used up the messages one visitor may send.
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.7" });
+  await page.setExtraHTTPHeaders({ "x-visitor-ip": "192.0.2.7" });
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto(`${CONNECTED}/products/database-only-product`);
   const link = page.getByRole("link", { name: "Enquire now about Database Only Product" }).first();

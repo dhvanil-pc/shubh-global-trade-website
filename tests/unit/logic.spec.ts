@@ -232,10 +232,11 @@ test("size buttons land exactly on the listed sizes", () => {
 });
 
 test("spam checks", () => {
-  const now = 1_000_000;
-  expect(looksAutomated({ website: "", startedAt: now - 10_000 }, now)).toBe(false);
-  expect(looksAutomated({ website: "x", startedAt: now - 10_000 }, now)).toBe(true);
-  expect(looksAutomated({ website: "", startedAt: now - 500 }, now)).toBe(true);
+  expect(looksAutomated({ website: "", typingMs: 10_000 })).toBe(false);
+  expect(looksAutomated({ website: "x", typingMs: 10_000 })).toBe(true);
+  expect(looksAutomated({ website: "", typingMs: 500 })).toBe(true);
+  // A form that was left open for three days is still a person's.
+  expect(looksAutomated({ website: "", typingMs: 3 * 24 * 3_600_000 })).toBe(false);
 
   const isAllowed = createRateLimiter({ limit: 2, windowMs: 1000 });
   expect([
@@ -249,6 +250,18 @@ test("spam checks", () => {
   isAllowed("c", 1);
   isAllowed.forget("c");
   expect(isAllowed("c", 2)).toBe(true);
+});
+
+test("a flood of made-up addresses cannot fill the memory of a limit, and does not free the one it is about", () => {
+  const isAllowed = createRateLimiter({ limit: 1, windowMs: 1000, maxKeys: 3 });
+  expect(isAllowed("guesser", 0)).toBe(true);
+  for (const [turn, address] of ["a", "b", "c", "d", "e"].entries()) {
+    expect(isAllowed(address, turn)).toBe(true);
+    // Whoever keeps trying is never the one that is forgotten.
+    expect(isAllowed("guesser", turn)).toBe(false);
+  }
+  // Three are remembered: the oldest one is a stranger again.
+  expect([isAllowed("a", 9), isAllowed("e", 9)]).toEqual([true, false]);
 });
 
 test("numbers and promises that the AI added are found", () => {

@@ -2,23 +2,21 @@
 export interface RateLimitOptions {
   limit: number;
   windowMs: number;
+  /** How many people are remembered at once. After that the ones who were quiet for longest are forgotten. */
+  maxKeys?: number;
 }
 
-const MAX_KEYS = 5000;
-
-export function createRateLimiter({ limit, windowMs }: RateLimitOptions) {
+export function createRateLimiter({ limit, windowMs, maxKeys = 10_000 }: RateLimitOptions) {
+  /** The one who tried last stands at the end. */
   const attempts = new Map<string, number[]>();
 
   function isAllowed(key: string, now: number = Date.now()): boolean {
-    if (attempts.size > MAX_KEYS) {
-      for (const [entry, times] of attempts) {
-        if (times.every((time) => now - time >= windowMs)) attempts.delete(entry);
-      }
-    }
     const recent = (attempts.get(key) ?? []).filter((time) => now - time < windowMs);
     const allowed = recent.length < limit;
     if (allowed) recent.push(now);
+    attempts.delete(key);
     attempts.set(key, recent);
+    if (attempts.size > maxKeys) attempts.delete(attempts.keys().next().value!);
     return allowed;
   }
 

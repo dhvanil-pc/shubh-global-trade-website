@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { keepTyping } from "@/components/admin/keep-typing";
 import { PasswordInput } from "@/components/admin/password-input";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -34,18 +35,20 @@ function Outcome({ message }: { message: Message }) {
 
 export function NameForm({ name }: { name: string }) {
   const [message, setMessage] = useState<Message>(null);
-  const { register, handleSubmit, reset, formState } = useForm<z.infer<typeof profileSchema>>({
+  const form = useForm<z.infer<typeof profileSchema>>({
     resolver: nameRules,
     defaultValues: { displayName: name },
   });
+  const { register, handleSubmit, formState } = form;
   const { errors, isSubmitting, isDirty } = formState;
   return (
     <form
       method="post"
       noValidate
       onSubmit={handleSubmit(async (values) => {
+        const startFrom = keepTyping(form);
         const result = await saveDisplayName(values).catch(() => null);
-        if (result?.ok) reset(values);
+        if (result?.ok) startFrom(values);
         setMessage(toMessage(result, "Your name is saved."));
       })}
       className="max-w-md space-y-4"

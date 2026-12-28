@@ -12,7 +12,7 @@ import { rulesFrom } from "@/lib/form-rules";
 import type { ContactInput } from "@/schemas/inquiry";
 
 const rules = rulesFrom(() => import("@/schemas/inquiry").then((module) => module.contactSchema));
-const EMPTY: ContactInput = { name: "", phone: "", email: "", message: "", website: "", startedAt: 0 };
+const EMPTY: ContactInput = { name: "", phone: "", email: "", message: "", website: "", typingMs: 0 };
 
 export function ContactForm({ phone, help }: FormContact) {
   const { form, formEvents, status, statusRef, isReady } = useInquiryForm(rules, EMPTY, submitContact);

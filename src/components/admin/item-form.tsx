@@ -12,6 +12,8 @@ export interface Saving<Output> {
   message: SaveMessage | null;
   onValid: (values: Output) => Promise<void>;
   onInvalid: () => void;
+  /** A new item is saved, and its list is on the way. */
+  isLeaving?: boolean;
 }
 
 interface ItemFormProps<Input extends FieldValues, Output> {
@@ -65,6 +67,7 @@ export function ItemForm<Input extends FieldValues, Output>(props: ItemFormProps
             label={label}
             message={saving.message}
             isBusy={isBusy}
+            isLeaving={saving.isLeaving}
             isNew={isNew}
             hasSwitch={hasSwitch}
             cancel={cancel}

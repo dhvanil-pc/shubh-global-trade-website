@@ -1,8 +1,9 @@
 # Security
 
-- Every admin page and every admin server action calls `requireAdmin()`. The proxy is a convenience redirect, not the check.
+- Every admin page calls `requireAdmin()`, which sends everyone else to the login page. Every admin server action and upload starts with `const admin = await admitAdmin(); if (!admin.ok) return admin;`, which answers in words: a redirect there threw away what was typed in the form. The proxy is a convenience redirect, not the check.
 - The panel is at `/sgtadmin`; `/admin` stays a 404 without a redirect. Its address lives only in `src/config/admin.ts`, which no public page, script, robots.txt, sitemap or publicly readable table may contain. This is privacy, never a replacement for the checks.
-- Every failed login gets the same words. Tries are limited in `src/lib/auth/login-limit.ts`. A login ends after 8 hours without use (cookie) and after 3 days (`private.is_admin()`), and at once when signing out.
+- Every failed login gets the same words. Tries are limited in `src/lib/auth/login-limit.ts`, per address from `visitorAddress()`. Nothing else reads the address: a visitor can make up `x-forwarded-for`, so the host's own header is named in `VISITOR_IP_HEADER`. A login ends after 8 hours without use (cookie) and after 3 days (`private.is_admin()`), and at once when signing out.
+- The panel has a stricter content security policy than the website: `src/proxy.ts` allows only scripts with the number of that answer. Never add an inline script to the panel.
 - `tests/e2e/security.spec.ts` tries every page and action as an intruder. A new admin page or route handler is added to its list; new actions are found by themselves. A route handler that changes something also refuses requests from other websites (`isFromThisSite`).
 - Row level security is the last line of defence; do not use the service role key in the app.
 - No Supabase means a setup screen, never an open admin.

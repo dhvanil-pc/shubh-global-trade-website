@@ -8,7 +8,7 @@ import { getSupabaseSettings } from "@/config/server-settings";
 import { failure, type ActionResult } from "@/lib/admin/result";
 import { INVALID } from "@/lib/admin/save-item";
 import { countLogin, passwordChecks } from "@/lib/auth/login-limit";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { admitAdmin } from "@/lib/auth/require-admin";
 import { createVisitorClient } from "@/lib/supabase/cached-reader";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isLoginCookie } from "@/lib/supabase/session-cookies";
@@ -63,7 +63,9 @@ export async function signOut() {
 
 /** The name is part of the login, so the login is renewed to carry the new one. */
 export async function saveDisplayName(input: unknown): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const { data } = profileSchema.safeParse(input);
   if (!data) return failure(INVALID);
   const { error } = await client.auth.updateUser({ data: { display_name: data.displayName } });
@@ -84,18 +86,22 @@ const PASSWORD_PROBLEMS: Record<string, string> = {
 
 /** Asks for the current password first, so an open screen alone is not enough to take over the login. */
 export async function changePassword(input: unknown): Promise<ActionResult> {
-  const { client, connection, email, userId } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client, connection, email, userId } = admin;
   const { data } = passwordSchema.safeParse(input);
   if (!data) return failure(INVALID);
 
   if (!passwordChecks(userId)) return failure(TOO_MANY);
   const checker = createVisitorClient(connection);
   const { error: wrong } = await checker.auth.signInWithPassword({ email, password: data.current });
+  if (wrong?.name === "AuthRetryableFetchError") return failure(UNREACHABLE);
   if (wrong) return failure(PASSWORD_PROBLEMS[wrong.code ?? ""] ?? "The current password is not correct.");
   passwordChecks.forget(userId);
   await checker.auth.signOut({ scope: "local" });
 
-  const { error } = await client.auth.updateUser({ password: data.next });
+  // Supabase checks the current password once more when that is switched on there.
+  const { error } = await client.auth.updateUser({ password: data.next, current_password: data.current });
   if (error) {
     console.error(`[admin] The password was not changed: ${error.code ?? ""} ${error.message}`);
     return failure(PASSWORD_PROBLEMS[error.code ?? ""] ?? "The password was not changed. Try again.");

@@ -56,11 +56,11 @@ export function ServiceForm({ service, nextOrder, hasAi, companyName }: ServiceF
     shouldFocusError: false,
     defaultValues: service ?? { ...EMPTY, sortOrder: nextOrder },
   });
-  const saving = useSaveItem<ServiceValues>({
+  const saving = useSaveItem({
+    form,
     id: service?.id ?? null,
     listPath: ADMIN_ROUTES.services,
     save: saveService,
-    onSaved: (values) => form.reset(values),
   });
   const isNew = !service;
 

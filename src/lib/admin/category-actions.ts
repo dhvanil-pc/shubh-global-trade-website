@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { GONE, idSchema, INVALID } from "@/lib/admin/save-item";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { admitAdmin } from "@/lib/auth/require-admin";
 import { categoryToRow } from "@/lib/catalog/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
 import { categorySchema } from "@/schemas/catalog";
@@ -16,7 +16,9 @@ const movesSchema = z
 
 /** Puts products in a category, or in none. A product is in one category at a time. */
 export async function moveProducts(input: z.infer<typeof movesSchema>): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const parsed = movesSchema.safeParse(input);
   if (!parsed.success) return failure(INVALID);
   const groups = Map.groupBy(parsed.data, (move) => move.categoryId);
@@ -41,7 +43,9 @@ export async function moveProducts(input: z.infer<typeof movesSchema>): Promise<
 }
 
 export async function saveCategory(id: string | null, input: unknown): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success || (id !== null && !idSchema.safeParse(id).success)) return failure(INVALID);
   const row = categoryToRow(parsed.data);
@@ -58,7 +62,9 @@ export async function saveCategory(id: string | null, input: unknown): Promise<A
 }
 
 export async function deleteCategory(id: string): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   if (!idSchema.safeParse(id).success) return failure(INVALID);
   const { data, error } = await client.from("categories").delete().eq("id", id).select("id");
   if (error?.code === "23503")

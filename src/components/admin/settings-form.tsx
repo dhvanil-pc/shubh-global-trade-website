@@ -7,6 +7,7 @@ import { EmailsField } from "@/components/admin/emails-field";
 import { countOf, FieldRow, FormSection } from "@/components/admin/form-section";
 import { HoursField } from "@/components/admin/hours-field";
 import { ItemForm } from "@/components/admin/item-form";
+import { keepTyping } from "@/components/admin/keep-typing";
 import { LinesField } from "@/components/admin/lines-field";
 import { MenusField } from "@/components/admin/menus-field";
 import { useSaving } from "@/components/admin/use-save-item";
@@ -47,9 +48,10 @@ export function SettingsForm({ settings, hasEmail }: SettingsFormProps) {
     defaultValues: toForm(settings),
   });
   const saving = useSaving<SettingsValues>(async (values) => {
+    const startFrom = keepTyping(form);
     const result = await saveSettings(values);
     if (!result.ok) return { ok: false, text: result.message };
-    form.reset(toForm(values));
+    startFrom(toForm(values));
     return { ok: true, text: "Saved. The whole website shows the new details now." };
   });
 

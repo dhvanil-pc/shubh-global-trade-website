@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { getEmailSettings, getSupabaseSettings } from "@/config/server-settings";
 import { sendEmail, type EmailMessage } from "@/lib/email/service";
@@ -9,6 +8,7 @@ import { createRateLimiter } from "@/lib/inquiry/rate-limit";
 import { looksAutomated } from "@/lib/inquiry/spam";
 import { getSettings } from "@/lib/site";
 import { createVisitorClient } from "@/lib/supabase/cached-reader";
+import { visitorAddress } from "@/lib/visitor-address";
 import { contactSchema, quoteSchema, type InquiryStatus } from "@/schemas/inquiry";
 
 const TEN_MINUTES = 10 * 60 * 1000;
@@ -58,17 +58,15 @@ async function notify(email: Omit<EmailMessage, "to">) {
 async function deliver(
   kind: "quote" | "contact",
   subject: string,
-  { website, startedAt, ...answers }: Answers & { website: string; startedAt: number },
+  { website, typingMs, ...answers }: Answers & { website: string; typingMs: number },
 ): Promise<InquiryStatus> {
   if (!getSupabaseSettings() && !getEmailSettings()) {
     console.warn("[inquiry] Neither the database nor email is configured, so an enquiry was not sent.");
     return "not-configured";
   }
-  if (looksAutomated({ website, startedAt })) return "failed";
+  if (looksAutomated({ website, typingMs })) return "failed";
 
-  const requestHeaders = await headers();
-  const visitor = requestHeaders.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  if (!allowVisitor(visitor) || !allowSite("site")) return "rate-limited";
+  if (!allowVisitor(await visitorAddress()) || !allowSite("site")) return "rate-limited";
 
   const lines = LINES.map(([key, label]): InquiryLine => [label, answers[key] ?? ""]);
   const email = { subject, replyTo: answers.email || undefined, ...buildInquiryEmail(subject, lines) };

@@ -19,7 +19,8 @@ const contactDetails = {
 /** Hidden from people. Filled in by simple bots, and checked on the server. */
 const spamGuard = {
   website: z.string().max(500),
-  startedAt: z.number(),
+  /** From opening the form to sending it, measured by the visitor's own clock from start to end. */
+  typingMs: z.number(),
 };
 
 export const contactSchema = z.object({

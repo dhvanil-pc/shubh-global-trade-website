@@ -6,7 +6,7 @@ import { keepFacts } from "@/lib/ai/keep-facts";
 import { askAi, type AiProblem } from "@/lib/ai/service";
 import { failure, type ActionResult } from "@/lib/admin/result";
 import { INVALID } from "@/lib/admin/save-item";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { admitAdmin } from "@/lib/auth/require-admin";
 import { createRateLimiter } from "@/lib/inquiry/rate-limit";
 import type { TextKind, WrittenText } from "@/types/ai";
 
@@ -136,7 +136,9 @@ export async function writeText(
   words: string,
   page: unknown,
 ): Promise<ActionResult<WrittenText>> {
-  const { userId } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { userId } = admin;
   const { data: request } = requestSchema.safeParse({ kind, words, page });
   if (!request) return failure(INVALID);
 

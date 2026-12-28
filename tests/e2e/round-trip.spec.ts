@@ -35,7 +35,7 @@ async function asVisitor(page: Page): Promise<Page> {
   const context = await page
     .context()
     .browser()!
-    .newContext({ extraHTTPHeaders: { "x-forwarded-for": "192.0.2.8" } });
+    .newContext({ extraHTTPHeaders: { "x-visitor-ip": "192.0.2.8" } });
   return context.newPage();
 }
 

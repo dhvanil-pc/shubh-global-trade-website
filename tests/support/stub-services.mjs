@@ -15,6 +15,10 @@ const state = {
   keepsChanges: false,
   /** On: without the follow-ups, notes and history that came later. */
   isOldDatabase: false,
+  /** The name of a table that cannot be read for the moment, such as "services". */
+  brokenTable: "",
+  /** On: nobody can sign in, because the login service does not answer. */
+  loginFails: false,
 };
 
 /** One admin login. The key is made up at each start, so the login works nowhere else. */
@@ -445,6 +449,8 @@ createServer(async (request, response) => {
     delete tables.categories;
     return reply(200, changed ? [changed] : []);
   }
+  if (table && table === state.brokenTable)
+    return reply(500, { code: "XX000", message: "stub: this table cannot be read" });
   if (table && table in tables) {
     if (state.isOldDatabase && search.includes("follow_up_at"))
       return reply(400, { code: "42703", message: "stub: no such column" });
@@ -496,6 +502,7 @@ createServer(async (request, response) => {
   if (pathname.startsWith("/storage/v1/object/")) return reply(200, { Key: pathname, Id: "stub" });
   if (pathname === "/auth/v1/.well-known/jwks.json") return reply(200, keySet);
   if (pathname === "/auth/v1/token") {
+    if (state.loginFails) return reply(503, { msg: "stub: out of service" });
     const { email, password, refresh_token: old } = JSON.parse(body);
     const who = [ADMIN, STRANGER].find((one) => old === `stub-${one.id}` || one.email === email);
     if (who && (old || password === PASSWORD))

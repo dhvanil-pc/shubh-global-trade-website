@@ -7,10 +7,10 @@ import { ROUTES } from "@/config/routes";
 
 export default function SiteError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -24,7 +24,7 @@ export default function SiteError({
           Please try again in a minute. You can also call us.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Button type="button" variant="inverse" onClick={reset}>
+          <Button type="button" variant="inverse" onClick={retry}>
             Try again
           </Button>
           <Button asChild variant="outline-inverse">

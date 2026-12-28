@@ -5,7 +5,7 @@ import { z } from "zod";
 import { hasOnlyOwnImages, picturesIn, removeUnusedImages, type Picture } from "@/lib/admin/images";
 import type { ItemTable } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
-import { requireLogin, type requireAdmin } from "@/lib/auth/require-admin";
+import { loginForReading, type requireAdmin } from "@/lib/auth/require-admin";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
 
 export const INVALID = "Some fields need attention. Check the form and try again.";
@@ -30,13 +30,13 @@ const PICTURE_COLUMN = {
 };
 
 /**
- * The pictures of an item before it is saved. Ask for them beside requireAdmin(), never without it: saving
+ * The pictures of an item before it is saved. Ask for them beside admitAdmin(), never without it: saving
  * then does not wait for one more trip to the database.
  */
 export async function oldPictures(table: keyof typeof PICTURE_COLUMN, id: string | null): Promise<Picture[]> {
-  const { client } = await requireLogin();
-  if (!idSchema.safeParse(id).success) return [];
-  const { data } = await client.from(table).select(PICTURE_COLUMN[table]).eq("id", id).maybeSingle();
+  const login = await loginForReading();
+  if (!login || !idSchema.safeParse(id).success) return [];
+  const { data } = await login.client.from(table).select(PICTURE_COLUMN[table]).eq("id", id).maybeSingle();
   return picturesIn((data as Record<string, unknown> | null) ?? {});
 }
 

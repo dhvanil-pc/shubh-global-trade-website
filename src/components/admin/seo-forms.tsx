@@ -8,6 +8,7 @@ import { AdminLink } from "@/components/admin/admin-link";
 import { FormSection } from "@/components/admin/form-section";
 import { LengthGuide } from "@/components/admin/google-preview";
 import { ItemForm } from "@/components/admin/item-form";
+import { keepTyping } from "@/components/admin/keep-typing";
 import { COMPANY_PICTURE, SeoPreview } from "@/components/admin/seo-preview";
 import { SizedPhotoField } from "@/components/admin/sized-photo-field";
 import { useSaving } from "@/components/admin/use-save-item";
@@ -278,9 +279,10 @@ export function WebsiteSeoForm({ website, home }: WebsiteSeoFormProps) {
     defaultValues: website,
   });
   const saving = useSaving<WebsiteSeoValues>(async (values) => {
+    const startFrom = keepTyping(form);
     const result = await saveWebsiteSeo(values);
     if (!result.ok) return { ok: false, text: result.message };
-    form.reset(values);
+    startFrom(values);
     return { ok: true, text: "Saved. New links use it now." };
   }, BOXES);
   const picture = useWatch({ control: form.control, name: "shareImage" });

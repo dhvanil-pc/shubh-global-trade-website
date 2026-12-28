@@ -55,8 +55,19 @@ async function openSections(page: Page) {
   await expect(page.locator("form details:not([open])")).toHaveCount(0);
 }
 
+/** The next answer of the panel to something that is saved comes later, as on a slow line. */
+const answerLate = (page: Page, ms: number) =>
+  page.route("**/sgtadmin/**", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const response = await route.fetch();
+    await new Promise((done) => setTimeout(done, ms));
+    await route.fulfill({ response });
+  });
+
 /** Some tests bring their own rows. The usual ones come back also when a test fails half way. */
-test.afterEach(({ request }) => request.post(CONTROL, { data: { rows: "first", categories: [] } }));
+test.afterEach(({ request }) =>
+  request.post(CONTROL, { data: { rows: "first", categories: [], brokenTable: "", loginFails: false } }),
+);
 
 /** The usual product with a few things changed. */
 async function likeTheProduct(request: APIRequestContext, changes: object[]) {
@@ -1062,6 +1073,160 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
     { table: "site_settings", body: { hidden_menus: ["/admin/enquiries", "/admin/faqs"] } },
     { table: "site_settings", body: { hidden_menus: [] } },
   ]);
+});
+
+test("a login that ended does not take away what was typed", async ({ page, context, request }) => {
+  await signIn(page);
+  await page.goto(`${SITE}${EDIT}`);
+  const name = page.getByLabel("Name of the product");
+  await expect(name).toBeEnabled();
+  await forgetWrites(request);
+  await name.fill("A name that took long to find");
+  const login = await context.cookies();
+  await context.clearCookies();
+  const save = page.getByRole("button", { name: "Save changes" });
+  await save.click();
+  const message = page.getByRole("main").getByRole("alert");
+  await expect(message).toContainText("Your login has ended.");
+  await expect(name).toHaveValue("A name that took long to find");
+  expect(await readWrites(request)).toEqual([]);
+
+  // The database does not answer for a moment: also then the form stays.
+  await context.addCookies(login);
+  await request.post(CONTROL, { data: { brokenTable: "admin_users" } });
+  await save.click();
+  await expect(message).toContainText("The website did not answer, so nothing was changed.");
+  await expect(name).toHaveValue("A name that took long to find");
+  await request.post(CONTROL, { data: { brokenTable: "" } });
+
+  // Signing in again in another tab is enough.
+  await context.clearCookies();
+  await save.click();
+  const [other] = await Promise.all([
+    context.waitForEvent("page"),
+    message.getByRole("link", { name: "Open the login page" }).click(),
+  ]);
+  await signIn(other);
+  await save.click();
+  await expect(page.getByText("Saved. Visitors see the new version now.")).toBeVisible();
+  expect(await readWrites(request)).toMatchObject([{ body: { name: "A name that took long to find" } }]);
+
+  // A switch in a list says the same.
+  await page.goto(`${SITE}/sgtadmin/products`);
+  await context.clearCookies();
+  await page.getByRole("switch", { name: `Show ${PRODUCT} on the website` }).click();
+  await expect(page.getByText("Your login has ended.")).toBeVisible();
+  await expect(page).toHaveURL(`${SITE}/sgtadmin/products`);
+});
+
+test("words typed while the form is being saved stay, as unsaved changes", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto(`${SITE}${EDIT}`);
+  const name = page.getByLabel("Name of the product");
+  await expect(name).toBeEnabled();
+  await forgetWrites(request);
+  await name.fill("First");
+  await answerLate(page, 1000);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("button", { name: "Saving..." })).toBeVisible();
+  await name.fill("Second");
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  await expect(name).toHaveValue("Second");
+  await expect(page.getByText("Unsaved changes")).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved. Visitors see the new version now.")).toBeVisible();
+  expect((await readWrites(request)).map(({ body }) => (body as { name: string }).name)).toEqual([
+    "First",
+    "Second",
+  ]);
+});
+
+test("a new item is added once, also when the list is slow and the button is pressed again", async ({
+  page,
+  request,
+}) => {
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/faqs/new`);
+  await forgetWrites(request);
+  await page.getByLabel("Question", { exact: false }).and(page.getByRole("textbox")).first().fill("Once?");
+  await page.locator("textarea").first().fill("Once.");
+  await page.route("**/sgtadmin/faqs?added*", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Add question" }).click();
+  const saving = page.getByRole("button", { name: "Saving..." });
+  await expect.poll(async () => (await readWrites(request)).length).toBe(1);
+  await page.waitForTimeout(500);
+  await expect(saving).toBeDisabled();
+  await saving.click({ force: true });
+  await expect(page.getByRole("heading", { level: 1, name: "FAQs" })).toBeVisible();
+  expect(await readWrites(request)).toHaveLength(1);
+});
+
+test("a photo that was removed while its replacement was on the way stays away", async ({
+  page,
+  request,
+}) => {
+  const [product] = await likeTheProduct(request, [
+    { images: [{ src: "/images/projects/ro-100-lph.webp", alt: "A system", fit: "cover" }] },
+  ]);
+  await request.post(CONTROL, { data: { rows: { products: [product] } } });
+  await signIn(page);
+  await page.goto(`${SITE}${EDIT}`);
+  await openSections(page);
+  await page.route("**/sgtadmin/uploads", async (route) => {
+    await new Promise((done) => setTimeout(done, 800));
+    await route.continue();
+  });
+  const replacement = "public/images/projects/pool-filter-valves.webp";
+  const uploaded = page.waitForResponse("**/sgtadmin/uploads");
+  await page.getByLabel("Replace photo 1: choose a file").setInputFiles(replacement);
+  await page.getByRole("button", { name: "Remove photo 1" }).click();
+  await expect(page.getByText("Photo removed.")).toBeVisible();
+  await uploaded;
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Remove photo 1" })).toHaveCount(0);
+});
+
+test("Try again brings a page back that could not be loaded", async ({ page, request }) => {
+  await signIn(page);
+  await request.post(CONTROL, { data: { brokenTable: "product_models" } });
+  await page.goto(`${SITE}/sgtadmin/models`);
+  const problem = page.getByRole("heading", { level: 1, name: "This page could not be loaded" });
+  await expect(problem).toBeVisible();
+  // Too early: the page is asked for again, and the message stays.
+  const asked = page.waitForResponse((answer) => answer.url().includes("/sgtadmin/models?_rsc"));
+  await page.getByRole("button", { name: "Try again" }).click();
+  await (await asked).finished();
+  await expect(problem).toBeVisible();
+  await request.post(CONTROL, { data: { brokenTable: "" } });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product Range" })).toBeVisible();
+});
+
+test("without a connection the login page and the password form say so", async ({
+  page,
+  context,
+  request,
+}) => {
+  await page.goto(`${SITE}/sgtadmin/login`);
+  await page.getByLabel("Email address").fill("admin@example.com");
+  await page.getByLabel("Password").fill("stub-only");
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("You are not signed in. Check your internet connection")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+
+  await page.goto(`${SITE}/sgtadmin/profile`);
+  await page.getByLabel("Current password").fill("stub-only");
+  await page.getByLabel("New password", { exact: true }).fill("long enough words");
+  await page.getByLabel("New password again").fill("long enough words");
+  await request.post(CONTROL, { data: { loginFails: true } });
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("The login service cannot be reached.")).toBeVisible();
 });
 
 test("the password changes only with the current one", async ({ page, request }) => {

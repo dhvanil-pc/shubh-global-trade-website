@@ -50,11 +50,11 @@ export function FaqForm({ faq, linkGroups, nextOrder, hasAi }: FaqFormProps) {
       isPublished: false,
     },
   });
-  const saving = useSaveItem<FaqValues>({
+  const saving = useSaveItem({
+    form,
     id: faq?.id ?? null,
     listPath: ADMIN_ROUTES.faqs,
     save: saveFaq,
-    onSaved: (values) => form.reset(values),
   });
   const { register, control } = form;
   const { errors } = form.formState;

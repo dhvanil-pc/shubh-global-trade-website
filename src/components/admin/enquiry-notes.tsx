@@ -28,8 +28,9 @@ export function EnquiryNotes({ enquiryId, notes }: { enquiryId: string; notes: E
       const result = await saveEnquiryNote(enquiryId, noteId, text).catch(() => null);
       if (!result?.ok)
         return setNotice({ ok: false, text: result?.message ?? "The note was not saved. Try again." });
-      if (noteId) setEdited(null);
-      else setDraft("");
+      // Words that were typed in the meantime stay.
+      if (noteId) setEdited((now) => (now?.text === text ? null : now));
+      else setDraft((now) => (now === text ? "" : now));
       setNotice({ ok: true, text: noteId ? "Your change to the note is saved." : "Your note is saved." });
     });
   }

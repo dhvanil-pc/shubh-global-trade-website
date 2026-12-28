@@ -60,11 +60,11 @@ export function ModelForm({ model, products, productId = "", nextOrder, hasAi }:
     shouldFocusError: false,
     defaultValues: model ?? { ...EMPTY, productId, sortOrder: nextOrder },
   });
-  const saving = useSaveItem<ModelValues>({
+  const saving = useSaveItem({
+    form,
     id: model?.id ?? null,
     listPath: ADMIN_ROUTES.models,
     save: saveModel,
-    onSaved: (values) => form.reset(values),
   });
   const isNew = !model;
 

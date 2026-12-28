@@ -82,11 +82,11 @@ export function ProductForm(props: ProductFormProps) {
     shouldFocusError: false,
     defaultValues: product ?? { ...EMPTY, sortOrder: nextOrder },
   });
-  const saving = useSaveItem<ProductValues>({
+  const saving = useSaveItem({
+    form,
     id: product?.id ?? null,
     listPath: ADMIN_ROUTES.products,
     save: saveProduct,
-    onSaved: (values) => form.reset(values),
   });
   const isNew = !product;
 

@@ -1,6 +1,6 @@
 import "server-only";
-import { headers } from "next/headers";
 import { createRateLimiter } from "@/lib/inquiry/rate-limit";
+import { visitorAddress } from "@/lib/visitor-address";
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 /** One person guessing one password. */
@@ -15,7 +15,7 @@ const byEmail = createRateLimiter({ limit: 30, windowMs: FIFTEEN_MINUTES });
  * "succeeded" forgets them: only wrong passwords add up. Supabase has its own limit behind this one.
  */
 export async function countLogin(email: string) {
-  const person = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const person = await visitorAddress();
   const login = email.trim().toLowerCase();
   const pair = `${person} ${login}`;
   const isAllowed = byPersonAndEmail(pair) && byPerson(person) && byEmail(login);

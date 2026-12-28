@@ -60,11 +60,11 @@ export function ProjectForm({ project, groups, products, nextOrder }: ProjectFor
     shouldFocusError: false,
     defaultValues: project ?? { ...EMPTY, sortOrder: nextOrder, groupName: groups[0] ?? "" },
   });
-  const saving = useSaveItem<ProjectValues>({
+  const saving = useSaveItem({
+    form,
     id: project?.id ?? null,
     listPath: ADMIN_ROUTES.projects,
     save: saveProject,
-    onSaved: (values) => form.reset(values),
   });
   const { register } = form;
   const { errors } = form.formState;

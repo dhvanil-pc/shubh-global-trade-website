@@ -42,11 +42,11 @@ export function ClientForm({ client, nextOrder }: ClientFormProps) {
       isPublished: false,
     },
   });
-  const saving = useSaveItem<ClientValues>({
+  const saving = useSaveItem({
+    form,
     id: client?.id ?? null,
     listPath: ADMIN_ROUTES.clients,
     save: saveClient,
-    onSaved: (values) => form.reset(values),
   });
   const { register, control, setValue } = form;
   const { errors } = form.formState;

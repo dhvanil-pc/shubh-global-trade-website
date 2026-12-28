@@ -4,10 +4,10 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ADMIN_ROUTES } from "@/config/admin";
-import { countNewEnquiries } from "@/lib/admin/queries";
+import { newEnquiriesOf } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { idSchema, INVALID } from "@/lib/admin/save-item";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { admitAdmin } from "@/lib/auth/require-admin";
 import { ENQUIRY_STATUSES, type EnquiryStatus } from "@/types/enquiry";
 
 const GONE = "This enquiry no longer exists. Go back to the list.";
@@ -21,14 +21,16 @@ const changeSchema = z.object({
 });
 const noteSchema = z.string().trim().min(1).max(2000);
 
-/** The number in the menu on its own, for a menu that has stood there for a while. */
-export async function readNewEnquiries(): Promise<number> {
-  const [count] = await Promise.all([countNewEnquiries(), requireAdmin()]);
-  return count;
+/** The number in the menu on its own, for a menu that has stood there for a while. Null: keep the last one. */
+export async function readNewEnquiries(): Promise<number | null> {
+  const admin = await admitAdmin();
+  return admin.ok ? newEnquiriesOf(admin.client) : null;
 }
 
 async function change(id: string, values: z.input<typeof changeSchema>): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const parsed = changeSchema.safeParse(values);
   if (!parsed.success || !idSchema.safeParse(id).success) return failure(INVALID);
   const { data, error } = await client.from("enquiries").update(parsed.data).eq("id", id).select("id");
@@ -53,7 +55,9 @@ export async function saveEnquiryNote(
   noteId: string | null,
   text: string,
 ): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   const parsed = noteSchema.safeParse(text);
   if (!parsed.success || !idSchema.safeParse(noteId ?? enquiryId).success) return failure(INVALID);
   const notes = client.from("enquiry_notes");
@@ -69,7 +73,9 @@ export async function saveEnquiryNote(
 }
 
 export async function deleteEnquiryNote(id: string): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   if (!idSchema.safeParse(id).success) return failure(INVALID);
   const { error } = await client.from("enquiry_notes").delete().eq("id", id);
   if (error) return databaseFailure(error);
@@ -78,7 +84,9 @@ export async function deleteEnquiryNote(id: string): Promise<ActionResult> {
 }
 
 export async function deleteEnquiry(id: string): Promise<ActionResult> {
-  const { client } = await requireAdmin();
+  const admin = await admitAdmin();
+  if (!admin.ok) return admin;
+  const { client } = admin;
   if (!idSchema.safeParse(id).success) return failure(INVALID);
   const { data, error } = await client.from("enquiries").delete().eq("id", id).select("id");
   if (error) return databaseFailure(error);
