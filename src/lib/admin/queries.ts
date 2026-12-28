@@ -249,7 +249,7 @@ const findIn =
     return data ? convert(data) : null;
   };
 
-/** Products and services have a short name of their own, so their addresses in the panel use it. An ID still works. */
+/** An ID, or the short name of a product or service. The panel links with the ID, because the short name can change. */
 const findByName =
   <T>(table: ItemTable, convert: (row: unknown) => T, columns = "*") =>
   async (nameOrId: string): Promise<T | null> => {
@@ -386,7 +386,8 @@ export const ENQUIRIES_PER_PAGE = 20;
  * and with or without +91.
  */
 function searchWords(query: string): string[] {
-  const digits = query.replace(/\D/g, "");
+  // Visitors mostly leave +91 out, so it must not be asked for, also while the number is still being typed.
+  const digits = query.replace(/^\s*\+\s*91/, "").replace(/\D/g, "");
   if (digits.length >= 4 && /^[+\d\s().-]+$/.test(query)) return [digits.slice(-10)];
   return query
     .toLowerCase()
