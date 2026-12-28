@@ -19,6 +19,8 @@
 
 <!-- END OF FINAL NUMBERS -->
 
+An earlier run on the same day, from a fresh copy of the project with the commands below: build finished, 28 of 28 unit tests and 176 of 176 browser tests passed, 2 left out on purpose, no test repeated. The browser tests took about 8 minutes.
+
 ## How to run the tests
 
 From a fresh copy of the project, with Node.js 22 or newer:
@@ -36,7 +38,8 @@ npm run test:e2e                  # the website and the panel in a real browser
 - After a change in the code run `npm run build` again. The tests would look at the old website otherwise.
 - One file: `npx playwright test links.spec`. One test: `npx playwright test -g "sixth message"`.
 - To see the browser at work: add `--headed`. To go through a test step by step: add `--ui`.
-- The complete run is long, because the tests share one stand-in database and run one after another. On several computers at once: `--shard=1/4` to `--shard=4/4`. Every part starts its own servers.
+- The complete run took about 8 minutes on a computer with 4 processors, because the tests share one stand-in database and run one after another. On several computers at once: `--shard=1/4` to `--shard=4/4`. Every part starts its own servers.
+- These commands were tried on a fresh copy, except the download of the browser: the test computer had it already and does not allow that download.
 
 ## What is covered
 
@@ -176,3 +179,13 @@ If one of these is not right, the checklist for going online (`docs/DEPLOYMENT_C
 - Test what a person sees and does. No fixed waits and no repeats to hide a test that fails now and then: look for the reason.
 - A new page, kind of item or form gets its place in the tables above.
 - Two tests are left out on purpose: they belong to the size finder, which the owner took off the website for now. They come back with it.
+
+**The slowest tests** in the run from a fresh copy. None of them is worth splitting: the two that wait do so because the website itself waits 15 seconds after an outage before it asks the database again.
+
+| Test                                                                 | Seconds |
+| -------------------------------------------------------------------- | ------- |
+| `pages`: every page, with its layout and the check for accessibility | 21      |
+| `admin`: every admin screen on phones and tablets                    | 18      |
+| `empty-and-away`: the database is away and comes back                | 17      |
+| `content-cache`: a failed read is tried again                        | 17      |
+| `responsive`: every admin page at nine widths                        | 15      |
