@@ -111,7 +111,7 @@ export function CategoryCard(props: CategoryCardProps) {
                     className="group/product flex items-center rounded-control border border-line transition-colors duration-150 hover:border-sky hover:bg-canvas"
                   >
                     <AdminLink
-                      href={`${ADMIN_ROUTES.products}/${product.slug}`}
+                      href={`${ADMIN_ROUTES.products}/${product.id}`}
                       className="flex min-w-0 grow items-center rounded-control p-2"
                     >
                       <ProductName product={product} />

@@ -22,8 +22,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   ]);
   if (!found) return <ItemGone />;
   const { product, models } = found;
-  /* Links that carry the ID end up on the short address. */
-  if (id !== product.slug) return <SendOn href={`${ADMIN_ROUTES.products}/${product.slug}`} />;
+  /* The short address works too, but it can be changed in this form. The ID stays the same after saving. */
+  if (id !== product.id) return <SendOn href={`${ADMIN_ROUTES.products}/${product.id}`} />;
   return (
     <>
       <AdminHeading

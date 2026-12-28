@@ -31,7 +31,7 @@ export function ServiceList({
             <ItemRow
               key={service.id}
               name={service.name}
-              editHref={`${ADMIN_ROUTES.services}/${service.slug}`}
+              editHref={`${ADMIN_ROUTES.services}/${service.id}`}
               publicHref={servicePath(service.slug)}
               thumbnail={<Thumbnail image={service.image} className="sm:h-16 sm:w-24" />}
               isPublished={service.isPublished}

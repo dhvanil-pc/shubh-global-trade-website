@@ -45,7 +45,7 @@ export function ProductList({ products, categories, initialNotice }: ProductList
             <ItemRow
               key={product.id}
               name={product.name}
-              editHref={`${ADMIN_ROUTES.products}/${product.slug}`}
+              editHref={`${ADMIN_ROUTES.products}/${product.id}`}
               publicHref={productPath(product.slug)}
               thumbnail={<Thumbnail image={product.image} />}
               isPublished={product.isPublished}

@@ -243,7 +243,7 @@ function Models({ product, models }: { product: Product; models: OwnModel[] }) {
       title="Product Models"
       icon={SlidersHorizontal}
       summary={countOf(models.length, "model", "No models")}
-      hint="Visitors see them under Available models on this product's page."
+      hint="Visitors see them under Product Range on this product's page."
       isCollapsible
     >
       {models.length > 0 && (

@@ -16,8 +16,8 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
   const { id } = await params;
   const [service, { companyName }] = await Promise.all([findService(id), getSettings()]);
   if (!service) return <ItemGone />;
-  /* Links that carry the ID end up on the short address. */
-  if (id !== service.slug) return <SendOn href={`${ADMIN_ROUTES.services}/${service.slug}`} />;
+  /* The short address works too, but it can be changed in this form. The ID stays the same after saving. */
+  if (id !== service.id) return <SendOn href={`${ADMIN_ROUTES.services}/${service.id}`} />;
   return (
     <>
       <AdminHeading

@@ -4,7 +4,6 @@ import type { CatalogImage } from "@/types/catalog";
 
 export interface CategoryProduct {
   id: string;
-  slug: string;
   name: string;
   image: CatalogImage | null;
   categoryId: string | null;
