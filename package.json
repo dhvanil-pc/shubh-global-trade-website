@@ -2,6 +2,9 @@
   "name": "shubh-global-trade-website",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22 <27"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -27,6 +30,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.94.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
@@ -40,7 +44,6 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "prettier": "^3.10.3",
-    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
