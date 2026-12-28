@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { toCsv } from "../../src/lib/admin/csv";
 
 /** Tries to get into the admin panel in the ways an attacker would. The stand-in database allows everything, so
  *  whatever stops these tries is the website itself. The rules of the real database are the second wall. */
@@ -20,6 +21,7 @@ const PAGES = [
   `/models/${ID}b4`,
   "/services",
   "/services/new",
+  "/services/any-service",
   "/categories",
   "/enquiries",
   "/enquiries?open=00000000-0000-4000-8000-000000000101",
@@ -38,6 +40,7 @@ const PAGES = [
   "/seo",
   "/profile",
 ];
+const readJson = (file: string) => JSON.parse(readFileSync(`.next/${file}`, "utf8"));
 
 interface Login {
   access_token: string;
@@ -92,6 +95,19 @@ test("the old address is gone: 404, no redirect, the same page as any unknown ad
     }
 });
 
+test("no page of the panel is missing in the list of this test", () => {
+  const routes: string[] = Object.values(readJson("app-path-routes-manifest.json"));
+  // The login page is open to all, and photos have a test of their own.
+  const untested = routes
+    .filter((route) => route.startsWith("/sgtadmin") && ![LOGIN, "/sgtadmin/uploads"].includes(route))
+    .filter((route) => {
+      const address = new RegExp(`^${route.replace(/\[\w+\]/g, "(?!new$|export$)[^/]+")}$`);
+      return !PAGES.some((path) => address.test(`/sgtadmin${path.split("?")[0]}`));
+    });
+  expect(routes.length).toBeGreaterThan(40);
+  expect(untested).toEqual([]);
+});
+
 test("no page of the panel opens or leaks anything to someone who is not an admin", async ({ request }) => {
   for (const [who, cookie] of Object.entries(await intruders(request)))
     for (const path of PAGES)
@@ -114,17 +130,25 @@ test("no page of the panel opens or leaks anything to someone who is not an admi
 });
 
 /** The doors that Next.js opens for the actions of the panel, read from the finished website. */
-function adminActions() {
-  const manifest = JSON.parse(readFileSync(".next/server/server-reference-manifest.json", "utf8"));
-  return Object.entries(
-    manifest.node as Record<string, { workers: object; filename: string; exportedName: string }>,
-  ).filter(([, { filename }]) => filename.includes("lib/admin/"));
-}
+const allActions = () =>
+  Object.entries(
+    readJson("server/server-reference-manifest.json").node as Record<
+      string,
+      { workers: object; filename: string; exportedName: string }
+    >,
+  );
+const adminActions = () => allActions().filter(([, { filename }]) => filename.includes("lib/admin/"));
 const isGuarded = ([, { exportedName }]: ReturnType<typeof adminActions>[number]) =>
   !["signIn", "signOut"].includes(exportedName);
 
 test("no action of the panel runs for someone who is not an admin", async ({ request }) => {
   const actions = adminActions().filter(isGuarded);
+  // An action anywhere else would not be tried below. Visitors have only the two forms.
+  const others = allActions().filter(([, { filename }]) => !filename.includes("lib/admin/"));
+  expect(others.map(([, { exportedName }]) => exportedName).toSorted()).toEqual([
+    "submitContact",
+    "submitQuote",
+  ]);
   expect(actions.length).toBeGreaterThan(15);
   await request.post(`${STUB}/control`, { data: { writes: [], aiRequests: [] } });
   for (const [who, cookie] of Object.entries(await intruders(request)))
@@ -263,6 +287,25 @@ test("photos are added and removed only by an admin, and only from the panel", a
     expect(removed.status(), `removing ${who}`).toBe(status);
   }
   expect((await (await request.get(`${STUB}/control`)).json()).writes).toEqual([]);
+
+  // Also an admin cannot add something that only calls itself a photo.
+  const fakes = [
+    '<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>',
+    "<html></html>",
+    "GIF89a......",
+    "",
+  ];
+  const add = (buffer: Buffer) =>
+    request.post(`${SITE}/sgtadmin/uploads`, {
+      headers: { origin: SITE, cookie: admin },
+      multipart: { file: { name: "../photo.png", mimeType: "image/png", buffer } },
+    });
+  for (const fake of fakes) expect((await (await add(Buffer.from(fake))).json()).ok, fake).toBe(false);
+  const tooLarge = Buffer.concat([photo.buffer, Buffer.alloc(5 * 1024 * 1024)]);
+  expect(await (await add(tooLarge)).json()).toMatchObject({ ok: false });
+  // A real one gets a name of its own.
+  const real = await (await add(photo.buffer)).json();
+  expect(real.data.src).toMatch(/\/catalog\/uploads\/[\w-]{36}\.webp$/);
 });
 
 test("signing out ends the login, and the login itself is out of reach of scripts", async ({ page }) => {
@@ -289,6 +332,61 @@ test("signing out ends the login, and the login itself is out of reach of script
   await expect(page.getByText("Visitor 01")).toHaveCount(0);
 });
 
+test("a new password signs out every other device, and signing out only this one", async ({
+  page,
+  request,
+}) => {
+  await page.goto(`${SITE}${LOGIN}`);
+  await signIn(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible({ timeout: 20_000 });
+  await page.goto(`${SITE}/sgtadmin/profile`);
+  await request.post(`${STUB}/control`, { data: { logouts: [] } });
+  await page.getByLabel("Current password").fill("stub-only");
+  await page.getByLabel("New password", { exact: true }).fill("long enough words");
+  await page.getByLabel("New password again").fill("long enough words");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("Your password is changed.")).toBeVisible();
+  const logouts = async () => (await (await request.get(`${STUB}/control`)).json()).logouts;
+  // The first one is the login that only checked the current password.
+  expect(await logouts()).toEqual(["local", "others"]);
+  await page.getByRole("button", { name: "Sign out" }).first().click();
+  await expect(page).toHaveURL(`${SITE}${LOGIN}`);
+  expect(await logouts()).toEqual(["local", "others", "local"]);
+});
+
+test("what a visitor sends cannot change the email, run in Excel or fill the memory", async ({ request }) => {
+  const contact = allActions().find(([, { exportedName }]) => exportedName === "submitContact")![0];
+  const send = (values: object) =>
+    request.post(`${SITE}/contact`, {
+      headers: {
+        "next-action": contact,
+        origin: SITE,
+        "content-type": "text/plain;charset=UTF-8",
+        "x-visitor-ip": "203.0.113.77",
+      },
+      data: JSON.stringify([
+        { name: "Ram", phone: "98765 43210", email: "", website: "", typingMs: 9000, ...values },
+      ]),
+    });
+  await request.post(`${STUB}/control`, { data: { emails: [] } });
+  const words = '<a href="https://evil.example">Press here</a>';
+  const answer = await send({ name: "Ram\r\nBcc: someone@evil.example", message: words });
+  expect(await answer.text()).toContain('"sent"');
+  const sent = async () => (await (await request.get(`${STUB}/control`)).json()).emails;
+  await expect.poll(async () => (await sent()).length).toBe(1);
+  const [email] = await sent();
+  expect(email.subject).toBe("Website message from Ram Bcc: someone@evil.example");
+  expect(email.to).toEqual(["inbox@example.com", "second@example.com"]);
+  expect(email.html).not.toContain("<a ");
+
+  // The longest honest message is 2,000 letters. Two million are not even read.
+  const flood = await send({ message: "x".repeat(2_000_000) });
+  expect(flood.status()).toBeGreaterThanOrEqual(400);
+
+  const formulas = ["=1+1", "@SUM(1)", "-1+cmd", "\t=1", "\n=1", "＝1+1", "＋1+cmd", "－1", "＠SUM(1)"];
+  for (const formula of formulas) expect(toCsv([[formula]]), formula).toMatch(/^\uFEFF"?'/);
+});
+
 test("every failed login gets the same answer, and guessing is stopped", async ({ page }) => {
   const wrong = page.getByText("The email address or password is not correct.");
   await page.goto(`${SITE}${LOGIN}`);
@@ -307,7 +405,12 @@ test("every failed login gets the same answer, and guessing is stopped", async (
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
 });
 
-test("nothing a visitor receives names the admin address or the database key", async ({ page, request }) => {
+test("nothing a visitor receives names the admin address, a key or a private address", async ({
+  page,
+  request,
+}) => {
+  // Who gets the enquiries is in the settings that every page reads.
+  const PRIVATE = /sgtadmin|stub-key|re_stub|ai-stub|inbox@example|second@example|inquiryEmails|hiddenMenus/i;
   const files = new Set<string>();
   page.on("response", (answer) => {
     if (/\/_next\/static\/.*\.js/.test(answer.url())) files.add(answer.url());
@@ -323,13 +426,21 @@ test("nothing a visitor receives names the admin address or the database key", a
     "/privacy",
   ]) {
     await page.goto(`${SITE}${path}`, { waitUntil: "networkidle" });
-    expect(await page.content(), path).not.toMatch(/sgtadmin|stub-key/i);
+    expect(await page.content(), path).not.toMatch(PRIVATE);
+    const data = await request.get(`${SITE}${path}`, { headers: { rsc: "1" } });
+    expect(data.headers()["content-type"], path).toContain("text/x-component");
+    expect(await data.text(), path).not.toMatch(PRIVATE);
   }
+  // Next.js writes lists beside the scripts. Every page says in which folder they are.
+  const build = readFileSync(".next/BUILD_ID", "utf8");
+  expect(await page.content()).toContain(build);
+  const lists = readdirSync(`.next/static/${build}`);
+  expect(lists).toContain("_clientMiddlewareManifest.js");
+  for (const list of lists) files.add(`${SITE}/_next/static/${build}/${list}`);
   // The rules of a form load when it is used.
   await page.goto(`${SITE}/contact`);
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Enter your name.")).toBeVisible();
   expect(files.size).toBeGreaterThan(5);
-  for (const file of files)
-    expect(await (await request.get(file)).text(), file).not.toMatch(/sgtadmin|stub-key/i);
+  for (const file of files) expect(await (await request.get(file)).text(), file).not.toMatch(PRIVATE);
 });

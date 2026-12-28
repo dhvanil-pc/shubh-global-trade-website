@@ -17,6 +17,8 @@ const state = {
   isOldDatabase: false,
   /** The name of a table that cannot be read for the moment, such as "services". */
   brokenTable: "",
+  /** How logins were ended: "local" is this browser, "others" is every other device. */
+  logouts: [],
   /** On: nobody can sign in, because the login service does not answer. */
   loginFails: false,
 };
@@ -519,7 +521,10 @@ createServer(async (request, response) => {
     }
     return reply(200, user(who));
   }
-  if (pathname === "/auth/v1/logout") return response.writeHead(204).end();
+  if (pathname === "/auth/v1/logout") {
+    state.logouts.push(searchParams.get("scope"));
+    return response.writeHead(204).end();
+  }
   if (pathname.startsWith("/auth/v1/"))
     return reply(400, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
   return reply(404, {});
