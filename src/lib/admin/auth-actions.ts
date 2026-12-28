@@ -106,6 +106,7 @@ export async function changePassword(input: unknown): Promise<ActionResult> {
     console.error(`[admin] The password was not changed: ${error.code ?? ""} ${error.message}`);
     return failure(PASSWORD_PROBLEMS[error.code ?? ""] ?? "The password was not changed. Try again.");
   }
-  await client.auth.signOut({ scope: "others" });
+  const { error: stillOpen } = await client.auth.signOut({ scope: "others" });
+  if (stillOpen) console.error(`[admin] Other devices may still be signed in: ${stillOpen.message}`);
   return { ok: true, data: undefined };
 }

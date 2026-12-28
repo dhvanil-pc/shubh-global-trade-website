@@ -41,7 +41,6 @@ const nextConfig: NextConfig = {
     ...supabaseImages(),
   },
   experimental: {
-    serverActions: { bodySizeLimit: "6mb" },
     // When on, every "page not found" lists the folders beside it in its code, and so the address of the admin
     // panel. It only helps links that are not loaded ahead, and ours are.
     optimisticRouting: false,
