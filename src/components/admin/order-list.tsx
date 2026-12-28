@@ -100,7 +100,9 @@ export function OrderList({ table, items, look = "rows", hint, onClose }: OrderL
             key={item.id}
             className={cn(
               "flex transition-colors duration-150",
-              isGrid ? "admin-card flex-col overflow-hidden" : "items-center gap-2 py-2 pr-3 pl-1 md:gap-3",
+              isGrid
+                ? "admin-card flex-col overflow-hidden"
+                : "items-center gap-2 py-2 pr-3 pl-1 max-sm:gap-1 md:gap-3",
               draggedId === item.id && "bg-blue-soft shadow-raised",
               draggedId === item.id && isGrid && "outline-2 outline-blue",
             )}
@@ -133,8 +135,11 @@ export function OrderList({ table, items, look = "rows", hint, onClose }: OrderL
             >
               {item.name}
             </span>
-            <div className={cn("flex shrink-0 items-center gap-1", isGrid && "px-1.5 pt-1 pb-1.5")}>
-              {isGrid && <Handle {...handleProps(item.id)} />}
+            <div
+              className={cn("flex shrink-0 items-center gap-1 max-sm:gap-0", isGrid && "px-1.5 pt-1 pb-1.5")}
+            >
+              {/* Two photos beside each other leave no room for it on the smallest phones. The arrows do the same. */}
+              {isGrid && <Handle {...handleProps(item.id)} className="max-[22rem]:hidden" />}
               {isGrid && <Place value={index + 1} />}
               <Button
                 type="button"
@@ -199,13 +204,16 @@ const Place = ({ value }: { value: number }) => (
 );
 
 /** Only for the pointer and the finger. The two buttons do the same for everyone else. */
-function Handle(props: React.ComponentProps<"span">) {
+function Handle({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       {...props}
       aria-hidden
       title="Drag to move"
-      className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-control text-control transition-colors duration-150 select-none hover:bg-mist hover:text-blue active:cursor-grabbing lg:h-10 lg:w-8"
+      className={cn(
+        "grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-control text-control transition-colors duration-150 select-none hover:bg-mist hover:text-blue active:cursor-grabbing max-sm:w-8 lg:h-10 lg:w-8",
+        className,
+      )}
     >
       <GripVertical className="size-5" />
     </span>

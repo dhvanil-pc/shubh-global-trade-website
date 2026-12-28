@@ -114,7 +114,7 @@ export function FollowUp({ id, at, note, isOverdue, today }: FollowUpProps) {
   return (
     <form noValidate onSubmit={save} className="space-y-3">
       <UnsavedGuard isDirty={isDirty} />
-      <div className="grid grid-cols-[3fr_2fr] gap-3">
+      <div className="grid grid-cols-[4fr_3fr] gap-3">
         <Field id="follow-up-date" label="Date">
           {(control) => (
             <Input

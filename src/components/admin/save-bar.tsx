@@ -66,13 +66,13 @@ export function SaveBar(props: SaveBarProps) {
   );
 }
 
-/** "Save changes" is "Save" on the smallest phones, and stays whole for screen readers. */
+/** "Save changes" is "Save" on narrow phones, so the words beside the switch fit. Screen readers hear it whole. */
 function Label({ words }: { words: string }) {
   const [verb, ...rest] = words.split(" ");
   return (
     <span>
       {verb}
-      <span className="max-[359px]:sr-only"> {rest.join(" ")}</span>
+      <span className="max-[24.375rem]:sr-only"> {rest.join(" ")}</span>
     </span>
   );
 }

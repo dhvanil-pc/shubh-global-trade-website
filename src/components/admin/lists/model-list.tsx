@@ -79,7 +79,7 @@ export function ModelList({ models, products, initialNotice }: ModelListProps) {
                   {empty.map(({ id, name }) => (
                     <li key={id}>
                       <Button asChild variant="outline" size="sm" className="border-line">
-                        <AdminLink href={addTo(id)} aria-label={`Add a model to ${name}`}>
+                        <AdminLink href={addTo(id)} aria-label={`Add model to ${name}`}>
                           <Plus aria-hidden />
                           {name}
                         </AdminLink>
@@ -97,22 +97,22 @@ export function ModelList({ models, products, initialNotice }: ModelListProps) {
 }
 
 function GroupHeading({ product }: { product: ProductSummary }) {
-  const { id, slug, name, modelCount } = product;
+  const { id, name, modelCount } = product;
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
-      <h2 id={`models-${id}`} className="text-lg">
+    <div className="mb-2 flex items-center gap-x-3 px-1">
+      <h2 id={`models-${id}`} className="min-w-0 text-lg">
         <AdminLink
-          href={`${ADMIN_ROUTES.products}/${slug}`}
+          href={`${ADMIN_ROUTES.products}/${id}`}
           className="transition-colors duration-150 hover:text-blue"
         >
           {name}
         </AdminLink>
       </h2>
-      <span className="figures rounded-full bg-stage px-2.5 py-0.5 text-sm text-navy">
+      <span className="figures shrink-0 rounded-full bg-stage px-2.5 py-0.5 text-sm text-navy">
         {modelCount} model{modelCount === 1 ? "" : "s"}
       </span>
-      <Button asChild variant="ghost" size="sm" className="ml-auto hover:bg-stage">
-        <AdminLink href={addTo(id)} aria-label={`Add a model to ${name}`}>
+      <Button asChild variant="ghost" size="sm" className="ml-auto shrink-0 hover:bg-stage">
+        <AdminLink href={addTo(id)} aria-label={`Add model to ${name}`}>
           <Plus aria-hidden />
           <span>
             Add<span className="max-sm:sr-only"> model</span>
