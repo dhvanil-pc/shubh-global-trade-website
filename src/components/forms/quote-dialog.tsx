@@ -10,8 +10,22 @@ import { labels } from "@/content/labels";
 import { readCapacity } from "@/lib/catalog/quote-capacity";
 import type { QuoteChoice } from "@/lib/catalog/quote-options";
 
-/* The form is loaded when the window is first opened, so no page waits for it. */
-const QuoteForm = lazy(() => import("@/components/forms/quote-form").then((m) => ({ default: m.QuoteForm })));
+/** The link that opened the window, with the product it asks for. */
+const pressed: { href: string } = { href: ROUTES.quote };
+
+/*
+ * The form is loaded when the window is first opened, so no page waits for it. When it cannot be loaded (a weak
+ * connection, or a page left open while the website was updated), the visitor goes to the quote page instead,
+ * which brings the form, Call and WhatsApp with it.
+ */
+const QuoteForm = lazy(() =>
+  import("@/components/forms/quote-form")
+    .then((m) => ({ default: m.QuoteForm }))
+    .catch(() => {
+      location.assign(pressed.href);
+      return new Promise<never>(() => {});
+    }),
+);
 
 interface QuoteDialogProps extends FormContact {
   groups: QuoteOptionGroup[];
@@ -43,6 +57,7 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
       if (location.pathname === ROUTES.quote) return;
       // Stops the browser and the router from leaving the page.
       event.preventDefault();
+      pressed.href = link.href;
       openedFrom.current = { link, path: location.pathname, scroll: window.scrollY };
       // After sending, the next opening starts with an empty form. Otherwise what was typed is kept.
       if (!dialogRef.current?.querySelector("form")) setRound((value) => value + 1);
