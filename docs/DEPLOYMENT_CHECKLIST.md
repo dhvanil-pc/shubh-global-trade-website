@@ -38,16 +38,16 @@ Render has no place in India. Singapore is its nearest one. That is fine here: v
 
 **New > Web Service**, choose the repository, then:
 
-| Setting           | Value                                                                                                           |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| Language          | Node                                                                                                            |
-| Branch            | `main`                                                                                                          |
-| Region            | Singapore. It cannot be changed later                                                                           |
-| Build command     | `npm ci --include=dev && npm run build`                                                                         |
-| Start command     | `npm start`                                                                                                     |
-| Plan              | `0.5c-512mb` (Starter), one instance                                                                            |
-| Health check path | `/robots.txt`. It answers without the database, so a problem at Supabase never restarts the website for nothing |
-| Auto-deploy       | Off, or "After CI checks pass". Then nothing goes online by accident                                            |
+| Setting           | Value                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Language          | Node                                                                                                                      |
+| Branch            | `main`                                                                                                                    |
+| Region            | Singapore. It cannot be changed later                                                                                     |
+| Build command     | `npm ci --include=dev && npm run build`                                                                                   |
+| Start command     | `node_modules/.bin/next start`. Not `npm start`: npm stops at once and leaves no time for a request that is still running |
+| Plan              | `0.5c-512mb` (Starter), one instance                                                                                      |
+| Health check path | `/robots.txt`. It answers without the database, so a problem at Supabase never restarts the website for nothing           |
+| Auto-deploy       | Off, or "After CI checks pass". Then nothing goes online by accident                                                      |
 
 `--include=dev` matters: the tools that build the website are among the "dev" packages, and a host that leaves them out stops with "Cannot find module '@tailwindcss/turbopack'". Do not remove them again after the build (`npm prune`), see section 7.
 
@@ -118,18 +118,18 @@ What the lines in the log mean. They hold no name, number or message of a visito
 ## 7. Good to know for the developer
 
 - **Pictures.** `npm prune --omit=dev` after the build removes the program that makes pictures small (`sharp`). Nothing warns you: the website then sends the full pictures (135 KB instead of 6 KB for one card).
-- **Memory.** Building took 1.2 to 1.4 GB. On a server of your own with less, build elsewhere.
+- **Memory.** Building took 1.2 to 1.4 GB, so on a small server of your own, build elsewhere. The running website stayed under 424 MB in a limit of 512 MB, while it made 150 pictures (12 at once) and answered 320 pages (20 at once, the slowest in 0.7 seconds). This was measured on 28 December 2026 on a test computer, not at the host.
 - **One server only.** The limits on wrong passwords and messages and the saved answers of the database are kept on the server itself. With two, each counts alone, and a change in the panel shows on the other one after up to 5 minutes.
 - **A server of your own behind Nginx.** It must pass on the real name: `proxy_set_header Host $host;` and `proxy_set_header X-Forwarded-Proto $scheme;`. Without the name, every form and the login fail.
 - **Packages.** On 28 December 2026 `npm audit` found no known problem. `npm outdated` lists only small updates (`@hookform/resolvers`, `@playwright/test`, `tailwindcss`) and one large one that can wait (TypeScript 7). Two warnings about `eslint` during `npm ci` are harmless.
 
 ## 8. Going back
 
-| What is wrong                                    | Do this                                                                                                                                                                                               |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The new version has a mistake                    | Render: open the service, **Events** (or **Deploys**), the last good version, **Rollback**. It takes about a minute. The content and the enquiries stay as they are, because they are in the database |
-| A wrong value in **Environment**                 | Correct it, then **Save, rebuild, and deploy**                                                                                                                                                        |
-| The new host does not work at all                | Put the old address records of the domain back (from the screenshot in section 2). With a TTL of 300 this takes a few minutes for most visitors                                                       |
-| Somebody changed or deleted content in the panel | `docs/BACKUP_AND_RESTORE.md`                                                                                                                                                                          |
+| What is wrong                                    | Do this                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The new version has a mistake                    | Render: open the service, **Deploys**, press **Rollback** beside the last good version, then **Rollback to this deploy**. Render keeps the last 5. It uses the old values of **Environment** too, and turns automatic deploys off: turn them on again under **Settings** after the mistake is corrected. The content and the enquiries stay as they are, because they are in the database |
+| A wrong value in **Environment**                 | Correct it, then **Save, rebuild, and deploy**                                                                                                                                                                                                                                                                                                                                            |
+| The new host does not work at all                | Put the old address records of the domain back (from the screenshot in section 2). With a TTL of 300 this takes a few minutes for most visitors                                                                                                                                                                                                                                           |
+| Somebody changed or deleted content in the panel | `docs/BACKUP_AND_RESTORE.md`                                                                                                                                                                                                                                                                                                                                                              |
 
 Changes to the database are not part of a release. Should a later version bring a new SQL file, make a backup first and write the way back into that file.

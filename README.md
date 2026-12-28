@@ -134,7 +134,13 @@ Limits to know about:
 - Each time the saved copy is used, a line is written to the server log.
 - An enquiry sent during an outage still reaches you if Resend is connected. If neither works, the visitor is told that it was not sent.
 
-## 7. For developers
+## 7. Put it online, and look after it
+
+- [docs/DEPLOYMENT_CHECKLIST.md](docs/DEPLOYMENT_CHECKLIST.md): which host, its settings, the domain, what to check, and the way back.
+- [docs/BACKUP_AND_RESTORE.md](docs/BACKUP_AND_RESTORE.md): a copy of the database and the photos every month, and how to put it back.
+- [docs/CLIENT_HANDOVER.md](docs/CLIENT_HANDOVER.md): for the owner: accounts, costs, what to do each day and month, and what to do when something is wrong.
+
+## 8. For developers
 
 | Command                           | What it does                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -153,7 +159,7 @@ src/content      Page texts, and the saved copy of everything the admin panel ca
 src/lib          catalog, site (settings, projects, clients, FAQs), admin (reads and saves), auth, email, inquiry, seo, supabase
 src/schemas      Rules for every form, shared by browser and server
 supabase         SQL files, numbered in the order to run them
-docs             Verified facts, redesign plan, SEO plan, performance, open questions for the owner
+docs             Going online, backup, handover, verified facts, redesign and SEO plan, performance, open questions for the owner
 .claude          Agents, rules and skills for working on this project with Claude Code
 ```
 
