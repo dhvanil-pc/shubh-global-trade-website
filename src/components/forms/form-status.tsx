@@ -27,7 +27,8 @@ interface FormStatusProps extends FormContact {
 /** Outcome of sending a form. Failure always offers another way to reach the business. */
 export function FormStatus({ status, phone, help, ref }: FormStatusProps) {
   if (!status) return null;
-  const values = { phone };
+  /* The number stays on one line. */
+  const values = { phone: phone.replaceAll(" ", "\u00a0") };
 
   if (status === "sent") {
     return (
