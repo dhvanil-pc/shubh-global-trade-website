@@ -1,6 +1,6 @@
 # Design rules: the plant room record
 
-Real installations shown large and labelled like equipment. Real figures (litres per hour, pressure) are the graphic material. Modern but calm: the owner asked for "not too modern". Reasons and sources: `docs/redesign-plan.md`.
+Real installations shown large and labelled like equipment. Real figures (litres per hour, pressure) are the graphic material. Modern but calm: the owner asked for "not too modern".
 
 ## Tokens (`src/app/globals.css`; no other colours)
 

@@ -92,7 +92,7 @@ What to tell your developer: what you did, what you saw (a photo of the screen),
 | Anything else on the website     | Your developer. Write the name and number here: ____________________ |
 | Bills and access of an account   | The support of that provider. Never the developer alone              |
 
-A new developer starts with `README.md`, then `docs/PROJECT_AUDIT.md`.
+A new developer starts with `README.md`, then the rules in `.claude/rules`.
 
 ## Never do this
 

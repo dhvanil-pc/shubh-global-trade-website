@@ -56,7 +56,7 @@ Clicks on the built site, with a stand-in database that answers as slowly as Mum
 ## Added on 26 December 2026
 
 - Public pages answer `private, no-cache` instead of `no-store`, so the browser may keep them for the Back button. Admin pages stay `no-store`.
-- Lighthouse before and after: `docs/seo-report-2026-12-26.md`. The amount loaded on a first visit did not change.
+- The amount loaded on a first visit did not change.
 
 ## Added on 28 December 2026
 
@@ -97,4 +97,4 @@ Tried and left out:
 - Fewer picture widths, form rules without their helper, and sharing one database answer between visitors who arrive at the same moment: too little gain, or a risk of showing old content after a save.
 - More database indexes: not needed below about 50,000 enquiries.
 
-The start figures of the handover, the load tests and the index advice are in `docs/PERFORMANCE_REPORT.md`. For later changes: everybody who waits for the content shares one read, and a read that began before a change in the panel is done again. This works because every change goes through `createSessionClient()`. A change made any other way must call `noteChange()` as well. Every save still calls `updateTag`.
+For later changes: everybody who waits for the content shares one read, and a read that began before a change in the panel is done again. This works because every change goes through `createSessionClient()`. A change made any other way must call `noteChange()` as well. Every save still calls `updateTag`.

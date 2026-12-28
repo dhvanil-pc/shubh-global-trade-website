@@ -3,6 +3,7 @@
 ## Contact and company
 
 - Email: since 28 December 2026 the website shows info@shubhglobaltrade.com, as you asked. Please send a message to it from another account: does it arrive?
+- Press "Get directions" on the Contact page once. Does it open your shop?
 - Address spelling: "Shiv Sahjananad" on the website, "Shiv Sahjanand" on Instagram.
 - The Google Maps place, the Facebook address and Justdial say "Shubh Aqua Service". Is it the same business, and which name should customers see?
 
@@ -36,6 +37,7 @@
 
 - Three old videos had the same caption (25 LPH RO and 40 litre cooler), which does not match what they show. The new captions only describe the picture. What are the real capacities?
 - What does "UTC" stand for in "UTC RO system"?
+- "Bapu College" has a logo that says "Bapu Gujarat Knowledge Village", and "Kishor Classes" one that says "Kishor Institute". Which names do they use?
 - Do all nine clients agree to their logo being shown? Larger logo files would be sharper, especially Papaya Care, RWorld and Dev Group.
 
 ## Photos that would help the design most
