@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Zod normally builds code at run time, which the site\'s content security policy forbids. */
+/** Zod normally builds code at run time, which the site's content security policy forbids. */
 z.config({ jitless: true });
 
 /** Rules for the admin forms, shared by the browser and the server. */

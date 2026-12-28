@@ -16,7 +16,7 @@ interface SharePreviewProps {
 }
 
 /** Roughly how WhatsApp and Facebook show a link. */
-export function SharePreview({ image, address, title, text }: SharePreviewProps) {
+function SharePreview({ image, address, title, text }: SharePreviewProps) {
   return (
     <div className="overflow-hidden rounded-control border border-line bg-canvas">
       <div className="relative aspect-[1200/630] bg-stage">

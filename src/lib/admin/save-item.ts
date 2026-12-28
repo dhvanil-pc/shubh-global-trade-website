@@ -10,6 +10,7 @@ import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
 
 export const INVALID = "Some fields need attention. Check the form and try again.";
 export const GONE = "This item no longer exists. Go back to the list and refresh.";
+export const FOREIGN_PICTURE = "Upload photos here instead of linking to another website.";
 
 export const idSchema = z.guid();
 export const itemTableSchema = z.enum([
@@ -49,8 +50,7 @@ export async function saveItem(
   before: Picture[] = [],
 ): Promise<ActionResult<{ id: string }>> {
   if (id !== null && !idSchema.safeParse(id).success) return failure(GONE);
-  if (!hasOnlyOwnImages(picturesIn(row), connection.url))
-    return failure("Upload photos here instead of linking to another website.");
+  if (!hasOnlyOwnImages(picturesIn(row), connection.url)) return failure(FOREIGN_PICTURE);
 
   if (id === null) {
     const { data, error } = await client.from(table).insert(row).select("id").single();

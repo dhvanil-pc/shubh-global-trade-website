@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { savedPages } from "@/content/page-meta";
 import { hasOnlyOwnImages, picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
-import { GONE, idSchema, INVALID } from "@/lib/admin/save-item";
+import { FOREIGN_PICTURE, GONE, idSchema, INVALID } from "@/lib/admin/save-item";
 import { admitAdmin } from "@/lib/auth/require-admin";
 import { settingsToRow, websiteSeoToRow } from "@/lib/site/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
@@ -24,8 +24,6 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
   return { ok: true, data: undefined };
 }
 
-const FOREIGN_PICTURE = "Upload photos here instead of linking to another website.";
-
 /** Words in Google and the share picture of one of the fixed pages. */
 export async function savePageSeo(path: string, input: unknown): Promise<ActionResult> {
   const admin = await admitAdmin();
@@ -36,7 +34,13 @@ export async function savePageSeo(path: string, input: unknown): Promise<ActionR
   const { shareImage, ...words } = data;
   if (!hasOnlyOwnImages(picturesIn({ share_image: shareImage }), connection.url))
     return failure(FOREIGN_PICTURE);
-  const { data: before } = await client.from("page_seo").select("*").eq("path", path).maybeSingle();
+  const { data: before, error: unread } = await client
+    .from("page_seo")
+    .select("*")
+    .eq("path", path)
+    .maybeSingle();
+  // Without the old row, a picture that was taken out would stay and still be called saved.
+  if (unread) return databaseFailure(unread);
   const old = picturesIn(before ?? {});
   const { error } = await client.from("page_seo").upsert({
     path,

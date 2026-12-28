@@ -79,7 +79,7 @@ export function ItemForm<Input extends FieldValues, Output>(props: ItemFormProps
 }
 
 /** Photos that were added and never saved do not stay behind in the storage. */
-export function useUploadCleanUp() {
+function useUploadCleanUp() {
   useEffect(() => {
     // A page the browser keeps for the Back button can still be saved later.
     const onHide = (event: PageTransitionEvent) => !event.persisted && discardUploads();

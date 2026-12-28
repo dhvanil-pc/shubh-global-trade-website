@@ -2,7 +2,7 @@ import { z } from "zod";
 import { formContent } from "@/content/form";
 import { isPhoneNumber } from "@/lib/site/contact";
 
-/** Zod normally builds code at run time, which the site\'s content security policy forbids. */
+/** Zod normally builds code at run time, which the site's content security policy forbids. */
 z.config({ jitless: true });
 
 const messages = formContent.validation;
