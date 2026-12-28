@@ -1,5 +1,7 @@
 import { BadgeCheck, CalendarDays, HardHat, Landmark, Ruler, Store, Wrench } from "lucide-react";
 import { homeContent } from "@/content/home";
+import { getSettings } from "@/lib/site";
+import { fill } from "@/lib/utils";
 
 export const REASON_ICONS: Record<string, typeof Store> = {
   company: Store,
@@ -12,13 +14,14 @@ export const REASON_ICONS: Record<string, typeof Store> = {
 };
 
 /** The benefits, short, for product and service pages. Phones show the names only. */
-export function ReasonsSection({ className }: { className?: string }) {
+export async function ReasonsSection({ className }: { className?: string }) {
   const { detailHeading, proof, points } = homeContent.why;
+  const { companyName } = await getSettings();
   return (
     <section data-reveal="" aria-labelledby="why-heading" className={className}>
       <div className="page-width py-8 md:py-12 xl:py-16">
         <h2 id="why-heading" className="text-h2">
-          {detailHeading}
+          {fill(detailHeading, { company: companyName })}
         </h2>
         <p className="mt-2 max-w-[62ch] text-lede">{proof}</p>
         <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-x-4 md:grid-cols-2 md:gap-x-8 lg:grid-cols-3">

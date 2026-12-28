@@ -178,7 +178,7 @@ export const homeContent = {
   why: {
     heading: "Why choose us",
     /** The short version on product and service pages. */
-    detailHeading: "Why choose Shubh Global Trade",
+    detailHeading: "Why choose {company}",
     proof: "500+ clients served, 15+ years of experience, ISO certified and a GeM registered seller.",
     intro: "We sell, install and look after water systems from our shop in {place}.",
     /** Homepage only: verified figures (docs/source-facts.md), then four short benefits. */
