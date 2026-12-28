@@ -8,13 +8,13 @@ The planned address is `https://shubhglobaltrade.com`, without "www".
 
 Prices were read on the websites of the hosts on 28 December 2026. They are in US dollars, and tax can come on top.
 
-| Host                                         | Price a month                               | For this website                                                                                                                                                                                      |
-| -------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Render**, plan `0.5c-512mb`, **Singapore** | $7, with 5 GB of traffic, then $0.15 per GB | **Recommended.** One server that is always on, so the limits on wrong passwords and on messages count correctly. A new version only gets visitors after it has answered, and going back is one button |
-| Vercel Pro, Mumbai                           | $20, with $20 of use included               | Good, and nearest to the database (also Mumbai). It costs more, and it can run several copies at once: each counts wrong passwords and messages by itself                                             |
-| Vercel Hobby                                 | $0                                          | **Not allowed.** The terms say: "You shall only use the Services under a Hobby plan for your personal or non-commercial use"                                                                          |
-| Render free plan                             | $0                                          | Not suitable: it goes to sleep when nobody visits, and the next visitor waits                                                                                                                         |
-| A small server of your own                   | from a few dollars                          | Only with a technician who installs updates every month, for as long as the website exists                                                                                                            |
+| Host                                         | Price a month                               | For this website                                                                                                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Render**, plan `0.5c-512mb`, **Singapore** | $7, with 5 GB of traffic, then $0.15 per GB | **Recommended.** One server that is always on, so the limits on wrong passwords and on messages count correctly. A new version only gets visitors after it has answered, and going back is one button                     |
+| Vercel Pro, Mumbai                           | $20, with $20 of use included               | Good, and nearest to the database (also Mumbai). Choose the region `bom1` yourself: the usual one is Washington. It costs more, and it can run several copies at once: each counts wrong passwords and messages by itself |
+| Vercel Hobby                                 | $0                                          | **Not allowed.** The terms say: "You shall only use the Services under a Hobby plan for your personal or non-commercial use"                                                                                              |
+| Render free plan                             | $0                                          | Not suitable: it stops after 15 minutes without a visitor, and the next one waits about a minute. Render itself says not to use it for a real website                                                                     |
+| A small server of your own                   | not looked up                               | Only with a technician who installs updates every month, for as long as the website exists                                                                                                                                |
 
 Render has no place in India. Singapore is its nearest one. That is fine here: visitors get pages from a copy that the server keeps, and the panel was measured with a database that is 80 milliseconds away (`docs/performance.md`).
 
@@ -47,7 +47,7 @@ Render has no place in India. Singapore is its nearest one. That is fine here: v
 | Start command     | `node_modules/.bin/next start`. Not `npm start`: npm stops at once and leaves no time for a request that is still running |
 | Plan              | `0.5c-512mb` (Starter), one instance                                                                                      |
 | Health check path | `/robots.txt`. It answers without the database, so a problem at Supabase never restarts the website for nothing           |
-| Auto-deploy       | Off, or "After CI checks pass". Then nothing goes online by accident                                                      |
+| Auto-deploy       | Off. Then nothing goes online by accident                                                                                 |
 
 `--include=dev` matters: the tools that build the website are among the "dev" packages, and a host that leaves them out stops with "Cannot find module '@tailwindcss/turbopack'". Do not remove them again after the build (`npm prune`), see section 7.
 
@@ -113,6 +113,7 @@ What the lines in the log mean. They hold no name, number or message of a visito
 | `[settings] SUPABASE_PUBLISHABLE_KEY holds a secret key` | The wrong key                                                                                         | Make a new secret key in Supabase at once, because the old one was copied. Use the publishable key |
 | `[inquiry] The enquiry was not stored`                   | The database refused an enquiry. It was sent by email instead, if Resend works                        | Read the reason in the same line                                                                   |
 | `[email] The provider did not accept the message`        | `401`: wrong key. `403` or `422`: the sender is not on a verified domain. `429`: the limit is reached | Correct it in Resend or in the settings                                                            |
+| `[admin]`                                                | Something in the panel was not saved or not read. The person saw a message                            | Read the reason in the same line                                                                   |
 | `Failed to find Server Action`                           | Somebody had an old page open while a new version went online                                         | Nothing. If there are many: `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` is missing                        |
 
 ## 7. Good to know for the developer

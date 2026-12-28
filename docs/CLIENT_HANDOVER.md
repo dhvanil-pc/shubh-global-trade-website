@@ -74,7 +74,7 @@ Read on 28 December 2026, in US dollars. Tax can come on top.
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | The website does not open                        | Try with mobile data. If it still does not open, look at the account of the host: is a payment open? Then call your developer |
 | The website shows old texts                      | Supabase may be paused. Sign in at supabase.com and press **Resume project**. Your texts come back by themselves              |
-| The panel says it did not get an answer          | The same. Nothing you saved is lost                                                                                           |
+| The panel says "The page did not answer"         | The same. Nothing you saved is lost                                                                                           |
 | "Not saved. Check your connection and try again" | Copy your text to a safe place, load the page again, paste it and save                                                        |
 | You cannot sign in                               | After 5 wrong passwords, wait 15 minutes. A forgotten password is set again by your developer in Supabase                     |
 | No emails, but enquiries are in the panel        | Look in the spam folder. Then ask your developer to look at Resend. Nothing is lost                                           |
