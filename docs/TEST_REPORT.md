@@ -43,7 +43,7 @@ npm run test:e2e                  # the website and the panel in a real browser
 
 ## What is covered
 
-There are 207 tests in 17 files: 28 for the rules in the code (`tests/unit`) and 179 in a browser (`tests/e2e`). Files marked **new** were added in this review.
+There are 208 tests in 17 files: 28 for the rules in the code (`tests/unit`) and 180 in a browser (`tests/e2e`). Files marked **new** were added in this review.
 
 ### Public website
 
@@ -102,18 +102,19 @@ There are 207 tests in 17 files: 28 for the rules in the code (`tests/unit`) and
 
 ## What the tests found in this review
 
-| Fault                                                                                                                                          | State                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Changing the web address of a product or service saved it, but then the panel said "This item no longer exists"                                | Corrected, tested in `admin-content`               |
-| The heading "Why choose Shubh Global Trade" stayed when the business name was changed in Website Settings                                      | Corrected, tested in `everywhere`                  |
-| A question kept its link to a product that was hidden, so visitors reached "Page not found"                                                    | Corrected, tested in `empty-and-away`              |
-| "Enquire now" failed when the form for the window could not be loaded on a weak line                                                           | Corrected, tested in `form-checks`                 |
-| A note about an enquiry could be saved twice, Undo went away with the last enquiry of a page, the forward button did not open an enquiry again | Corrected, tested in `enquiry-work`                |
-| On a slow line the panel said for a moment that there are no enquiries                                                                         | Corrected, tested in `enquiry-work`                |
-| "Get directions" led to the middle of the map picture, beside the shop                                                                         | Corrected, tested in `links`                       |
-| The tests themselves: an interrupted run left its made-up content for the next run, and some tests shared the limit of 5 messages per visitor  | Corrected: every run and every visitor start fresh |
+| Fault                                                                                                                                                                                                | State                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Changing the web address of a product or service saved it, but then the panel said "This item no longer exists"                                                                                      | Corrected, tested in `admin-content`               |
+| The heading "Why choose Shubh Global Trade" stayed when the business name was changed in Website Settings                                                                                            | Corrected, tested in `everywhere`                  |
+| A question kept its link to a product that was hidden, so visitors reached "Page not found"                                                                                                          | Corrected, tested in `empty-and-away`              |
+| "Enquire now" failed when the form for the window could not be loaded on a weak line                                                                                                                 | Corrected, tested in `form-checks`                 |
+| A note about an enquiry could be saved twice, Undo went away with the last enquiry of a page, the forward button did not open an enquiry again                                                       | Corrected, tested in `enquiry-work`                |
+| On a slow line the panel said for a moment that there are no enquiries                                                                                                                               | Corrected, tested in `enquiry-work`                |
+| "Get directions" led to the middle of the map picture, beside the shop                                                                                                                               | Corrected, tested in `links`                       |
+| On a slow computer the cursor did not go to the box with a mistake when its section was closed (14 of 18 times on a computer made 6 to 20 times slower, now 0 of 18). Found by the last complete run | Corrected, tested in `admin`                       |
+| The tests themselves: an interrupted run left its made-up content for the next run, and some tests shared the limit of 5 messages per visitor                                                        | Corrected: every run and every visitor start fresh |
 
-Ten of the new tests belong to these corrections. Each of them failed on the website before the correction and passes after it.
+Eleven of the new tests belong to these corrections. Each of them failed on the website before the correction and passes after it.
 
 **No fault after all**
 
