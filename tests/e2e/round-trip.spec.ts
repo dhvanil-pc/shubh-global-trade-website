@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { newVisitor, takeTimeToType } from "../support/website";
 
 /**
  * Everything the owner can add, change, hide, order and delete, checked on the pages visitors see. Here the
@@ -29,15 +30,7 @@ test.afterEach(async ({ page, request }) => {
   await expect(page.getByText(/is now hidden/)).toBeVisible();
 });
 
-/** A visitor: another browser, without the login. */
-async function asVisitor(page: Page): Promise<Page> {
-  // An address of its own: other tests may have used up the messages one visitor may send.
-  const context = await page
-    .context()
-    .browser()!
-    .newContext({ extraHTTPHeaders: { "x-visitor-ip": "192.0.2.8" } });
-  return context.newPage();
-}
+const asVisitor = (page: Page) => newVisitor(page.context().browser()!);
 
 async function deleteHere(page: Page, noun: string) {
   await page.getByRole("button", { name: `Delete ${noun}` }).click();
@@ -291,7 +284,7 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   await visitor.getByLabel("Name", { exact: true }).fill("Round Trip Person");
   await visitor.getByLabel("Phone number").fill("98765 43210");
   await visitor.locator("#contact-message").fill("Please call me.");
-  await visitor.waitForTimeout(3500);
+  await takeTimeToType(visitor);
   await visitor.getByRole("button", { name: /^Send/ }).click();
   await expect(visitor.getByText("Your message was sent")).toBeVisible();
   // On the dashboard the person leaves the list when marked, and Undo brings them back.

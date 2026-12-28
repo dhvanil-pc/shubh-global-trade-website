@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { findProblems } from "../support/phone-problems";
+import { takeTimeToType, useOwnAddress } from "../support/website";
 
 /** The site connected to the stand-in database, which holds one published product. */
 const SITE = "http://localhost:3101";
@@ -1127,8 +1128,13 @@ test("words typed while the form is being saved stay, as unsaved changes", async
   await forgetWrites(request);
   await name.fill("First");
   await answerLate(page, 1000);
+  // The button says "Saving..." while the rules of the form still load. Words typed then belong to this save.
+  const isSent = page.waitForRequest(
+    (sent) => sent.method() === "POST" && !!sent.postData()?.includes("First"),
+  );
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("button", { name: "Saving..." })).toBeVisible();
+  await isSent;
   await name.fill("Second");
   await expect(page.getByRole("button", { name: "Save changes" })).toBeEnabled();
   await expect(name).toHaveValue("Second");
@@ -1582,7 +1588,8 @@ test("a model goes from the admin panel to an enquiry", async ({ page, request }
   await page.getByLabel("Where do you need it?").fill("Sargasan");
   await page.getByLabel("Name", { exact: true }).fill("Test Person");
   await page.getByLabel("Phone number").fill("98765 43210");
-  await page.waitForTimeout(3500);
+  await useOwnAddress(page);
+  await takeTimeToType(page);
   await page.getByRole("button", { name: "Send enquiry" }).click();
   await expect
     .poll(async () => (await readWrites(request)).filter((write) => write.table === "enquiries"))

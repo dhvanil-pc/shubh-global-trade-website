@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page, type Response } from "@playwright/test";
+import { newVisitor, takeTimeToType, useOwnAddress } from "../support/website";
 
 const CONNECTED = "http://localhost:3101";
 const CONTROL = "http://127.0.0.1:3999/control";
@@ -58,18 +59,19 @@ test("without email settings the form says it was not sent", async ({ page }) =>
 
 test("contact and quote forms are stored and sent by email", async ({ page, request }) => {
   await setStub(request, { emailFails: false, databaseFails: false, emails: [], writes: [] });
+  await useOwnAddress(page);
   await page.goto(`${CONNECTED}/contact`);
   await page.getByLabel("Name", { exact: true }).fill("Test Person");
   await page.getByLabel("Phone number").fill("+91 98765 43210");
   await page.getByLabel("Email address").fill("person@example.com");
   await page.getByLabel("How can we help?").fill("Our softener needs new resin.");
-  await page.waitForTimeout(TYPING_TIME);
+  await takeTimeToType(page);
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Your message was sent")).toBeVisible();
 
   await page.goto(`${CONNECTED}/request-a-quote?item=database-only-product`);
   await fillQuote(page);
-  await page.waitForTimeout(TYPING_TIME);
+  await takeTimeToType(page);
   const button = page.getByRole("button", { name: "Send enquiry" });
   await button.click();
   await expect(page.getByText("Your message was sent")).toBeVisible();
@@ -115,9 +117,10 @@ test("one of the two ways is enough, but nothing is reported as sent when both f
   const openForm = async () => {
     await page.goto(`${CONNECTED}/request-a-quote?item=database-only-product`);
     await fillQuote(page);
-    await page.waitForTimeout(TYPING_TIME);
+    await takeTimeToType(page);
   };
   try {
+    await useOwnAddress(page);
     await setStub(request, { emailFails: true, databaseFails: true, emails: [], writes: [] });
     await openForm();
     await send();
@@ -147,8 +150,7 @@ test("a phone with a wrong clock, or a form left open for days, can still send",
   await setStub(request, { emails: [], writes: [] });
   const DAY = 24 * 3_600_000;
   for (const shift of [30_000, -3 * DAY]) {
-    const context = await browser.newContext({ extraHTTPHeaders: { "x-visitor-ip": "192.0.2.9" } });
-    const page = await context.newPage();
+    const page = await newVisitor(browser);
     await page.addInitScript((ms) => {
       const now = Date.now.bind(Date);
       Date.now = () => now() + ms;
@@ -157,10 +159,11 @@ test("a phone with a wrong clock, or a form left open for days, can still send",
     await page.getByLabel("Name", { exact: true }).fill("Test Person");
     await page.getByLabel("Phone number").fill("98765 43210");
     await page.getByLabel("How can we help?").fill("Our softener needs new resin.");
+    // Here the test really waits, so that the time a person needs is enough for the website.
     await page.waitForTimeout(TYPING_TIME);
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(page.getByText("Your message was sent"), `${shift} ms`).toBeVisible();
-    await context.close();
+    await page.context().close();
   }
   expect((await readStub(request)).writes).toHaveLength(2);
 });
@@ -224,7 +227,7 @@ test("the quote window sends an enquiry and leaves the visitor where they were",
 }) => {
   await setStub(request, { emailFails: false, databaseFails: false, emails: [], writes: [] });
   // A visitor of its own: the tests before this one may have used up the messages one visitor may send.
-  await page.setExtraHTTPHeaders({ "x-visitor-ip": "192.0.2.7" });
+  await useOwnAddress(page);
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto(`${CONNECTED}/products/database-only-product`);
   const link = page.getByRole("link", { name: "Enquire now about Database Only Product" }).first();
@@ -249,7 +252,7 @@ test("the quote window sends an enquiry and leaves the visitor where they were",
   await window_.getByRole("button", { name: "Send enquiry" }).click();
   await expect(window_.locator("[aria-invalid=true]").first()).toBeFocused();
   await fillQuote(page);
-  await page.waitForTimeout(TYPING_TIME);
+  await takeTimeToType(page);
   await window_.getByRole("button", { name: "Send enquiry" }).click();
   await expect(window_.getByText("Your message was sent")).toBeVisible();
   expect((await readStub(request)).writes).toMatchObject([
