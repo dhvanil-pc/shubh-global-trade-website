@@ -251,7 +251,10 @@ test("a project that is no longer featured leaves the homepage and stays on the 
   await expect(photo).toBeVisible();
   await page.goto(`${SITE}/sgtadmin/projects`);
   await page.getByRole("link", { name: "Edit 100 LPH: Test Project 1" }).click();
-  await page.getByRole("checkbox", { name: /homepage/ }).uncheck();
+  // The form fills its boxes when its code has loaded. Before that every box looks empty.
+  const onHomepage = page.getByRole("checkbox", { name: /homepage/ });
+  await expect(onHomepage).toBeChecked();
+  await onHomepage.uncheck();
   await expect(page.getByText("Unsaved changes").first()).toBeVisible();
   await save(page);
   await expect(page.getByText("Saved. Visitors see the new version now.")).toBeVisible();

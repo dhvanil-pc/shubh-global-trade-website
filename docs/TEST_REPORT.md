@@ -40,7 +40,7 @@ npm run test:e2e                  # the website and the panel in a real browser
 
 ## What is covered
 
-There are 206 tests in 17 files: 28 for the rules in the code (`tests/unit`) and 178 in a browser (`tests/e2e`). Files marked **new** were added in this review.
+There are 207 tests in 17 files: 28 for the rules in the code (`tests/unit`) and 179 in a browser (`tests/e2e`). Files marked **new** were added in this review.
 
 ### Public website
 
@@ -112,9 +112,12 @@ There are 206 tests in 17 files: 28 for the rules in the code (`tests/unit`) and
 
 Ten of the new tests belong to these corrections. Each of them failed on the website before the correction and passes after it.
 
+**No fault after all**
+
+- A program that ticked a box in a form of the panel at the very first moment seemed to lose the tick (3 of 25 times). Counting the clicks showed why: while the code of the page still loads, the form is locked and its boxes look empty, so the program thought the box was already right and never pressed it. On a computer made 8 times slower this happened 17 of 18 times, each time with 0 clicks. Every real click was saved: 41 of 41 here, and 60 of 60 in a second check.
+
 **Left as it is**
 
-- A program that ticks a box in a form of the panel at the very first moment it can be pressed sometimes loses the tick: 3 of 25 times. The box visibly jumps back. With 0.7 seconds before saving it was 0 of 25. A person is hardly that fast, and holding every form back for longer would cost more than it gives.
 - The Projects page without any project shows its heading and the band at the end, without a sentence in between. With projects, as now, nobody sees this.
 
 ## Would the tests notice a fault?

@@ -72,19 +72,50 @@ Panel, database at 80 ms. "Database" is the number of questions; they are asked 
 
 ## Final before and after
 
-<!-- FINAL MEASUREMENT: START. The coordinator fills this in from a quiet machine, after all work is joined. -->
+<!-- FINAL MEASUREMENT: START -->
 
-**Not measured yet.** Compare with the start figures above, measured in the same way.
+Measured on 28 December 2026 on a quiet machine, in the same way as the start figures: version 40cd592 before, version f8ffddf after (all work joined). Each cell says before / after.
 
-| What                                        | Start          | Final           |
-| ------------------------------------------- | -------------- | --------------- |
-| Homepage on a phone, main picture there     | 2.11 s         | to be filled in |
-| Homepage on a phone, scripts and everything | 196 KB, 578 KB | to be filled in |
-| Products on a phone, main picture there     | 1.66 s         | to be filled in |
-| About on a phone, main picture there        | 2.03 s         | to be filled in |
-| Homepage on a computer, main picture there  | 0.57 s         | to be filled in |
-| Dashboard, server answers                   | 106 ms         | to be filled in |
-| Enquiries, server answers and click         | 118 ms, 134 ms | to be filled in |
+**The website is as fast as before. No speed gain is claimed.** The differences are the normal variation of a measurement. Accessibility, best practices and SEO score 100 on all ten pages, before and after, and nothing moves while a page loads.
+
+| Page            | Phone: score | Phone: main picture or text | Phone: blocked | Phone: scripts | Phone: everything | Computer: score | Computer: main picture or text |
+| --------------- | ------------ | --------------------------- | -------------- | -------------- | ----------------- | --------------- | ------------------------------ |
+| Homepage        | 99 / 99      | 2.11 s / 2.11 s             | 52 / 56 ms     | 196 / 196 KB   | 578 / 578 KB      | 100 / 100       | 0.57 s / 0.57 s                |
+| Products        | 100 / 100    | 1.66 s / 1.66 s             | 52 / 52 ms     | 177 / 177 KB   | 523 / 524 KB      | 100 / 100       | 0.39 s / 0.39 s*               |
+| One product     | 99 / 100     | 1.66 s / 1.66 s             | 74 / 53 ms     | 200 / 200 KB   | 495 / 495 KB      | 100 / 100       | 0.39 s / 0.39 s                |
+| Services        | 100 / 100    | 1.66 s / 1.66 s             | 52 / 52 ms     | 177 / 177 KB   | 509 / 510 KB      | 100 / 100       | 0.39 s / 0.39 s                |
+| One service     | 100 / 100    | 1.65 s / 1.66 s             | 54 / 52 ms     | 199 / 199 KB   | 453 / 452 KB      | 100 / 100       | 0.39 s / 0.39 s                |
+| Projects        | 100 / 100    | 1.36 s / 1.36 s             | 51 / 57 ms     | 177 / 177 KB   | 495 / 495 KB      | 100 / 100       | 0.39 s / 0.39 s                |
+| About           | 99 / 99      | 2.03 s / 2.03 s             | 54 / 57 ms     | 173 / 174 KB   | 470 / 470 KB      | 100 / 100       | 0.41 s / 0.41 s                |
+| Contact         | 100 / 100    | 0.91 s / 0.91 s             | 50 / 53 ms     | 196 / 196 KB   | 388 / 388 KB      | 100 / 100       | 0.51 s / 0.51 s                |
+| FAQs            | 100 / 100    | 1.51 s / 1.51 s             | 52 / 52 ms     | 175 / 175 KB   | 395 / 396 KB      | 100 / 100       | 0.35 s / 0.35 s                |
+| Request a quote | 100 / 100    | 0.91 s / 0.91 s             | 57 / 60 ms     | 196 / 196 KB   | 383 / 384 KB      | 100 / 100       | 0.25 s / 0.25 s                |
+
+\* The single run said 0.53 s. Repeated 7 times per version, in turns, both took 0.39 s every time.
+
+Panel, database at 80 ms:
+
+| Page             | Page complete | Database | Scripts of the page | Click from the menu |
+| ---------------- | ------------- | -------- | ------------------- | ------------------- |
+| Dashboard        | 111 / 111 ms  | 3 / 3    | 204 / 204 KB        | not measured        |
+| Enquiries        | 121 / 121 ms  | 6 / 6    | 216 / 216 KB        | 134 / 118 ms        |
+| One enquiry      | 101 / 104 ms  | 3 / 3    | 209 / 209 KB        | not measured        |
+| Products         | 100 / 97 ms   | 4 / 4    | 212 / 212 KB        | 103 / 102 ms        |
+| Edit a product   | 98 / 105 ms   | 5 / 5    | 250 / 250 KB        | not measured        |
+| Add a product    | 101 / 101 ms  | 5 / 5    | 248 / 248 KB        | not measured        |
+| Product Range    | 97 / 99 ms    | 4 / 4    | 212 / 212 KB        | not measured        |
+| Categories       | 96 / 95 ms    | 4 / 4    | 231 / 231 KB        | 103 / 103 ms        |
+| Services         | 95 / 95 ms    | 3 / 3    | 211 / 211 KB        | 103 / 103 ms        |
+| Projects         | 96 / 95 ms    | 3 / 3    | 213 / 213 KB        | 102 / 103 ms        |
+| Clients          | 95 / 97 ms    | 3 / 3    | 212 / 212 KB        | 102 / 102 ms        |
+| FAQs             | 96 / 96 ms    | 3 / 3    | 212 / 212 KB        | 102 / 103 ms        |
+| Website Settings | 97 / 100 ms   | 3 / 3    | 229 / 229 KB        | 103 / 103 ms        |
+| SEO Settings     | 97 / 98 ms    | 6 / 6    | 237 / 237 KB        | 103 / 102 ms        |
+| Admin Profile    | 95 / 94 ms    | 2 / 2    | 221 / 221 KB        | not measured        |
+
+"Scripts of the page" are the files that the page itself names, so the figure does not depend on timing. The column "Scripts" in the start figures also counts what the menu had loaded ahead by then: the same version gave 177 KB once and 205 KB the next time.
+
+What did become better is not in these tables, because it only shows when several things happen at once: see the next part.
 
 <!-- FINAL MEASUREMENT: END -->
 
