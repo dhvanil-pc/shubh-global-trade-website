@@ -15,9 +15,10 @@ const newest = (...items: Saved[]) =>
     .sort()
     .at(-1);
 
-/** In XML an "&" must be written out, and Next.js does this for no picture address. */
-const pictures = (images: { src: string }[]) =>
-  images.map((image) => new URL(image.src, SITE_URL).href.replaceAll("&", "&amp;"));
+/** Each picture once. In XML an "&" must be written out, and Next.js does this for no picture address. */
+const pictures = (images: { src: string }[]) => [
+  ...new Set(images.map((image) => new URL(image.src, SITE_URL).href.replaceAll("&", "&amp;"))),
+];
 
 /**
  * Published pages only, straight from the admin panel: a new product or service is here as soon as it is
@@ -41,7 +42,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page(ROUTES.products, products),
     ...products.map((product) => {
       const own = models.filter((model) => model.productId === product.id);
-      return page(productPath(product.slug), [product, ...own], product.images);
+      const photos = [product, ...own].flatMap((item) => item.images);
+      return page(productPath(product.slug), [product, ...own], photos);
     }),
     page(ROUTES.services, services),
     ...services.map((service) => page(servicePath(service.slug), [service], service.images)),

@@ -6,6 +6,24 @@ import type { Product, ProductModel, Service } from "@/types/catalog";
 import type { Faq, SiteSettings } from "@/types/site";
 
 const BUSINESS_ID = `${SITE_URL}/#business`;
+/** How Google wants a day written on which the shop stays closed. */
+const CLOSED = { opens: "00:00", closes: "00:00" };
+
+/** What Google asks for wherever a LocalBusiness is named, also beside a service or a price. */
+const businessBasics = (settings: SiteSettings) => ({
+  "@id": BUSINESS_ID,
+  name: settings.companyName,
+  url: SITE_URL,
+  telephone: settings.phone,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: settings.street,
+    addressLocality: settings.city,
+    addressRegion: settings.region,
+    postalCode: settings.postalCode,
+    addressCountry: "IN",
+  },
+});
 
 /** Only facts that are also visible on the page. No ratings, prices or certificates. */
 export function localBusinessData(settings: SiteSettings) {
@@ -13,25 +31,16 @@ export function localBusinessData(settings: SiteSettings) {
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness"],
-    "@id": BUSINESS_ID,
-    name: settings.companyName,
-    url: SITE_URL,
+    ...businessBasics(settings),
     logo: absoluteUrl("/images/brand/logo.webp"),
     image: absoluteUrl("/images/brand/share.jpg"),
-    telephone: settings.phone,
     email: settings.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: settings.street,
-      addressLocality: settings.city,
-      addressRegion: settings.region,
-      postalCode: settings.postalCode,
-      addressCountry: "IN",
-    },
     ...(position && { geo: { "@type": "GeoCoordinates", ...position } }),
-    openingHoursSpecification: openingRows(settings.hours).flatMap(({ days, times }) =>
-      times ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: days, ...times }] : [],
-    ),
+    openingHoursSpecification: openingRows(settings.hours).map(({ days, times }) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: days,
+      ...(times ?? CLOSED),
+    })),
     areaServed: settings.areasServed,
     sameAs: [settings.facebookUrl, settings.instagramUrl].filter(Boolean),
   };
@@ -74,7 +83,7 @@ export function productData(product: Product, models: ProductModel[], settings: 
             price,
             priceCurrency: "INR",
             url,
-            seller: { "@type": "LocalBusiness", "@id": BUSINESS_ID, name: settings.companyName },
+            seller: { "@type": "LocalBusiness", ...businessBasics(settings) },
           },
         ];
   });
@@ -126,12 +135,7 @@ export function serviceData(service: Service, settings: SiteSettings) {
     url: absoluteUrl(servicePath(service.slug)),
     ...(service.images[0] && { image: new URL(service.images[0].src, SITE_URL).href }),
     areaServed: settings.areasServed,
-    provider: {
-      "@type": "LocalBusiness",
-      "@id": BUSINESS_ID,
-      name: settings.companyName,
-      telephone: settings.phone,
-    },
+    provider: { "@type": "LocalBusiness", ...businessBasics(settings) },
   };
 }
 
