@@ -96,3 +96,5 @@ Tried and left out:
 - A larger main photo on product and service pages for laptops: hardly sharper, and there 0.06 to 0.08 s later.
 - Fewer picture widths, form rules without their helper, and sharing one database answer between visitors who arrive at the same moment: too little gain, or a risk of showing old content after a save.
 - More database indexes: not needed below about 50,000 enquiries.
+
+The start figures of the handover, the load tests and the index advice are in `docs/PERFORMANCE_REPORT.md`. For later changes: everybody who waits for the content shares one read, and a read that began before a change in the panel is done again. This works because every change goes through `createSessionClient()`. A change made any other way must call `noteChange()` as well. Every save still calls `updateTag`.
