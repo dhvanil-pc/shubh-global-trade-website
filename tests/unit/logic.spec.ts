@@ -1,5 +1,8 @@
-import { plainRupees } from "../../src/lib/seo/structured-data";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { insert, JSON_LISTS, seedSql } from "../../scripts/seed-sql";
+import { plainRupees } from "../../src/lib/seo/structured-data";
 import { formatAgo, formatToday, formatWhen, fromFields, toFields } from "@/lib/admin/dates";
 import { catalogSeed } from "../../src/content/catalog-seed";
 import { savedClients } from "../../src/content/clients";
@@ -122,6 +125,17 @@ test("saved catalogue passes the admin rules and hides drafts", () => {
     "water-softener",
     "residential-ro",
   ]);
+});
+
+test("the seed file is up to date, and an empty list keeps the kind of its column", () => {
+  const file = (name: string) => readFileSync(join(__dirname, "../../supabase", name), "utf8");
+  // After a change in src/content: npm run seed:sql
+  expect(file("3_seed.sql")).toBe(seedSql());
+
+  // PostgreSQL reads '{}' as an empty list of text, but as an object in a JSON column, which then refuses the row.
+  expect(insert("products", [{ features: [], faqs: [] }])).toContain("('{}', '[]'::jsonb)");
+  const listsInSchema = file("1_schema.sql").matchAll(/jsonb_typeof\((\w+)\) = 'array'/g);
+  expect(new Set(JSON_LISTS)).toEqual(new Set([...listsInSchema].map(([, column]) => column)));
 });
 
 test("saved projects, clients, questions and settings pass the admin rules", () => {
