@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 import { pageContent } from "@/content/pages";
+
+export const metadata: Metadata = { title: pageContent.notFound.h1 };
 
 export default function NotFound() {
   return (

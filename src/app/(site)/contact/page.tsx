@@ -28,7 +28,7 @@ const DETAIL_LINK =
   "inline-flex items-center text-lede font-semibold text-navy transition-colors duration-150 hover:text-blue max-md:-my-2 max-md:min-h-11";
 const HEADER_IMAGE: CatalogImage = {
   src: "/images/pages/phone-enquiry-office-desk.webp",
-  alt: "Woman at an office desk talking on the phone and writing in a notebook",
+  alt: "Woman at an office desk talking on the phone, with a notebook in front of her",
   fit: "cover",
 };
 const CRUMBS = [{ label: "Contact", href: ROUTES.contact }];
