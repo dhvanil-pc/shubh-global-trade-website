@@ -45,8 +45,8 @@ export function areasText(areas: string[]): string {
 
 /**
  * Opens the shop itself in Google Maps. The map code from the panel holds the number Google gave the place
- * (after "!1s0x...:"). The position in that code is only the middle of the picture, usually some 200 metres beside
- * the pin, so it is never used. Without a map code, Google Maps looks for the address.
+ * (after "!1s0x...:"). The position in that code is only the middle of the picture, not the pin, so it is never
+ * used. Without a map code, Google Maps looks for the address.
  */
 export function directionsHref(settings: SiteSettings): string {
   const place = /!1s0x[0-9a-f]+(?::|%3A)(0x[0-9a-f]+)/i.exec(settings.mapEmbedUrl ?? "")?.[1];
