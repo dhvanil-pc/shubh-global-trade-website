@@ -42,6 +42,17 @@ const PAGES = [
 ];
 const readJson = (file: string) => JSON.parse(readFileSync(`.next/${file}`, "utf8"));
 
+/**
+ * What a browser sends that already shows the panel: Next.js then prepares the page alone, without the layout and
+ * its check. "gone" is a page that does not exist, so that every real one is different.
+ */
+const INSIDE = ["", { children: ["sgtadmin", { children: ["(panel)", { children: ["gone", {}] }] }] }];
+const KINDS: Record<string, string>[] = [
+  {},
+  { rsc: "1" },
+  { rsc: "1", "next-router-state-tree": encodeURIComponent(JSON.stringify(INSIDE)) },
+];
+
 interface Login {
   access_token: string;
 }
@@ -111,7 +122,7 @@ test("no page of the panel is missing in the list of this test", () => {
 test("no page of the panel opens or leaks anything to someone who is not an admin", async ({ request }) => {
   for (const [who, cookie] of Object.entries(await intruders(request)))
     for (const path of PAGES)
-      for (const kind of [{}, { rsc: "1" }] as Record<string, string>[]) {
+      for (const kind of KINDS) {
         const open = (address: string) =>
           request.get(new URL(address, SITE).href, {
             headers: { ...kind, ...(cookie && { cookie }) },
@@ -324,8 +335,11 @@ test("signing out ends the login, and the login itself is out of reach of script
   expect(panel.status()).toBe(200);
   expect(panel.headers()["cache-control"]).toContain("no-store");
 
+  // Also when the login service does not answer: this browser forgets the login in any case.
+  await page.request.post(`${STUB}/control`, { data: { loginFails: true } });
   await page.getByRole("button", { name: "Sign out" }).first().click();
   await expect(page).toHaveURL(`${SITE}${LOGIN}`);
+  await page.request.post(`${STUB}/control`, { data: { loginFails: false } });
   expect((await page.context().cookies()).filter(({ name }) => name.startsWith("sb-"))).toEqual([]);
   await page.goBack();
   await expect(page).toHaveURL(`${SITE}${LOGIN}`);
@@ -379,9 +393,12 @@ test("what a visitor sends cannot change the email, run in Excel or fill the mem
   expect(email.to).toEqual(["inbox@example.com", "second@example.com"]);
   expect(email.html).not.toContain("<a ");
 
-  // The longest honest message is 2,000 letters. Two million are not even read.
-  const flood = await send({ message: "x".repeat(2_000_000) });
-  expect(flood.status()).toBeGreaterThanOrEqual(400);
+  // The longest honest message is 2,000 letters. Two million are not even read: an error, or the line is cut.
+  const isAnswered = await send({ message: "x".repeat(2_000_000) }).then(
+    (flood) => flood.ok(),
+    () => false,
+  );
+  expect(isAnswered).toBe(false);
 
   const formulas = ["=1+1", "@SUM(1)", "-1+cmd", "\t=1", "\n=1", "＝1+1", "＋1+cmd", "－1", "＠SUM(1)"];
   for (const formula of formulas) expect(toCsv([[formula]]), formula).toMatch(/^\uFEFF"?'/);

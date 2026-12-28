@@ -19,7 +19,7 @@ const state = {
   brokenTable: "",
   /** How logins were ended: "local" is this browser, "others" is every other device. */
   logouts: [],
-  /** On: nobody can sign in, because the login service does not answer. */
+  /** On: nobody can sign in or out, because the login service does not answer. */
   loginFails: false,
 };
 
@@ -522,6 +522,7 @@ createServer(async (request, response) => {
     return reply(200, user(who));
   }
   if (pathname === "/auth/v1/logout") {
+    if (state.loginFails) return reply(503, { msg: "stub: out of service" });
     state.logouts.push(searchParams.get("scope"));
     return response.writeHead(204).end();
   }
