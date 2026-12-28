@@ -109,7 +109,7 @@ After that, look once a month at "Performance": which words bring people, and wh
 - Google's own test of structured data, because it only reads pages that are online. The data was checked against Google's written rules.
 - Places in Google, visitors and how often people search. No tool for this was available.
 - The live website, the live database and the redirects of the host.
-- During a database failure the site shows its saved copy. A product that was added later in the panel is not in that copy and would answer 404 until the database is back.
+- During a database failure the site shows its saved copy. A product that was added later in the panel is not in that copy. Its page then says "This page is temporarily unavailable" with an error status and never 404, so a search engine comes back later and does not drop the page.
 
 ## For the next developer
 
