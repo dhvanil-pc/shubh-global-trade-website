@@ -37,7 +37,15 @@ export function MobileMenu({ callButton }: { callButton: React.ReactNode }) {
   }, [isOpen]);
 
   return (
-    <div ref={wrapperRef} className="lg:hidden">
+    <div
+      ref={wrapperRef}
+      className="lg:hidden"
+      onBlur={(event) => {
+        // The menu covers the page, so it closes when the Tab key moves on to something behind it.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setOpenOn(null);
+      }}
+    >
       <Button
         ref={buttonRef}
         type="button"
