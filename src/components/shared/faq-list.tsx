@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Disclosure } from "@/components/shared/disclosure";
 import { OneOpen } from "@/components/shared/one-open";
+import { productPath, ROUTES, servicePath } from "@/config/routes";
+import { getCatalog } from "@/lib/catalog";
 import { cn, paragraphs } from "@/lib/utils";
 import type { Faq } from "@/types/site";
 
@@ -9,7 +11,17 @@ import type { Faq } from "@/types/site";
  * Questions that all start closed, one open at a time, on a pale panel. The first paragraph of an answer is
  * the short answer and stands out.
  */
-export function FaqList({ faqs, nameAs }: { faqs: Faq[]; nameAs?: "h2" | "h3" }) {
+export async function FaqList({ faqs, nameAs }: { faqs: Faq[]; nameAs?: "h2" | "h3" }) {
+  const { products, services } = await getCatalog();
+  /* A product or service can be hidden, deleted or get a new address. A link to its old page is left out. */
+  const itemPages = new Set([
+    ...products.map(({ slug }) => productPath(slug)),
+    ...services.map(({ slug }) => servicePath(slug)),
+  ]);
+  const isOnWebsite = (href: string) =>
+    itemPages.has(href) ||
+    !(href.startsWith(`${ROUTES.products}/`) || href.startsWith(`${ROUTES.services}/`));
+
   return (
     <OneOpen>
       {faqs.map((item) => (
@@ -34,7 +46,7 @@ export function FaqList({ faqs, nameAs }: { faqs: Faq[]; nameAs?: "h2" | "h3" })
                 </p>
               ))}
             </div>
-            {item.linkHref && (
+            {item.linkHref && isOnWebsite(item.linkHref) && (
               <Link
                 prefetch
                 href={item.linkHref}
