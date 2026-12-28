@@ -28,7 +28,7 @@ const PAGES = [
   "/privacy",
 ];
 const MAP =
-  "https://www.google.com/maps/embed?pb=!1m18!2d72.5!3d23.5!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5m2!1sen!2sin";
+  "https://www.google.com/maps/embed?pb=!1m18!2d72.5!3d23.5!3m2!1i1024!2i768!3m3!1m2!1s0x395c2b:0x10!2sShop!5m2!1sen!2sin";
 const FULL_SETTINGS = settingsRow({
   phone_secondary: "+919800000003",
   whatsapp_message: "Hello, I need water & advice.",
@@ -122,6 +122,9 @@ test.describe("with every setting filled in", () => {
     await expect(map).toHaveAttribute("src", MAP);
     await expect(map).toBeFocused();
     expect(asked).toEqual([MAP]);
+    // "Get directions" leads to the shop itself: the number Google gave the place in the map code.
+    for (const link of await visitor.getByRole("link", { name: "Get directions" }).all())
+      await expect(link).toHaveAttribute("href", "https://www.google.com/maps?cid=16");
   });
 });
 

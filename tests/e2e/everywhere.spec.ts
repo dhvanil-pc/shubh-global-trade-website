@@ -338,3 +338,22 @@ test("every contact detail of Website Settings reaches every page that shows it"
   await visitor.goto("/privacy");
   await expect(visitor.getByRole("main")).toContainText("office@example.org");
 });
+
+test("a new business name appears on every page, and the old one nowhere", async ({ page, browser }) => {
+  await prepare(page, { products: [productRow(1)], services: [serviceRow(1)] });
+  await page.goto(`${SITE}/sgtadmin/settings`);
+  await openSections(page);
+  await page.getByLabel("Business name").fill("Harbour Water Works");
+  await save(page);
+  await expect(page.getByText("The whole website shows the new details now.")).toBeVisible();
+  const visitor = await newVisitor(browser);
+  for (const path of [...PAGES, "/products/test-product-1", "/services/test-service-1"]) {
+    await visitor.goto(path);
+    const words = await visitor.locator("body").innerText();
+    expect(words, path).toContain("Harbour Water Works");
+    expect(words, path).not.toMatch(/Database Water Company|Shubh Global Trade/);
+  }
+  await expect(
+    visitor.getByRole("heading", { level: 2, name: "Why choose Harbour Water Works" }),
+  ).toBeVisible();
+});

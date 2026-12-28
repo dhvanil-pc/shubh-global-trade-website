@@ -168,3 +168,30 @@ test("while the database is away visitors see the saved copy, and afterwards the
   await visitor.goto(`${SITE}/products`);
   await expect(visitor.getByText("Commercial RO Systems")).toHaveCount(0);
 });
+
+test("a question keeps its answer when the product it links to is hidden, and loses only the link", async ({
+  page,
+  browser,
+}) => {
+  const link = { link_label: "See the product", link_href: "/products/test-product-1" };
+  const fixed = { link_label: "Ask us", link_href: "/contact" };
+  const faqs = [faqRow(1, link), faqRow(2, fixed)];
+  const visitor = await newVisitor(browser);
+  const open = async () => {
+    await visitor.goto("/faqs");
+    await visitor.getByText("Test question 1?").click();
+    await expect(visitor.getByText("The answer to question 1.")).toBeVisible();
+  };
+  const main = visitor.getByRole("main");
+  await fillWebsite(page, { products: [productRow(1)], faqs });
+  await open();
+  await expect(main.locator('a[href="/products/test-product-1"]')).toBeVisible();
+
+  await fillWebsite(page, { products: [productRow(1, { is_published: false })], faqs });
+  await open();
+  await expect(main.locator('a[href="/products/test-product-1"]')).toHaveCount(0);
+  await expect(main.getByText("See the product")).toHaveCount(0);
+  // A link to a page that is always there stays.
+  await visitor.getByText("Test question 2?").click();
+  await expect(main.getByRole("link", { name: "Ask us" })).toBeVisible();
+});

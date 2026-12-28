@@ -438,3 +438,28 @@ test("categories: a new name, a name that is taken, another order, and products 
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([/Water purifiers/, /Pumps/, /Softeners/]);
   await expect(card("Pumps").getByRole("listitem")).toHaveCount(2);
 });
+
+/* ------------------------------------------------------------------ the web address */
+
+for (const { kind, path, table, row, saved } of [
+  { kind: "product", path: "products", table: "products", row: productRow(1) },
+  { kind: "service", path: "services", table: "services", row: serviceRow(1) },
+].map((item) => ({ ...item, saved: { ...item.row, slug: "a-new-address" } })))
+  test(`the form of a ${kind} stays open when its web address changes`, async ({ page }) => {
+    await openWith(page, `${path}/${row.id}`, { products: [], services: [], [table]: [row] } as Rows, {
+      keepsChanges: true,
+    });
+    await openSections(page);
+    await page.getByLabel("Last part of the web address").fill(saved.slug);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(savedMessage(page)).toBeVisible();
+    await expect(page.getByLabel("Last part of the web address")).toHaveValue(saved.slug);
+    await expect(page.getByRole("heading", { level: 1, name: "This item no longer exists" })).toHaveCount(0);
+    expect((await page.request.get(`${SITE}/${path}/${saved.slug}`)).status()).toBe(200);
+    // Words for the next save are still taken, and the page can be loaded again.
+    await page.getByLabel(/^Name of the/).fill("Saved a second time");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect.poll(async () => (await writesOf(page)).length).toBe(2);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Saved a second time" })).toBeVisible();
+  });

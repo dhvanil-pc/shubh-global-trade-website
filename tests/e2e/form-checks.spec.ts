@@ -1,5 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { newVisitor, readStub, setStub, takeTimeToType } from "../support/website";
+import { newVisitor, readStub, setStub, SITE, takeTimeToType } from "../support/website";
 
 /** What the two forms refuse, in which words, and what a visitor sees when sending goes wrong. */
 const LONG = "Shorten this entry.";
@@ -255,4 +256,31 @@ test("a link to something that is no longer sold opens an empty form", async ({ 
   await expect(page.getByLabel("What do you need?")).toHaveValue("");
   await expect(page.getByLabel("Size or capacity")).toHaveValue("");
   await expect(page.getByLabel("Anything else we should know?")).toHaveValue("");
+});
+
+test("when the form for the window cannot be loaded, the quote page opens with the same product", async ({
+  page,
+}) => {
+  // The one file of the browser code that holds the fields of the quote form.
+  const folder = ".next/static/chunks";
+  const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter(
+    (name) => name.endsWith(".js") && readFileSync(`${folder}/${name}`, "utf8").includes("quote-item"),
+  );
+  expect(files).toHaveLength(1);
+  const refused: string[] = [];
+  await page.route(`**/${files[0]}*`, (route) => {
+    if (new URL(route.request().frame().url()).pathname !== "/products") return route.continue();
+    refused.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto(`${SITE}/products`);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Enquire now/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/request-a-quote\?item=/);
+  expect(refused.length).toBeGreaterThan(0);
+  await expect(page.getByLabel("What do you need?")).toHaveValue("Database Only Product");
+  await expect(page.getByRole("button", { name: "Send enquiry" })).toBeEnabled();
 });

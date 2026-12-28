@@ -276,11 +276,11 @@ test("the main photo of a service is the one on its homepage card", async ({ pag
   await isShown("ro-50-lph-cooler-80-litre");
 });
 
-test("an item opens by its ID on its short address, and one that is gone says so", async ({ page }) => {
+test("a short address leads to the item, and an item that is gone says so", async ({ page }) => {
   await signIn(page);
-  await page.goto(`${SITE}${EDIT}`);
+  await page.goto(`${SITE}/sgtadmin/products/database-only-product`);
   await expect(page.getByRole("heading", { level: 1, name: PRODUCT })).toBeVisible();
-  await expect(page).toHaveURL(`${SITE}/sgtadmin/products/database-only-product`);
+  await expect(page).toHaveURL(`${SITE}${EDIT}`);
   for (const path of ["products/nonsense", "services/nonsense", `faqs/${ID}ff`, `enquiries/${ID}ff`]) {
     await page.goto(`${SITE}/sgtadmin/${path}`);
     await expect(page.getByRole("heading", { level: 1, name: "This item no longer exists" })).toBeVisible();
@@ -1288,7 +1288,7 @@ test("editing shows a preview, warns about unsaved changes and saves", async ({ 
   await page.getByRole("link", { name: "All products" }).click();
   await question.getByRole("button", { name: "Stay on this page" }).click();
   await expect(question).toBeHidden();
-  await expect(page).toHaveURL(`${SITE}/sgtadmin/products/database-only-product`);
+  await expect(page).toHaveURL(`${SITE}${EDIT}`);
 
   await page.getByLabel("Subtitle").fill("");
   await page.getByRole("button", { name: "Save changes" }).click();
