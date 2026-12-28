@@ -933,6 +933,23 @@ test("projects, clients and questions are saved", async ({ page, request }) => {
   ]);
 });
 
+test("on a slow computer too, the cursor goes to the mistake in a closed section", async ({ page }) => {
+  await signIn(page);
+  await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 8 });
+  const phone = page.getByLabel("Main phone number");
+  const section = page.getByText("Contact Details", { exact: true });
+  for (let turn = 1; turn <= 3; turn++) {
+    await page.goto(`${SITE}/sgtadmin/settings`);
+    await expect(page.locator("form fieldset").first()).toBeEnabled();
+    await section.click();
+    await phone.fill("123");
+    await section.click();
+    await expect(phone).toBeHidden();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(phone).toBeFocused();
+  }
+});
+
 test("settings and search texts are checked and saved", async ({ page, request }) => {
   await signIn(page);
   await forgetWrites(request);

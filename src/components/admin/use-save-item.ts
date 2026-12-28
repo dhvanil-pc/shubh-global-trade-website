@@ -69,11 +69,20 @@ function showFirstMistake(looksLeft = 60) {
   }
   for (let part = field.closest("details"); part; part = part.parentElement?.closest("details") ?? null)
     part.open = true;
+  putCursorIn(field, document.activeElement);
+}
+
+/**
+ * A section that is just opening still hides its boxes, for longer on a slow computer, and a hidden box refuses the
+ * cursor. So this tries again for up to 3 seconds, unless the person has gone to another box meanwhile.
+ */
+function putCursorIn(field: HTMLElement, before: Element | null, triesLeft = 60) {
   field.focus({ preventScroll: true });
-  field.scrollIntoView({ block: "center" });
-  // In the first frame of its opening movement a section is still hidden, and a hidden box refuses the cursor.
-  if (document.activeElement !== field)
-    requestAnimationFrame(() => requestAnimationFrame(() => field.focus({ preventScroll: true })));
+  if (document.activeElement === field || triesLeft === 0) return field.scrollIntoView({ block: "center" });
+  setTimeout(() => {
+    const now = document.activeElement;
+    if (now === before || now === document.body) putCursorIn(field, before, triesLeft - 1);
+  }, 50);
 }
 
 /** The boxes that still need attention, by the names people see. */
