@@ -43,7 +43,7 @@ export function CardPreview({ kind, isNew }: { kind: "product" | "service"; isNe
             )}
           >
             <CatalogPhoto
-              image={kind === "service" ? images.at(-1) : images[0]}
+              image={images[0]}
               decorative
               stage
               sizes="384px"

@@ -46,13 +46,12 @@ export function ServicesOverview({ services }: { services: Service[] }) {
               {services.map((service, index) => {
                 const wideFrom = placeOf(index, services.length);
                 return (
-                  // The last photo of a service is the one from a real site, when there is one.
                   <OverviewCard
                     key={service.id}
                     name={service.name}
                     slug={service.slug}
                     href={servicePath(service.slug)}
-                    image={service.images.at(-1)}
+                    image={service.images[0]}
                     text={service.shortDescription}
                     wideFrom={wideFrom}
                     className={cn(

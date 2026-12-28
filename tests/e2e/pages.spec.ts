@@ -191,6 +191,35 @@ test("homepage names its products and services and leads to all of them", async 
   await expect(page).toHaveURL(/\/products$/);
 });
 
+test("a product or service shows its main photo everywhere", async ({ page }) => {
+  /** The file behind a picture, whatever the size it is shown in. */
+  const fileOf = async (part: Locator) => {
+    const src = await part.locator("img").first().getAttribute("src");
+    return new URL(src ?? "", "http://localhost").searchParams.get("url");
+  };
+  for (const [region, list] of [
+    ["Our products", "/products"],
+    ["Our services", "/services"],
+  ]) {
+    await page.goto("/");
+    const cards = page.getByRole("region", { name: region }).getByRole("listitem");
+    const shown: { name: string; file: string | null }[] = [];
+    for (const card of await cards.all())
+      shown.push({ name: await card.getByRole("heading").innerText(), file: await fileOf(card) });
+    expect(shown.length).toBeGreaterThan(2);
+    for (const { name, file } of shown) {
+      await page.goto(list);
+      const entry = page
+        .getByRole("article")
+        .filter({ has: page.getByRole("heading", { name, exact: true }) });
+      expect(await fileOf(entry), `${name} on ${list}`).toBe(file);
+      await entry.getByRole("link", { name, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+      expect(await fileOf(page.getByRole("main")), `${name} on its own page`).toBe(file);
+    }
+  }
+});
+
 test("Enquire now opens the form with that product or service chosen", async ({ page }) => {
   const choice = page.getByLabel("What do you need?");
   const cases = [

@@ -27,8 +27,6 @@ interface ImagesFieldProps {
   value: CatalogImage[];
   /** Error text for the description of each photo, by position. */
   altErrors: (string | undefined)[];
-  /** Where the last photo is used, when that is somewhere else than the others. */
-  lastPlace?: string;
   onChange: (images: CatalogImage[]) => void;
   /** Adds to whatever the list holds by then, because uploads take a moment. */
   onAdd: (image: CatalogImage) => void;
@@ -37,7 +35,7 @@ interface ImagesFieldProps {
 
 /** The photos of an item, the main one first. They are dragged by the handle or moved with the arrows. */
 export function ImagesField(props: ImagesFieldProps) {
-  const { value, altErrors, lastPlace, onChange, onAdd, onBusyChange } = props;
+  const { value, altErrors, onChange, onAdd, onBusyChange } = props;
   const room = MAX_IMAGES - value.length;
   const [removed, setRemoved] = useRemoved<{ image: CatalogImage; index: number }>();
   const listRef = useRef<HTMLUListElement>(null);
@@ -56,9 +54,6 @@ export function ImagesField(props: ImagesFieldProps) {
     order: value.map(({ src }) => ({ id: src })),
     onMove: place,
   });
-
-  const placeOf = (index: number) =>
-    index === 0 ? "Main photo" : lastPlace && index === value.length - 1 ? lastPlace : null;
 
   return (
     <div className="space-y-4">
@@ -80,10 +75,10 @@ export function ImagesField(props: ImagesFieldProps) {
                   sizes="176px"
                   className={image.fit === "contain" ? "on-stage object-contain p-1" : "object-cover"}
                 />
-                {placeOf(index) && (
+                {index === 0 && (
                   <p className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-[4px] bg-white px-1.5 py-0.5 text-sm font-semibold text-blue">
-                    {index === 0 && <Star aria-hidden className="size-3.5 fill-current" />}
-                    {placeOf(index)}
+                    <Star aria-hidden className="size-3.5 fill-current" />
+                    Main photo
                   </p>
                 )}
               </div>

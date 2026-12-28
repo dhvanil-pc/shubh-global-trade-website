@@ -233,6 +233,38 @@ test("photos: dropped or chosen, refused with a reason, and never left behind", 
   await expect.poll(async () => (await readWrites(request)).map(({ table }) => table)).toEqual(["photos"]);
 });
 
+test("the main photo of a service is the one on its homepage card", async ({ page, request }) => {
+  const [first, second] = ["ro-100-lph", "ro-50-lph-cooler-80-litre"].map((name) => ({
+    src: `/images/projects/${name}.webp`,
+    alt: name,
+  }));
+  const service = {
+    id: `${ID}c1`,
+    slug: "two-photos",
+    name: "Service with two photos",
+    short_description: "A service for the test.",
+    description: "A service for the test.",
+    images: [first, second],
+    includes: ["Testing"],
+    suited_for: ["Homes"],
+    seo_title: null,
+    seo_description: null,
+    sort_order: 1,
+    is_published: true,
+    created_at: "2026-12-01T08:00:00.000Z",
+  };
+  await request.post(CONTROL, { data: { rows: { services: [service] } } });
+  await signIn(page);
+  await page.goto(`${SITE}/sgtadmin/services/${service.id}`);
+  const preview = page.getByRole("region", { name: "Live Preview" }).locator("img");
+  const isShown = (name: string) => expect(preview).toHaveAttribute("src", new RegExp(`${name}\\.webp`));
+  await isShown("ro-100-lph");
+  await page.getByText("Photos", { exact: true }).click();
+  await expect(page.getByText("Main photo", { exact: true })).toHaveCount(1);
+  await page.getByRole("button", { name: "Move photo 2 up" }).click();
+  await isShown("ro-50-lph-cooler-80-litre");
+});
+
 test("an item opens by its ID on its short address, and one that is gone says so", async ({ page }) => {
   await signIn(page);
   await page.goto(`${SITE}${EDIT}`);
@@ -849,7 +881,9 @@ test("projects, clients and questions are saved", async ({ page, request }) => {
   await page.getByLabel("Name of the new group").fill("Pools");
   await page.getByLabel("Which part must stay in view?").selectOption("The top");
   await page.getByRole("button", { name: "Add project" }).click();
-  await expect(page).toHaveURL(/\/sgtadmin\/projects\?/);
+  // The list takes "?added=" out of its address as soon as it has said so.
+  await expect(page).toHaveURL(/\/sgtadmin\/projects(\?added=.*)?$/);
+  await expect(page.getByText("was added and is on the website.")).toBeVisible();
 
   await page.goto(`${SITE}/sgtadmin/clients/${ID}b2`);
   await page.getByLabel("Name of the client").fill("Renamed Client");

@@ -116,7 +116,7 @@ export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
       hint={
         noun === "product"
           ? "The first photo goes at the top. The others show in the gallery."
-          : "The first photo goes at the top of its page. The last one shows on the homepage card."
+          : "The first photo is the main photo. It shows on every card and at the top of its page."
       }
       isCollapsible
     >
@@ -129,7 +129,6 @@ export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
             altErrors={field.value.map(
               (_, index) => errors?.[index]?.alt?.message ?? errors?.[index]?.src?.message,
             )}
-            lastPlace={noun === "service" ? "Homepage card" : undefined}
             onChange={field.onChange}
             onAdd={(image) => setValue("images", [...getValues("images"), image], { shouldDirty: true })}
             onBusyChange={onBusyChange}
