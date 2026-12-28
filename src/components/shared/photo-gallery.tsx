@@ -179,15 +179,17 @@ function Showcase({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }
 
 /**
  * Every photo in one shape and width, so columns line up from group to group. Two wide photos on their own
- * take two columns each: that fills the row and keeps the sides of the picture.
+ * take two columns each: that fills the row and keeps the sides of the picture. Four stand in one row on a
+ * tablet too, where three would leave the last one alone.
  */
 function EvenGrid({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }) {
   const isWidePair = photos.length === 2 && photos.every((photo) => ratioOf(photo) > 1);
+  const isInFours = photos.length % 4 === 0;
   return (
     <ul
       className={cn(
         "grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] items-start gap-x-3 gap-y-5 md:gap-x-5 md:gap-y-8 xl:gap-x-6",
-        isWidePair ? "md:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4",
+        isWidePair ? "md:grid-cols-2" : isInFours ? "md:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-4",
       )}
     >
       {photos.map((photo, index) =>
@@ -195,7 +197,7 @@ function EvenGrid({ photos, tile }: { photos: ProjectPhoto[]; tile: RenderTile }
           frame: cn("aspect-[4/5]", isWidePair && "md:aspect-[8/5]"),
           sizes: isWidePair
             ? "(min-width: 1280px) 640px, 48vw"
-            : "(min-width: 1280px) 310px, (min-width: 1024px) 24vw, (min-width: 768px) 31vw, 48vw",
+            : `(min-width: 1280px) 310px, (min-width: 1024px) 24vw, (min-width: 768px) ${isInFours ? 23 : 31}vw, 48vw`,
         }),
       )}
     </ul>
