@@ -11,7 +11,8 @@ export const generateMetadata = () => pageMetadata(ROUTES.privacy);
 export default async function PrivacyPage() {
   const content = pageContent.privacy;
   const { phone, email } = await getSettings();
-  const values = { phone: formatPhone(phone), email };
+  /* The number stays on one line. */
+  const values = { phone: formatPhone(phone).replaceAll(" ", "\u00a0"), email };
   return (
     <>
       <PageHeader
