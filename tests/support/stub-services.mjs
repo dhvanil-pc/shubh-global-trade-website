@@ -1,10 +1,19 @@
 import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import { rmSync } from "node:fs";
 import { createServer } from "node:http";
+
+/**
+ * The website keeps what it read from the database on the disk. After a run that was stopped half way, the
+ * next one would start with that run's content.
+ */
+rmSync(".next/cache/fetch-cache", { recursive: true, force: true });
 
 /** Stand-ins for Supabase, Resend and Google Gemini, used only by the tests. */
 const state = {
   emailFails: false,
   databaseFails: false,
+  /** On: the database takes no more enquiries this hour. */
+  isFull: false,
   emails: [],
   writes: [],
   categories: [],
@@ -15,7 +24,7 @@ const state = {
   keepsChanges: false,
   /** On: without the follow-ups, notes and history that came later. */
   isOldDatabase: false,
-  /** The name of a table that cannot be read for the moment, such as "services". */
+  /** The name of a table that cannot be read for the moment, such as "services". "every" is all of them. */
   brokenTable: "",
   /** How logins were ended: "local" is this browser, "others" is every other device. */
   logouts: [],
@@ -441,10 +450,15 @@ createServer(async (request, response) => {
     return reply(200, null);
   }
   const table = /^\/rest\/v1\/(\w+)$/.exec(pathname)?.[1];
+  if (table && state.brokenTable === "every" && request.method === "GET")
+    return reply(503, { code: "PGRST002", message: "stub: the database is away" });
   if (table === "categories") {
     if (request.method === "GET") return reply(200, state.categories.toSorted(byPlace));
     if (!state.keepsChanges) return reply(200, [{ id: randomUUID() }]);
     remember(table, body ? JSON.parse(body) : null);
+    const name = request.method === "POST" && JSON.parse(body).name;
+    if (state.categories.some((row) => row.name === name))
+      return reply(409, { code: "23505", message: "stub: this name is taken" });
     tables.categories = state.categories;
     const [changed] = change(table, request.method, searchParams, body ? JSON.parse(body) : null);
     state.categories = tables.categories;
@@ -458,6 +472,8 @@ createServer(async (request, response) => {
       return reply(400, { code: "42703", message: "stub: no such column" });
     if (request.method === "POST" && table === "enquiries" && state.databaseFails)
       return reply(500, { code: "XX000", message: "stub failure" });
+    if (request.method === "POST" && table === "enquiries" && state.isFull)
+      return reply(429, { code: "PT429", message: "stub: too many enquiries" });
     if (!["GET", "HEAD"].includes(request.method)) {
       remember(table, body ? JSON.parse(body) : null);
       if (state.keepsChanges) {
