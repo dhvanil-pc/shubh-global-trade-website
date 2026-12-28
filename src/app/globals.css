@@ -117,13 +117,6 @@
     @media (width < 48rem) {
       scroll-padding-block: 5rem;
     }
-    /* The line of jump buttons (jump-nav.tsx) stands under the header, and may cover nothing either. */
-    &:has([data-jump-nav]) {
-      scroll-padding-top: 9rem;
-      @media (width < 48rem) {
-        scroll-padding-top: 7.75rem;
-      }
-    }
   }
   body {
     background: #fff;

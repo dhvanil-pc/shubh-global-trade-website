@@ -1,4 +1,4 @@
-import { SHEETS, SHEETS_START } from "@/components/catalog/item-sheet";
+import { SHEETS } from "@/components/catalog/item-sheet";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JumpNav } from "@/components/shared/jump-nav";
 import { PageHeader } from "@/components/shared/page-header";
@@ -23,26 +23,24 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHeader title={h1} intro={intro} crumbs={CRUMBS} />
-      <div>
-        {groups.length > 1 && (
-          <JumpNav
-            label="Jump to a group"
-            items={groups.map(({ heading }) => ({ id: slugify(heading), name: heading }))}
-          />
-        )}
-        <div className={cn("page-width section-space", SHEETS, SHEETS_START)}>
-          {groups.map((group, index) => (
-            <section
-              key={group.heading}
-              id={slugify(group.heading)}
-              aria-label={group.heading}
-              className="scroll-mt-2 md:scroll-mt-4"
-            >
-              <h2 className="mb-3 text-h2 md:mb-6">{group.heading}</h2>
-              <PhotoGallery photos={toPhotos(group.projects, products)} layout="grid" preload={index === 0} />
-            </section>
-          ))}
-        </div>
+      {groups.length > 1 && (
+        <JumpNav
+          label="Jump to a group"
+          items={groups.map(({ heading }) => ({ id: slugify(heading), name: heading }))}
+        />
+      )}
+      <div className={cn("page-width section-space", SHEETS)}>
+        {groups.map((group, index) => (
+          <section
+            key={group.heading}
+            id={slugify(group.heading)}
+            aria-label={group.heading}
+            className="scroll-mt-2 md:scroll-mt-4"
+          >
+            <h2 className="mb-3 text-h2 md:mb-6">{group.heading}</h2>
+            <PhotoGallery photos={toPhotos(group.projects, products)} layout="grid" preload={index === 0} />
+          </section>
+        ))}
       </div>
       <CtaBand />
     </>

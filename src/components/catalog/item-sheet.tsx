@@ -6,9 +6,8 @@ import type { CatalogImage } from "@/types/catalog";
 
 /** The ruled list under the sentence: figures of a product, jobs of a service. */
 export const SHEET_LIST = "mt-4 border-t-2 md:mt-6 border-navy";
-/** The space between the entries of a page, and above the first one, which follows the jump buttons. */
+/** The space between the entries of a page. */
 export const SHEETS = "space-y-10 md:space-y-16 xl:space-y-20";
-export const SHEETS_START = "pt-6! md:pt-10! xl:pt-14!";
 
 interface ItemSheetProps {
   id: string;

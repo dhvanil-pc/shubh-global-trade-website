@@ -1,5 +1,5 @@
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
-import { ItemSheet, SHEET_LIST, SHEETS, SHEETS_START } from "@/components/catalog/item-sheet";
+import { ItemSheet, SHEET_LIST, SHEETS } from "@/components/catalog/item-sheet";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JsonLd } from "@/components/shared/json-ld";
 import { JumpNav } from "@/components/shared/jump-nav";
@@ -27,14 +27,14 @@ export default async function ServicesPage() {
         </div>
       )}
       {services.length > 0 && (
-        <div>
+        <>
           {services.length > 1 && (
             <JumpNav
               label="Choose a service"
               items={services.map((service) => ({ id: service.slug, name: service.name }))}
             />
           )}
-          <div className={cn("page-width section-space", SHEETS, SHEETS_START)}>
+          <div className={cn("page-width section-space", SHEETS)}>
             {services.map((service, index) => (
               <ItemSheet
                 key={service.id}
@@ -58,7 +58,7 @@ export default async function ServicesPage() {
               </ItemSheet>
             ))}
           </div>
-        </div>
+        </>
       )}
 
       <section aria-label="With every service" className="on-navy bg-blue text-white">

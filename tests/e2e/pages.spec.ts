@@ -107,29 +107,35 @@ test("a product page runs from overview to enquiry, with no compare link", async
   }
 });
 
-test("the jump buttons mark the part being viewed and never cover its name", async ({ page }) => {
+test("the jump buttons lead to their part, leave with the page and mark nothing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const bar = page.locator("[data-jump-nav]");
-  const marked = bar.locator("[aria-current]");
+  const headerEnd = async () => {
+    const box = (await page.getByRole("banner").boundingBox())!;
+    return box.y + box.height;
+  };
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 740 });
-    for (const path of ["/products", "/services", "/projects"]) {
+    for (const [path, label] of [
+      ["/products", "Jump to a product"],
+      ["/services", "Choose a service"],
+      ["/projects", "Jump to a group"],
+    ]) {
       await page.goto(path);
-      await expect(marked).toHaveCount(0);
-      const links = await bar.getByRole("link").all();
+      const row = page.getByRole("navigation", { name: label });
+      const links = await row.getByRole("link").all();
+      expect(links.length, path).toBeGreaterThan(1);
       for (const link of links) {
         await link.click();
-        await expect(marked).toHaveCount(1);
-        await expect(link).toHaveAttribute("aria-current", "location");
-        const where = `${path} at ${width}px`;
-        const line = (await bar.boundingBox())!;
         const part = page.locator((await link.getAttribute("href"))!.replace(/^[^#]*/, ""));
-        expect((await part.boundingBox())!.y, where).toBeGreaterThanOrEqual(line.y + line.height - 1);
-        // The marked button is moved into view inside its line.
-        await expect(link).toBeInViewport({ ratio: 0.9 });
+        await expect(part).toBeInViewport();
+        // The header, which stays, does not cover the start of the part.
+        expect((await part.boundingBox())!.y, `${path} at ${width}px`).toBeGreaterThanOrEqual(
+          await headerEnd(),
+        );
       }
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect(marked).toHaveCount(0);
+      // The owner does not want the row to follow or to show where you are.
+      await expect(row).not.toBeInViewport();
+      await expect(row.locator("[aria-current]")).toHaveCount(0);
     }
   }
 });
