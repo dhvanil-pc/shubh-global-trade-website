@@ -117,6 +117,10 @@
     @media (width < 48rem) {
       scroll-padding-block: 5rem;
     }
+    /* Admin forms, at every width: what gets the focus stays clear of the save bar. */
+    &:has([data-save-bar]) {
+      scroll-padding-bottom: 5.5rem;
+    }
   }
   body {
     background: #fff;

@@ -46,7 +46,7 @@ export function Disclosure({
         {/* Plus when closed, minus when open: the upright stroke turns flat. */}
         <span aria-hidden className={cn("relative size-6 shrink-0 text-blue", iconClassName)}>
           <Minus className="absolute inset-0 size-6 stroke-[1.75]" />
-          <Minus className="absolute inset-0 size-6 rotate-90 stroke-[1.75] transition-transform duration-200 group-open/row:rotate-0" />
+          <Minus className="absolute inset-0 size-6 rotate-90 stroke-[1.75] duration-200 motion-safe:transition-transform group-open/row:rotate-0" />
         </span>
       </summary>
       {children}
