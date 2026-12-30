@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
     // When on, every "page not found" lists the folders beside it in its code, and so the address of the admin
     // panel. It only helps links that are not loaded ahead, and ours are.
     optimisticRouting: false,
+    // Some hosts (Hostinger) refuse the local connection to the separate programs that build the styles, and
+    // the build fails. Threads need no connection. Next.js ignores this on Node 24, so such a host needs Node 22.
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
