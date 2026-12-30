@@ -714,6 +714,8 @@ test("old addresses, sitemap, robots and 404", async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0 });
     return [response.status(), response.headers().location?.split("?")[0]];
   };
+  const www = await request.get("/about", { maxRedirects: 0, headers: { host: "www.shubhglobaltrade.com" } });
+  expect([www.status(), www.headers().location]).toEqual([308, "https://shubhglobaltrade.com/about"]);
   expect(await redirectOf("/product/commercial-ro")).toEqual([308, "/products/commercial-ro"]);
   expect(await redirectOf("/product/domestic-ro")).toEqual([308, "/products/residential-ro"]);
   expect(await redirectOf("/product/no-longer-sold")).toEqual([307, "/products"]);
