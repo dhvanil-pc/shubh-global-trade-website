@@ -24,7 +24,7 @@ const FIELD_NAMES: Record<string, string> = {
   features: "Key Features",
   applications: "Where it is used",
   capacityOptions: "Sizes you offer",
-  faqs: "Questions and answers",
+  faqs: "Questions about this Product",
   includes: "What we do",
   suitedFor: "Suitable for",
   slug: "Page address",

@@ -21,7 +21,7 @@ export function FoldOnPhone({ id, title, children }: FoldOnPhoneProps) {
     <section
       data-reveal=""
       aria-labelledby={id}
-      className="min-w-0 max-md:rounded-card max-md:border max-md:border-line max-md:bg-white max-md:px-4 max-md:in-[.on-navy]:border-sky/30 max-md:in-[.on-navy]:bg-transparent"
+      className="min-w-0 max-md:rounded-card max-md:border max-md:border-line max-md:bg-white max-md:px-3 max-md:in-[.on-navy]:border-sky/30 max-md:in-[.on-navy]:bg-transparent"
     >
       <h2 id={id} className="text-h2 max-md:text-h3 md:mb-4">
         {isReady ? (

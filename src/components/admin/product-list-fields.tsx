@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useFieldArray, useFormContext } from "react-hook-form";
+import { useRemoved } from "@/components/admin/use-removed";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -66,8 +67,9 @@ export function CapacityOptionsField() {
 
 /** Questions and answers on the page of this product only. */
 export function QuestionsField() {
-  const { control, register, formState } = useFormContext<ProductValues>();
-  const { fields, append, remove } = useFieldArray({ control, name: "faqs" });
+  const { control, register, formState, getValues } = useFormContext<ProductValues>();
+  const { fields, append, insert, remove } = useFieldArray({ control, name: "faqs" });
+  const [removed, setRemoved] = useRemoved<{ item: ProductValues["faqs"][number]; index: number }>();
 
   return (
     <div className="space-y-4">
@@ -93,6 +95,11 @@ export function QuestionsField() {
               <Field
                 id={`product-answer-${index}`}
                 label={`Answer ${index + 1}`}
+                hint={
+                  index === 0
+                    ? "Start with the short answer, then an empty line, then the details."
+                    : undefined
+                }
                 error={error?.answer?.message}
                 isRequired
               >
@@ -103,7 +110,11 @@ export function QuestionsField() {
                 variant="ghost"
                 size="sm"
                 className={removeClasses}
-                onClick={() => remove(index)}
+                onClick={() => {
+                  // The words as they are in the boxes now, not as they were when the form opened.
+                  setRemoved({ item: { ...getValues(`faqs.${index}`) }, index });
+                  remove(index);
+                }}
               >
                 <Trash2 aria-hidden />
                 Remove question {index + 1}
@@ -112,6 +123,22 @@ export function QuestionsField() {
           );
         })}
       </ul>
+      {removed && fields.length < MAX_QUESTIONS && (
+        <p role="status" className="flex flex-wrap items-center gap-x-3 text-slate">
+          The question was removed.
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              insert(removed.index, removed.item);
+              setRemoved(null);
+            }}
+          >
+            Undo
+          </Button>
+        </p>
+      )}
       {fields.length < MAX_QUESTIONS && (
         <Button
           type="button"

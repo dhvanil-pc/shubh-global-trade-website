@@ -74,6 +74,13 @@ export function SeoManager({ pages, products, services, website, companyName, st
     lastKey.current = null;
   }, [open]);
 
+  /** The form takes the place of the list, so it starts at its top and not where the list was scrolled to. */
+  function edit(entry: SeoEntry) {
+    setNotice(null);
+    setOpenKey(entry.key);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function close(entry: SeoEntry, isSaved: boolean) {
     lastKey.current = entry.key;
     setOpenKey(null);
@@ -148,7 +155,7 @@ export function SeoManager({ pages, products, services, website, companyName, st
       ) : (
         <RowList>
           {shown.map((entry) => (
-            <EntryRow key={entry.key} entry={entry} all={entries} onEdit={() => setOpenKey(entry.key)} />
+            <EntryRow key={entry.key} entry={entry} all={entries} onEdit={() => edit(entry)} />
           ))}
         </RowList>
       )}

@@ -9,7 +9,7 @@ export function ProcessSteps() {
       data-animate=""
       className="on-navy overflow-hidden bg-blue text-white"
     >
-      <div className="page-width py-12 md:py-16 xl:py-18">
+      <div className="page-width py-11 md:py-16 xl:py-18">
         <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-14">
           <h2 id="process-heading" className="text-h2">
             {heading}
@@ -27,8 +27,8 @@ export function ProcessSteps() {
               >
                 <Scene />
                 <div className="max-w-[20rem] max-md:min-w-0 max-md:grow max-md:basis-36 md:mt-4 md:pr-8">
-                  <h3 className="text-xl">{step.title}</h3>
-                  <p className="mt-1.5">{step.text}</p>
+                  <h3 className="text-xl max-md:text-lg">{step.title}</h3>
+                  <p className="mt-1.5 max-md:mt-1">{step.text}</p>
                 </div>
               </li>
             );

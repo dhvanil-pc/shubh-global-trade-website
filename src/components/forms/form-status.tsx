@@ -21,14 +21,24 @@ export interface FormContact {
 
 interface FormStatusProps extends FormContact {
   status: InquiryStatus | null;
+  /** Sending takes unusually long. */
+  isSlow?: boolean;
   ref: React.Ref<HTMLDivElement>;
 }
 
 /** Outcome of sending a form. Failure always offers another way to reach the business. */
-export function FormStatus({ status, phone, help, ref }: FormStatusProps) {
-  if (!status) return null;
+export function FormStatus({ status, phone, help, isSlow, ref }: FormStatusProps) {
   /* The number stays on one line. */
   const values = { phone: phone.replaceAll(" ", "\u00a0") };
+  const ways = <div className="mt-4 flex flex-col gap-3 sm:flex-row">{help}</div>;
+
+  if (!status)
+    return isSlow ? (
+      <div role="status" className="status-in rounded-card bg-mist p-4 text-ink md:p-5">
+        <p>{fill(formContent.slow, values)}</p>
+        {ways}
+      </div>
+    ) : null;
 
   if (status === "sent") {
     return (
@@ -40,9 +50,10 @@ export function FormStatus({ status, phone, help, ref }: FormStatusProps) {
         className="status-in flex gap-3.5 p-5 md:p-6"
       >
         <CircleCheck aria-hidden className="size-7 shrink-0 stroke-[1.75] text-green" />
-        <div className="min-w-0">
+        <div className="min-w-0 grow">
           <h2 className="text-h3">{formContent.success.heading}</h2>
           <p className="mt-1.5">{fill(formContent.success.text, values)}</p>
+          {ways}
         </div>
       </Alert>
     );
@@ -55,7 +66,7 @@ export function FormStatus({ status, phone, help, ref }: FormStatusProps) {
       <div className="min-w-0 grow">
         <p className="font-semibold">{message.heading}</p>
         <p className="mt-1 text-ink">{fill(message.text, values)}</p>
-        {status !== "invalid" && <div className="mt-4 flex flex-col gap-3 sm:flex-row">{help}</div>}
+        {ways}
       </div>
     </Alert>
   );

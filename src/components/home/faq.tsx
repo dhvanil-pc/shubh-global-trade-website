@@ -19,7 +19,7 @@ export async function Faq() {
       className="page-width section-space grid gap-x-16 gap-y-5 md:gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-y-8 xl:gap-x-18"
     >
       <div data-reveal="">
-        <h2 id="faq-heading" className="text-section leading-[1.05]">
+        <h2 id="faq-heading" className="text-section leading-[1.05] max-md:leading-[1.12]">
           {heading}
         </h2>
       </div>

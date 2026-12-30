@@ -16,7 +16,7 @@ export function JumpNav({ label, items }: JumpNavProps) {
           <li key={id}>
             <Link
               href={`#${id}`}
-              className="inline-flex min-h-11 items-center rounded-control bg-mist px-3.5 font-semibold text-navy transition-colors duration-150 hover:text-blue"
+              className="inline-flex min-h-11 items-center rounded-control bg-mist px-3.5 font-semibold max-md:px-2.5 max-md:text-[0.9375rem] text-navy transition-colors duration-150 hover:text-blue"
             >
               {name}
             </Link>

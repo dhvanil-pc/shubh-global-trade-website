@@ -115,7 +115,7 @@ export function QuoteDialog({ groups, choices, phone, help }: QuoteDialogProps) 
         {request && (
           <Suspense fallback={<FormLoading />}>
             <QuoteForm
-              key={`${round}|${request.selected}|${request.capacity}|${request.message}`}
+              key={round}
               groups={groups}
               selected={request.selected}
               capacity={request.capacity}

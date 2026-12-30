@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SearchBox } from "@/components/admin/lists/list-tools";
 import { ProductName, type CategoryProduct } from "@/components/admin/product-name";
+import { UnsavedGuard } from "@/components/admin/unsaved-guard";
 import { Button } from "@/components/ui/button";
 import type { Category } from "@/types/catalog";
 
@@ -19,9 +20,11 @@ interface ProductPickerProps {
 
 /** All products with a tick box: ticked means it is in this category. Nothing changes until it is saved. */
 export function ProductPicker({ category, products, categoryNames, onSave, onCancel }: ProductPickerProps) {
-  const [chosen, setChosen] = useState(
+  const [before] = useState(
     () => new Set(products.filter((item) => item.categoryId === category.id).map((item) => item.id)),
   );
+  const [chosen, setChosen] = useState(before);
+  const isDirty = before.size !== chosen.size || [...chosen].some((id) => !before.has(id));
 
   const [words, setWords] = useState("");
   const found = products.filter(({ name }) => name.toLowerCase().includes(words.toLowerCase()));
@@ -40,6 +43,7 @@ export function ProductPicker({ category, products, categoryNames, onSave, onCan
 
   return (
     <fieldset>
+      <UnsavedGuard isDirty={isDirty} />
       <legend className="mb-3 max-w-[80ch] text-slate">
         Tick the products that belong in {category.name}. Ticking one takes it out of its old category.
       </legend>
@@ -66,7 +70,7 @@ export function ProductPicker({ category, products, categoryNames, onSave, onCan
         <Button type="button" onClick={() => onSave(chosen)}>
           Save products
         </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" data-leave="" onClick={onCancel}>
           Cancel
         </Button>
         <p role="status" className="text-slate">

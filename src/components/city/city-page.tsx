@@ -116,8 +116,12 @@ export async function CityPage({ content }: { content: CityContent }) {
               ))}
             </dl>
             <p className="mt-2 text-[0.9375rem] text-sky">
-              Source:{" "}
-              <a href={water.source.href} {...externalProps} className="text-link inline-block py-2">
+              <span className="max-md:block">Source: </span>
+              <a
+                href={water.source.href}
+                {...externalProps}
+                className="text-link inline-block py-2 max-md:py-2.5"
+              >
                 {water.source.label}
               </a>
             </p>

@@ -26,12 +26,8 @@ const spamGuard = {
 export const contactSchema = z.object({
   ...contactDetails,
   ...spamGuard,
-  message: z
-    .string()
-    .trim()
-    .min(1, messages.messageRequired)
-    .min(10, messages.messageTooShort)
-    .max(2000, messages.messageTooLong),
+  /* "Call me" is enough: with a name and a number it is a customer. */
+  message: z.string().trim().min(1, messages.messageRequired).max(2000, messages.messageTooLong),
 });
 
 export const quoteSchema = z.object({

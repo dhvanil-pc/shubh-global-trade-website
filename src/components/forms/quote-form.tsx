@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useEffectEvent } from "react";
 import { FormFooter } from "@/components/forms/form-footer";
 import { FormStatus, type FormContact } from "@/components/forms/form-status";
 import { useInquiryForm } from "@/components/forms/use-inquiry-form";
@@ -42,14 +43,25 @@ const EMPTY: QuoteInput = {
 };
 
 export function QuoteForm({ groups, selected, capacity, message, phone, help }: QuoteFormProps) {
-  const { form, formEvents, status, statusRef, isReady } = useInquiryForm(
+  const { form, formEvents, status, statusRef, isReady, isSlow } = useInquiryForm(
     rules,
     { ...EMPTY, item: selected, capacity, message },
     submitQuote,
   );
-  const { register, formState } = form;
-  const { errors, isSubmitting } = formState;
+  const { register, formState, setValue } = form;
+  const { errors, isSubmitting, dirtyFields } = formState;
+  const hasOwnMessage = Boolean(dirtyFields.message);
+  const hasOwnCapacity = Boolean(dirtyFields.capacity);
   const { labels, placeholders } = formContent;
+
+  /* The window stays filled in when the visitor closes it and asks for another product: only what that link says
+     changes, never a name, a phone number or a message somebody typed. */
+  const choose = useEffectEvent(() => {
+    if (selected) setValue("item", selected, { shouldValidate: formState.isSubmitted });
+    if (capacity || !hasOwnCapacity) setValue("capacity", capacity);
+    if (!hasOwnMessage) setValue("message", message);
+  });
+  useEffect(() => choose(), [selected, capacity, message]);
 
   if (status === "sent") return <FormStatus status={status} phone={phone} help={help} ref={statusRef} />;
 
@@ -105,7 +117,7 @@ export function QuoteForm({ groups, selected, capacity, message, phone, help }: 
       <Field id="quote-message" label={labels.details} error={errors.message?.message}>
         {(control) => <Textarea {...control} rows={3} {...register("message")} />}
       </Field>
-      <FormStatus status={status} phone={phone} help={help} ref={statusRef} />
+      <FormStatus status={status} phone={phone} help={help} isSlow={isSlow} ref={statusRef} />
       <FormFooter
         label={formContent.submit.quote}
         phone={phone}

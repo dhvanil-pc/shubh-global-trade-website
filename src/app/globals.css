@@ -40,9 +40,26 @@
   --gutter: min(1.25rem, 6vw);
   /* Client logos grow with the screen. */
   --logo-scale: 0.62;
+  /* Headings on phones: smaller than on a tablet, and a little larger on a larger phone (from 320 to 430px). */
+  --size-h1: clamp(1.625rem, 0.9rem + 3.6vw, 1.875rem);
+  --size-h1-home: var(--size-h1);
+  --size-section: clamp(1.5rem, 0.95rem + 2.75vw, 1.6875rem);
+  --size-h2: 1.5rem;
+  --size-title: 1.3125rem;
+  --size-card: 1.25rem;
+  --size-h3: 1.125rem;
+  --size-body-lg: 1.0625rem;
   @media (min-width: 48rem) {
     --gutter: 2rem;
     --logo-scale: 0.88;
+    --size-h1: clamp(2rem, 1.45rem + 2.15vw, 3.25rem);
+    --size-h1-home: clamp(2.125rem, 1.5rem + 2.1vw, 3.375rem);
+    --size-section: clamp(2rem, 1.55rem + 1.75vw, 3rem);
+    --size-h2: clamp(1.75rem, 1.45rem + 1.15vw, 2.5rem);
+    --size-title: clamp(1.4375rem, 1.25rem + 0.85vw, 1.9375rem);
+    --size-card: clamp(1.3125rem, 1.2rem + 0.35vw, 1.5rem);
+    --size-h3: clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem);
+    --size-body-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
   }
   @media (min-width: 80rem) {
     --gutter: 3rem;
@@ -100,16 +117,16 @@
   --shadow-raised: 0 10px 30px rgb(1 27 56 / 0.18);
 
   /* The vw limits keep headings on the screen when someone doubles their text size on a phone. */
-  --text-h1-home: min(10.2vw, clamp(2.125rem, 1.5rem + 2.1vw, 3.375rem));
-  --text-h1: min(11vw, clamp(2rem, 1.45rem + 2.15vw, 3.25rem));
-  --text-h2: min(10vw, clamp(1.75rem, 1.45rem + 1.15vw, 2.5rem));
-  --text-section: min(10.5vw, clamp(2rem, 1.55rem + 1.75vw, 3rem));
-  --text-body-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
-  --text-title: min(8.5vw, clamp(1.4375rem, 1.25rem + 0.85vw, 1.9375rem));
+  --text-h1-home: min(10.2vw, var(--size-h1-home));
+  --text-h1: min(11vw, var(--size-h1));
+  --text-h2: min(10vw, var(--size-h2));
+  --text-section: min(10.5vw, var(--size-section));
+  --text-body-lg: var(--size-body-lg);
+  --text-title: min(8.5vw, var(--size-title));
   /* Trust strip only. */
   --text-fact: min(7.2vw, clamp(1.625rem, 1.4rem + 0.96vw, 2.1875rem));
-  --text-card: min(7.5vw, clamp(1.3125rem, 1.2rem + 0.35vw, 1.5rem));
-  --text-h3: min(7vw, clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem));
+  --text-card: min(7.5vw, var(--size-card));
+  --text-h3: min(7vw, var(--size-h3));
   --text-lede: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
   /* Admin panel: the name of a page, and the name of a card. */
   --text-page: min(9vw, clamp(1.75rem, 1.6rem + 0.6vw, 2rem));
@@ -123,7 +140,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 6rem;
-    /* Phones: anchors and focused fields also stay clear of the Call and WhatsApp bar. */
+    /* Phones: anchors and focused fields also stay clear of the Call and WhatsApp buttons. */
     @media (width < 48rem) {
       scroll-padding-block: 5rem;
     }
@@ -143,6 +160,12 @@
   @media (min-width: 80rem) {
     body {
       font-size: 1.0625rem;
+    }
+  }
+  /* The website on phones: lines a little closer, like the text on its cards. */
+  @media (width < 48rem) {
+    body:not(:has(.admin-look)) {
+      line-height: 1.5;
     }
   }
   h1,
@@ -672,20 +695,20 @@
   transform-origin: bottom;
 }
 
-/* The Call and WhatsApp bar on phones. The footer leaves room for it, so it never covers the last lines. */
+/* The Call and WhatsApp buttons on phones. The footer leaves room, so they never cover the last lines. */
 body:has([data-hide-contact-bar]) .contact-bar,
 body:has(#mobile-menu) .contact-bar,
 body:has(:is(input:not([type="range"]), textarea, select):focus) .contact-bar {
   display: none;
 }
-/* It steps aside while a form is on the screen (see in-view-observer.tsx). */
+/* They step aside while a form is on the screen (see in-view-observer.tsx). */
 body[data-form-in-view] .contact-bar {
   translate: 0 100%;
   visibility: hidden;
 }
 @media (width < 48rem) {
   body:not(:has([data-hide-contact-bar])) .contact-space {
-    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
 }
 

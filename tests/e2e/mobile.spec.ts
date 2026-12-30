@@ -86,6 +86,20 @@ test("Call and WhatsApp stay in reach but never cover a form or the end of a pag
   await page.goto("/");
   await expect(bar.getByRole("link", { name: "Call" })).toBeInViewport();
   await expect(bar.getByRole("link", { name: "WhatsApp" })).toBeInViewport();
+  // Two small round buttons in the corners, with the page free between them.
+  const [call, chat] = await bar.getByRole("link").evaluateAll((all) =>
+    all.map((link) => {
+      const { left, right, width, height } = link.getBoundingClientRect();
+      return { left, right, width, height };
+    }),
+  );
+  for (const { width, height } of [call, chat]) {
+    expect(width).toBe(height);
+    expect(width).toBeGreaterThanOrEqual(44);
+    expect(width).toBeLessThanOrEqual(56);
+  }
+  expect(call.left).toBeLessThan(24);
+  expect(chat.right).toBeGreaterThan(390 - 24);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const last = page.getByRole("contentinfo").getByRole("link", { name: "Privacy policy" });
   await expect(last).toBeInViewport();
@@ -134,7 +148,7 @@ test("the open menu is not mixed up with the Call and WhatsApp bar", async ({ pa
   const menu = page.locator("#mobile-menu");
   await expect(menu.getByRole("link", { name: /^Call/ })).toBeVisible();
   // What the low line at the top leaves out on a phone.
-  for (const name of ["info@shubhglobaltrade.com", "Instagram", "Facebook"])
+  for (const name of ["info@shubhglobaltrade.com", "WhatsApp", "Instagram", "Facebook"])
     await expect(menu.getByRole("link", { name })).toBeAttached();
   await page.keyboard.press("Escape");
   await expect(page.locator(".contact-bar")).toBeVisible();

@@ -27,12 +27,12 @@ export const formContent = {
     itemRequired: "Choose what you need.",
     locationRequired: "Enter the city or area.",
     messageRequired: "Tell us what you need.",
-    messageTooShort: "Add a little more detail to your message.",
     messageTooLong: "Shorten your message and try again.",
     fieldTooLong: "Shorten this entry.",
     summary: "Check the marked fields and send the form again.",
   },
   submitting: "Sending...",
+  slow: "This takes longer than usual. You can wait, or call or WhatsApp us on {phone}.",
   success: {
     heading: "Your message was sent",
     text: "Thank you. We have your details. If it is urgent, call {phone}.",

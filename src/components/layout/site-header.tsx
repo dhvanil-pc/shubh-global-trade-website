@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Landmark, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileMenu } from "@/components/layout/mobile-menu";
@@ -59,7 +59,8 @@ export async function SiteHeader() {
 /**
  * Where we work, phone, email and social media in one low line. Scrolls away; the main bar stays.
  * All widths inside are in "em" of a text size with a limit, so the line never breaks, also with doubled text.
- * A phone shows only Call and WhatsApp here; the rest is in its menu.
+ * A phone shows where we work and that we are on GeM: Call stands in the bar below it and at the foot of the screen,
+ * WhatsApp at the foot of the screen, and the rest in the menu (the owner asked for this on 30 December 2026).
  */
 function ContactStrip({ settings }: { settings: SiteSettings }) {
   const { phone, email, areasServed } = settings;
@@ -76,34 +77,39 @@ function ContactStrip({ settings }: { settings: SiteSettings }) {
             <span className="truncate max-lg:hidden">{servingText(areasServed)}</span>
           </p>
         )}
-        <div className="ml-auto flex shrink-0 items-center max-md:-mr-[0.8em]">
+        <p className="ml-auto flex shrink-0 items-center gap-[0.55em] md:hidden">
+          <Landmark aria-hidden className={`${STRIP_ICON} max-[22.4375rem]:hidden`} />
+          <span>
+            GeM <span className="max-[22.4375rem]:hidden">registered </span>
+            <span className="min-[22.5rem]:max-[25.8125rem]:hidden">seller</span>
+          </span>
+        </p>
+        <div className="ml-auto flex shrink-0 items-center max-md:hidden">
           <a href={phoneHref(phone)} className={`${STRIP_LINK} tabular-nums`}>
             <Phone aria-hidden className={STRIP_ICON} />
-            <span className="max-md:sr-only">
-              <span className="sr-only">Call </span>
-              {formatPhone(phone)}
-            </span>
+            <span className="sr-only">Call </span>
+            {formatPhone(phone)}
           </a>
           <StripLine />
-          <a href={`mailto:${email}`} className={`${STRIP_LINK} max-md:hidden`}>
+          <a href={`mailto:${email}`} className={STRIP_LINK}>
             <Mail aria-hidden className={STRIP_ICON} />
             {email}
           </a>
           <StripLine />
-          <ul className="flex items-center md:-mr-[0.975em] lg:-mr-[0.65em]">
+          <ul className="-mr-[0.975em] flex items-center lg:-mr-[0.65em]">
             {socialLinks(settings).map(({ icon: Icon, label, href }) => (
-              <li key={label} className={label === "WhatsApp" ? undefined : "max-md:hidden"}>
+              <li key={label}>
                 <a
                   href={href}
                   {...externalProps}
                   aria-label={label}
-                  className={`${STRIP_LINK} group relative justify-center md:w-[3.15em] md:px-0 lg:w-[2.6em]`}
+                  className={`${STRIP_LINK} group relative w-[3.15em] justify-center lg:w-[2.6em]`}
                 >
                   <Icon aria-hidden className={STRIP_ICON} />
                   {/* The name of the icon, for the pointer and the keyboard. A screen reader has the label. */}
                   <span
                     aria-hidden
-                    className="pointer-events-none invisible absolute top-full left-1/2 -translate-x-1/2 rounded-control bg-deep px-2.5 py-1 text-white opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 max-md:hidden"
+                    className="pointer-events-none invisible absolute top-full left-1/2 -translate-x-1/2 rounded-control bg-deep px-2.5 py-1 text-white opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
                   >
                     {label}
                   </span>
@@ -118,13 +124,11 @@ function ContactStrip({ settings }: { settings: SiteSettings }) {
 }
 
 const STRIP_ICON = "size-[1.2em] shrink-0";
-/** On a phone 44px high in a line of 40px: easy to press without a higher header. */
+/** On a tablet 44px high in a line of 40px: easy to press without a higher header. */
 const STRIP_LINK =
-  "flex h-10 items-center gap-[0.55em] transition-colors duration-150 hover:text-sky max-lg:h-11 max-md:w-[3.15em] max-md:justify-center";
+  "flex h-10 items-center gap-[0.55em] transition-colors duration-150 hover:text-sky max-lg:h-11";
 
-const StripLine = () => (
-  <span aria-hidden className="mx-[0.5em] h-4 lg:mx-[1.1em] w-px bg-sky/30 max-md:hidden" />
-);
+const StripLine = () => <span aria-hidden className="mx-[0.5em] h-4 lg:mx-[1.1em] w-px bg-sky/30" />;
 
 /** What the strip leaves out on a phone. */
 function MenuContact({ settings }: { settings: SiteSettings }) {
@@ -138,20 +142,18 @@ function MenuContact({ settings }: { settings: SiteSettings }) {
         <span className="min-w-0 wrap-anywhere">{settings.email}</span>
       </a>
       <ul className="flex">
-        {socialLinks(settings)
-          .filter(({ label }) => label !== "WhatsApp")
-          .map(({ icon: Icon, label, href }) => (
-            <li key={label}>
-              <a
-                href={href}
-                {...externalProps}
-                aria-label={label}
-                className="grid size-11 place-items-center active:text-sky"
-              >
-                <Icon aria-hidden className="size-5" />
-              </a>
-            </li>
-          ))}
+        {socialLinks(settings).map(({ icon: Icon, label, href }) => (
+          <li key={label}>
+            <a
+              href={href}
+              {...externalProps}
+              aria-label={label}
+              className="grid size-11 place-items-center active:text-sky"
+            >
+              <Icon aria-hidden className="size-5" />
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   );

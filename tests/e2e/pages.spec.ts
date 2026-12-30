@@ -259,6 +259,18 @@ test("Enquire now opens the form with that product or service chosen", async ({ 
   await expect(page).toHaveURL(/\/products\/commercial-ro$/);
 });
 
+test("the quote window keeps what was typed when another product is chosen", async ({ page }) => {
+  await page.goto("/products");
+  await page.getByRole("link", { name: "Enquire now about Commercial RO Systems" }).first().click();
+  await page.getByLabel("Name", { exact: true }).fill("Asha Patel");
+  await page.getByLabel("Phone number").fill("98765 43210");
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("link", { name: "Enquire now about Water Softening Plants" }).first().click();
+  await expect(page.getByLabel("What do you need?")).toHaveValue("Water Softening Plants");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Asha Patel");
+  await expect(page.getByLabel("Phone number")).toHaveValue("98765 43210");
+});
+
 test("homepage sections come in the agreed order", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("main h2")).toHaveText([
@@ -357,8 +369,10 @@ test("the line at the top stays one low row with everything in it", async ({ pag
       .evaluateAll((all) => all.some((text) => text.scrollWidth > text.clientWidth + 1));
     expect(cut, `words cut off at ${width}`).toBe(false);
     const links = strip.getByRole("link");
-    await expect(links).toHaveCount(width < 768 ? 2 : 5);
-    await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");
+    // On a phone Call stands in the bar below, so the line names GeM instead of a second phone icon.
+    await expect(links).toHaveCount(width < 768 ? 0 : 5);
+    if (width < 768) await expect(strip.getByText(/^GeM/).filter({ visible: true })).toHaveCount(1);
+    else await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");
   }
   const instagram = page.getByRole("complementary").getByRole("link", { name: "Instagram" });
   await expect(instagram.getByText("Instagram")).toBeHidden();
@@ -370,7 +384,7 @@ test("four trust points sit under the hero, two by two on phones", async ({ page
   const points = [
     ["500+", "Clients Served"],
     ["15+ Years", "Industry Experience"],
-    ["ISO Certified", "GeM Registered Seller"],
+    ["GeM Registered", "Seller, ISO Certified"],
     ["Reliable", "After-Sales Support"],
   ];
   for (const [width, perRow] of [
@@ -387,6 +401,11 @@ test("four trust points sit under the hero, two by two on phones", async ({ page
     }
     const tops = await items.evaluateAll((all) => all.map((item) => item.getBoundingClientRect().top));
     expect(tops.filter((top) => Math.abs(top - tops[0]) < 2)).toHaveLength(perRow);
+    // Low on a phone: the owner found the large one too big.
+    if (width < 768) {
+      const strip = page.getByRole("region", { name: "Key facts" });
+      expect((await strip.boundingBox())!.height).toBeLessThan(180);
+    }
   }
 });
 

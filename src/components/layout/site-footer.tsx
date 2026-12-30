@@ -57,7 +57,7 @@ export async function SiteFooter() {
         </div>
         <nav aria-label="Footer" className="max-md:order-last">
           <h2 className={headingClasses}>Pages</h2>
-          <ul className="mt-2.5 max-md:mt-1 max-md:grid max-md:grid-cols-[repeat(auto-fit,minmax(max(5.5rem,30%),auto))] max-md:justify-between">
+          <ul className="mt-2.5 max-md:mt-1 max-md:grid max-md:gap-x-2 max-md:grid-cols-[repeat(auto-fit,minmax(max(5.5rem,29%),auto))] max-md:justify-between">
             {FOOTER_NAV.map((item) => (
               <li key={item.href}>
                 <Link

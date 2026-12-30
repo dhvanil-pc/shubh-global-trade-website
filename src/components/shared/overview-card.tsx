@@ -98,7 +98,7 @@ function OverviewCard({
             <h3 className="text-card transition-colors duration-150 group-hover:text-blue">{name}</h3>
             {capacity && (
               <p className="figures text-blue">
-                <span className="text-xl leading-none">{capacity}</span>
+                <span className="text-xl leading-none max-md:text-lg">{capacity}</span>
               </p>
             )}
           </div>

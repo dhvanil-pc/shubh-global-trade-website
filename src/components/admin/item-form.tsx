@@ -42,6 +42,7 @@ export function ItemForm<Input extends FieldValues, Output>(props: ItemFormProps
   const cancel = props.listHref
     ? { href: props.listHref }
     : {
+        closes: Boolean(props.onCancel),
         onPress: () => {
           form.reset();
           discardUploads();

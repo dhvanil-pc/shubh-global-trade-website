@@ -5,9 +5,10 @@ import { WhatsAppButton } from "@/components/shared/call-buttons";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { EnquireButton, phoneRow, phoneRowButton } from "@/components/shared/contact-buttons";
 import { JsonLd } from "@/components/shared/json-ld";
+import { homeContent } from "@/content/home";
 import { breadcrumbData } from "@/lib/seo/structured-data";
 import { formatPhone, phoneHref } from "@/lib/site/contact";
-import { cn } from "@/lib/utils";
+import { cn, fill } from "@/lib/utils";
 import type { CatalogImage } from "@/types/catalog";
 
 interface ItemOpeningProps {
@@ -70,7 +71,7 @@ export function ItemOpening(props: ItemOpeningProps) {
               />
               <WhatsAppButton
                 size="lg"
-                message={`Hi, I would like details of ${name}.`}
+                message={fill(homeContent.cta.whatsappItem, { name })}
                 className={phoneRowButton}
               />
             </div>

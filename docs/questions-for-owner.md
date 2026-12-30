@@ -1,5 +1,12 @@
 # To confirm with the owner
 
+## Added on 31 December 2026
+
+- PIN code: the code now says 382419, as on Google Maps. The live website still shows 382421 until you change it under Website Settings, Address, or run `supabase/updates/2026-12-31-website-texts.sql`.
+- The pages for Ahmedabad and Gandhinagar say that you visit Sargasan, Kudasan, Vavol and Bopal. Which other areas do you visit? They can be added.
+- Still open: which RO and softener sizes you supply, which pump brands you sell, and which visits and parts an AMC includes. The website says nothing about them until you tell us.
+- Search Console: no code of Google is saved under SEO Settings, Website. Without it nobody can see what people search for before they find you.
+
 ## Contact and company
 
 - Email: since 28 December 2026 the website shows info@shubhglobaltrade.com, as you asked. Please send a message to it from another account: does it arrive?

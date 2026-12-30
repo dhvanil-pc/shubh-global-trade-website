@@ -81,7 +81,13 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
         <Button type="submit" isBusy={isSubmitting}>
           {isSubmitting ? "Saving..." : category ? "Save changes" : "Add category"}
         </Button>
-        <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => onClose()}>
+        <Button
+          type="button"
+          variant="outline"
+          data-leave=""
+          disabled={isSubmitting}
+          onClick={() => onClose()}
+        >
           Cancel
         </Button>
         {category && productCount === 0 && (

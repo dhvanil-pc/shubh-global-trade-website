@@ -15,7 +15,11 @@ const rules = rulesFrom(() => import("@/schemas/inquiry").then((module) => modul
 const EMPTY: ContactInput = { name: "", phone: "", email: "", message: "", website: "", typingMs: 0 };
 
 export function ContactForm({ phone, help }: FormContact) {
-  const { form, formEvents, status, statusRef, isReady } = useInquiryForm(rules, EMPTY, submitContact);
+  const { form, formEvents, status, statusRef, isReady, isSlow } = useInquiryForm(
+    rules,
+    EMPTY,
+    submitContact,
+  );
   const { register, formState } = form;
   const { errors, isSubmitting } = formState;
   const { labels } = formContent;
@@ -38,7 +42,7 @@ export function ContactForm({ phone, help }: FormContact) {
       <Field id="contact-message" label={labels.message} error={errors.message?.message}>
         {(control) => <Textarea {...control} rows={3} {...register("message")} />}
       </Field>
-      <FormStatus status={status} phone={phone} help={help} ref={statusRef} />
+      <FormStatus status={status} phone={phone} help={help} isSlow={isSlow} ref={statusRef} />
       <FormFooter
         label={formContent.submit.contact}
         phone={phone}

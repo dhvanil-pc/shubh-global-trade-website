@@ -70,15 +70,7 @@ test("the contact form names every mistake beside its box, and forgets it when i
     ["Name", NAME, "Asha Patel"],
     ["Phone number", PHONE, "079 2323 4567"],
     ["Email address", EMAIL, "name@example.com"],
-    [
-      "How can we help?",
-      [
-        ["", "Tell us what you need."],
-        ["Help me", "Add a little more detail to your message."],
-        LONG_MESSAGE,
-      ],
-      "Please repair our RO plant.",
-    ],
+    ["How can we help?", [["", "Tell us what you need."], LONG_MESSAGE], "Please repair our RO plant."],
   ]);
   await expect(page.locator("form [aria-invalid=true]")).toHaveCount(0);
   expect((await readStub(request)).writes).toEqual([]);

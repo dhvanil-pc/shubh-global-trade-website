@@ -7,11 +7,11 @@ export const homeContent = {
     h1: "RO Plants and Water Softeners in Ahmedabad and Gandhinagar",
     lead: "We supply, install and service water treatment systems from 10\u00a0to\u00a050,000 litres per hour for homes, businesses and industries across Gujarat.",
   },
-  /** Wording chosen by the owner, 24 December 2026. All four are published by the business itself; GeM registration stated by the owner, 25 December 2026. */
+  /** Points chosen by the owner, 24 December 2026; GeM was moved to the front of its point when they asked to highlight it, 30 December 2026. */
   facts: [
     { icon: "clients", value: "500+", label: "Clients Served" },
     { icon: "experience", value: "15+ Years", label: "Industry Experience" },
-    { icon: "quality", value: "ISO Certified", label: "GeM Registered Seller" },
+    { icon: "government", value: "GeM Registered", label: "Seller, ISO Certified" },
     { icon: "support", value: "Reliable", label: "After-Sales Support" },
   ],
   capacity: {
@@ -255,5 +255,7 @@ export const homeContent = {
     itemHeading: "Ask us about {name}",
     itemText: "Send your location and phone number. Leave the size blank if you are not sure.",
     whatsapp: "Or message us on WhatsApp",
+    /** The first words of the WhatsApp message from a product or service page. */
+    whatsappItem: "Hi, I would like details of {name}.",
   },
 };

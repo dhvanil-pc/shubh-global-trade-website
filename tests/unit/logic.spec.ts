@@ -93,8 +93,17 @@ test("phone numbers", () => {
     expect(isPhoneNumber(bad), bad).toBe(false);
   }
   expect(formatPhone("+919898817740")).toBe("+91 98988 17740");
-  for (const typed of ["98988 17740", "09898817740", "919898817740", "+91 98988 17740"])
+  for (const typed of [
+    "98988 17740",
+    "09898817740",
+    "919898817740",
+    "+91 98988 17740",
+    "+91 098988 17740",
+    "0091 98988 17740",
+  ]) {
+    expect(isPhoneNumber(typed), typed).toBe(true);
     expect(toInternational(typed), typed).toBe("+919898817740");
+  }
   expect(toInternational("+44 20 7946 0958")).toBe("+442079460958");
 });
 

@@ -32,7 +32,7 @@ export function ItemSheet(props: ItemSheetProps) {
       id={id}
       data-reveal=""
       className={cn(
-        "grid scroll-mt-2 gap-4 md:scroll-mt-4 md:gap-6 lg:gap-14 xl:gap-20",
+        "grid scroll-mt-2 gap-4 md:scroll-mt-4 md:gap-8 md:max-lg:grid-cols-2 md:max-lg:items-center lg:gap-14 xl:gap-20",
         isFlipped ? "lg:grid-cols-[1fr_1.15fr]" : "lg:grid-cols-[1.15fr_1fr]",
       )}
     >
@@ -41,13 +41,13 @@ export function ItemSheet(props: ItemSheetProps) {
         href={href}
         tabIndex={-1}
         aria-hidden
-        className={cn("photo-zoom block", isFlipped && "lg:order-last")}
+        className={cn("photo-zoom block", isFlipped && "md:order-last")}
       >
         <CatalogPhoto
           image={image}
           stage
           priority={isFirst}
-          sizes="(min-width: 1280px) 680px, (min-width: 1024px) 52vw, 92vw"
+          sizes="(min-width: 1280px) 680px, (min-width: 1024px) 52vw, (min-width: 768px) 46vw, 92vw"
           className="aspect-[5/4] rounded-card"
         />
       </Link>

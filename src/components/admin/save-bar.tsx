@@ -29,8 +29,8 @@ interface SaveBarProps {
   isNew: boolean;
   /** False on a form about something that cannot be hidden, such as the settings. */
   hasSwitch: boolean;
-  /** Cancel goes back to this list, or puts everything back as it was. */
-  cancel: { href: string } | { onPress: () => void };
+  /** Cancel goes back to this list, or puts everything back as it was. When it also closes the form, it can always be pressed. */
+  cancel: { href: string } | { onPress: () => void; closes: boolean };
 }
 
 /** Always at the bottom of the screen: whether visitors can see the item, what is not saved yet, Cancel and Save. */
@@ -57,7 +57,10 @@ export function SaveBar(props: SaveBarProps) {
             <Status message={message} isSaving={isSaving} idle="Everything is saved" />
           </div>
         )}
-        <CancelButton cancel={cancel} isDisabled={isSaving || (!("href" in cancel) && !isDirty)} />
+        <CancelButton
+          cancel={cancel}
+          isDisabled={isSaving || (!("href" in cancel) && !cancel.closes && !isDirty)}
+        />
         <Button type="submit" isBusy={isSaving || isBusy} className="max-sm:px-3.5">
           {isSaving ? "Saving..." : isBusy ? "Adding photo..." : <Label words={label} />}
         </Button>

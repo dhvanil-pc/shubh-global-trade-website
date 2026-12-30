@@ -7,13 +7,13 @@ const HELP = productContent.specHelp;
 export function SpecTable({ specifications }: { specifications: Specification[] }) {
   return (
     <>
-      <dl className="rounded-card border border-line bg-white px-4 max-md:border-0 max-md:px-0 max-md:in-[.on-navy]:px-4 md:px-5">
+      <dl className="rounded-card border border-line bg-white px-4 max-md:border-0 max-md:px-0 max-md:in-[.on-navy]:px-3 md:px-5">
         {specifications.map((row) => (
           <div
             key={row.label}
-            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line py-3.5 last:border-b-0 sm:flex-nowrap"
+            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 max-md:gap-x-4 border-b border-line py-3.5 last:border-b-0 sm:flex-nowrap"
           >
-            <dt className="font-semibold text-navy">
+            <dt className="font-semibold text-navy max-sm:grow max-sm:basis-28">
               {row.label}
               {HELP[row.label.toLowerCase()] && (
                 <span className="block text-sm leading-snug font-normal text-slate">
