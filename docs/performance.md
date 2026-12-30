@@ -98,3 +98,10 @@ Tried and left out:
 - More database indexes: not needed below about 50,000 enquiries.
 
 For later changes: everybody who waits for the content shares one read, and a read that began before a change in the panel is done again. This works because every change goes through `createSessionClient()`. A change made any other way must call `noteChange()` as well. Every save still calls `updateTag`.
+
+## Added on 31 December 2026
+
+- Weight of a first visit (compressed, saved content, same computer for both). Scripts did not grow: homepage 163.5 KB before and after, Products 158.4, Contact 179.3. Styles 23.4 KB. The HTML of a product page went from 31.5 to 34.2 KB, because its questions are now in view.
+- Picture sizes of 2048 and 3840px are gone from `next.config.ts`: no photo is wider than 1600px, so they only made pages longer and filled the picture cache.
+- Every page is drawn on the server in 13 to 40 ms with the content at hand.
+- Lighthouse was not run that night, because no browser was available. The last results are the ones above.

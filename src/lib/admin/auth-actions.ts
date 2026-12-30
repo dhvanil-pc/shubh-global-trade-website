@@ -31,7 +31,11 @@ export async function signIn(input: unknown) {
   const client = await createSessionClient(connection);
   const { data, error } = await client.auth.signInWithPassword(parsed.data);
   if (error) {
-    if (error.name === "AuthRetryableFetchError") return failure(UNREACHABLE);
+    if (error.name === "AuthRetryableFetchError") {
+      // No password was checked, so this was no wrong try.
+      attempt.takeBack();
+      return failure(UNREACHABLE);
+    }
     return failure(error.status === 429 ? TOO_MANY : WRONG_LOGIN);
   }
   const { data: admin, error: unread } = await client
@@ -95,7 +99,10 @@ export async function changePassword(input: unknown): Promise<ActionResult> {
   if (!passwordChecks(userId)) return failure(TOO_MANY);
   const checker = createVisitorClient(connection);
   const { error: wrong } = await checker.auth.signInWithPassword({ email, password: data.current });
-  if (wrong?.name === "AuthRetryableFetchError") return failure(UNREACHABLE);
+  if (wrong?.name === "AuthRetryableFetchError") {
+    passwordChecks.takeBack(userId);
+    return failure(UNREACHABLE);
+  }
   if (wrong) return failure(PASSWORD_PROBLEMS[wrong.code ?? ""] ?? "The current password is not correct.");
   passwordChecks.forget(userId);
   await checker.auth.signOut({ scope: "local" });

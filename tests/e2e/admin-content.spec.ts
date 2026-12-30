@@ -147,8 +147,8 @@ for (const { kind, path, label, column, table, row, follows } of FULL)
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(savedMessage(page)).toBeVisible();
     const [write] = await writesOf(page);
-    // The words in Google have a form of their own, and the database keeps the dates itself.
-    const NOT_SENT = ["id", "created_at", "seo_title", "seo_description"];
+    // The words in Google and the order have a form of their own, and the database keeps the dates itself.
+    const NOT_SENT = ["id", "created_at", "sort_order", "seo_title", "seo_description"];
     const kept = Object.fromEntries(Object.entries(row).filter(([name]) => !NOT_SENT.includes(name)));
     expect(write).toMatchObject({ method: "PATCH", table });
     expect(write.search).toContain(`id=eq.${row.id}`);

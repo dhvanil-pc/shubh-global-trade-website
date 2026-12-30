@@ -20,6 +20,10 @@ export function createRateLimiter({ limit, windowMs, maxKeys = 10_000 }: RateLim
     return allowed;
   }
 
-  /** Clears one key, for example after the right password. */
-  return Object.assign(isAllowed, { forget: (key: string) => void attempts.delete(key) });
+  return Object.assign(isAllowed, {
+    /** Clears one key, for example after the right password. */
+    forget: (key: string) => void attempts.delete(key),
+    /** Takes back the last try only. The ones before it still count. */
+    takeBack: (key: string) => void attempts.get(key)?.pop(),
+  });
 }

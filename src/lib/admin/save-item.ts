@@ -2,7 +2,13 @@ import "server-only";
 import { updateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
-import { hasOnlyOwnImages, picturesIn, removeUnusedImages, type Picture } from "@/lib/admin/images";
+import {
+  hasOnlyOwnImages,
+  namesDeletedPhoto,
+  picturesIn,
+  removeUnusedImages,
+  type Picture,
+} from "@/lib/admin/images";
 import type { ItemTable } from "@/lib/admin/queries";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
 import { loginForReading, type requireAdmin } from "@/lib/auth/require-admin";
@@ -10,6 +16,8 @@ import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
 
 export const INVALID = "Some fields need attention. Check the form and try again.";
 export const GONE = "This item no longer exists. Go back to the list and refresh.";
+const DELETED_PICTURE =
+  "A photo in this form was replaced in another window. Remove it here and add it again, then save.";
 export const FOREIGN_PICTURE = "Upload photos here instead of linking to another website.";
 
 export const idSchema = z.guid();
@@ -21,6 +29,10 @@ export const itemTableSchema = z.enum([
   "faqs",
   "product_models",
 ]);
+
+/** The place in a list is changed by saveOrder() only: a form that was open for a while holds an old one. */
+export const withoutPlace = (row: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(row).filter(([column]) => column !== "sort_order"));
 
 const PICTURE_COLUMN = {
   products: "images",
@@ -59,7 +71,14 @@ export async function saveItem(
     return { ok: true, data: { id: data.id } };
   }
 
-  const { data, error } = await client.from(table).update(row).eq("id", id).select("id").maybeSingle();
+  if (await namesDeletedPhoto(client, connection.url, picturesIn(row), before))
+    return failure(DELETED_PICTURE);
+  const { data, error } = await client
+    .from(table)
+    .update(withoutPlace(row))
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) return databaseFailure(error);
   if (!data) return failure(GONE);
   updateTag(CONTENT_TAG);

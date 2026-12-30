@@ -12,7 +12,6 @@ const TIMEOUT_MS = 5000;
 /** After a failure, wait before asking Supabase again so every visitor does not sit through the timeout. */
 const RETRY_AFTER_MS = 15_000;
 
-let retryAt = 0;
 let loggedNotConfigured = false;
 
 /** One number for the whole server, also where Next.js loads this file a second time. */
@@ -63,6 +62,8 @@ interface ReaderOptions<T> {
  * An empty or shorter answer from Supabase is a real answer and is shown as it is.
  */
 export function createCachedReader<T extends object>({ name, read, saved }: ReaderOptions<T>) {
+  /** Its own pause: while one reader cannot be served, the other keeps its good copy. */
+  let retryAt = 0;
   let underway: { since: number; answer: Promise<T> } | null = null;
 
   /**

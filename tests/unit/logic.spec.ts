@@ -24,6 +24,7 @@ import { findUnsupported, hasContactDetails } from "../../src/lib/ai/instruction
 import { keepFacts } from "../../src/lib/ai/keep-facts";
 import { capacityBar, covers, lphAt, SIZE_STEPS, stepSize, toPercent } from "../../src/lib/catalog/capacity";
 import { buildInquiryEmail } from "../../src/lib/inquiry/email-content";
+import { networkOf } from "../../src/lib/inquiry/network";
 import { createRateLimiter } from "../../src/lib/inquiry/rate-limit";
 import { looksAutomated } from "../../src/lib/inquiry/spam";
 import { productFromRow, productToRow, searchWordsToRow } from "../../src/lib/catalog/rows";
@@ -277,6 +278,21 @@ test("spam checks", () => {
   isAllowed("c", 1);
   isAllowed.forget("c");
   expect(isAllowed("c", 2)).toBe(true);
+});
+
+test("one IPv6 connection counts as one visitor, and a try that could not be checked is taken back", () => {
+  const home = networkOf("2401:4900:1c5a:0b2f:9d1e:33ff:fe0a:1");
+  expect(home).toBe("2401:4900:1c5a:b2f");
+  expect(networkOf("2401:4900:1C5A:b2f::77")).toBe(home);
+  expect(networkOf("2401:4900:1c5a:b30::77")).not.toBe(home);
+  expect(networkOf("2401:4900::1")).toBe("2401:4900:0:0");
+  for (const same of ["203.0.113.7", "::ffff:203.0.113.7", "unknown"]) expect(networkOf(same)).toBe(same);
+
+  const isAllowed = createRateLimiter({ limit: 1, windowMs: 1000 });
+  isAllowed("a", 0);
+  isAllowed.takeBack("a");
+  isAllowed.takeBack("nobody");
+  expect([isAllowed("a", 1), isAllowed("a", 2)]).toEqual([true, false]);
 });
 
 test("a flood of made-up addresses cannot fill the memory of a limit, and does not free the one it is about", () => {

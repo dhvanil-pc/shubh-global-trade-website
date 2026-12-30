@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
-import { GONE, idSchema, INVALID } from "@/lib/admin/save-item";
+import { GONE, idSchema, INVALID, withoutPlace } from "@/lib/admin/save-item";
 import { admitAdmin } from "@/lib/auth/require-admin";
 import { categoryToRow } from "@/lib/catalog/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
@@ -50,7 +50,7 @@ export async function saveCategory(id: string | null, input: unknown): Promise<A
   if (!parsed.success || (id !== null && !idSchema.safeParse(id).success)) return failure(INVALID);
   const row = categoryToRow(parsed.data);
   const { data, error } = id
-    ? await client.from("categories").update(row).eq("id", id).select("id")
+    ? await client.from("categories").update(withoutPlace(row)).eq("id", id).select("id")
     : await client.from("categories").insert(row).select("id");
   // The link name is made from the category name, so a clash means the name is taken.
   if (error?.code === "23505")

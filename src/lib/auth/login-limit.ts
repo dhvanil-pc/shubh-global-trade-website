@@ -26,6 +26,12 @@ export async function countLogin(email: string) {
       byPerson.forget(person);
       byEmail.forget(login);
     },
+    /** For a try that no one could check, because the login service did not answer. */
+    takeBack() {
+      byPersonAndEmail.takeBack(pair);
+      byPerson.takeBack(person);
+      byEmail.takeBack(login);
+    },
   };
 }
 

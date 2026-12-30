@@ -1,13 +1,13 @@
 -- Optional. Brings the texts of 31 December 2026 (search words, product and service texts, questions, PIN code)
 -- into a database that was filled before that day. Read it first, then run it once in the SQL editor of Supabase.
 -- A text is only changed while it is still word for word the old one: whatever was edited in SGT Admin stays.
--- Nothing is deleted. Afterwards press "Save changes" once under Website Settings, so visitors see it at once.
+-- Nothing is deleted. The website shows the new texts within five minutes.
 
 begin;
 
 -- site_settings
-update public.site_settings set postal_code = '382419'
-  where id = true and postal_code = '382421';
+update public.site_settings set address_postal_code = '382419'
+  where id = true and address_postal_code = '382421';
 
 -- page_seo
 update public.page_seo set title = 'RO Plant & Water Softener Supplier in Ahmedabad & Gandhinagar'

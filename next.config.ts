@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
     // AVIF took up to nine times longer to prepare for a few KB less, which slowed the first visit to a page.
     formats: ["image/webp"],
     qualities: [75],
+    // No photo is wider than 1600px, so the usual 2048 and 3840 only made pages longer and copies nobody needs.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // 512 fills the gap for cards, and matches the 480px wide photos of our jobs.
     imageSizes: [32, 48, 64, 96, 128, 256, 384, 512],
     // Kept for 31 days. A changed photo needs a new file name; uploads get one by themselves.
