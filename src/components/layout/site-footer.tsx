@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { GemSeller } from "@/components/shared/gem-seller";
 import { externalProps, socialLinks } from "@/components/shared/social-links";
 import { Logo } from "@/components/layout/logo";
 import { FOOTER_NAV } from "@/config/navigation";
@@ -37,6 +38,7 @@ export async function SiteFooter() {
             <p className="mt-5 max-w-[34ch] max-md:order-last max-md:col-span-full max-md:mt-0 max-md:max-w-none max-md:leading-normal">
               {pageContent.footer}
             </p>
+            <GemSeller className="mt-5 max-md:order-last max-md:col-span-full max-md:mt-0" />
           </div>
           <ul className="flex gap-3 max-md:gap-[min(0.5rem,2vw)] lg:mt-6">
             {socialLinks(settings).map(({ icon: Icon, label, href }) => (

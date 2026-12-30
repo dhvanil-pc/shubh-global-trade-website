@@ -9,12 +9,15 @@ import { fill } from "@/lib/utils";
 interface CtaBandProps {
   /** On a product or service page, so the form opens with it chosen. */
   item?: { slug: string; name: string };
+  /** Words of the page's own, instead of the usual ones. */
+  words?: { heading: string; text: string };
 }
 
 /** The last thing on a page: one question and the ways to answer it. */
-export async function CtaBand({ item }: CtaBandProps) {
+export async function CtaBand({ item, words }: CtaBandProps) {
   const { whatsappNumber, whatsappMessage } = await getSettings();
-  const { heading, itemHeading, itemText, text, whatsapp } = homeContent.cta;
+  const { itemHeading, itemText, whatsapp } = homeContent.cta;
+  const { heading, text } = words ?? homeContent.cta;
   return (
     <section aria-labelledby="cta-heading" className="on-navy bg-navy text-white">
       <div className="page-width grid gap-x-14 gap-y-5 py-10 md:gap-y-8 md:py-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center xl:py-20">

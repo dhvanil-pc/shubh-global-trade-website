@@ -1,6 +1,8 @@
 import type { Crumb } from "@/components/shared/breadcrumbs";
+import { GEM_SELLER_ID } from "@/config/company";
 import { absoluteUrl, productPath, ROUTES, servicePath } from "@/config/routes";
 import { SITE_URL } from "@/config/site";
+import { pageContent } from "@/content/pages";
 import { directionsHref, openingRows } from "@/lib/site/contact";
 import type { Product, ProductModel, Service } from "@/types/catalog";
 import type { Faq, SiteSettings } from "@/types/site";
@@ -34,6 +36,7 @@ export function localBusinessData(settings: SiteSettings) {
     logo: new URL(settings.logo.src, SITE_URL).href,
     image: absoluteUrl("/images/brand/share.jpg"),
     email: settings.email,
+    identifier: { "@type": "PropertyValue", name: pageContent.gem.idLabel, value: GEM_SELLER_ID },
     hasMap: directionsHref(settings),
     openingHoursSpecification: openingRows(settings.hours).map(({ days, times }) => ({
       "@type": "OpeningHoursSpecification",

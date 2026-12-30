@@ -1,9 +1,10 @@
+import { GemSeller } from "@/components/shared/gem-seller";
 import { ReasonItem } from "@/components/shared/reasons";
 import { homeContent } from "@/content/home";
 import { cn } from "@/lib/utils";
 
 /**
- * The verified figures under a navy line, with a thin line between them. Shared by the homepage and the
+ * The verified figures under a navy line, with a thin line between them, then our number on GeM. Shared by the homepage and the
  * About page. Every figure has a line at its left; the first in a row stands outside the frame, so the lines
  * are right for two or four in a row, and also when doubled text leaves room for one.
  */
@@ -18,6 +19,7 @@ export function CompanyFigures({ className }: { className?: string }) {
           </div>
         ))}
       </dl>
+      <GemSeller className="mt-5 border-t border-navy/20 pt-4" />
     </div>
   );
 }

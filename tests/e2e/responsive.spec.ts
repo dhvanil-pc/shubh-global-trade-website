@@ -24,6 +24,8 @@ const PAGES = [
   "/about",
   "/contact",
   "/faqs",
+  "/ahmedabad",
+  "/gandhinagar",
   "/request-a-quote",
   "/privacy",
   "/does-not-exist",

@@ -4,8 +4,8 @@ import { labels } from "@/content/labels";
 export const homeContent = {
   actions: labels.actions,
   hero: {
-    h1: "RO Plants and Water Softeners Across Gujarat",
-    lead: "We supply, install and service water treatment systems from 10\u00a0to\u00a050,000 litres per hour for homes, businesses and industries in Ahmedabad, Gandhinagar and across Gujarat.",
+    h1: "RO Plants and Water Softeners in Ahmedabad and Gandhinagar",
+    lead: "We supply, install and service water treatment systems from 10\u00a0to\u00a050,000 litres per hour for homes, businesses and industries across Gujarat.",
   },
   /** Wording chosen by the owner, 24 December 2026. All four are published by the business itself; GeM registration stated by the owner, 25 December 2026. */
   facts: [
@@ -180,7 +180,8 @@ export const homeContent = {
     /** The short version on product and service pages. */
     detailHeading: "Why choose {company}",
     proof: "500+ clients served, 15+ years of experience, ISO certified and a GeM registered seller.",
-    intro: "We sell, install and look after water systems from our shop in {place}.",
+    intro:
+      "We sell, install and look after water systems from our shop in {place}. Government offices can buy from us on GeM.",
     /** Homepage only: verified figures (docs/source-facts.md), then four short benefits. */
     highlights: [
       { value: "15+ Years", label: "Since 2009" },
@@ -235,7 +236,7 @@ export const homeContent = {
       {
         icon: "government",
         title: "GeM registered",
-        text: "We are a registered seller on GeM, the Government e-Marketplace of India.",
+        text: "We are a registered seller on GeM, the Government e-Marketplace. Seller ID: {gemId}.",
       },
     ],
   },

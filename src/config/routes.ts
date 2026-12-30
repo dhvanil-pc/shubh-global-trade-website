@@ -8,6 +8,8 @@ export const ROUTES = {
   about: "/about",
   contact: "/contact",
   faqs: "/faqs",
+  ahmedabad: "/ahmedabad",
+  gandhinagar: "/gandhinagar",
   quote: "/request-a-quote",
   privacy: "/privacy",
 } as const;

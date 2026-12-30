@@ -61,8 +61,8 @@ export const savedFaqs: Faq[] = [
     question: "What is an AMC for an RO system or softener?",
     answer:
       "An AMC (annual maintenance contract) is for servicing, filter changes and preventive checks.\n\nWe offer it for RO systems and softeners. Ask which visits and parts are included.",
-    linkLabel: "RO plant installation and AMC",
-    linkHref: "/services/industrial-commercial-ro",
+    linkLabel: "About our AMC",
+    linkHref: "/services/amc-contract",
     sortOrder: 60,
     isPublished: true,
   },
@@ -108,12 +108,22 @@ export const savedFaqs: Faq[] = [
   },
   {
     id: "00000000-0000-4000-8000-000000003018",
-    question: "Which water softener do I need for my home or flat?",
+    question: "Which water softener do I need for my home, flat or bathroom?",
     answer:
-      "It depends on how hard your water is and how much water your home uses.\n\nThe softener treats the water for the bathrooms, the geyser and the washing machine, so less scale builds up in them. It does not purify drinking water. For that, choose a home RO purifier.\n\nTell us if it is a flat or a house, and the number of people and bathrooms. We can test your water for hardness first. The price depends on the size and the installation work.",
+      "It depends on how hard your water is and how much water your home uses.\n\nThe softener treats the water for the bathrooms, the geyser and the washing machine, so less scale builds up in them. It does not purify drinking water. For that, choose a home RO purifier.\n\nTell us if it is for the whole home or one bathroom, and the number of people. We can test your water for hardness first. The price depends on the size and the installation work.",
     linkLabel: "See our water softeners",
     linkHref: "/products/water-softener",
     sortOrder: 95,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000003021",
+    question: "I use borewell water. Is it hard?",
+    answer:
+      "Often, yes, but only a test shows how hard.\n\nThe Central Ground Water Board measured a hardness of 430 to 550 mg per litre in shallow groundwater of Gandhinagar district in May 2017. The acceptable limit for drinking water in IS 10500 is 200.\n\nWe can test your water and tell you if a softener, an RO system or both make sense.",
+    linkLabel: "Softener testing, sizing and service",
+    linkHref: "/services/water-softener-service",
+    sortOrder: 97,
     isPublished: true,
   },
   {
@@ -187,10 +197,30 @@ export const savedFaqs: Faq[] = [
     isPublished: true,
   },
   {
+    id: "00000000-0000-4000-8000-000000003020",
+    question: "Can one pressure pump serve the whole house?",
+    answer:
+      "Yes, if it is chosen for it. What counts is how many taps and showers run at the same time.\n\nThe pump usually stands beside the roof tank and pushes water to all the taps below it. For an apartment building, tell us the number of floors and flats.",
+    linkLabel: "Pressure pump sales and repair",
+    linkHref: "/services/pressure-pump-service",
+    sortOrder: 165,
+    isPublished: true,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000003022",
+    question: "How do I get an AMC for my RO plant or softener?",
+    answer:
+      "Call us or send the form with the make, the capacity, the age and the place of your system.\n\nWe look at its condition and tell you which visits and parts the contract would include, before you decide.",
+    linkLabel: "About our AMC",
+    linkHref: "/services/amc-contract",
+    sortOrder: 168,
+    isPublished: true,
+  },
+  {
     id: "00000000-0000-4000-8000-000000003017",
     question: "Can a government office or school buy through GeM?",
     answer:
-      "Yes. We are a registered seller on GeM, the Government e-Marketplace.\n\nCall us or send your requirement with the capacity and the place, and we will tell you what we can offer.",
+      "Yes. We are a registered seller on GeM, the Government e-Marketplace.\n\nOur seller ID is S7JQ260013985316. Send us your requirement with the capacity and the place, and we will tell you what we can offer.",
     linkLabel: "Contact us",
     linkHref: "/contact",
     sortOrder: 170,

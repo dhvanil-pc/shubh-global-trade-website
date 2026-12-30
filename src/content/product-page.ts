@@ -10,6 +10,7 @@ export const productContent = {
   features: "Key Features",
   specifications: "Technical Specifications",
   support: "Installation and support",
+  questions: "Questions about this product",
   related: "Related products",
   projects: "See our work",
   /** One plain line under a specification, by its name in small letters. Other names get none. */

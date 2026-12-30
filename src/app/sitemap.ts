@@ -53,6 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       projects.map((project) => project.image),
     ),
     page(ROUTES.about),
+    page(ROUTES.ahmedabad),
+    page(ROUTES.gandhinagar),
     page(ROUTES.contact),
     page(ROUTES.faqs, faqs),
     page(ROUTES.quote),

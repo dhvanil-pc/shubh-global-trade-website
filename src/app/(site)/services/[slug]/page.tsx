@@ -6,17 +6,18 @@ import { PlaceTiles } from "@/components/catalog/place-tiles";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { RelatedProducts } from "@/components/catalog/related-products";
 import { SupportList } from "@/components/catalog/support-list";
+import { AreasText } from "@/components/shared/areas-text";
 import { CtaBand } from "@/components/shared/cta-band";
+import { ItemQuestions } from "@/components/shared/item-questions";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ReasonsSection } from "@/components/shared/reasons";
-import { ROUTES, servicePath } from "@/config/routes";
+import { productPath, ROUTES, servicePath } from "@/config/routes";
 import { pageContent } from "@/content/pages";
 import { getCatalog, getService } from "@/lib/catalog";
 import { byCapacity } from "@/lib/catalog/specs";
 import { catalogMetadata } from "@/lib/seo/metadata";
 import { serviceData } from "@/lib/seo/structured-data";
-import { getSettings } from "@/lib/site";
-import { areasText } from "@/lib/site/contact";
+import { getSiteContent } from "@/lib/site";
 import { cn, paragraphs } from "@/lib/utils";
 
 interface PageProps {
@@ -35,9 +36,15 @@ export default async function ServicePage({ params }: PageProps) {
   const service = await getService((await params).slug);
   if (!service) notFound();
 
-  const [{ products }, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [{ products }, { settings, faqs }] = await Promise.all([getCatalog(), getSiteContent()]);
+  const ownProducts = products.filter((product) => product.serviceId === service.id);
   /* Three are enough, as on a product page. */
-  const related = byCapacity(products.filter((product) => product.serviceId === service.id)).slice(0, 3);
+  const related = byCapacity(ownProducts).slice(0, 3);
+  /* Questions from the FAQs page that link to this service or to one of its products. */
+  const ownPages = [servicePath(service.slug), ...ownProducts.map(({ slug }) => productPath(slug))];
+  const questions = faqs
+    .filter(({ linkHref }) => linkHref && ownPages.includes(linkHref))
+    .map((faq) => (faq.linkHref === ownPages[0] ? { ...faq, linkLabel: null, linkHref: null } : faq));
   const { includes, suitedFor, images } = service;
   /* The first photo is at the top already, so the gallery holds only the others. */
   const extraPhotos = images.slice(1);
@@ -77,7 +84,7 @@ export default async function ServicePage({ params }: PageProps) {
             {paragraphs(service.description || service.shortDescription).map((text) => (
               <p key={text}>{text}</p>
             ))}
-            <p>{areasText(settings.areasServed)}</p>
+            <AreasText areas={settings.areasServed} />
           </div>
           {hasGallery && suitedFor.length > 0 && (
             <PlaceTiles title={TEXT.suitedFor} places={suitedFor} className="mt-6" />
@@ -98,6 +105,8 @@ export default async function ServicePage({ params }: PageProps) {
           </div>
         </section>
       )}
+
+      <ItemQuestions heading={TEXT.questions} questions={questions} />
 
       <ReasonsSection />
 

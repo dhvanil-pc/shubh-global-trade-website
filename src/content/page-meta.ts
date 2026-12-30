@@ -7,21 +7,21 @@ import type { PageSeo } from "@/types/site";
 export const savedPages: PageSeo[] = [
   {
     path: "/",
-    title: "RO Plant & Water Softener Supplier in Gandhinagar, Ahmedabad",
+    title: "RO Plant & Water Softener Supplier in Ahmedabad & Gandhinagar",
     description:
-      "Shubh Global Trade supplies, installs and services RO plants, water softeners and pressure pumps in Gandhinagar, Ahmedabad and across Gujarat.",
+      "RO plants, water softeners and pressure pumps for homes, businesses and industry in Ahmedabad, Gandhinagar and Gujarat. Supply, installation, repair and AMC.",
   },
   {
     path: "/products",
-    title: "Water Treatment Plants: RO & Softeners, 10 to 50,000 LPH",
+    title: "RO Plants, Water Softeners & Pumps, 10 to 50,000 LPH, Gujarat",
     description:
       "Compare RO systems from 10 LPH for homes to 50,000 LPH for industry, plus water softening plants from 100 to 10,000 LPH. Specifications and uses listed.",
   },
   {
     path: "/services",
-    title: "RO, Softener & Pump Services in Gandhinagar",
+    title: "Water Treatment Services in Ahmedabad & Gandhinagar",
     description:
-      "Installation, repair and maintenance of RO systems, water softeners and pressure pumps in Gandhinagar and Ahmedabad, with AMC for RO and softeners.",
+      "Installation, repair and maintenance of RO systems, water softeners and pressure pumps in Ahmedabad and Gandhinagar, with yearly contracts (AMC).",
   },
   {
     path: "/projects",
@@ -33,7 +33,7 @@ export const savedPages: PageSeo[] = [
     path: "/about",
     title: "About Us: Water Treatment Since 2009 | Shubh Global Trade",
     description:
-      "Shubh Global Trade is a water treatment company in Sargasan, Gandhinagar. Working since 2009 with homes, schools, hospitals and industry in Gujarat.",
+      "Shubh Global Trade is a water treatment company in Sargasan, Gandhinagar. Since 2009, for homes, schools, hospitals and industry. GeM registered seller.",
   },
   {
     path: "/contact",
@@ -46,6 +46,18 @@ export const savedPages: PageSeo[] = [
     title: "RO Plant & Water Softener Questions | Shubh Global Trade",
     description:
       "Which RO capacity do you need? RO or softener? What TDS is too high, how much water is rejected, and what an AMC is for. Short answers in simple English.",
+  },
+  {
+    path: "/ahmedabad",
+    title: "Water Treatment Plants & RO Service in Ahmedabad, Gujarat",
+    description:
+      "Industrial and commercial RO plants, water softeners, purifier service and AMC in Ahmedabad. Site survey, installation and repair. Narmada or borewell water.",
+  },
+  {
+    path: "/gandhinagar",
+    title: "RO Plant, RO Service & Water Softener in Gandhinagar",
+    description:
+      "Visit our water treatment shop in Sargasan, Gandhinagar. RO plants, purifier service, softeners and pumps, also in Kudasan and Vavol, and what the water is like.",
   },
   {
     path: "/request-a-quote",

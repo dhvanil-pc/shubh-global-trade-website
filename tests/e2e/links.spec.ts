@@ -24,6 +24,8 @@ const PAGES = [
   "/about",
   "/contact",
   "/faqs",
+  "/ahmedabad",
+  "/gandhinagar",
   "/request-a-quote",
   "/privacy",
 ];
@@ -149,7 +151,7 @@ test("the main menu, the footer and the menu of a phone lead to their pages", as
     About: "/about",
     Contact: "/contact",
   };
-  const all = { ...names, FAQs: "/faqs" };
+  const all = { ...names, FAQs: "/faqs", Ahmedabad: "/ahmedabad", Gandhinagar: "/gandhinagar" };
   const visitor = await newVisitor(browser);
   const isAt = async (path: string) => {
     await expect(visitor).toHaveURL(`${SITE}${path}`);

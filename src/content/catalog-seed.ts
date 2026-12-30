@@ -41,7 +41,7 @@ export const catalogSeed: Catalog = {
       shortDescription:
         "RO systems from 50 to 500 LPH for restaurants, hotels, offices, schools and healthcare facilities.",
       description:
-        "A commercial RO plant gives your restaurant, hotel, office, school or clinic its own purified water for drinking and cooking.\n\nThe water passes through several filtering stages and an RO membrane, which reduces dissolved salts (TDS). The unit is compact, easy to reach for maintenance, and has auto shut-off protection.\n\nSizes run from 50 to 500 litres per hour (LPH). If you need more than 500 LPH, look at our industrial RO plants.",
+        "A commercial RO plant gives your restaurant, hotel, office, school or clinic its own purified water for drinking and cooking.\n\nThe water passes through several filtering stages and an RO membrane, which reduces dissolved salts (TDS). The unit is compact, easy to reach for maintenance, and has auto shut-off protection.\n\nSizes run from 50 to 500 litres per hour (LPH). We have installed systems of 50, 100 and 120 LPH together with a water cooler, so that people take cold, purified water from one place. If you need more than 500 LPH, look at our industrial RO plants.",
       images: [
         {
           src: "/images/products/commercial-ro-plant-steel-frame.webp",
@@ -124,14 +124,9 @@ export const catalogSeed: Catalog = {
             "It helps. Dissolved salts (TDS) and hardness affect which system and pre-treatment suit you. We can test your water for hardness.",
         },
         {
-          question: "Who looks after it after installation?",
+          question: "Can it be combined with a water cooler?",
           answer:
-            "We supply, install and maintain it. Annual maintenance contracts (AMC), servicing and repairs are available.",
-        },
-        {
-          question: "How are price and warranty decided?",
-          answer:
-            "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
+            "Yes. We have installed RO systems with water coolers of 80 and 150 litres. You can see photos of them under Our Work.",
         },
       ],
       seoTitle: "Commercial RO Plant 50-500 LPH, Gandhinagar & Ahmedabad",
@@ -218,19 +213,14 @@ export const catalogSeed: Catalog = {
             "Electricity (5 to 50 kW listed, by plant size), pre-treatment chemicals or media where needed, membrane and filter replacement, and servicing.",
         },
         {
-          question: "Should my water be tested first?",
+          question: "What do you need to know for a quote?",
           answer:
-            "It helps. Dissolved salts (TDS) and hardness affect which system and pre-treatment suit you. We can test your water for hardness.",
+            "What the water is for, the litres you need in a day, the hours the plant will run and where the water comes from. A water report helps. We also survey the site before we plan the capacity.",
         },
         {
-          question: "Who looks after it after installation?",
+          question: "Do I need a softener before the RO plant?",
           answer:
-            "We supply, install and maintain it. Annual maintenance contracts (AMC), servicing and repairs are available.",
-        },
-        {
-          question: "How are price and warranty decided?",
-          answer:
-            "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
+            "Sometimes. Hard water leaves scale on the RO membrane, so some sites need a softener or other treatment first. Your water report and our site survey show if yours does.",
         },
       ],
       seoTitle: "Industrial RO Plant Manufacturer in Ahmedabad & Gandhinagar",
@@ -328,14 +318,9 @@ export const catalogSeed: Catalog = {
             "It depends on your peak water flow and hardness. Tell us your daily use; we can test your water for hardness first.",
         },
         {
-          question: "Who looks after it after installation?",
+          question: "When does the resin need changing?",
           answer:
-            "We supply, install and maintain it. Annual maintenance contracts (AMC), servicing and repairs are available.",
-        },
-        {
-          question: "How are price and warranty decided?",
-          answer:
-            "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
+            "When the hardness comes back although there is salt in the tank and the cleaning cycle runs. We test the water after the softener and replace the resin if it no longer works.",
         },
       ],
       seoTitle: "Water Softener for Home & Industry, Ahmedabad & Gandhinagar",
@@ -436,16 +421,6 @@ export const catalogSeed: Catalog = {
           answer:
             "Some water goes to the drain while the RO membrane works. The amount depends on your water; ask us when you enquire.",
         },
-        {
-          question: "Who looks after it after installation?",
-          answer:
-            "We supply, install and maintain it. Annual maintenance contracts (AMC), servicing and repairs are available.",
-        },
-        {
-          question: "How are price and warranty decided?",
-          answer:
-            "The price depends on capacity, your water and the installation work, so we quote after hearing your need. Warranty is available and depends on the product; its terms come with your quote.",
-        },
       ],
       seoTitle: "Home RO Water Purifier, Gandhinagar & Ahmedabad",
       seoDescription:
@@ -487,7 +462,27 @@ export const catalogSeed: Catalog = {
       ],
       applications: ["Homes", "Apartments", "Commercial buildings"],
       capacityOptions: [],
-      faqs: [],
+      faqs: [
+        {
+          question: "Which pump do I need for my bathroom or my home?",
+          answer:
+            "It depends on how many taps and showers run at the same time, the number of floors and how high the tank stands above them. Tell us these three things and we will suggest a pump.",
+        },
+        {
+          question: "Where is the pump fitted?",
+          answer:
+            "Usually beside the roof tank, in the pipe that goes down to the taps. We look at your pipes and the electricity point before we suggest a place.",
+        },
+        {
+          question: "Will a pump help if only one tap is slow?",
+          answer:
+            "Usually not. Check that tap first for scale or a blocked filter. A pump helps when the water is slow in the whole bathroom or on the whole floor.",
+        },
+        {
+          question: "Do you also repair pumps?",
+          answer: "Yes. We repair pressure pumps, supply spare parts and provide maintenance support.",
+        },
+      ],
       seoTitle: "Pressure Booster Pumps for Homes, Gandhinagar & Ahmedabad",
       seoDescription:
         "Pressure booster pumps for low water pressure in homes, apartments and commercial buildings in Gandhinagar and Ahmedabad. We help you choose, supply and install.",
@@ -527,7 +522,7 @@ export const catalogSeed: Catalog = {
       shortDescription:
         "Site survey, RO plant installation and annual service for factories, hospitals and hotels.",
       description:
-        "We survey your site, plan the capacity and install commercial and industrial RO plants.\n\nAfter installation we can look after the plant with servicing, filter changes and preventive checks. This can be arranged as an annual maintenance contract (AMC).\n\nIs your present plant giving less water, or is the TDS rising? Tell us its capacity and what has changed.",
+        "We survey your site, plan the capacity and install commercial RO plants of 50 to 500 LPH and industrial RO plants of 500 to 50,000 LPH.\n\nAfter installation we can look after the plant with servicing, filter changes and preventive checks. This can be arranged as an annual maintenance contract (AMC).\n\nIs your present plant giving less water, or is the TDS rising? Tell us its capacity and what has changed.",
       images: [
         {
           src: "/images/services/ro-plant-maintenance-service.webp",

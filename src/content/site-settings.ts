@@ -21,7 +21,7 @@ export const savedSettings: SiteSettings = {
     "Shop No 17, Shiv Sahjananad, Near Shree Hari Eureka, Opposite Haridev Aatreya, Aatreya Road, Sargasan",
   city: "Gandhinagar",
   region: "Gujarat",
-  postalCode: "382421",
+  postalCode: "382419",
   hours: {
     Monday: WORKDAY,
     Tuesday: WORKDAY,

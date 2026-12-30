@@ -9,7 +9,7 @@ Source: https://shubhglobaltrade.com (pages plus JavaScript bundle), read 24 Dec
 - Name: Shubh Global Trade. Logo: `logo-zVr8iTKQ.png` (water drop containing a globe and an S, navy/cyan/green).
 - Phones: +91 98988 17740 (main, also the WhatsApp link used on the site), +91 97121 32122 (contact page only).
 - Email: info@shubhglobaltrade.com, given by the owner on 28 December 2026. The old website showed info@shubhglobal.com, which could not receive mail on 26 December.
-- Address, as written: Shop No 17, Shiv Sahjananad, Near Shree Hari Eureka, Opposite Haridev Aatreya, Aatreya Road, Sargasan, Gandhinagar, Gujarat, 382421.
+- Address, as written: Shop No 17, Shiv Sahjananad, Near Shree Hari Eureka, Opposite Haridev Aatreya, Aatreya Road, Sargasan, Gandhinagar, Gujarat, 382419. The old website showed 382421; the owner chose the PIN code of Google Maps on 30 December 2026.
 - Hours: Monday to Saturday 9:30 AM to 6:00 PM, Sunday 9:30 AM to 1:00 PM.
 - Social: facebook.com/shubh_aqua_service, instagram.com/shubhglobaltrade
 - Google Maps place used on the contact page is named "Shubh Aqua Service", about 23.19206, 72.60184.
@@ -20,7 +20,7 @@ Source: https://shubhglobaltrade.com (pages plus JavaScript bundle), read 24 Dec
 15+ years experience; since 2009; 500+ happy clients / clients served; "ISO Certified Quality"; "#1 Trusted & Certified"; 100% Quality Assured; same-day response with on-site service available when required; every system checked for quality, pressure and long-term performance; upfront quotes with no hidden costs, including installation and AMC; certified and trained technicians; 24/7 customer support; comprehensive warranty coverage; customised solutions.
 Checked again on 24 December 2026 for the trust strip: the business's own homepage states "500+ Clients Served", "15+ Years Experience", "since 2009" and "ISO Certified Quality". No outside source confirms the client count or the ISO certificate. Directory listings give other founding years: Justdial 2010, TradeIndia 2026.
 
-Stated by the owner in chat on 25 December 2026: the business is GeM registered (seller on the Government e-Marketplace, gem.gov.in). No seller ID or certificate has been given yet, so none is shown, and the GeM logo is not used.
+Stated by the owner in chat on 25 December 2026: the business is GeM registered (seller on the Government e-Marketplace, gem.gov.in). The owner gave the seller ID on 30 December 2026 and asked for it to be shown for trust: S7JQ260013985316 (`src/config/company.ts`). The GeM logo is still not used.
 
 Stated by the owner in chat on 28 December 2026: the company makes or assembles RO plants, repairs purifiers of other brands (asked about Kent, Aquaguard and Livpure), and visits Kudasan, Vavol and Bopal. Starting prices are not to be shown. Nothing says that the company is an authorised service centre of any brand, so the website never says or suggests it.
 

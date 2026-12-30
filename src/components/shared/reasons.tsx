@@ -1,4 +1,5 @@
 import { BadgeCheck, CalendarDays, HardHat, Landmark, Ruler, Store, Wrench } from "lucide-react";
+import { GEM_SELLER_ID } from "@/config/company";
 import { homeContent } from "@/content/home";
 import { getSettings } from "@/lib/site";
 import { cn, fill } from "@/lib/utils";
@@ -55,7 +56,12 @@ export async function ReasonsSection({ className }: { className?: string }) {
         <p className="mt-2 max-w-[62ch] text-lede">{proof}</p>
         <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-x-4 md:grid-cols-2 md:gap-x-8 lg:grid-cols-3">
           {points.map((point) => (
-            <ReasonItem key={point.title} {...point} isNameOnly />
+            <ReasonItem
+              key={point.title}
+              {...point}
+              text={fill(point.text, { gemId: GEM_SELLER_ID })}
+              isNameOnly
+            />
           ))}
         </ul>
       </div>

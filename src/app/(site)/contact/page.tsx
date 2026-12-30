@@ -1,10 +1,11 @@
-import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
+import { Clock, Landmark, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { FormHelp } from "@/components/forms/form-help";
 import { CallButton, WhatsAppButton } from "@/components/shared/call-buttons";
 import { JsonLd } from "@/components/shared/json-ld";
 import { MapEmbed } from "@/components/shared/map-embed";
 import { PageHeader } from "@/components/shared/page-header";
+import { GEM_SELLER_ID } from "@/config/company";
 import { ROUTES } from "@/config/routes";
 import { pageContent } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -101,6 +102,9 @@ export default async function ContactPage() {
                   <span className="figures text-navy">{entry.display}</span>
                 </p>
               ))}
+            </Detail>
+            <Detail icon={Landmark} name={pageContent.gem.label}>
+              {pageContent.gem.idLabel}: <span className="figures text-navy">{GEM_SELLER_ID}</span>
             </Detail>
           </dl>
         </section>

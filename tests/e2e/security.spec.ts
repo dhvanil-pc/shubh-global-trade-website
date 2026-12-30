@@ -441,6 +441,7 @@ test("nothing a visitor receives names the admin address, a key or a private add
     "/contact",
     "/request-a-quote",
     "/privacy",
+    "/gandhinagar",
   ]) {
     await page.goto(`${SITE}${path}`, { waitUntil: "networkidle" });
     expect(await page.content(), path).not.toMatch(PRIVATE);

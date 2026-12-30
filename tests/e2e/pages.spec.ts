@@ -22,6 +22,8 @@ const PAGES = [
   "/about",
   "/contact",
   "/faqs",
+  "/ahmedabad",
+  "/gandhinagar",
   "/request-a-quote",
   "/privacy",
 ];
@@ -80,6 +82,7 @@ test("a product page runs from overview to enquiry, with no compare link", async
       "Technical Specifications",
       "Choosing the size",
       "Installation and support",
+      "Questions about this product",
       "Why choose Shubh Global Trade",
       "Related products",
       "Ask us about Industrial RO Plants",
@@ -654,6 +657,7 @@ test("structured data is valid, true and matches the page", async ({ request }) 
   expect(await typesOf("/services")).toEqual(["ItemList", "BreadcrumbList"]);
   expect(await typesOf("/services/pressure-pump-service")).toEqual(["Service", "BreadcrumbList"]);
   // Without a price Google calls a product invalid, so there is none.
+  expect(await typesOf("/ahmedabad")).toEqual(["Organization+LocalBusiness", "BreadcrumbList"]);
   expect(await typesOf("/products/commercial-ro")).toEqual(["BreadcrumbList"]);
   const [faqs] = await dataOf("/faqs");
   expect(faqs.mainEntity).toHaveLength(savedFaqs.length);
@@ -718,7 +722,7 @@ test("old addresses, sitemap, robots and 404", async ({ request }) => {
   expect([www.status(), www.headers().location]).toEqual([308, "https://shubhglobaltrade.com/about"]);
   expect(await redirectOf("/product/commercial-ro")).toEqual([308, "/products/commercial-ro"]);
   expect(await redirectOf("/product/domestic-ro")).toEqual([308, "/products/residential-ro"]);
-  expect(await redirectOf("/product/no-longer-sold")).toEqual([307, "/products"]);
+  expect(await redirectOf("/product/no-longer-sold")).toEqual([308, "/products"]);
   expect(await redirectOf("/testimonials")).toEqual([308, "/projects"]);
   expect(await redirectOf("/products?category=water-softener")).toEqual([308, "/products/water-softener"]);
   expect(await redirectOf("/products?category=pressure-pump")).toEqual([308, "/products/pressure-pump"]);
@@ -739,6 +743,8 @@ test("every page that was light all the way down has one dark section", async ({
     ["/about", "Our mission"],
     ["/faqs", "Still have a question?"],
     ["/contact", "See our shop on the map"],
+    ["/ahmedabad", "Narmada water or borewell water?"],
+    ["/gandhinagar", "What the groundwater is like"],
   ]) {
     await page.goto(path);
     const dark = page.locator("main .bg-navy-services");

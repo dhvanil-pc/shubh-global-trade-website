@@ -1,6 +1,14 @@
 "use client";
 
-import { Gauge, ListChecks, Plus, SlidersHorizontal, Table2, Wrench } from "lucide-react";
+import {
+  Gauge,
+  ListChecks,
+  MessageCircleQuestion,
+  Plus,
+  SlidersHorizontal,
+  Table2,
+  Wrench,
+} from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
 import type { z } from "zod";
@@ -11,7 +19,7 @@ import { ItemForm } from "@/components/admin/item-form";
 import { LinesField } from "@/components/admin/lines-field";
 import { Thumbnail } from "@/components/admin/lists/list-row";
 import { PlacesField } from "@/components/admin/places-field";
-import { CapacityOptionsField } from "@/components/admin/product-list-fields";
+import { CapacityOptionsField, QuestionsField } from "@/components/admin/product-list-fields";
 import {
   AddressField,
   BasicFields,
@@ -106,6 +114,7 @@ export function ProductForm(props: ProductFormProps) {
       <DescriptionField noun="product" />
       <FeaturesAndUses />
       <Specifications />
+      <Questions />
       {product && <Models product={product} models={models} />}
       <SupportService services={services} />
       <AddressField
@@ -232,6 +241,22 @@ function Specifications() {
       isCollapsible
     >
       <SpecificationsField />
+    </FormSection>
+  );
+}
+
+function Questions() {
+  const { control } = useFormContext<ProductValues>();
+  const rows = useWatch({ control, name: "faqs" });
+  return (
+    <FormSection
+      title="Questions about this Product"
+      icon={MessageCircleQuestion}
+      summary={countOf(rows.length, "question", "No questions")}
+      hint="They show on this product's page only. General questions belong under FAQs in the menu."
+      isCollapsible
+    >
+      <QuestionsField />
     </FormSection>
   );
 }

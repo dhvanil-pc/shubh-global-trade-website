@@ -19,5 +19,7 @@ export const MAIN_NAV: NavItem[] = [
 export const FOOTER_NAV: NavItem[] = [
   ...MAIN_NAV,
   { label: "FAQs", href: ROUTES.faqs },
+  { label: "Ahmedabad", href: ROUTES.ahmedabad },
+  { label: "Gandhinagar", href: ROUTES.gandhinagar },
   { label: "Request a quote", href: ROUTES.quote },
 ];

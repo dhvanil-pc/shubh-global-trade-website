@@ -5,7 +5,7 @@ import { productContent, SPEC_NOTE } from "@/content/product-page";
 export const pageContent = {
   about: {
     h1: "Water treatment in Gujarat since 2009",
-    lead: "{company} supplies, installs and services water treatment systems from {place}.",
+    lead: "{company} supplies, installs and services water treatment systems from its shop in {place}. We are a GeM registered seller.",
     storyHeading: "Who we are",
     story: [
       "{company} has more than 15 years of experience in water treatment. We have served over 500 clients in Gandhinagar, Ahmedabad and across Gujarat.",
@@ -29,17 +29,17 @@ export const pageContent = {
   },
   specNote: SPEC_NOTE,
   products: {
-    h1: "RO plants and water softeners by capacity",
+    h1: "RO plants, water softeners and pressure pumps",
     intro:
-      "Systems for homes, businesses and industry, from 10 to 50,000 LPH. LPH means litres per hour, the amount of water a system treats in one hour.",
+      "Water treatment systems for homes, businesses and industry in Ahmedabad, Gandhinagar and across Gujarat, from 10 to 50,000 LPH (litres of water per hour).",
     helpHeading: "Not sure which capacity you need?",
     helpText:
       "Tell us where the system will be used and roughly how much water you need. We will help you choose a size.",
   },
   services: {
-    h1: "RO and water softener services in Gujarat",
+    h1: "Water treatment services in Ahmedabad and Gandhinagar",
     intro:
-      "Sales, installation, repair and maintenance for RO systems, water softeners and pressure pumps. Annual maintenance contracts (AMC) are available for RO systems and softeners.",
+      "We sell, install, repair and maintain RO systems, water softeners and pressure pumps, also elsewhere in Gujarat. Annual maintenance contracts (AMC) are available for RO systems and softeners.",
     support: [
       {
         title: "Professional installation",
@@ -58,7 +58,7 @@ export const pageContent = {
   projects: {
     h1: "Our RO and water softener work",
     intro:
-      "RO systems, water coolers, a water softener and filters from our own jobs. Capacity is shown in LPH (litres per hour) where we have it.",
+      "RO systems, water coolers, a water softener and filters that we installed in Gujarat. Capacity is shown in LPH (litres per hour) where we have it.",
   },
   contact: {
     h1: "Contact {company}",
@@ -122,10 +122,12 @@ export const pageContent = {
     h1: "Page not found",
     text: "The page may have moved, or the address may be wrong. Go to our products or contact us for help.",
   },
-  footer:
-    "RO plants, water softeners and pressure pumps for Gandhinagar, Ahmedabad and Gujarat. GeM registered seller.",
+  footer: "RO plants, water softeners and pressure pumps for Ahmedabad, Gandhinagar and all of Gujarat.",
+  /** Shown where the seller number helps a government office find us. */
+  gem: { label: "GeM registered seller", idLabel: "GeM seller ID" },
   /** Headings of every service page. */
   service: {
+    questions: "Questions about this service",
     about: "Service Overview",
     suitedFor: "Suitable for",
     includes: "What we do",

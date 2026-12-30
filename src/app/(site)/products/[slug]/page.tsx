@@ -12,7 +12,9 @@ import { ProductGallery } from "@/components/catalog/product-gallery";
 import { hasSizeGuide, SizeGuide } from "@/components/catalog/size-guide";
 import { SupportList } from "@/components/catalog/support-list";
 import { SpecTable } from "@/components/catalog/spec-table";
+import { AreasText } from "@/components/shared/areas-text";
 import { CtaBand } from "@/components/shared/cta-band";
+import { ItemQuestions } from "@/components/shared/item-questions";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ReasonsSection } from "@/components/shared/reasons";
 import { productPath, ROUTES, servicePath } from "@/config/routes";
@@ -21,7 +23,6 @@ import { getCatalog, getProduct } from "@/lib/catalog";
 import { catalogMetadata } from "@/lib/seo/metadata";
 import { productData } from "@/lib/seo/structured-data";
 import { getSettings, getSiteContent } from "@/lib/site";
-import { areasText } from "@/lib/site/contact";
 import { slugify } from "@/lib/slugify";
 import { cn, paragraphs } from "@/lib/utils";
 import type { Service } from "@/types/catalog";
@@ -98,7 +99,7 @@ export default async function ProductPage({ params }: PageProps) {
             {paragraphs(product.description || product.shortDescription).map((text) => (
               <p key={text}>{text}</p>
             ))}
-            <p>{areasText(settings.areasServed)}</p>
+            <AreasText areas={settings.areasServed} />
           </div>
           {hasGallery && applications.length > 0 && (
             <PlaceTiles title={TEXT.places} places={applications} className="mt-6" />
@@ -140,6 +141,8 @@ export default async function ProductPage({ params }: PageProps) {
       {service && (
         <Support service={service} project={projects.find((entry) => entry.productId === product.id)} />
       )}
+
+      <ItemQuestions heading={TEXT.questions} questions={product.faqs} />
 
       <ReasonsSection />
 
