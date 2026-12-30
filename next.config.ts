@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { contentSecurityPolicy } from "./src/config/content-security-policy";
+import { SITE_URL } from "./src/config/site";
 
 /** Uploaded product photos come from the Supabase project named in the environment file. */
 function supabaseImages(): Pick<
@@ -76,7 +77,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  /** Category links from the old website. Old product links are handled in src/app/product. */
+  /** The address with "www", and category links from the old website. Old product links: src/app/product. */
   async redirects() {
     const oldCategory = (value: string, destination: string) => ({
       source: "/products",
@@ -85,6 +86,13 @@ const nextConfig: NextConfig = {
       permanent: true,
     });
     return [
+      // One address for everyone: "www" sends visitors and Google on to the main one.
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: `www.${new URL(SITE_URL).host}` }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
       // A page of the old website. The photos of our work are the nearest thing to it.
       { source: "/testimonials", destination: "/projects", permanent: true },
       oldCategory("water-softener", "/products/water-softener"),
