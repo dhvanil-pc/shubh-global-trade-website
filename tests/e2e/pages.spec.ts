@@ -370,12 +370,12 @@ test("the line at the top stays one low row with everything in it", async ({ pag
       .evaluateAll((all) => all.some((text) => text.scrollWidth > text.clientWidth + 1));
     expect(cut, `words cut off at ${width}`).toBe(false);
     const links = strip.getByRole("link");
-    // On a phone only GeM and a small Instagram icon, as the owner asked on 31 December 2026.
-    await expect(links).toHaveCount(width < 768 ? 1 : 5);
+    // On a phone only two small icons, as the owner asked on 31 December 2026.
+    await expect(links).toHaveCount(width < 768 ? 2 : 5);
     if (width < 768) {
-      await expect(strip.getByText(/gujarat/i).filter({ visible: true })).toHaveCount(0);
-      await expect(strip.getByText("GeM registered seller")).toBeVisible();
-      await expect(links).toHaveAccessibleName("Instagram");
+      await expect(strip.getByText(/\w/).filter({ visible: true })).toHaveCount(0);
+      await expect(links.first()).toHaveAccessibleName("Instagram");
+      await expect(links.last()).toHaveAccessibleName("Facebook");
     } else await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");
   }
   const instagram = page
