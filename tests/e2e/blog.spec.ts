@@ -107,7 +107,9 @@ test.describe("with posts of its own", () => {
     await expect(article.locator("ul > li")).toHaveText(["First", "Second"]);
     await expect(article.locator("ol > li")).toHaveText(["Step one", "Step two"]);
     await expect(article.locator("strong")).toHaveText("bold");
-    await expect(article.locator("p > a")).toHaveText(["Products"]);
+    await expect(article.locator("p").filter({ hasText: "a post to come" }).getByRole("link")).toHaveText([
+      "Products",
+    ]);
     await expect(article.getByText("a post to come")).toBeVisible();
     await expect(article.getByText("<b>not code</b>", { exact: false })).toBeVisible();
   });
@@ -188,8 +190,8 @@ test.describe("with posts of its own", () => {
     await page.getByRole("heading", { name: "Article FAQs" }).click();
     for (const number of [1, 2]) {
       await page.getByRole("button", { name: "Add a question" }).click();
-      await page.getByLabel(`Question ${number}`).fill(`Which one is number ${number}?`);
-      await page.getByLabel(`Answer ${number}`).fill(`Answer ${number}.`);
+      await page.getByLabel(`Question ${number}`, { exact: true }).fill(`Which one is number ${number}?`);
+      await page.getByLabel(`Answer ${number}`, { exact: true }).fill(`Answer ${number}.`);
     }
     await page.getByRole("button", { name: "Move question 2 up" }).click();
     await page.getByRole("heading", { name: "SEO Settings", level: 2 }).click();
@@ -316,8 +318,11 @@ test.describe("how the blog is laid out", () => {
     await visitor.setViewportSize({ width: 1366, height: 768 });
     await visitor.goto("/blog/test-post-1");
     const article = visitor.getByRole("article").first();
-    const contents = visitor.getByRole("complementary").getByRole("navigation");
-    const contact = visitor.getByRole("complementary").getByRole("heading", { name: "Ask about your water" });
+    const contents = visitor.getByRole("main").getByRole("complementary").getByRole("navigation");
+    const contact = visitor
+      .getByRole("main")
+      .getByRole("complementary")
+      .getByRole("heading", { name: "Ask about your water" });
     await expect(visitor.getByRole("main").locator("dl")).toHaveCount(0);
     const photo = (await article.locator("img").first().boundingBox())!;
     expect(photo.width / photo.height).toBeCloseTo(16 / 9, 1);
@@ -335,7 +340,7 @@ test.describe("how the blog is laid out", () => {
     // At the end of the article the part at the side ends too.
     await visitor.getByRole("contentinfo").scrollIntoViewIfNeeded();
     const end = (await article.boundingBox())!;
-    const side = (await visitor.getByRole("complementary").locator("> div").boundingBox())!;
+    const side = (await visitor.getByRole("main").getByRole("complementary").locator("> div").boundingBox())!;
     expect(side.y + side.height).toBeLessThanOrEqual(end.y + end.height + 1);
 
     // On a phone the contents are folded above the text, and nothing stands at the side.

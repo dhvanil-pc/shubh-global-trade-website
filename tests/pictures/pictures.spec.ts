@@ -87,22 +87,38 @@ const rows = (count: number) => ({
 
 async function shoot(page: Page, name: string, full = true) {
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 500) {
+    for (let y = 0; y < document.body.scrollHeight; y += 700) {
       scrollTo({ top: y, behavior: "instant" });
-      await new Promise((done) => setTimeout(done, 40));
+      await new Promise((done) => setTimeout(done, 25));
     }
     scrollTo({ top: 0, behavior: "instant" });
-    await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+    await Promise.race([
+      Promise.all([...document.images].map((image) => image.decode().catch(() => {}))),
+      new Promise((done) => setTimeout(done, 4000)),
+    ]);
   });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `pictures/${name}.jpg`, type: "jpeg", quality: 72, fullPage: full });
 }
-const noSideways = async (page: Page, name: string) =>
-  expect
-    .soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name)
-    .toBeLessThanOrEqual(0);
+/** Says which part is wider than the screen, if the page scrolls sideways. */
+async function noSideways(page: Page, name: string) {
+  const wide = await page.evaluate(() => {
+    if (document.documentElement.scrollWidth <= innerWidth) return [];
+    const isClipped = (element: Element) => {
+      for (let up = element.parentElement; up && up !== document.body; up = up.parentElement)
+        if (getComputedStyle(up).overflowX !== "visible") return true;
+      return false;
+    };
+    return [...document.querySelectorAll("body *")]
+      .filter((element) => element.getBoundingClientRect().right > innerWidth + 0.5 && !isClipped(element))
+      .map((element) => `${element.outerHTML.slice(0, 160)} -> ${element.getBoundingClientRect().right}`)
+      .concat(`page ${document.documentElement.scrollWidth}`);
+  });
+  if (wide.length > 0) console.log("WIDE", name, JSON.stringify(wide.slice(0, 12)));
+  expect.soft(wide, name).toEqual([]);
+}
 
-test("hero at every width", async ({ page, browser }) => {
+test("hero: every width", async ({ page, browser }) => {
   await fillWebsite(page, rows(1));
   for (const width of WIDTHS) {
     const visitor = await newVisitor(browser, { width, height: width < 768 ? 760 : 900 });
@@ -114,7 +130,7 @@ test("hero at every width", async ({ page, browser }) => {
   }
 });
 
-test("list with every number of articles", async ({ page, browser }) => {
+test("list: with every number of articles", async ({ page, browser }) => {
   for (const count of [0, 1, 2, 3, 4, 12]) {
     await fillWebsite(page, rows(count));
     for (const width of count === 1 || count === 12 || count === 4 ? WIDTHS : [390, 768, 1280]) {
@@ -133,7 +149,7 @@ test("list with every number of articles", async ({ page, browser }) => {
   }
 });
 
-test("article at every width, with the part beside it", async ({ page, browser }) => {
+test("article: at every width, with the part beside it", async ({ page, browser }) => {
   await fillWebsite(page, rows(5));
   for (const width of WIDTHS) {
     const visitor = await newVisitor(browser, { width, height: width < 768 ? 760 : 800 });
@@ -174,7 +190,7 @@ test("article at every width, with the part beside it", async ({ page, browser }
   }
 });
 
-test("speed of the pages on a phone, with a slow line and processor", async ({ page, browser }) => {
+test("speed: of the pages on a phone, with a slow line and processor", async ({ page, browser }) => {
   await fillWebsite(page, rows(1));
   for (const path of ["/", "/blog", "/blog/test-post-1"]) {
     const visitor = await newVisitor(browser, { width: 390, height: 760 });
@@ -210,7 +226,7 @@ test("speed of the pages on a phone, with a slow line and processor", async ({ p
   }
 });
 
-test("the panel", async ({ page }) => {
+test("panel: the blog pages", async ({ page }) => {
   test.setTimeout(300_000);
   await fillWebsite(page, rows(5));
   await signIn(page);

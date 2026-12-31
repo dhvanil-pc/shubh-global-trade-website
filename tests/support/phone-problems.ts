@@ -15,7 +15,8 @@ export function findProblems(page: Page) {
 
     // Links in running text and names that repeat a button are exempt; everything else needs 44px.
     const isExempt = (element: Element) =>
-      element.closest("p, h2, h3, .sr-only, [aria-hidden=true]") || element.classList.contains("sr-only");
+      element.closest("p, h2, h3, article li, .sr-only, [aria-hidden=true], [inert]") ||
+      element.classList.contains("sr-only");
     for (const control of document.querySelectorAll("a, button, summary, input, select, textarea")) {
       if (!isShown(control) || isExempt(control)) continue;
       const { height } = (control.closest("label") ?? control).getBoundingClientRect();

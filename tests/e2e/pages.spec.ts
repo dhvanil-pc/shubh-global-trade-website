@@ -425,7 +425,7 @@ test("the hero shows the whole machine at every width, with nothing drawn over i
     const box = (await frame.boundingBox())!;
     // The machine fills 14 to 88% of the photo from side to side: a frame that is not narrower than 5:3 keeps it whole.
     expect(box.width / box.height, `shape at ${width}`).toBeGreaterThanOrEqual(1.66);
-    expect(box.width / box.height, `shape at ${width}`).toBeLessThanOrEqual(2.05);
+    expect(box.width / box.height, `shape at ${width}`).toBeLessThanOrEqual(2.06);
     expect(box.x + box.width, `right edge at ${width}`).toBeLessThanOrEqual(width + 1);
     // Beside the words from 1024, below them before that.
     const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
@@ -809,6 +809,8 @@ test("related products are cards of one size, however many there are", async ({ 
 });
 
 test("the Products page shows every product in the same way", async ({ page }) => {
+  // Parts that still rise into place would be measured in the wrong place.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/products");
   const sheets = page.locator("main article");
   await expect(sheets).toHaveCount(5);

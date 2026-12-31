@@ -161,7 +161,9 @@ for (const { kind, path, label, column, table, row, follows } of FULL)
     await expect(page.getByLabel(label, { exact: true })).toBeEditable();
     await page.getByLabel(label, { exact: true }).fill("A new name");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(savedMessage(page)).toBeVisible();
+    await expect(
+      kind === "blog post" ? page.getByText("Saved. Visitors can read it now.") : savedMessage(page),
+    ).toBeVisible();
     const [write] = await writesOf(page);
     // The words in Google and the order have a form of their own, and the database keeps the dates itself.
     const NOT_SENT = ["id", "created_at", "updated_at", "sort_order", "seo_title", "seo_description"];

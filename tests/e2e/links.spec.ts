@@ -51,7 +51,9 @@ const ROWS = {
   site_settings: [FULL_SETTINGS],
 };
 
-const linksTo = (page: Page, start: string) => addressesOf(page.locator(`a[href^="${start}"]`));
+/** The share buttons of an article send its address to people the visitor chooses, not to the business. */
+const SHARE = "[aria-labelledby=share-heading] a";
+const linksTo = (page: Page, start: string) => addressesOf(page.locator(`a[href^="${start}"]:not(${SHARE})`));
 
 test.describe("with every setting filled in", () => {
   test.beforeEach(({ page }) => fillWebsite(page, ROWS));
@@ -67,6 +69,7 @@ test.describe("with every setting filled in", () => {
       model: "Hi, I would like details of Test Model 1 (Test Product 1).",
       size: "Hi, please help me choose the size of Test Product 1.",
       service: "Hi, I would like details of Test Service 1.",
+      article: "Hello, I read your article “Test Post 1” and have a question.",
     };
     for (const path of PAGES) {
       await visitor.goto(path);
@@ -84,6 +87,7 @@ test.describe("with every setting filled in", () => {
         expect(said).toEqual(expect.arrayContaining([words.product, words.model]));
       }
       if (path === "/services/test-service-1") expect(said).toContain(words.service);
+      if (path === "/blog/test-post-1") expect(said).toContain(words.article);
     }
   });
 
@@ -105,6 +109,7 @@ test.describe("with every setting filled in", () => {
         "www.facebook.com",
         "www.google.com",
         "www.instagram.com",
+        ...(path === "/blog/test-post-1" ? ["www.linkedin.com"] : []),
       ]);
       expect(
         others.filter(({ target, rel }) => target !== "_blank" || rel !== "noopener noreferrer"),

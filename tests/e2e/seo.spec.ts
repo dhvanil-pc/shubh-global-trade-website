@@ -30,6 +30,7 @@ const REQUIRED: Record<string, string[]> = {
     "publisher",
   ],
   Offer: ["price", "priceCurrency", "url", "seller"],
+  PropertyValue: ["name", "value"],
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
   ListItem: ["position", "name"],

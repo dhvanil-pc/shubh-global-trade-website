@@ -26,7 +26,11 @@ jobs:
       - run: npx playwright test --project=site --shard=${{ matrix.part }}
   pictures:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [hero, list, article, speed, panel]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,7 +38,20 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx next build
-      - run: npx playwright test --config=playwright.pictures.config.ts
+      - run: npx playwright test --config=playwright.pictures.config.ts -g "${{ matrix.what }}:"
       - if: always()
         uses: actions/upload-artifact@v5
-        with: { name: pictures, path: pictures, retention-days: 3 }
+        with: { name: "pictures-${{ matrix.what }}", path: pictures, retention-days: 3 }
+  # The same tests on the website as it is now, to tell an old problem from a new one.
+  before:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx next build
+      - run: npx playwright test --project=site -g "categories. a new name|Try again brings|every public page fits|shows every product in the same way|every page is complete for search"
