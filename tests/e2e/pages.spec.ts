@@ -427,6 +427,21 @@ test("the hero shows the whole machine at every width, with nothing drawn over i
     expect(box.width / box.height, `shape at ${width}`).toBeGreaterThanOrEqual(1.66);
     expect(box.width / box.height, `shape at ${width}`).toBeLessThanOrEqual(2.06);
     expect(box.x + box.width, `right edge at ${width}`).toBeLessThanOrEqual(width + 1);
+    // On phones and tablets it stands in line with the words, with room above it and below it.
+    if (width < 1024) {
+      const words = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      const buttons = (await page
+        .locator("main")
+        .getByRole("link", { name: "Request a quote" })
+        .first()
+        .boundingBox())!;
+      const strip = page.getByRole("region", { name: "Key facts" });
+      const value = (await strip.getByText("500+").boundingBox())!;
+      expect(Math.abs(box.x - words.x), `left side at ${width}`).toBeLessThan(1);
+      expect(Math.abs(width - box.x - box.width - box.x), `both sides at ${width}`).toBeLessThan(1);
+      expect(box.y - buttons.y - buttons.height, `above it at ${width}`).toBeGreaterThanOrEqual(12);
+      expect(value.y - box.y - box.height, `below it at ${width}`).toBeGreaterThanOrEqual(16);
+    }
     // Beside the words from 1024, below them before that.
     const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
     if (width >= 1024) expect(box.x).toBeGreaterThan(heading.x + heading.width - 1);

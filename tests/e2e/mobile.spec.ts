@@ -48,6 +48,32 @@ test("the photo of the hero starts on the first screen", async ({ page }) => {
   }
 });
 
+test("the buttons under the cards stand in the middle", async ({ page }) => {
+  for (const width of PHONES) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    const links = page.getByRole("link", { name: /^View all (products|services|work|questions)$/ });
+    await expect(links).toHaveCount(4);
+    for (const link of await links.all()) {
+      const box = (await link.boundingBox())!;
+      const middle = box.x + box.width / 2;
+      expect(Math.abs(middle - width / 2), `${await link.innerText()} at ${width}px`).toBeLessThan(1);
+    }
+  }
+});
+
+test("the four key facts keep their words on one line from 360px", async ({ page }) => {
+  for (const width of [360, 375, 390, 414, 430, 440]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    const heights = await page
+      .getByRole("region", { name: "Key facts" })
+      .locator("li span")
+      .evaluateAll((all) => all.map((line) => line.getBoundingClientRect().height));
+    expect(Math.max(...heights), `at ${width}px`).toBeLessThan(22);
+  }
+});
+
 test("cards of one kind share one picture size and one button size", async ({ page }) => {
   for (const width of PHONES) {
     await page.setViewportSize({ width, height: 740 });
