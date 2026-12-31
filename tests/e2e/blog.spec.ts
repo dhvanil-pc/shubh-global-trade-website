@@ -336,11 +336,9 @@ test.describe("how the blog is laid out", () => {
     const photo = (await article.locator("img").first().boundingBox())!;
     expect(photo.width / photo.height).toBeCloseTo(16 / 9, 1);
     expect(photo.x + photo.width).toBeLessThan((await contents.boundingBox())!.x);
-    // The photo and the contents start together, on the navy ground of the header.
-    const facts = (await visitor.locator("main time").first().boundingBox())!;
+    // The photo and the contents start together, below the navy header and never on it.
     const ground = (await visitor.locator("main .on-navy").first().boundingBox())!;
-    expect(photo.y).toBeGreaterThan(facts.y + facts.height + 16);
-    expect(photo.y).toBeLessThan(ground.y + ground.height - 60);
+    expect(photo.y).toBeGreaterThanOrEqual(ground.y + ground.height + 16);
     expect((await contents.boundingBox())!.y).toBeCloseTo(photo.y, 0);
 
     // A press leads to the part, clear of the header, and marks it.
