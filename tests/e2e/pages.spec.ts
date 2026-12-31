@@ -361,19 +361,18 @@ test("the line at the top stays one low row with everything in it", async ({ pag
     await page.goto("/");
     const strip = page.getByRole("complementary", { name: "Contact details" });
     expect((await strip.boundingBox())!.height, `${width}`).toBe(40);
-    if (width >= 768)
-      await expect(strip.getByText(/across gujarat/i).filter({ visible: true })).toHaveText(
-        width < 1024 ? "Serving across Gujarat" : "Ahmedabad • Gandhinagar • Across Gujarat",
-      );
+    await expect(strip.getByText(/across gujarat/i).filter({ visible: true })).toHaveText(
+      width < 1024 ? "Serving across Gujarat" : "Ahmedabad • Gandhinagar • Across Gujarat",
+    );
     const cut = await strip
       .locator(".truncate")
       .evaluateAll((all) => all.some((text) => text.scrollWidth > text.clientWidth + 1));
     expect(cut, `words cut off at ${width}`).toBe(false);
     const links = strip.getByRole("link");
-    // On a phone only two small icons, as the owner asked on 31 December 2026.
+    // On a phone only the place and two small icons, as the owner asked on 31 December 2026.
     await expect(links).toHaveCount(width < 768 ? 2 : 5);
     if (width < 768) {
-      await expect(strip.getByText(/\w/).filter({ visible: true })).toHaveCount(0);
+      await expect(strip).not.toContainText("GeM");
       await expect(links.first()).toHaveAccessibleName("Instagram");
       await expect(links.last()).toHaveAccessibleName("Facebook");
     } else await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");

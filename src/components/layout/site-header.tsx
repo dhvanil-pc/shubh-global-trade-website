@@ -59,8 +59,8 @@ export async function SiteHeader() {
 /**
  * Where we work, phone, email and social media in one low line. Scrolls away; the main bar stays.
  * All widths inside are in "em" of a text size with a limit, so the line never breaks, also with doubled text.
- * A phone shows two small icons, Instagram and Facebook, and nothing else (the owner asked for exactly this on
- * 31 December 2026). Call and WhatsApp stand at the foot of the screen, the email address in the menu.
+ * A phone shows where we work and two small icons, Instagram and Facebook, and nothing else (the owner asked for
+ * exactly this on 31 December 2026). Call and WhatsApp stand at the foot of the screen, the email address in the menu.
  */
 function ContactStrip({ settings }: { settings: SiteSettings }) {
   const { phone, email, areasServed } = settings;
@@ -72,22 +72,22 @@ function ContactStrip({ settings }: { settings: SiteSettings }) {
     >
       <div className="page-width flex h-10 items-center justify-between gap-[1em] lg:gap-[1.5em] whitespace-nowrap">
         {areasServed.length > 0 && (
-          <p className="flex min-w-0 items-center gap-[0.55em] max-md:hidden">
+          <p className="flex min-w-0 items-center gap-[0.55em]">
             <MapPin aria-hidden className={STRIP_ICON} />
             <span className="truncate lg:hidden">{servingShort(areasServed)}</span>
             <span className="truncate max-lg:hidden">{servingText(areasServed)}</span>
           </p>
         )}
-        <ul className="-mr-3 ml-auto flex md:hidden">
+        <ul className="-mr-[min(0.75rem,3.75vw)] ml-auto flex shrink-0 md:hidden">
           {phoneIcons.map(({ icon: Icon, label, href }) => (
             <li key={label}>
               <a
                 href={href}
                 {...externalProps}
                 aria-label={label}
-                className="grid size-11 place-items-center active:text-sky"
+                className="grid size-[min(2.75rem,14vw)] place-items-center active:text-sky"
               >
-                <Icon aria-hidden className="size-4.5" />
+                <Icon aria-hidden className="size-[min(1.125rem,5.75vw)]" />
               </a>
             </li>
           ))}
