@@ -4,7 +4,7 @@ import { KIND_LABELS } from "@/components/admin/enquiry-badge";
 import { EnquiryHistory } from "@/components/admin/enquiry-history";
 import { EnquiryNotes } from "@/components/admin/enquiry-notes";
 import { ContactCustomer, EnquiryFacts, ScheduleFollowUp } from "@/components/admin/enquiry-parts";
-import { EnquiryStatusButtons } from "@/components/admin/enquiry-status";
+import { EnquiryStatusField } from "@/components/admin/enquiry-status";
 import { NoticeArea } from "@/components/admin/notice-area";
 import { formatWhen } from "@/lib/admin/dates";
 import { deleteEnquiry } from "@/lib/admin/enquiry-actions";
@@ -32,7 +32,7 @@ export function EnquiryPanel({ enquiry, record, readAt, companyName }: EnquiryPa
           <EnquiryFacts enquiry={enquiry} />
         </Part>
         <Part title="Update Status">
-          <EnquiryStatusButtons
+          <EnquiryStatusField
             id={enquiry.id}
             status={enquiry.status}
             hasFollowUp={followUpOf(enquiry, readAt).at !== null}

@@ -16,7 +16,7 @@ import { EnquiryBadge, KIND_LABELS } from "@/components/admin/enquiry-badge";
 import { EnquiryHistory } from "@/components/admin/enquiry-history";
 import { EnquiryNotes } from "@/components/admin/enquiry-notes";
 import { ContactCustomer, EnquiryFacts, ScheduleFollowUp } from "@/components/admin/enquiry-parts";
-import { EnquiryStatusButtons } from "@/components/admin/enquiry-status";
+import { EnquiryStatusField } from "@/components/admin/enquiry-status";
 import { ItemGone } from "@/components/admin/item-gone";
 import { KeepFresh } from "@/components/admin/keep-fresh";
 import { NoticeArea } from "@/components/admin/notice-area";
@@ -66,7 +66,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
             <ContactCustomer enquiry={enquiry} companyName={companyName} />
           </Panel>
           <Panel title="Update Status" icon={CircleDot}>
-            <EnquiryStatusButtons
+            <EnquiryStatusField
               id={enquiry.id}
               status={enquiry.status}
               hasFollowUp={followUpOf(enquiry, readAt).at !== null}

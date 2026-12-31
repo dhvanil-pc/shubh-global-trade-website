@@ -3,7 +3,7 @@ import { postDateText, stateAfter } from "../../src/lib/admin/post-words";
 import { changedAt, formatPostDate } from "../../src/lib/blog/dates";
 import { postFromRow, postToRow } from "../../src/lib/blog/rows";
 import { postState } from "../../src/lib/blog/state";
-import { readInline, readingMinutes, readPost } from "../../src/lib/blog/text";
+import { middleOf, readInline, readingMinutes, readPost } from "../../src/lib/blog/text";
 import { postSchema } from "../../src/schemas/blog";
 
 const textOf = (body: string) =>
@@ -106,4 +106,18 @@ test("a post survives the way to the database and back, and dates are Indian dat
   );
   expect(readingMinutes("word ".repeat(610))).toBe(3);
   expect(readingMinutes("")).toBe(1);
+});
+
+test("the middle of a post is a heading near it, or else a paragraph, never inside a list", () => {
+  const at = (body: string) => middleOf(readPost(body));
+  const words = "Some words about water. ".repeat(10);
+  // The heading nearest to the middle: the second one of three parts.
+  expect(at(`${words}\n## One\n${words}\n## Two\n${words}\n## Three\n${words}`)).toBe(3);
+  // A heading at the very end is no middle: the first paragraph of the second half is.
+  expect(at(`${words}\n\n${words}\n\n${words}\n\n${words}\n## Sources\nOne.`)).toBe(2);
+  // A list stays with the words above it.
+  expect(at(`${words}\n\n${words}\n- a\n- b\n\n${words}`)).toBe(3);
+  // Too short for a middle: after everything.
+  expect(at("One paragraph.")).toBe(1);
+  expect(at("")).toBe(0);
 });

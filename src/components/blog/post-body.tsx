@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { externalProps } from "@/components/shared/social-links";
-import { readPost, type Block, type Inline } from "@/lib/blog/text";
+import { middleOf, readPost, type Block, type Inline } from "@/lib/blog/text";
 
 interface PostBodyProps {
   body: string;
@@ -8,17 +9,25 @@ interface PostBodyProps {
   isOpen?: (href: string) => boolean;
   /** In the panel, where the pages behind the links are not loaded ahead. */
   isPreview?: boolean;
+  /** Stands in the middle of the text. */
+  middle?: React.ReactNode;
 }
 
 /** The text of a post. The live preview in the panel draws it with the same part. */
-export function PostBody({ body, isOpen = () => true, isPreview = false }: PostBodyProps) {
+export function PostBody({ body, isOpen = () => true, isPreview = false, middle }: PostBodyProps) {
   const inline = (content: Inline[]) =>
     content.map((part, index) => <Words key={index} part={part} isOpen={isOpen} isPreview={isPreview} />);
+  const blocks = readPost(body);
+  const at = middle ? middleOf(blocks) : -1;
   return (
     <div className="space-y-4 text-lede leading-[1.65] text-pretty wrap-anywhere text-ink md:leading-[1.7]">
-      {readPost(body).map((block, index) => (
-        <Part key={index} block={block} inline={inline} />
+      {blocks.map((block, index) => (
+        <Fragment key={index}>
+          {index === at && middle}
+          <Part block={block} inline={inline} />
+        </Fragment>
       ))}
+      {at === blocks.length && middle}
     </div>
   );
 }

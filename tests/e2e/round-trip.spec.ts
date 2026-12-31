@@ -306,7 +306,7 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   await page.getByRole("link", { name: "Round Trip Person", exact: true }).click();
   await page.getByRole("link", { name: "Open as a full page" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Round Trip Person" })).toBeVisible();
-  await page.getByRole("button", { name: "Contacted" }).click();
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Contacted");
   await expect(page.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Admin" }).getByText("1 new")).toBeAttached();
 
@@ -349,10 +349,7 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   const followUp = page.getByRole("region", { name: "Schedule Follow-up" });
   await expect(followUp.getByText("5 Mar 2099, 4:30 PM")).toBeVisible();
   await expect(followUp.getByText("Ask about the site visit")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Follow-up", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("combobox", { name: "Status", exact: true })).toHaveValue("follow_up");
   await page.getByRole("button", { name: "Reschedule" }).click();
   await date.fill("2099-03-06");
   await page.getByRole("button", { name: "Save Follow-up" }).click();
@@ -398,7 +395,7 @@ test("settings, words in Google and an enquiry travel both ways", async ({ page 
   await page.goto(address);
   await expect(followUp.getByText(/Overdue: 5 Jan/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
-  await page.getByRole("button", { name: "Closed", exact: true }).click();
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Closed");
   await expect(followUp.getByText(/Overdue/)).toHaveCount(0);
   await expect(history.last()).toContainText("Enquiry closed");
   await deleteHere(page, "enquiry");

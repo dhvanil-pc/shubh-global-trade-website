@@ -66,6 +66,9 @@ export const pageContent = {
       "Short guides about drinking water, hard water, RO plants and pumps for homes and businesses in Ahmedabad and Gandhinagar.",
     listHeading: "All posts",
     moreHeading: "More from the blog",
+    /** In the header of the list: how many posts there are, and the date of the newest one. */
+    count: "{count} articles",
+    newest: "Newest:",
     emptyHeading: "No posts to read right now",
     empty:
       "Please look in again a little later. Until then, our questions page has short answers about choosing an RO system, testing your water, looking after filters and solving low water pressure.",

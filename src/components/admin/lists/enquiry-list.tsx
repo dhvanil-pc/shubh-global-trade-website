@@ -376,7 +376,13 @@ function EnquiryRow(props: EnquiryRowProps) {
         {formatWhen(createdAt)}
       </div>
       <div role="cell" className="relative z-10 max-xl:col-start-2 max-xl:row-start-1">
-        <EnquiryStatusSelect name={name} status={status} canFollowUp={canFollowUp} onChange={onStatus} />
+        <EnquiryStatusSelect
+          isBadge
+          label={`Status of ${name}`}
+          status={status}
+          canFollowUp={canFollowUp}
+          onChange={onStatus}
+        />
       </div>
       <div
         role="cell"

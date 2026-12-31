@@ -693,7 +693,13 @@ test("enquiries: one opens beside the list and closes without losing the place",
   const box = (await drawer.boundingBox())!;
   expect(Math.round(box.x + box.width)).toBe(page.viewportSize()!.width);
 
-  await drawer.getByRole("button", { name: "Contacted" }).click();
+  // Escape closes the open dropdown, not the panel. A press on a choice saves it.
+  const status = drawer.getByRole("combobox", { name: "Status" });
+  await status.click();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeVisible();
+  await status.click();
+  await drawer.getByRole("option", { name: "Contacted" }).click();
   await expect(drawer.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
   await drawer.getByRole("button", { name: "Undo" }).click();
   await expect(drawer.getByText('This enquiry is now marked "New".')).toBeVisible();
@@ -747,8 +753,8 @@ test("one enquiry on its own page: status with Undo, and a note", async ({ page,
   await forgetWrites(request);
   await expect(main.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+919876543200");
   await expect(main.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/919876543200/);
-  await expect(main.getByText("After you have talked, press Contacted.")).toBeVisible();
-  await main.getByRole("button", { name: "Contacted" }).click();
+  await expect(main.getByText("After you have talked, choose Contacted.")).toBeVisible();
+  await main.getByRole("combobox", { name: "Status" }).selectOption("Contacted");
   await expect(page.getByText('This enquiry is now marked "Contacted".')).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText('This enquiry is now marked "New".')).toBeVisible();
@@ -767,7 +773,7 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
   const main = page.getByRole("main");
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto(`${SITE}${ENQUIRY}`);
-  const status = main.getByRole("group", { name: "Status" });
+  const status = main.getByRole("combobox", { name: "Status" });
   const bar = (await page.getByRole("navigation", { name: "Admin" }).boundingBox())!;
   // What to do and what they need, all on the first screen of a phone.
   for (const part of [
@@ -782,13 +788,14 @@ test("one enquiry: call, mark and read without searching", async ({ page }) => {
     "href",
     /^mailto:visitor@example\.com\?subject=Your%20enquiry/,
   );
-  // On the smallest phone no word breaks in the middle.
+  // On the smallest phone the dropdown is one line, large enough for a finger.
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const button of await status.getByRole("button").all())
-    expect((await button.boundingBox())!.height).toBeLessThan(46);
+  const { height } = (await status.boundingBox())!;
+  expect(height).toBeGreaterThanOrEqual(44);
+  expect(height).toBeLessThan(50);
   // The message about the status does not lie over the note while the owner writes.
   await page.setViewportSize({ width: 1366, height: 768 });
-  await status.getByRole("button", { name: "Closed" }).click();
+  await status.selectOption("Closed");
   const message = page.getByText('This enquiry is now marked "Closed".');
   await expect(message).toBeVisible();
   await main.getByRole("textbox", { name: "New note" }).focus();
@@ -826,8 +833,8 @@ test("enquiries keep working with a database that is not updated yet", async ({ 
     await expect(page.getByText("1 to 20 of 23")).toBeVisible();
     await page.goto(`${SITE}${ENQUIRY}`);
     await expect(page.getByRole("link", { name: "Call" })).toBeVisible();
-    const status = page.getByRole("group", { name: "Status" });
-    await expect(status.getByRole("button")).toHaveText(["New", "Contacted", "Closed"]);
+    const status = page.getByRole("combobox", { name: "Status" });
+    await expect(status.locator("option")).toHaveText(["New", "Contacted", "Closed"]);
     await expect(page.getByRole("heading", { name: "Internal Notes" })).toHaveCount(0);
   } finally {
     await request.post(CONTROL, { data: { isOldDatabase: false } });

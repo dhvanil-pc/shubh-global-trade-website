@@ -245,6 +245,97 @@
   }
 }
 
+/*
+ * The status dropdown of an enquiry. Where a browser can draw the open list itself, it looks like the panel, with the
+ * colour of each status; elsewhere the list is the one of the phone or computer. Outside the layers, so it wins over
+ * "appearance-none".
+ */
+@supports (appearance: base-select) {
+  .status-picker,
+  .status-picker::picker(select) {
+    appearance: base-select;
+  }
+  .status-picker {
+    align-items: center;
+    padding-block: 0;
+  }
+  .status-picker::picker-icon {
+    display: none;
+  }
+  .status-picker::picker(select) {
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgb(1 27 56 / 0.18);
+  }
+  .status-picker option {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    min-width: 11rem;
+    padding-inline: 0.75rem;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .status-picker option::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: var(--dot);
+  }
+  .status-picker option[value="new"] {
+    --dot: var(--orange);
+  }
+  .status-picker option[value="contacted"] {
+    --dot: var(--blue);
+  }
+  .status-picker option[value="follow_up"] {
+    --dot: var(--purple);
+  }
+  .status-picker option[value="closed"] {
+    --dot: var(--green);
+  }
+  .status-picker option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--blue);
+  }
+  .status-picker option:checked,
+  .status-picker option:hover,
+  .status-picker option:focus-visible {
+    background: var(--mist);
+  }
+}
+
+/*
+ * The ask panel of a blog post comes in when the reader scrolls down. A browser that cannot follow the scroll with CSS,
+ * or a visitor who asked for less motion, has it there from the start.
+ */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .show-on-scroll {
+      animation: show-on-scroll linear both;
+      animation-timeline: scroll(root);
+      animation-range: 120px 320px;
+    }
+  }
+}
+@keyframes show-on-scroll {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
 @utility page-width {
   margin-inline: auto;
   max-width: var(--container);

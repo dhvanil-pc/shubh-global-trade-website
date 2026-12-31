@@ -7,8 +7,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import { postPath, ROUTES } from "@/config/routes";
 import { pageContent } from "@/content/pages";
 import { getBlog } from "@/lib/blog";
+import { formatPostDate } from "@/lib/blog/dates";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { listData } from "@/lib/seo/structured-data";
+import { fill } from "@/lib/utils";
 
 export const generateMetadata = () => pageMetadata(ROUTES.blog);
 
@@ -17,14 +19,28 @@ const CRUMBS = [{ label: "Blog", href: ROUTES.blog }];
 /** Every post that is live, the newest first. */
 export default async function BlogPage() {
   const { posts } = await getBlog();
-  const { h1, intro, listHeading } = pageContent.blog;
+  const { h1, intro, listHeading, count, newest } = pageContent.blog;
   return (
     <>
       {posts.length > 0 && <JsonLd data={listData(posts, postPath)} />}
-      <PageHeader title={h1} intro={intro} crumbs={CRUMBS} />
+      <PageHeader title={h1} intro={intro} crumbs={CRUMBS} isCompact>
+        {posts.length > 0 && (
+          <p className="mt-2 flex flex-wrap gap-x-2.5 text-[0.9375rem] text-sky md:mt-2.5 md:text-base">
+            {posts.length > 1 && (
+              <>
+                <span className="font-medium text-white">{fill(count, { count: String(posts.length) })}</span>
+                <span aria-hidden>•</span>
+              </>
+            )}
+            <span>
+              {newest} <time dateTime={posts[0].publishAt}>{formatPostDate(posts[0].publishAt)}</time>
+            </span>
+          </p>
+        )}
+      </PageHeader>
       {posts.length > 0 ? (
         <section aria-labelledby="posts-heading" className="bg-mist">
-          <div className="page-width py-5 md:py-12 xl:py-16">
+          <div className="page-width py-5 md:py-8 xl:py-10">
             <h2 id="posts-heading" className="sr-only">
               {listHeading}
             </h2>

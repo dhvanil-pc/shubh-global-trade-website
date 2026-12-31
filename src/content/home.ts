@@ -1,11 +1,13 @@
 import { labels } from "@/content/labels";
 
-/** Homepage wording. {phone}, {place}, {count} and {lph} are filled in by the page. */
+/** Homepage wording. {company}, {phone}, {place}, {count} and {lph} are filled in by the page. */
 export const homeContent = {
   actions: labels.actions,
   hero: {
+    /** The one line above the name of the homepage; the owner asked for it, 31 December 2026. */
+    welcome: "Welcome to {company}",
     h1: "RO Plants and Water Softeners in Ahmedabad and Gandhinagar",
-    lead: "We supply, install and service water treatment systems from 10\u00a0to\u00a050,000 litres per hour for homes, businesses and industries across Gujarat.",
+    lead: "Serving Gujarat since 2009, we supply, install and service water treatment systems from 10\u00a0to\u00a050,000 litres per hour for homes, businesses and industries.",
   },
   /** Points chosen by the owner, 24 December 2026; GeM was moved to the front of its point when they asked to highlight it, 30 December 2026. */
   facts: [

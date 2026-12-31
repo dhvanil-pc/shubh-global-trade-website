@@ -89,7 +89,7 @@ test.describe("with posts of its own", () => {
     await page.getByRole("radio", { name: /^Live/ }).check();
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Enter a summary, or save it as a draft.").first()).toBeVisible();
-    await page.getByLabel("Summary").fill("What the post is about.");
+    await page.getByRole("textbox", { name: "Summary" }).fill("What the post is about.");
     await page.getByRole("textbox", { name: "Text of the post" }).fill("The first paragraph.");
     await page.locator('input[type="file"]').setInputFiles("public/images/projects/pool-filter-valves.webp");
     await page.getByLabel("What does this photo show?").fill("A pool filter");
@@ -140,4 +140,51 @@ test("a scheduled post goes live by itself within about a minute of its time", a
       })
       .toBe(404);
   }
+});
+
+test.describe("how the blog is laid out", () => {
+  test.afterEach(async ({ page }, info) => {
+    info.setTimeout(info.timeout + 20_000);
+    await emptyHands(page);
+  });
+
+  const part = "Some words about water and what it carries. ".repeat(12);
+  const body = [part, "## One", part, "## Two", part, "## Three", part].join("\n\n");
+
+  test("cards are one size, and a post asks for a call only once the reader is in it", async ({
+    page,
+    browser,
+  }) => {
+    await fillWebsite(page, { blog_posts: [postRow(1, { body }), postRow(2)] });
+    const visitor = await newVisitor(browser);
+
+    await visitor.setViewportSize({ width: 1366, height: 768 });
+    await visitor.goto("/blog");
+    const widths = await visitor
+      .locator("main li > article")
+      .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().width)));
+    expect(widths).toHaveLength(2);
+    expect(widths[0]).toBe(widths[1]);
+    expect(widths[0]).toBeLessThan(1366 / 3);
+
+    // On a computer: the text at once with the photo beside it, and no ask panel until the reader scrolls.
+    await visitor.goto("/blog/test-post-1");
+    const article = visitor.getByRole("article").first();
+    const ask = visitor.getByRole("heading", { name: "Still have a question?" });
+    const text = (await article.locator("p").first().boundingBox())!;
+    const photo = (await article.locator("img").boundingBox())!;
+    expect(text.y).toBeLessThan(500);
+    expect(text.x + text.width).toBeLessThan(photo.x);
+    await expect(ask).toBeHidden();
+    await visitor.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
+    await expect(ask).toBeInViewport();
+    expect((await ask.boundingBox())!.x).toBeGreaterThan(text.x + text.width);
+
+    // On a phone: a short one in the middle of the text, before the part nearest to it.
+    await visitor.setViewportSize({ width: 390, height: 844 });
+    await expect(ask).toHaveCount(1);
+    await expect(article.locator("aside + h2")).toHaveText("Two");
+    await expect(article.locator("aside dl")).toHaveCount(0);
+    await visitor.context().close();
+  });
 });

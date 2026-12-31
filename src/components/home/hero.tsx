@@ -2,7 +2,8 @@ import Image from "next/image";
 import { CallButton } from "@/components/shared/call-buttons";
 import { phoneRow, phoneRowCompact, QuoteButton } from "@/components/shared/contact-buttons";
 import { homeContent } from "@/content/home";
-import { cn } from "@/lib/utils";
+import { getSettings } from "@/lib/site";
+import { cn, fill } from "@/lib/utils";
 
 /** Points on the photo, in % of its width and height, with the box above or below. */
 const LABELS = [
@@ -11,19 +12,24 @@ const LABELS = [
 ] as const;
 
 /** On phones the space above the photo is kept small, so the photo shows on the first screen. */
-export function Hero() {
+export async function Hero() {
   const { hero } = homeContent;
+  const { companyName } = await getSettings();
   return (
     <section className="on-navy bg-navy text-white @container">
       <div className="grid lg:min-h-[min(39rem,calc(100svh-8rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] 2xl:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-        <div className="pad-page-start flex flex-col justify-center py-5 pr-(--gutter) md:py-14 xl:pr-12">
+        <div className="pad-page-start flex flex-col justify-center py-5 pr-(--gutter) max-[359px]:py-3 md:py-14 xl:pr-12">
+          {/* The smallest phones are tighter here, so the photo still starts on the first screen. */}
+          <p className="mb-2 text-base font-semibold text-sky max-md:mb-1.5 max-md:leading-normal max-[359px]:mb-0.5 max-[359px]:text-sm md:text-xl xl:mb-3">
+            {fill(hero.welcome, { company: companyName })}
+          </p>
           <h1 className="text-h1-home">{hero.h1}</h1>
           <p className="mt-5 max-w-[42ch] text-[clamp(1.0625rem,1rem+0.25vw,1.25rem)] leading-[1.55] text-white max-md:mt-2.5 max-md:text-[0.9375rem] max-md:leading-normal xl:mt-6">
             {hero.lead}
           </p>
           <div
             className={cn(
-              "mt-8 flex flex-col gap-3 max-md:mt-4 sm:flex-row sm:flex-wrap lg:max-xl:flex-col xl:mt-10",
+              "mt-8 flex flex-col gap-3 max-md:mt-4 max-[359px]:mt-3 sm:flex-row sm:flex-wrap lg:max-xl:flex-col xl:mt-10",
               phoneRow,
             )}
           >

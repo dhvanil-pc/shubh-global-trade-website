@@ -15,11 +15,13 @@ interface PageHeaderProps {
   isImageBeside?: boolean;
   /** The part of the photo to keep in view, as a class for its image. */
   imageClassName?: string;
+  /** A low header, where the text below is what people came for (the blog). */
+  isCompact?: boolean;
   children?: React.ReactNode;
 }
 
 export function PageHeader(props: PageHeaderProps) {
-  const { title, intro, crumbs, image, isImageBeside, imageClassName, children } = props;
+  const { title, intro, crumbs, image, isImageBeside, imageClassName, isCompact, children } = props;
   return (
     <div className="on-navy bg-navy text-white @container">
       <JsonLd data={breadcrumbData(crumbs)} />
@@ -32,14 +34,27 @@ export function PageHeader(props: PageHeaderProps) {
       >
         <div
           className={cn(
-            "pt-3 pb-6 md:py-10 xl:pt-8",
+            isCompact ? "pt-1 pb-4 md:pt-2 md:pb-6" : "pt-3 pb-6 md:py-10 xl:pt-8",
             image ? "pad-page-start pr-(--gutter) xl:pr-16" : "page-width",
             image && !isImageBeside && "xl:pb-14",
           )}
         >
-          <Breadcrumbs items={crumbs} />
-          <h1 className={cn("mt-2 text-h1 md:mt-6 xl:mt-9", !image && "max-w-[24ch]")}>{title}</h1>
-          <p className="mt-4 max-w-[54ch] text-lede text-sky max-md:mt-2.5 max-md:leading-normal xl:mt-5">
+          <Breadcrumbs items={crumbs} isOneLine={isCompact} />
+          <h1
+            className={cn(
+              "text-h1",
+              isCompact ? "max-w-[44ch] md:text-h2" : "mt-2 md:mt-6 xl:mt-9",
+              !image && !isCompact && "max-w-[24ch]",
+            )}
+          >
+            {title}
+          </h1>
+          <p
+            className={cn(
+              "text-lede text-sky max-md:leading-normal",
+              isCompact ? "mt-1.5 max-w-[75ch] md:mt-2" : "mt-4 max-w-[54ch] max-md:mt-2.5 xl:mt-5",
+            )}
+          >
             {intro}
           </p>
           {children}
