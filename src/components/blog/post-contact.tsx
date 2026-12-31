@@ -21,7 +21,8 @@ export function PostContact({ title }: { title: string }) {
           variant="outline-inverse"
           size="header"
           message={fill(whatsappMessage, { title })}
-          className="px-2 text-[0.9375rem]"
+          // The narrowest column, from 1024 to 1279: the words need the room.
+          className="px-2 text-[0.9375rem] lg:max-xl:gap-1.5 lg:max-xl:px-1 lg:max-xl:text-sm"
         />
         <QuoteButton variant="inverse" size="header" className="col-span-2" />
       </div>

@@ -30,24 +30,6 @@ jobs:
           git config user.name "Claude" && git config user.email "noreply@anthropic.com"
           git add -f look && git commit -qm "test: pictures (temporary)" && git stash -q -u || true
           git pull -q --rebase && git push
-  before:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v5
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: git rm -rq look && git checkout 4cdbed1 -- src && npx next build
-      - run: LOOK=before npx playwright test --project=site tests/e2e/look.spec.ts
-      - run: |
-          mv look /tmp/before && git reset -q --hard && mv /tmp/before before
-          git config user.name "Claude" && git config user.email "noreply@anthropic.com"
-          git add -f before && git commit -qm "test: pictures of before (temporary)" && git pull -q --rebase && git push
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
