@@ -77,7 +77,9 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
     return (
       <div className="flex gap-3 rounded-raised bg-stage p-[min(1rem,4.5vw)] md:gap-3.5 md:p-5">
         <Info aria-hidden className="mt-0.5 size-6 shrink-0 stroke-[1.75] text-blue" />
-        <p className={cn("min-w-0", hasName(block.lines[0]) && "[&>span:first-child>strong:first-child]:block")}>
+        <p
+          className={cn("min-w-0", hasName(block.lines[0]) && "[&>span:first-child>strong:first-child]:block")}
+        >
           <Lines lines={block.lines} inline={inline} />
         </p>
       </div>
