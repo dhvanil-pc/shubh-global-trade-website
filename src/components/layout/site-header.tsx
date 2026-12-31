@@ -106,7 +106,7 @@ function ContactStrip({ settings }: { settings: SiteSettings }) {
           <StripLine />
           <ul className="-mr-[0.975em] flex items-center lg:-mr-[0.65em]">
             {socialLinks(settings).map(({ icon: Icon, label, href }) => (
-              <li key={label}>
+              <li key={label} className="group/item">
                 <a
                   href={href}
                   {...externalProps}
@@ -114,10 +114,11 @@ function ContactStrip({ settings }: { settings: SiteSettings }) {
                   className={`${STRIP_LINK} group relative w-[3.15em] justify-center lg:w-[2.6em]`}
                 >
                   <Icon aria-hidden className={STRIP_ICON} />
-                  {/* The name of the icon, for the pointer and the keyboard. A screen reader has the label. */}
+                  {/* The name of the icon, for the pointer and the keyboard. A screen reader has the label. The last
+                      one ends with its icon, so it never makes the page wider than the screen. */}
                   <span
                     aria-hidden
-                    className="pointer-events-none invisible absolute top-full left-1/2 -translate-x-1/2 rounded-control bg-deep px-2.5 py-1 text-white opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+                    className="pointer-events-none invisible absolute top-full left-1/2 -translate-x-1/2 rounded-control bg-deep px-2.5 py-1 text-white opacity-0 group-last/item:right-0 group-last/item:left-auto group-last/item:translate-x-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
                   >
                     {label}
                   </span>

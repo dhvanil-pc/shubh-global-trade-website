@@ -444,6 +444,8 @@ test("categories: a new name, a name that is taken, another order, and products 
     page.getByText("There is already a category with this name. Choose another one."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
+  // A name was typed, so the panel asks first.
+  await page.getByRole("button", { name: "Leave without saving" }).click();
 
   await page.getByRole("button", { name: "Manage products in Pumps" }).click();
   await card("Pumps")

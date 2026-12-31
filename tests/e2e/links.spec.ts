@@ -53,6 +53,11 @@ const ROWS = {
 
 /** The share buttons of an article send its address to people the visitor chooses, not to the business. */
 const SHARE = "[aria-labelledby=share-heading] a";
+/** The official papers that the city pages take their figures from. */
+const SOURCES: Record<string, string[]> = {
+  "/ahmedabad": ["www.auda.org.in"],
+  "/gandhinagar": ["cgwb.gov.in"],
+};
 const linksTo = (page: Page, start: string) => addressesOf(page.locator(`a[href^="${start}"]:not(${SHARE})`));
 
 test.describe("with every setting filled in", () => {
@@ -104,13 +109,16 @@ test.describe("with every setting filled in", () => {
         );
       const hosts = new Set(others.map(({ host }) => host));
       // The strip at the top, the footer and the buttons: these four are on every page.
-      expect([...hosts].sort(), path).toEqual([
-        "wa.me",
-        "www.facebook.com",
-        "www.google.com",
-        "www.instagram.com",
-        ...(path === "/blog/test-post-1" ? ["www.linkedin.com"] : []),
-      ]);
+      expect([...hosts].sort(), path).toEqual(
+        [
+          ...(SOURCES[path] ?? []),
+          "wa.me",
+          "www.facebook.com",
+          "www.google.com",
+          "www.instagram.com",
+          ...(path === "/blog/test-post-1" ? ["www.linkedin.com"] : []),
+        ].sort(),
+      );
       expect(
         others.filter(({ target, rel }) => target !== "_blank" || rel !== "noopener noreferrer"),
         path,

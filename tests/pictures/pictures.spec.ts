@@ -204,7 +204,12 @@ test("speed: of the pages on a phone, with a slow line and processor", async ({ 
     });
     await line.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await visitor.addInitScript(() => {
-      const found = ((window as unknown as { vitals: object }).vitals = { lcp: 0, cls: 0, what: "" });
+      const found = ((window as unknown as { vitals: object }).vitals = {
+        lcp: 0,
+        cls: 0,
+        what: "",
+        moved: [] as string[],
+      });
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           found.lcp = Math.round(entry.startTime);
@@ -212,7 +217,23 @@ test("speed: of the pages on a phone, with a slow line and processor", async ({ 
         }
       }).observe({ type: "largest-contentful-paint", buffered: true });
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) found.cls += (entry as unknown as { value: number }).value;
+        for (const entry of list.getEntries()) {
+          const shift = entry as unknown as {
+            value: number;
+            sources: { node: Element | null; previousRect: DOMRect; currentRect: DOMRect }[];
+          };
+          found.cls += shift.value;
+          found.moved.push(
+            [
+              Math.round(entry.startTime),
+              shift.value.toFixed(3),
+              ...shift.sources.map(
+                ({ node, previousRect, currentRect }) =>
+                  `${node?.nodeName}.${String(node?.className ?? node?.textContent).slice(0, 50)} ${previousRect.y | 0},${previousRect.height | 0}>${currentRect.y | 0},${currentRect.height | 0}`,
+              ),
+            ].join(" | "),
+          );
+        }
       }).observe({ type: "layout-shift", buffered: true });
     });
     await visitor.goto(path, { waitUntil: "load" });

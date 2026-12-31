@@ -95,7 +95,12 @@ function findMisfits() {
     return null;
   };
 
-  if (document.documentElement.scrollWidth > window.innerWidth) problems.add("the page scrolls sideways");
+  if (document.documentElement.scrollWidth > window.innerWidth) {
+    const wide = [...document.querySelectorAll("body *")].filter(
+      (element) => element.getBoundingClientRect().right > window.innerWidth + 0.5 && !frameOf(element),
+    );
+    problems.add(`the page scrolls sideways: ${wide.at(-1)?.outerHTML.slice(0, 200)}`);
+  }
 
   const lines: { box: DOMRect; owner: Element }[] = [];
   const range = document.createRange();
