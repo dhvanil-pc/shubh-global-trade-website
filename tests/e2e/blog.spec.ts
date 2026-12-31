@@ -167,18 +167,18 @@ test.describe("how the blog is laid out", () => {
     expect(widths[0]).toBe(widths[1]);
     expect(widths[0]).toBeLessThan(1366 / 3);
 
-    // On a computer: the text at once with the photo beside it, and no ask panel until the reader scrolls.
+    // On a computer: the photo at the left, the text at once beside it, and no ask panel until the reader scrolls.
     await visitor.goto("/blog/test-post-1");
     const article = visitor.getByRole("article").first();
     const ask = visitor.getByRole("heading", { name: "Still have a question?" });
     const text = (await article.locator("p").first().boundingBox())!;
     const photo = (await article.locator("img").boundingBox())!;
     expect(text.y).toBeLessThan(500);
-    expect(text.x + text.width).toBeLessThan(photo.x);
+    expect(photo.x + photo.width).toBeLessThan(text.x);
     await expect(ask).toBeHidden();
     await visitor.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
     await expect(ask).toBeInViewport();
-    expect((await ask.boundingBox())!.x).toBeGreaterThan(text.x + text.width);
+    expect((await ask.boundingBox())!.x).toBeLessThan(text.x);
 
     // On a phone: a short one in the middle of the text, before the part nearest to it.
     await visitor.setViewportSize({ width: 390, height: 844 });

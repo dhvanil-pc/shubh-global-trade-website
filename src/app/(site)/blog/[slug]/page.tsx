@@ -55,9 +55,10 @@ export default async function PostPage({ params }: PageProps) {
         </p>
       </PageHeader>
 
-      {/* From 1024 the text starts at once with the photo beside it, and the ask panel comes in below the photo as the
-          reader scrolls, and stays. Narrower screens have the photo first and a short panel in the middle of the text. */}
-      <div className="page-width py-5 md:py-8 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-20 xl:py-10">
+      {/* From 1024 the photo is at the left and the text starts at once beside it, and the ask panel comes in below the
+          photo as the reader scrolls, and stays. Narrower screens have the photo first and a short panel in the middle
+          of the text. */}
+      <div className="page-width py-5 md:py-8 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-20 xl:py-10">
         <article className="max-lg:max-w-[46rem] lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:grid lg:grid-cols-subgrid lg:grid-rows-subgrid">
           {post.image && (
             <CatalogPhoto
@@ -65,10 +66,10 @@ export default async function PostPage({ params }: PageProps) {
               priority
               stage
               sizes="(min-width: 1280px) 440px, (min-width: 1024px) 34vw, (min-width: 768px) 92vw, 100vw"
-              className="mb-6 aspect-[3/2] rounded-card md:mb-8 lg:col-start-2 lg:row-start-1 lg:self-start"
+              className="mb-6 aspect-[3/2] rounded-card md:mb-8 lg:col-start-1 lg:row-start-1 lg:self-start"
             />
           )}
-          <div className="max-w-[46rem] lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <div className="max-w-[46rem] lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <PostBody
               body={post.body}
               isOpen={isOpen}
@@ -80,7 +81,7 @@ export default async function PostPage({ params }: PageProps) {
             />
           </div>
         </article>
-        <div className="col-start-2 row-start-2 max-lg:hidden">
+        <div className="col-start-1 row-start-2 max-lg:hidden">
           <div className="show-on-scroll sticky top-28">
             <AskUs nameAs="h2" isOnNavy />
           </div>
