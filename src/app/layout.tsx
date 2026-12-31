@@ -13,6 +13,8 @@ const encodeSans = localFont({
   declarations: [{ prop: "font-stretch", value: "80% 100%" }],
   variable: "--font-encode",
   display: "swap",
+  // Next.js measures the narrowest cut of the font. The stand-in with the right width is in globals.css.
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

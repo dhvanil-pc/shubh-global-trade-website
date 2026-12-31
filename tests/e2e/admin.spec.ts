@@ -1234,7 +1234,8 @@ test("Try again brings a page back that could not be loaded", async ({ page, req
   // Too early: the page is asked for again, and the message stays.
   const asked = page.waitForResponse((answer) => answer.url().includes("/sgtadmin/models?_rsc"));
   await page.getByRole("button", { name: "Try again" }).click();
-  await asked;
+  // The browser does not always report the end of an answer that breaks off, so not longer than 3 seconds.
+  await Promise.race([(await asked).finished(), page.waitForTimeout(3000)]);
   await expect(problem).toBeVisible();
   await request.post(CONTROL, { data: { brokenTable: "" } });
   await page.getByRole("button", { name: "Try again" }).click();

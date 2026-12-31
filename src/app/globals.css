@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+/*
+ * What stands on the screen until Encode Sans has arrived: Arial (iPhone, Windows, Mac) or Roboto (Android), made as
+ * wide and as high as Encode Sans, so no line breaks elsewhere and nothing jumps. Measured with the texts of the site.
+ */
+@font-face {
+  font-family: "Encode Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 100%;
+  ascent-override: 103%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Encode Arial";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 98%;
+  ascent-override: 105.6%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Encode Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 400 500;
+  size-adjust: 100%;
+  ascent-override: 103%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Encode Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-weight: 600 700;
+  size-adjust: 103%;
+  ascent-override: 100%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+
 /* ---------------------------------------------------------------- Design tokens (the only place colours and sizes are defined) */
 :root {
   /* Navy, blue and cyan come from the logo. Vessel is the blue of the tanks in the site photos. */
@@ -90,8 +132,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-encode), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-encode), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-encode), "Encode Arial", "Encode Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-encode), "Encode Arial", "Encode Roboto", ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: var(--navy);
   --color-deep: var(--deep);

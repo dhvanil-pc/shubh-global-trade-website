@@ -106,7 +106,7 @@ export function IndustryExplorer({ heading, industries }: IndustryExplorerProps)
               open={open.has(index)}
               onSummaryClick={(event) => toggle(event, index)}
               className={cn(
-                "relative -mx-(--inset) rounded-raised px-(--inset) transition-[background-color,margin] duration-250 ease-(--ease-flow) [--inset:min(0.75rem,3vw)] open:my-1 first:open:mt-0 open:bg-white hover:not-open:bg-white/45 max-md:open:my-1.5 max-md:first:open:mt-0 md:[--inset:1.25rem] xl:[--inset:1.5rem]",
+                "relative -mx-(--inset) rounded-raised px-(--inset) transition-[background-color,margin] duration-250 motion-reduce:transition-none ease-(--ease-flow) [--inset:min(0.75rem,3vw)] open:my-1 first:open:mt-0 open:bg-white hover:not-open:bg-white/45 max-md:open:my-1.5 max-md:first:open:mt-0 md:[--inset:1.25rem] xl:[--inset:1.5rem]",
                 /* Thin lines between closed rows only: the open panel has its own edge. */
                 "before:absolute before:inset-x-(--inset) before:top-0 before:h-px before:bg-navy/20 first:before:hidden open:before:hidden [[open]+&]:before:hidden",
               )}
