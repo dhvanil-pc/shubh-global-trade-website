@@ -58,7 +58,7 @@ function PhotoLabels() {
   return (
     <div
       aria-hidden
-      className="hero-labels pointer-events-none absolute top-[38%] left-3/4 aspect-[1495/1052] w-[max(100cqw,142.11cqh)] -translate-x-3/4 -translate-y-[38%] text-[min(0.875rem,4.4cqw)] leading-tight font-semibold text-navy sm:text-[min(1rem,4.4cqw)] xl:text-[min(1.0625rem,4.4cqw)]"
+      className="hero-labels pointer-events-none absolute top-[38%] left-3/4 aspect-[1495/1052] w-[max(100cqw,142.11cqh)] -translate-x-3/4 -translate-y-[38%] text-[min(0.9375rem,4.7cqw)] leading-tight font-semibold text-navy sm:text-[min(1rem,4.4cqw)] xl:text-[min(1.0625rem,4.4cqw)]"
     >
       {LABELS.map(({ text, x, y, side }) => (
         <div
