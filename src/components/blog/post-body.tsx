@@ -31,7 +31,12 @@ export function PostBody({ blocks, isOpen = () => true, isPreview = false }: Pos
 function Part({ block, inline, isPreview }: { block: Block; inline: DrawInline; isPreview: boolean }) {
   if (block.kind === "heading")
     return block.level === 2 ? (
-      <h2 id={block.id} tabIndex={-1} className="pt-3 text-post-h2 leading-[1.25] first:pt-0 md:pt-5">
+      // It gets the focus after a press in the contents, for the keyboard. No line around it: it cannot be pressed.
+      <h2
+        id={block.id}
+        tabIndex={-1}
+        className="outline-none! pt-3 text-post-h2 leading-[1.25] first:pt-0 md:pt-5"
+      >
         {inline(block.content)}
       </h2>
     ) : (
