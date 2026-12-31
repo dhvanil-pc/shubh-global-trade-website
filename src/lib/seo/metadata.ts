@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { absoluteUrl, postPath, ROUTES } from "@/config/routes";
 import { getPageSeo, getSiteContent, getSettings } from "@/lib/site";
+import { pageContent } from "@/content/pages";
 import type { LivePost } from "@/lib/blog";
 import { changedAt } from "@/lib/blog/dates";
+import { listHref, type ListQuery } from "@/lib/blog/listing";
+import { fill } from "@/lib/utils";
 import type { CatalogImage } from "@/types/catalog";
 import type { SizedImage } from "@/types/site";
 
@@ -13,7 +16,11 @@ interface PageMetadataInput {
   /** The page's own photo, for WhatsApp, Facebook and others. Without one the picture of the website is shown. */
   photo?: SharePhoto | null;
   /** On a post of the blog: when it went live and when it was last changed. */
-  article?: { publishedTime: string; modifiedTime: string };
+  article?: { publishedTime: string; modifiedTime: string; authors?: string[]; section?: string };
+  /** The address of the original, when the same words stand elsewhere first. */
+  canonical?: string | null;
+  /** For a view that only repeats other pages, such as the results of a search. */
+  isHidden?: boolean;
 }
 
 type SharePhoto = Pick<CatalogImage, "src" | "alt"> & Partial<Pick<SizedImage, "width" | "height">>;
@@ -38,7 +45,7 @@ function shareImage(photo: SharePhoto | null | undefined, companyName: string) {
 
 /** Complete metadata for one page. The canonical address always comes from the central routes. */
 async function buildMetadata(page: PageMetadataInput): Promise<Metadata> {
-  const { title, description, path, photo, article } = page;
+  const { title, description, path, photo, article, canonical, isHidden } = page;
   const { settings, seo } = await getSiteContent();
   const { companyName } = settings;
   const url = absoluteUrl(path);
@@ -47,7 +54,7 @@ async function buildMetadata(page: PageMetadataInput): Promise<Metadata> {
     title: { absolute: title },
     description,
     applicationName: companyName,
-    alternates: { canonical: url },
+    alternates: { canonical: canonical ?? url },
     // Google and Bing look for their code on the homepage only.
     ...(path === ROUTES.home && {
       verification: {
@@ -55,7 +62,7 @@ async function buildMetadata(page: PageMetadataInput): Promise<Metadata> {
         ...(seo.bingCode && { other: { "msvalidate.01": seo.bingCode } }),
       },
     }),
-    robots: { index: true, follow: true, "max-image-preview": "large" },
+    robots: { index: !isHidden, follow: true, "max-image-preview": "large" },
     openGraph: {
       ...(article ? { type: "article", ...article } : { type: "website" }),
       locale: "en_IN",
@@ -94,14 +101,33 @@ export async function catalogMetadata(item: CatalogMetadataItem, path: string): 
   });
 }
 
-/** A post of the blog: the words from SEO Settings if given, otherwise its title and summary. */
-export async function postMetadata(post: LivePost): Promise<Metadata> {
+/** The list of the blog. Each page of it has its own address; a search or a category is not for Google. */
+export async function blogMetadata(query: ListQuery): Promise<Metadata> {
+  const { title, description, shareImage: photo } = await getPageSeo(ROUTES.blog);
+  return buildMetadata({
+    title:
+      query.page > 1 ? `${title} | ${fill(pageContent.blog.pageTitle, { page: String(query.page) })}` : title,
+    description,
+    path: listHref(ROUTES.blog, query),
+    photo,
+    isHidden: Boolean(query.q || query.category),
+  });
+}
+
+/** A post of the blog: the words from its SEO settings if given, otherwise its title and summary. */
+export async function postMetadata(post: LivePost, category?: string): Promise<Metadata> {
   const { companyName } = await getSettings();
   return buildMetadata({
     title: post.seoTitle || `${post.name} | ${companyName}`,
     description: post.seoDescription || post.shortDescription,
     path: postPath(post.slug),
-    photo: post.image,
-    article: { publishedTime: post.publishAt, modifiedTime: changedAt(post) },
+    canonical: post.canonicalUrl,
+    photo: post.shareImage ?? post.image,
+    article: {
+      publishedTime: post.publishAt,
+      modifiedTime: changedAt(post),
+      ...(post.author && { authors: [post.author] }),
+      ...(category && { section: category }),
+    },
   });
 }

@@ -55,6 +55,7 @@ const ADMIN_PAGES = [
   "/blog",
   "/blog/new",
   `/blog/${ID}c1`,
+  "/blog/categories",
   "/faqs",
   "/faqs/new",
   `/faqs/${ID}b3`,

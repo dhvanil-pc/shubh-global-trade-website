@@ -1,9 +1,7 @@
 "use client";
 
-import { CalendarClock } from "lucide-react";
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { FormSection } from "@/components/admin/form-section";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { formatWhen, fromFields, toFields } from "@/lib/admin/dates";
@@ -54,7 +52,7 @@ export function PublishField({ state: saved }: { state: PostState }) {
   }
 
   return (
-    <FormSection title="Draft or Live" icon={CalendarClock}>
+    <>
       <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="sr-only">Draft or live</legend>
         {CHOICES.map(({ state, text }) => (
@@ -103,6 +101,6 @@ export function PublishField({ state: saved }: { state: PostState }) {
       {saved === "live" && chosen === "live" && first && (
         <p className="text-slate">Live since {formatWhen(first)}.</p>
       )}
-    </FormSection>
+    </>
   );
 }

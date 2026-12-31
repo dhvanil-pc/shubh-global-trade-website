@@ -1,3 +1,4 @@
+import { firstBlogCategories } from "../src/content/blog-categories";
 import { catalogSeed } from "../src/content/catalog-seed";
 import { savedClients } from "../src/content/clients";
 import { savedFaqs } from "../src/content/faqs";
@@ -50,6 +51,7 @@ export const seedSql = () =>
     insert("projects", withIds(savedProjects, projectToRow)),
     insert("clients", withIds(savedClients, clientToRow)),
     insert("faqs", withIds(savedFaqs, faqToRow)),
+    insert("blog_categories", firstBlogCategories),
     insert("site_settings", [settingsToRow(savedSettings)]),
     insert("page_seo", savedPages),
   ].join("\n");

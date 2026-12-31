@@ -1,11 +1,18 @@
+import { slugify } from "@/lib/slugify";
+import type { SizedImage } from "@/types/site";
+
 /**
  * The text of a post as the owner types it, and what it means. Only a few marks, so that nobody has to learn a
  * language and no package is needed:
  *
- *   ## Heading          a heading, ### a smaller one
- *   - Point             a list, 1. a list with numbers
- *   **words**           bold
- *   [words](/products)  a link to a page of the website, or to an address that starts with https://
+ *   ## Heading                              a heading, ### a smaller one
+ *   - Point                                 a list, 1. a list with numbers
+ *   **words**                               bold
+ *   [words](/products)                      a link to a page of the website, or to an address that starts with https://
+ *   | Name | Value |                        a table; its first line is the heading
+ *   > Words                                 a quote
+ *   !! Words                                a box with something important
+ *   ![what is in it](address 1600x900 "x")  a picture, with its size and the words below it. The panel writes this line.
  *
  * An empty line starts a new paragraph. The parts are drawn by React, so nothing typed here can become code.
  */
@@ -15,10 +22,14 @@ export type Inline =
   | { kind: "link"; text: string; href: string };
 
 export type Block =
-  | { kind: "heading"; level: 2 | 3; content: Inline[] }
+  /** The id is the address of this part of the page. No two are the same. */
+  | { kind: "heading"; level: 2 | 3; id: string; content: Inline[] }
   | { kind: "list"; isOrdered: boolean; items: Inline[][] }
   /** Each line of a paragraph stands on a line of its own. */
-  | { kind: "paragraph"; lines: Inline[][] };
+  | { kind: "paragraph" | "quote" | "note"; lines: Inline[][] }
+  /** The first row is the heading. Every row has as many cells as that one. */
+  | { kind: "table"; rows: Inline[][][] }
+  | { kind: "image"; image: SizedImage; caption: string };
 
 const MARKS = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^()\s]+)\)/g;
 /** A page of this website, or a safe address elsewhere. Anything else stays plain words. */
@@ -41,8 +52,50 @@ export function readInline(text: string): Inline[] {
   return parts;
 }
 
+/** Only pictures that ship with the website or were added in the panel. The server checks the host when saving. */
+const PICTURE =
+  /^!\[([^\]]*)\]\((\/images\/[\w./-]+|https?:\/\/[^/\s]+\/storage\/v1\/object\/public\/catalog\/[\w./-]+)\s+(\d{2,5})x(\d{2,5})(?:\s+"([^"]*)")?\)$/;
+
+function readPicture(line: string): { image: SizedImage; caption: string } | null {
+  const match = PICTURE.exec(line);
+  if (!match) return null;
+  const [, alt, src, width, height, caption = ""] = match;
+  return { image: { src, alt, width: Number(width), height: Number(height) }, caption };
+}
+
+/** The line that stands for a picture in the text. Signs that would end it early are left out of the words. */
+export const pictureLine = ({ src, alt, width, height }: SizedImage, caption: string) =>
+  `![${alt.replace(/[[\]\n]/g, " ").trim()}](${src} ${width}x${height}${caption ? ` "${caption.replace(/["\n]/g, " ").trim()}"` : ""})`;
+
+/** Every picture in a text, for the checks and the cleaning up in the panel. */
+export const picturesInText = (body: string): SizedImage[] =>
+  body.split(/\r?\n/).flatMap((line) => readPicture(line.trim())?.image ?? []);
+
+const isTableLine = (line: string) => /^\|.*\|$/.test(line) && line.length > 2;
+/** "|---|---|" only says that the line above it is the heading, which the first line always is. */
+const isRuler = (line: string) => /^[|\s:-]+$/.test(line);
+const readCells = (line: string) =>
+  line
+    .slice(1, -1)
+    .split("|")
+    .map((cell) => readInline(cell.trim()));
+
+/** Lines that stand together under one mark. */
+const BOXES = [
+  { kind: "quote", mark: /^>\s*(.+)$/ },
+  { kind: "note", mark: /^!!\s+(.+)$/ },
+] as const;
+
 export function readPost(body: string): Block[] {
   const blocks: Block[] = [];
+  const ids = new Set<string>();
+  const newId = (words: string) => {
+    const name = slugify(words) || "part";
+    let id = name;
+    for (let number = 2; ids.has(id); number += 1) id = `${name}-${number}`;
+    ids.add(id);
+    return id;
+  };
   let isNewPart = true;
   for (const line of body.split(/\r?\n/).map((text) => text.trim())) {
     if (!line) {
@@ -52,16 +105,35 @@ export function readPost(body: string): Block[] {
     const last = blocks.at(-1);
     const heading = /^(#{2,3})\s+(.+)$/.exec(line);
     const item = /^(?:[-*•]|(\d{1,2})[.)])\s+(.+)$/.exec(line);
+    const picture = readPicture(line);
+    const box = BOXES.map(({ kind, mark }) => ({ kind, words: mark.exec(line)?.[1] })).find(
+      ({ words }) => words,
+    );
     if (heading) {
-      blocks.push({
-        kind: "heading",
-        level: heading[1].length === 2 ? 2 : 3,
-        content: readInline(heading[2]),
-      });
+      const content = readInline(heading[2]);
+      const id = newId(content.map(({ text }) => text).join(""));
+      blocks.push({ kind: "heading", level: heading[1].length === 2 ? 2 : 3, id, content });
       isNewPart = true;
       continue;
     }
-    if (item) {
+    if (picture) {
+      blocks.push({ kind: "image", ...picture });
+      isNewPart = true;
+      continue;
+    }
+    if (isTableLine(line)) {
+      const isSame = last?.kind === "table" && !isNewPart;
+      if (!isRuler(line)) {
+        if (!isSame) blocks.push({ kind: "table", rows: [readCells(line)] });
+        else {
+          const cells = readCells(line);
+          last.rows.push(last.rows[0].map((_, index) => cells[index] ?? []));
+        }
+      }
+    } else if (box?.words) {
+      if (last?.kind === box.kind && !isNewPart) last.lines.push(readInline(box.words));
+      else blocks.push({ kind: box.kind, lines: [readInline(box.words)] });
+    } else if (item) {
       const isOrdered = item[1] !== undefined;
       // Points with an empty line between them still belong to one list.
       if (last?.kind === "list" && last.isOrdered === isOrdered) last.items.push(readInline(item[2]));
@@ -73,39 +145,25 @@ export function readPost(body: string): Block[] {
   return blocks;
 }
 
-/** Without the marks and the addresses of links. */
-const plainText = (body: string) => body.replace(MARKS, "$1$2").replace(/^(?:#{2,3}|[-*•])\s+/gm, "");
+/** A table of contents helps from this many headings on. */
+const CONTENTS_FROM = 3;
+
+/** The headings of a post for its table of contents. Empty when the post is too short to need one. */
+export function contentsOf(blocks: Block[]): { id: string; text: string }[] {
+  const headings = blocks.flatMap((block) =>
+    block.kind === "heading" && block.level === 2
+      ? [{ id: block.id, text: block.content.map(({ text }) => text).join("") }]
+      : [],
+  );
+  return headings.length >= CONTENTS_FROM ? headings : [];
+}
+
+/** The words of a text without its marks. The database counts the same way, see "word_count" in 1_schema.sql. */
+export const countWords = (body: string) =>
+  body
+    .replace(/(^|\n)[ \t]*(#{2,3}|[-*•>]|!!)[ \t]+|\||-{3,}|!\[[^\]]*\]\([^)]*\)/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
 
 /** How long it takes to read, at 200 words a minute. */
-export const readingMinutes = (body: string) =>
-  Math.max(1, Math.round(plainText(body).split(/\s+/).filter(Boolean).length / 200));
-
-const inlineLength = (parts: Inline[]) => parts.reduce((total, { text }) => total + text.length, 0);
-const blockLength = (block: Block) =>
-  block.kind === "heading"
-    ? inlineLength(block.content)
-    : (block.kind === "list" ? block.items : block.lines).reduce(
-        (total, parts) => total + inlineLength(parts),
-        0,
-      );
-
-/**
- * The block before which something can stand in the middle of a post: the heading nearest to the middle, or else the
- * first paragraph of the second half. The number of blocks, the end, when the post is too short for a middle.
- */
-export function middleOf(blocks: Block[]): number {
-  const lengths = blocks.map(blockLength);
-  const total = lengths.reduce((sum, length) => sum + length, 0);
-  /** How far into the text each block starts, from 0 to 1. */
-  const starts = lengths.map(
-    (_, index) => lengths.slice(0, index).reduce((sum, length) => sum + length, 0) / total,
-  );
-  const [heading] = blocks
-    .map(({ kind }, index) => ({ kind, index }))
-    .filter(({ kind, index }) => kind === "heading" && starts[index] >= 0.25 && starts[index] <= 0.75)
-    .sort((one, other) => Math.abs(starts[one.index] - 0.5) - Math.abs(starts[other.index] - 0.5));
-  if (heading) return heading.index;
-  // Not before a list, which belongs to the words above it.
-  const next = blocks.findIndex(({ kind }, index) => kind === "paragraph" && starts[index] >= 0.4);
-  return next > 0 ? next : blocks.length;
-}
+export const readingMinutes = (words: number) => Math.max(1, Math.round(words / 200));

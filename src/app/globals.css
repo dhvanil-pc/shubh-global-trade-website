@@ -51,6 +51,10 @@
   --size-h3: 1.0625rem;
   --size-body-lg: 1rem;
   --size-lede: 1rem;
+  /* A blog post: its title and part names, and its text (16, 17 and 18px). */
+  --size-article: clamp(1.5rem, 1.125rem + 1.6vw, 1.625rem);
+  --size-post-h2: 1.3125rem;
+  --size-post: 1rem;
   /* Buttons on phones: 44px high with 15px words, like other good phone websites. */
   --button-height: 2.75rem;
   --button-height-lg: 2.75rem;
@@ -69,6 +73,9 @@
     --size-h3: clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem);
     --size-body-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
     --size-lede: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+    --size-article: clamp(2rem, 1.5rem + 1.15vw, 2.625rem);
+    --size-post-h2: clamp(1.625rem, 1.4rem + 0.4vw, 1.8125rem);
+    --size-post: 1.0625rem;
     --button-height: 3rem;
     --button-height-lg: 3.25rem;
     --button-height-hero: 3.75rem;
@@ -78,6 +85,7 @@
   @media (min-width: 80rem) {
     --gutter: 3rem;
     --logo-scale: 1;
+    --size-post: 1.125rem;
   }
 }
 
@@ -128,6 +136,9 @@
   --radius-raised: 10px;
   --shadow-service: 0 2px 8px rgb(1 27 56 / 0.22);
   --shadow-service-up: 0 14px 30px rgb(1 27 56 / 0.4);
+  /* The cards of the blog. */
+  --shadow-card: 0 1px 3px rgb(1 27 56 / 0.08);
+  --shadow-card-up: 0 8px 22px rgb(1 27 56 / 0.13);
   --shadow-raised: 0 10px 30px rgb(1 27 56 / 0.18);
 
   /* The vw limits keep headings on the screen when someone doubles their text size on a phone. */
@@ -142,6 +153,10 @@
   --text-card: min(7.5vw, var(--size-card));
   --text-h3: min(7vw, var(--size-h3));
   --text-lede: var(--size-lede);
+  --text-article: min(11vw, var(--size-article));
+  --text-post-h2: min(8.5vw, var(--size-post-h2));
+  --text-post: var(--size-post);
+  --text-post--line-height: 1.7;
   /* Admin panel: the name of a page, and the name of a card. */
   --text-page: min(9vw, clamp(1.75rem, 1.6rem + 0.6vw, 2rem));
   --text-panel: min(7vw, clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem));
@@ -312,27 +327,6 @@
   .status-picker option:hover,
   .status-picker option:focus-visible {
     background: var(--mist);
-  }
-}
-
-/*
- * The ask panel of a blog post comes in when the reader scrolls down. A browser that cannot follow the scroll with CSS,
- * or a visitor who asked for less motion, has it there from the start.
- */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .show-on-scroll {
-      animation: show-on-scroll linear both;
-      animation-timeline: scroll(root);
-      animation-range: 120px 320px;
-    }
-  }
-}
-@keyframes show-on-scroll {
-  from {
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 1rem;
   }
 }
 
@@ -575,12 +569,9 @@
 
 /* ---------------------------------------------------------------- Motion. All of it sits inside "no-preference". */
 @media (prefers-reduced-motion: no-preference) {
-  /* Homepage opening: the photo fills from the bottom like a tank, then its labels are drawn. */
+  /* Homepage opening: the photo fills from the bottom like a tank. */
   .hero-fill {
     animation: hero-fill 1000ms cubic-bezier(0.3, 0, 0.1, 1) both;
-  }
-  .hero-labels {
-    animation: appear 400ms 850ms both;
   }
 
   /* Page change: the new page fades in over the old one, which stays put underneath. */

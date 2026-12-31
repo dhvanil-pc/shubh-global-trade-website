@@ -8,7 +8,7 @@ import { WEEK } from "@/types/site";
 /** Rules for projects, clients, questions, settings and the admin's own details. Shared by browser and server. */
 export const text = (max: number, whenEmpty: string) =>
   z.string().trim().min(1, whenEmpty).max(max, `Too long. Use ${max} letters or fewer.`);
-const optional = (max: number) =>
+export const optional = (max: number) =>
   z
     .string()
     .trim()
@@ -174,13 +174,13 @@ export const settingsSchema = z.object({
 });
 
 /** The picture beside a shared link. A page may have none. */
-const sharePicture = sizedPicture(text(200, "Describe the photo in a few words."))
+export const sharePicture = sizedPicture(text(200, "Describe the photo in a few words."))
   .nullish()
   .transform((value) => value ?? null);
 
 /** Far above what Google shows. The form gives advice about a good length, which is never a limit. */
-const SEO_TITLE_MAX = 200;
-const SEO_TEXT_MAX = 400;
+export const SEO_TITLE_MAX = 200;
+export const SEO_TEXT_MAX = 400;
 
 export const pageSeoSchema = z.object({
   title: text(SEO_TITLE_MAX, "Enter a title."),

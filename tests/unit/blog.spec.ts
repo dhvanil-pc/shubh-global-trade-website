@@ -1,9 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { postDateText, stateAfter } from "../../src/lib/admin/post-words";
 import { changedAt, formatPostDate } from "../../src/lib/blog/dates";
-import { postFromRow, postToRow } from "../../src/lib/blog/rows";
+import { cardFromRow, postFromRow, postToRow } from "../../src/lib/blog/rows";
 import { postState } from "../../src/lib/blog/state";
-import { middleOf, readInline, readingMinutes, readPost } from "../../src/lib/blog/text";
+import { arrangePosts, listHref, pageNumbers, readListQuery, relatedPosts } from "../../src/lib/blog/listing";
+import { searchWords } from "../../src/lib/blog/search-words";
+import {
+  contentsOf,
+  countWords,
+  pictureLine,
+  picturesInText,
+  readInline,
+  readingMinutes,
+  readPost,
+} from "../../src/lib/blog/text";
+import { postRow } from "../support/website";
 import { postSchema } from "../../src/schemas/blog";
 
 const textOf = (body: string) =>
@@ -11,7 +22,10 @@ const textOf = (body: string) =>
     const words = (parts: { text: string }[]) => parts.map(({ text }) => text).join("");
     if (block.kind === "heading") return `h${block.level} ${words(block.content)}`;
     if (block.kind === "list") return `${block.isOrdered ? "ol" : "ul"} ${block.items.map(words).join("|")}`;
-    return `p ${block.lines.map(words).join("|")}`;
+    if (block.kind === "table")
+      return `table ${block.rows.map((row) => row.map(words).join("|")).join(" / ")}`;
+    if (block.kind === "image") return `image ${block.caption}`;
+    return `${block.kind === "paragraph" ? "p" : block.kind} ${block.lines.map(words).join("|")}`;
   });
 
 test("the text of a post becomes headings, lists and paragraphs", () => {
@@ -73,11 +87,43 @@ test("a draft may be half written, a live post must be complete", () => {
     image: null,
     isPublished: false,
     publishAt: null,
+    categoryId: null,
+    author: "",
+    takeaways: [],
+    faqs: [],
+    relatedProductIds: [],
+    relatedServiceIds: [],
+    relatedPostIds: [],
+    seoTitle: null,
+    seoDescription: "",
+    shareImage: null,
+    canonicalUrl: "",
+    isFeatured: false,
   };
+  expect(postSchema.parse(draft)).toMatchObject({ author: null, seoDescription: null, canonicalUrl: null });
   expect(postSchema.safeParse(draft).success).toBe(true);
   const { error } = postSchema.safeParse({ ...draft, isPublished: true });
   expect(error?.issues.map(({ path }) => path[0])).toEqual(["shortDescription", "body", "image"]);
   expect(postSchema.safeParse({ ...draft, publishAt: "" }).success).toBe(false);
+  const ready = {
+    ...draft,
+    isPublished: true,
+    shortDescription: "s",
+    body: "b",
+    image: { src: "/images/a.webp", alt: "a", width: 3, height: 2 },
+  };
+  const isRight = (values: object) => postSchema.safeParse({ ...ready, ...values }).success;
+  expect([0, 1, 2, 3, 5, 6].map((count) => isRight({ takeaways: Array(count).fill("A point") }))).toEqual([
+    true,
+    false,
+    false,
+    true,
+    true,
+    false,
+  ]);
+  expect(isRight({ canonicalUrl: "https://example.com/a" })).toBe(true);
+  for (const canonicalUrl of ["http://example.com", "example.com", "javascript:x", "https://"])
+    expect(isRight({ canonicalUrl }), canonicalUrl).toBe(false);
 });
 
 test("a post survives the way to the database and back, and dates are Indian dates", () => {
@@ -88,13 +134,24 @@ test("a post survives the way to the database and back, and dates are Indian dat
     short_description: "s",
     body: "b",
     image: { src: "/images/a.webp", alt: "a", width: 3, height: 2 },
-    seo_title: null,
+    category_id: "c",
+    author: "A Person",
+    takeaways: ["one"],
+    faqs: [{ question: "q", answer: "a" }],
+    related_product_ids: ["p"],
+    related_service_ids: [],
+    related_post_ids: ["o"],
+    seo_title: "t",
     seo_description: null,
+    share_image: null,
+    canonical_url: null,
+    is_featured: true,
     is_published: true,
     publish_at: "2026-12-31T20:00:00+00:00",
+    word_count: 1,
   };
-  const { id, seo_title, seo_description, ...saved } = row;
-  expect([id, seo_title, seo_description]).toEqual(["1", null, null]);
+  const { id, word_count, ...saved } = row;
+  expect([id, word_count]).toEqual(["1", 1]);
   expect(postToRow(postFromRow(row))).toEqual(saved);
   expect(formatPostDate(row.publish_at)).toBe("1 January 2027");
   // Saved before its date: the day it went live counts. Changed later: the change counts.
@@ -104,20 +161,134 @@ test("a post survives the way to the database and back, and dates are Indian dat
   expect(changedAt({ publishAt: "2027-01-02T00:00:00Z", updatedAt: "2027-01-05T00:00:00Z" })).toContain(
     "01-05",
   );
-  expect(readingMinutes("word ".repeat(610))).toBe(3);
-  expect(readingMinutes("")).toBe(1);
+  expect(readingMinutes(610)).toBe(3);
+  expect(readingMinutes(0)).toBe(1);
 });
 
-test("the middle of a post is a heading near it, or else a paragraph, never inside a list", () => {
-  const at = (body: string) => middleOf(readPost(body));
-  const words = "Some words about water. ".repeat(10);
-  // The heading nearest to the middle: the second one of three parts.
-  expect(at(`${words}\n## One\n${words}\n## Two\n${words}\n## Three\n${words}`)).toBe(3);
-  // A heading at the very end is no middle: the first paragraph of the second half is.
-  expect(at(`${words}\n\n${words}\n\n${words}\n\n${words}\n## Sources\nOne.`)).toBe(2);
-  // A list stays with the words above it.
-  expect(at(`${words}\n\n${words}\n- a\n- b\n\n${words}`)).toBe(3);
-  // Too short for a middle: after everything.
-  expect(at("One paragraph.")).toBe(1);
-  expect(at("")).toBe(0);
+test("headings get addresses of their own, and a long post a list of contents", () => {
+  const blocks = readPost(
+    "## What is TDS?\n\nWords.\n\n## What is TDS?\n\n### Small\n\n## ???\n\n## **Bold** one",
+  );
+  const ids = blocks.flatMap((block) => (block.kind === "heading" ? block.id : []));
+  expect(ids).toEqual(["what-is-tds", "what-is-tds-2", "small", "part", "bold-one"]);
+  expect(contentsOf(blocks)).toEqual([
+    { id: "what-is-tds", text: "What is TDS?" },
+    { id: "what-is-tds-2", text: "What is TDS?" },
+    { id: "part", text: "???" },
+    { id: "bold-one", text: "Bold one" },
+  ]);
+  expect(contentsOf(readPost("## One\n\n## Two"))).toEqual([]);
+});
+
+test("tables, quotes, boxes and pictures are read from their marks", () => {
+  expect(
+    textOf("| A | B |\n|---|---|\n| 1 | **2** |\n| 3 |\n\n> Said\n> so\n\n!! Mind this\n\nAfter | that"),
+  ).toEqual(["table A|B / 1|2 / 3|", "quote Said|so", "note Mind this", "p After | that"]);
+  const line = pictureLine({ src: "/images/x.webp", alt: "A [tap]", width: 1200, height: 800 }, 'The "tap"');
+  expect(line).toBe('![A  tap](/images/x.webp 1200x800 "The  tap")');
+  expect(readPost(line)).toEqual([
+    {
+      kind: "image",
+      image: { src: "/images/x.webp", alt: "A  tap", width: 1200, height: 800 },
+      caption: "The  tap",
+    },
+  ]);
+  expect(picturesInText(`Words\n\n${line}`)).toHaveLength(1);
+  // A picture of another website stays words, so nobody else can count our visitors.
+  expect(textOf("![x](https://example.com/x.webp 10x10)")[0]).toMatch(/^p /);
+  // The words count and the marks do not, as in the database.
+  expect(countWords(`## One two\n\n- three\n\n| four | five |\n|---|---|\n\n!! six\n\n${line}`)).toBe(6);
+});
+
+const live = (number: number, values: Record<string, unknown> = {}) =>
+  cardFromRow({ ...postRow(number, values), word_count: 200 });
+const group = (number: number) => ({
+  id: `g${number}`,
+  slug: `g-${number}`,
+  name: `Group ${number}`,
+  description: "",
+  sortOrder: number,
+});
+
+test("the list follows the number of posts, and shows each post once", () => {
+  const shape = (count: number, page = 1, values: Record<number, Record<string, unknown>> = {}) => {
+    const posts = Array.from({ length: count }, (_, index) => live(count - index, values[count - index]));
+    const listing = arrangePosts({
+      posts,
+      categories: [],
+      query: { q: "", category: "", page },
+      matches: null,
+    });
+    if (!listing) return null;
+    const shown = [...(listing.lead ? [listing.lead] : []), ...listing.cards].map(({ id }) => id);
+    expect(new Set(shown).size).toBe(shown.length);
+    const { lead, cards, columns, hasTools, pages } = listing;
+    return [lead?.name ?? null, cards.length, columns, hasTools, pages];
+  };
+  expect(shape(0)).toEqual([null, 0, 3, false, 1]);
+  expect(shape(1)).toEqual(["Test Post 1", 0, 3, false, 1]);
+  expect(shape(2)).toEqual([null, 2, 2, false, 1]);
+  expect(shape(3)).toEqual([null, 3, 3, false, 1]);
+  expect(shape(4)).toEqual(["Test Post 4", 3, 3, false, 1]);
+  expect(shape(5)).toEqual(["Test Post 5", 4, 2, false, 1]);
+  expect(shape(9)).toEqual(["Test Post 9", 8, 3, false, 1]);
+  expect(shape(10)).toEqual(["Test Post 10", 9, 3, true, 1]);
+  expect(shape(20)).toEqual(["Test Post 20", 9, 3, true, 3]);
+  // The large one stands on the first page only, and nothing is missing at the end.
+  expect(shape(20, 3)).toEqual([null, 1, 3, true, 3]);
+  expect(shape(20, 4)).toBeNull();
+  // The owner's choice wins over the newest.
+  expect(shape(12, 1, { 3: { is_featured: true } })).toEqual(["Test Post 3", 9, 3, true, 2]);
+});
+
+test("a search and a category narrow the list, and stand in its address", () => {
+  const posts = Array.from({ length: 12 }, (_, index) =>
+    live(12 - index, { category_id: index < 3 ? "g1" : index < 6 ? "g2" : null }),
+  );
+  const categories = [group(1), group(2), group(3)];
+  const list = (query: object, matches: Set<string> | null = null) =>
+    arrangePosts({ posts, categories, query: { q: "", category: "", page: 1, ...query }, matches });
+  // Only groups with something to read.
+  expect(list({})?.categories.map(({ name }) => name)).toEqual(["Group 1", "Group 2"]);
+  expect(list({ category: "g-2" })).toMatchObject({ found: 3, lead: null, isNarrowed: true, hasTools: true });
+  expect(list({ category: "none" })).toMatchObject({ found: 0, cards: [] });
+  expect(list({ q: "x" }, new Set([posts[0].id, posts[4].id]))).toMatchObject({ found: 2, columns: 2 });
+  expect(list({ q: "x", category: "g-1" }, new Set([posts[0].id, posts[4].id]))).toMatchObject({ found: 1 });
+
+  expect(readListQuery({})).toEqual({ q: "", category: "", page: 1 });
+  expect(readListQuery({ q: [" hard water ", "x"], page: "2" })).toEqual({
+    q: "hard water",
+    category: "",
+    page: 2,
+  });
+  for (const page of ["0", "-1", "1.5", "two", "99999"]) expect(readListQuery({ page }), page).toBeNull();
+  expect(listHref("/blog", { q: "", category: "", page: 1 })).toBe("/blog");
+  expect(listHref("/blog", { q: "a&b", category: "g-1", page: 2 })).toBe("/blog?q=a%26b&category=g-1&page=2");
+  expect(pageNumbers(1, 3)).toEqual([1, 2, 3]);
+  expect(pageNumbers(5, 12)).toEqual([1, null, 4, 5, 6, null, 12]);
+  // Nothing that means something to the database is left.
+  expect(searchWords(`RO, "pump").or(body.ilike.*%_ પાણી`)).toEqual([
+    "ro",
+    "pump",
+    "or",
+    "body",
+    "ilike",
+    "પાણી",
+  ]);
+});
+
+test("related posts: chosen by hand first, then the same category, then the same products", () => {
+  const posts = [
+    live(1, { category_id: "g1", related_product_ids: ["p1"] }),
+    live(2, { category_id: "g2", related_product_ids: ["p1"] }),
+    live(3, { category_id: "g1" }),
+    live(4, { category_id: "g2" }),
+    live(5, { category_id: "g1" }),
+  ];
+  const next = (relatedPostIds: string[]) =>
+    relatedPosts({ ...posts[0], relatedPostIds }, posts).map(({ name }) => name.at(-1));
+  expect(next([])).toEqual(["3", "5", "2"]);
+  // The post itself, and one that is not live, are left out.
+  expect(next([posts[3].id, posts[0].id, "gone"])).toEqual(["4", "3", "5"]);
+  expect(relatedPosts({ ...live(9), relatedPostIds: [] }, posts)).toEqual([]);
 });

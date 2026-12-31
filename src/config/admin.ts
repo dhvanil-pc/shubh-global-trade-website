@@ -19,6 +19,9 @@ export const ADMIN_ROUTES = {
   projects: `${PANEL}/projects`,
   clients: `${PANEL}/clients`,
   blog: `${PANEL}/blog`,
+  blogCategories: `${PANEL}/blog/categories`,
+  /** A post as visitors will see it, also a draft. Followed by its id. */
+  blogPreview: `${PANEL}/preview`,
   faqs: `${PANEL}/faqs`,
   settings: `${PANEL}/settings`,
   seo: `${PANEL}/seo`,

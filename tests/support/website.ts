@@ -122,6 +122,16 @@ export const postRow = (number: number, values: Row = {}): Row => {
     image: PICTURE,
     seo_title: null,
     seo_description: null,
+    category_id: null,
+    author: null,
+    takeaways: [],
+    faqs: [],
+    related_product_ids: [],
+    related_service_ids: [],
+    related_post_ids: [],
+    share_image: null,
+    canonical_url: null,
+    is_featured: false,
     is_published,
     publish_at: created_at,
     created_at,
@@ -129,6 +139,14 @@ export const postRow = (number: number, values: Row = {}): Row => {
     ...values,
   };
 };
+export const blogCategoryRow = (number: number, values: Row = {}): Row => ({
+  id: id("ac", number),
+  slug: `test-category-${number}`,
+  name: `Test Category ${number}`,
+  description: "",
+  sort_order: number * 10,
+  ...values,
+});
 export const settingsRow = (values: Row = {}): Row => ({
   id: true,
   company_name: "Database Water Company",

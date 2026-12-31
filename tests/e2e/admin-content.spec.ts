@@ -143,7 +143,14 @@ const FULL: {
     label: "Title",
     column: "name",
     table: "blog_posts",
-    row: postRow(1, { body: "First.\n\n## Second\n\n- Third" }),
+    row: postRow(1, {
+      body: "First.\n\n## Second\n\n- Third",
+      author: "A Person",
+      takeaways: ["One", "Two", "Three"],
+      faqs: [{ question: "Q?", answer: "A." }],
+      seo_title: "Words for Google",
+      is_featured: true,
+    }),
   },
 ];
 
@@ -158,7 +165,9 @@ for (const { kind, path, label, column, table, row, follows } of FULL)
     const [write] = await writesOf(page);
     // The words in Google and the order have a form of their own, and the database keeps the dates itself.
     const NOT_SENT = ["id", "created_at", "updated_at", "sort_order", "seo_title", "seo_description"];
-    const kept = Object.fromEntries(Object.entries(row).filter(([name]) => !NOT_SENT.includes(name)));
+    // The form of a blog post holds its words in Google too.
+    const notSent = table === "blog_posts" ? NOT_SENT.slice(0, 4) : NOT_SENT;
+    const kept = Object.fromEntries(Object.entries(row).filter(([name]) => !notSent.includes(name)));
     expect(write).toMatchObject({ method: "PATCH", table });
     expect(write.search).toContain(`id=eq.${row.id}`);
     expect(write.body).toEqual({ ...kept, ...follows, [column]: "A new name" });

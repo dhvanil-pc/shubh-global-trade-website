@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { dateRange, type EnquiryView } from "@/lib/admin/enquiry-view";
 import { requireAdmin, requireLogin } from "@/lib/auth/require-admin";
-import { postFromRow } from "@/lib/blog/rows";
+import { blogCategoryFromRow, postFromRow } from "@/lib/blog/rows";
 import { postState } from "@/lib/blog/state";
 import { categoryFromRow, modelFromRow, productFromRow, serviceFromRow } from "@/lib/catalog/rows";
 import {
@@ -13,6 +13,7 @@ import {
   settingsFromRow,
   websiteSeoFromRow,
 } from "@/lib/site/rows";
+import type { BlogCategory } from "@/types/blog";
 import type { CatalogImage, Category } from "@/types/catalog";
 import {
   ENQUIRY_STATUSES,
@@ -205,6 +206,9 @@ export interface PostSummary extends ItemSummary<SizedImage> {
   publishAt: string | null;
   /** Its date has come, or it has none. So it is live as soon as it is no draft. */
   isDue: boolean;
+  categoryId: string | null;
+  /** It stands large at the top of the blog. */
+  isFeatured: boolean;
 }
 
 /** What waits or is unfinished first, then the live ones, the newest first. */
@@ -212,7 +216,9 @@ export async function listPosts(): Promise<PostSummary[]> {
   const { data } = await read("the blog posts", (client) =>
     client
       .from("blog_posts")
-      .select("id, name, slug, short_description, image, is_published, publish_at, created_at")
+      .select(
+        "id, name, slug, short_description, image, category_id, is_featured, is_published, publish_at, created_at",
+      )
       .order("publish_at", { ascending: false, nullsFirst: true })
       .order("created_at", { ascending: false }),
   );
@@ -225,8 +231,16 @@ export async function listPosts(): Promise<PostSummary[]> {
     isPublished: row.is_published,
     publishAt: row.publish_at,
     isDue: postState({ isPublished: true, publishAt: row.publish_at }) === "live",
+    categoryId: row.category_id,
+    isFeatured: row.is_featured,
     createdAt: row.created_at,
   }));
+}
+
+/** The groups of the blog, also those without a post. */
+export async function listBlogCategories(): Promise<BlogCategory[]> {
+  const { data } = await read("the blog categories", inOrder("blog_categories", "*"));
+  return (data ?? []).map(blogCategoryFromRow);
 }
 
 /** Names for a menu: categories, services or products to choose from. */
@@ -372,7 +386,8 @@ export async function listItemSeo(table: "products" | "services" | "blog_posts")
   const { data } = await read(
     table,
     table === "blog_posts"
-      ? (client) => client.from(table).select(`${SEO_COLUMNS}, image, publish_at`).order("publish_at")
+      ? (client) =>
+          client.from(table).select(`${SEO_COLUMNS}, image, share_image, publish_at`).order("publish_at")
       : inOrder(table, `${SEO_COLUMNS}, image:images->0`),
   );
   return (data ?? []).map((row: Record<string, never>) => ({
@@ -382,7 +397,8 @@ export async function listItemSeo(table: "products" | "services" | "blog_posts")
     subtitle: row.short_description,
     title: row.seo_title,
     description: row.seo_description,
-    image: row.image ?? null,
+    // Only a post can have a picture of its own for shared links.
+    image: row.share_image ?? row.image ?? null,
     // A post that waits for its date has no page yet.
     isPublished: postState({ isPublished: row.is_published, publishAt: row.publish_at ?? null }) === "live",
   }));

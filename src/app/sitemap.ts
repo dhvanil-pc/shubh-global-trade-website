@@ -34,6 +34,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   /** A post that was scheduled is new on its date, not on the day it was written. */
   const dated = posts.map((post) => ({ ...post, updatedAt: changedAt(post) }));
+  /** A copy of an article that stands elsewhere first is left out: Google wants only originals here. */
+  const originals = dated.filter(
+    ({ slug, canonicalUrl }) => !canonicalUrl || canonicalUrl === absoluteUrl(postPath(slug)),
+  );
   const page = (path: string, saved: Saved[] = [], images: { src: string }[] = []) => {
     const lastModified = newest(...saved);
     return {
@@ -58,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       projects.map((project) => project.image),
     ),
     page(ROUTES.blog, dated),
-    ...dated.map((post) => page(postPath(post.slug), [post], post.image ? [post.image] : [])),
+    ...originals.map((post) => page(postPath(post.slug), [post], post.image ? [post.image] : [])),
     page(ROUTES.about),
     page(ROUTES.ahmedabad),
     page(ROUTES.gandhinagar),

@@ -172,6 +172,15 @@ We look at its condition and tell you which visits and parts the contract would 
 Our seller ID is S7JQ260013985316. Send us your requirement with the capacity and the place, and we will tell you what we can offer.', 'Contact us', '/contact', 170, true)
 on conflict do nothing;
 
+insert into public.blog_categories (id, slug, name, sort_order) values
+  ('00000000-0000-4000-8000-000000000101', 'ro-plants', 'RO Plants', 10),
+  ('00000000-0000-4000-8000-000000000102', 'water-softeners', 'Water Softeners', 20),
+  ('00000000-0000-4000-8000-000000000103', 'water-purifiers', 'Water Purifiers', 30),
+  ('00000000-0000-4000-8000-000000000104', 'pressure-pumps', 'Pressure Pumps', 40),
+  ('00000000-0000-4000-8000-000000000105', 'maintenance-amc', 'Maintenance & AMC', 50),
+  ('00000000-0000-4000-8000-000000000106', 'buying-guides', 'Buying Guides', 60)
+on conflict do nothing;
+
 insert into public.site_settings (company_name, logo, logo_on_dark, email, phone, phone_secondary, whatsapp_number, whatsapp_message, address_street, address_city, address_region, address_postal_code, hours, areas_served, facebook_url, instagram_url, map_embed_url, inquiry_emails, hidden_menus) values
   ('Shubh Global Trade', null, null, 'info@shubhglobaltrade.com', '+919898817740', '+919712132122', '+919898817740', 'Hi, I need help with a water treatment system.', 'Shop No 17, Shiv Sahjananad, Near Shree Hari Eureka, Opposite Haridev Aatreya, Aatreya Road, Sargasan', 'Gandhinagar', 'Gujarat', '382419', '{"Monday":{"opens":"09:30","closes":"18:00"},"Tuesday":{"opens":"09:30","closes":"18:00"},"Wednesday":{"opens":"09:30","closes":"18:00"},"Thursday":{"opens":"09:30","closes":"18:00"},"Friday":{"opens":"09:30","closes":"18:00"},"Saturday":{"opens":"09:30","closes":"18:00"},"Sunday":{"opens":"09:30","closes":"13:00"}}'::jsonb, array['Gandhinagar', 'Ahmedabad', 'Gujarat'], 'https://www.facebook.com/shubh_aqua_service', 'https://www.instagram.com/shubhglobaltrade/', 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3667.400790745133!2d72.60184090942441!3d23.19206007896798!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395c2b72239e3a83%3A0xb9aac5caba0c6cdb!2sShubh%20Aqua%20Service!5e0!3m2!1sen!2sin!4v1762621301425!5m2!1sen!2sin', '{}', '{}')
 on conflict do nothing;

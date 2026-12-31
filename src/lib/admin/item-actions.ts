@@ -133,7 +133,7 @@ export async function saveOrder(table: string, ids: string[]): Promise<ActionRes
   const parsed = z
     .object({
       // Blog posts stand in the order of their dates.
-      list: z.enum([...itemTableSchema.exclude(["blog_posts"]).options, "categories"]),
+      list: z.enum([...itemTableSchema.exclude(["blog_posts"]).options, "categories", "blog_categories"]),
       ids: z.array(idSchema).min(1).max(500),
     })
     .safeParse({ list: table, ids });

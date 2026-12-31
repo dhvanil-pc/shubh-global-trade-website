@@ -52,7 +52,12 @@ export function SearchBox({ label, placeholder = label, value, onSearch, classNa
           setText(event.target.value);
           search(event.target.value, TYPING_PAUSE_MS);
         }}
-        onKeyDown={(event) => event.key === "Enter" && search(text, 0)}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          // Inside a form, Enter would save it.
+          event.preventDefault();
+          search(text, 0);
+        }}
         className="border-line pl-9.5"
       />
     </div>

@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { picturesInText } from "@/lib/blog/text";
 
 export const IMAGE_BUCKET = "catalog";
 
@@ -26,9 +27,10 @@ export interface Picture {
   src: string;
 }
 
-/** The pictures of a product or service (images), a project or a blog post (image), a client or the company (logo) or a shared link. */
+/** The pictures of a product or service (images), a project or a blog post (image, and those in its text), a client or the company (logo) or a shared link. */
 export function picturesIn(row: Record<string, unknown>): Picture[] {
-  return [row.images, row.image, row.logo, row.logo_on_dark, row.share_image]
+  const inText = typeof row.body === "string" ? picturesInText(row.body) : [];
+  return [row.images, row.image, row.logo, row.logo_on_dark, row.share_image, inText]
     .flat()
     .filter((value): value is Picture => Boolean(value));
 }
@@ -77,7 +79,7 @@ export async function removeUnusedImages(client: SupabaseClient, supabaseUrl: st
     client.from("services").select("images"),
     client.from("projects").select("image"),
     client.from("clients").select("logo"),
-    client.from("blog_posts").select("image"),
+    client.from("blog_posts").select("image, share_image, body"),
     client.from("page_seo").select("*"),
     client.from("site_settings").select("*"),
   ]);

@@ -22,6 +22,7 @@ const AREAS: Record<
     // It can also wait for its date.
     words: { shown: "set to go live", hidden: "changed to a draft" },
   },
+  blog_categories: { noun: "Blog category", path: ADMIN_ROUTES.blogCategories, hasOwnPage: false },
   product_models: { noun: "Model", path: ADMIN_ROUTES.models, hasOwnPage: true },
   site_settings: { noun: "Website Settings", path: ADMIN_ROUTES.settings, hasOwnPage: false },
   page_seo: { noun: "Words in Google", path: ADMIN_ROUTES.seo, hasOwnPage: false },

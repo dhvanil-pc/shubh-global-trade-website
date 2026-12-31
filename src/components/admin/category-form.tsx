@@ -23,11 +23,13 @@ interface CategoryFormProps {
   productCount: number;
   /** The place of a new category: after all the others. */
   nextOrder: number;
+  /** The groups of the blog are saved elsewhere, and can be deleted while there are posts in them. */
+  blog?: { save: typeof saveCategory; remove: typeof deleteCategory };
   /** Closes the form. The text says what was done; without it nothing changed. */
   onClose: (done?: string) => void;
 }
 
-export function CategoryForm({ category, productCount, nextOrder, onClose }: CategoryFormProps) {
+export function CategoryForm({ category, productCount, nextOrder, blog, onClose }: CategoryFormProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const prefix = category?.id ?? "new";
   const { register, handleSubmit, formState, setValue } = useForm<CategoryValues>({
@@ -35,10 +37,11 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
     defaultValues: category ?? { name: "", slug: "category", description: "", sortOrder: nextOrder },
   });
   const { errors, isSubmitting, isDirty } = formState;
+  const { save: store, remove } = blog ?? { save: saveCategory, remove: deleteCategory };
 
   async function save(values: CategoryValues) {
     setProblem(null);
-    const result = await saveCategory(category?.id ?? null, values).catch(() => null);
+    const result = await store(category?.id ?? null, values).catch(() => null);
     if (result?.ok) onClose(category ? `${values.name} is saved.` : `${values.name} was added.`);
     else setProblem(result?.message ?? "The change was not saved. Check your connection and try again.");
   }
@@ -52,7 +55,7 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
             <Input
               {...control}
               autoFocus
-              placeholder="Example: RO Systems"
+              placeholder={blog ? "Example: Water Testing" : "Example: RO Systems"}
               {...register("name", {
                 // The link name of a new category is made for you. Later it stays, so old links keep working.
                 onChange: (event) =>
@@ -70,7 +73,11 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
           {(control) => (
             <Input
               {...control}
-              placeholder="Example: RO systems for homes, offices and factories"
+              placeholder={
+                blog
+                  ? "Example: How to test and read your water"
+                  : "Example: RO systems for homes, offices and factories"
+              }
               {...register("description")}
             />
           )}
@@ -90,18 +97,24 @@ export function CategoryForm({ category, productCount, nextOrder, onClose }: Cat
         >
           Cancel
         </Button>
-        {category && productCount === 0 && (
+        {category && (blog || productCount === 0) && (
           <div className="sm:ml-auto">
             <DeleteDialog
               noun="category"
               name={category.name}
-              onDelete={() => deleteCategory(category.id)}
+              onDelete={() => remove(category.id)}
               onDeleted={() => onClose(`${category.name} was deleted.`)}
             />
           </div>
         )}
       </div>
-      {category && productCount > 0 && (
+      {category && blog && productCount > 0 && (
+        <p className="text-slate">
+          Deleting it deletes no articles. Its {productCount === 1 ? "article" : `${productCount} articles`}{" "}
+          will have no category.
+        </p>
+      )}
+      {category && !blog && productCount > 0 && (
         <p className="text-slate">
           This category can be deleted once it is empty. First move its{" "}
           {productCount === 1 ? "product" : `${productCount} products`} to another one.

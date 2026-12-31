@@ -34,7 +34,7 @@ export function PageHeader(props: PageHeaderProps) {
       >
         <div
           className={cn(
-            isCompact ? "pt-1 pb-4 md:pt-2 md:pb-6" : "pt-3 pb-6 md:py-10 xl:pt-8",
+            isCompact ? "pt-1 pb-5 md:pt-2 md:pb-8" : "pt-3 pb-6 md:py-10 xl:pt-8",
             image ? "pad-page-start pr-(--gutter) xl:pr-16" : "page-width",
             image && !isImageBeside && "xl:pb-14",
           )}
@@ -42,8 +42,8 @@ export function PageHeader(props: PageHeaderProps) {
           <Breadcrumbs items={crumbs} isOneLine={isCompact} />
           <h1
             className={cn(
-              "text-h1",
-              isCompact ? "max-w-[44ch] md:text-h2" : "mt-2 md:mt-6 xl:mt-9",
+              !isCompact && "text-h1",
+              isCompact ? "max-w-[34ch] text-article md:leading-[1.15]" : "mt-2 md:mt-6 xl:mt-9",
               !image && !isCompact && "max-w-[24ch]",
             )}
           >
@@ -52,7 +52,7 @@ export function PageHeader(props: PageHeaderProps) {
           <p
             className={cn(
               "text-lede text-sky max-md:leading-normal",
-              isCompact ? "mt-1.5 max-w-[75ch] md:mt-2" : "mt-4 max-w-[54ch] max-md:mt-2.5 xl:mt-5",
+              isCompact ? "mt-2 max-w-[68ch] md:mt-3" : "mt-4 max-w-[54ch] max-md:mt-2.5 xl:mt-5",
             )}
           >
             {intro}

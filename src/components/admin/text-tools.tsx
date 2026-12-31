@@ -1,7 +1,19 @@
 "use client";
 
-import { Bold, Heading2, Link2, List, type LucideIcon } from "lucide-react";
+import {
+  Bold,
+  Heading2,
+  Heading3,
+  Info,
+  Link2,
+  List,
+  ListOrdered,
+  Quote,
+  Table,
+  type LucideIcon,
+} from "lucide-react";
 import type { LinkGroup } from "@/components/admin/faq-form";
+import { TextPhoto } from "@/components/admin/text-photo";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -10,21 +22,51 @@ interface TextToolsProps {
   boxId: string;
   onChange: (text: string) => void;
   linkGroups: LinkGroup[];
+  /** While a photo is being added, saving waits. */
+  onBusyChange: (isBusy: boolean) => void;
 }
+
+/** Each line of the chosen words gets the mark in front of it. */
+const eachLine = (words: string, mark: (index: number) => string) =>
+  words
+    .split(/\n+/)
+    .map((line, index) => mark(index) + line)
+    .join("\n");
 
 /** What stands before a line, or around the chosen words. The words are chosen again afterwards. */
 const TOOLS: { label: string; icon: LucideIcon; change: (words: string) => [string, string, string] }[] = [
   { label: "Heading", icon: Heading2, change: (words) => ["\n\n## ", words || "Heading", "\n\n"] },
+  { label: "Small heading", icon: Heading3, change: (words) => ["\n\n### ", words || "Heading", "\n\n"] },
+  { label: "Bold", icon: Bold, change: (words) => ["**", words || "bold words", "**"] },
   {
     label: "List",
     icon: List,
-    change: (words) => ["\n\n- ", (words || "First point").split(/\n+/).join("\n- "), "\n\n"],
+    change: (words) => ["\n\n", eachLine(words || "First point", () => "- "), "\n\n"],
   },
-  { label: "Bold", icon: Bold, change: (words) => ["**", words || "bold words", "**"] },
+  {
+    label: "Numbers",
+    icon: ListOrdered,
+    change: (words) => ["\n\n", eachLine(words || "First step", (index) => `${index + 1}. `), "\n\n"],
+  },
+  {
+    label: "Table",
+    icon: Table,
+    change: () => ["\n\n", "| Name | Value |\n| First | 1 |\n| Second | 2 |", "\n\n"],
+  },
+  {
+    label: "Info box",
+    icon: Info,
+    change: (words) => ["\n\n", eachLine(words || "Something important", () => "!! "), "\n\n"],
+  },
+  {
+    label: "Quote",
+    icon: Quote,
+    change: (words) => ["\n\n", eachLine(words || "The words of someone else", () => "> "), "\n\n"],
+  },
 ];
 
 /** Buttons above the text of a post, so nobody has to remember the marks. */
-export function TextTools({ boxId, onChange, linkGroups }: TextToolsProps) {
+export function TextTools({ boxId, onChange, linkGroups, onBusyChange }: TextToolsProps) {
   function put([before, words, after]: [string, string, string]) {
     const box = document.getElementById(boxId) as HTMLTextAreaElement;
     const start = box.value.slice(0, box.selectionStart);
@@ -60,6 +102,7 @@ export function TextTools({ boxId, onChange, linkGroups }: TextToolsProps) {
           {label}
         </Button>
       ))}
+      <TextPhoto onPut={(line) => put(["\n\n", line, "\n\n"])} onBusyChange={onBusyChange} />
       <div className="flex min-w-48 grow basis-48 items-center gap-2 sm:max-w-72">
         <Link2 aria-hidden className="size-5 shrink-0 text-blue" />
         <div className="min-w-0 grow">

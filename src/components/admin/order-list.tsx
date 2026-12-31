@@ -23,7 +23,7 @@ interface OrderItem {
 }
 
 interface OrderListProps {
-  table: ItemTable | "categories";
+  table: ItemTable | "categories" | "blog_categories";
   items: OrderItem[];
   /** Rows, or a grid of photos or logos that looks like the website. */
   look?: "rows" | "photos" | "logos";

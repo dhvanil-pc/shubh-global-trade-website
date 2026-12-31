@@ -137,8 +137,28 @@ const faq = {
   link_href: "/products",
   ...listed,
 };
+/** A group of the blog with a post in it, and one without. */
+const blogCategories = [
+  { id: "00000000-0000-4000-8000-0000000000d1", slug: "test-guides", name: "Test Guides" },
+  { id: "00000000-0000-4000-8000-0000000000d2", slug: "empty-group", name: "Empty Group" },
+].map((category, index) => ({ ...category, description: "", sort_order: (index + 1) * 10 }));
+/** What a post has when nothing more was filled in, as the real table fills it in. */
+const POST_DEFAULTS = {
+  category_id: null,
+  author: null,
+  takeaways: [],
+  faqs: [],
+  related_product_ids: [],
+  related_service_ids: [],
+  related_post_ids: [],
+  share_image: null,
+  canonical_url: null,
+  is_featured: false,
+};
 /** Three blog posts: one that visitors can read, one that waits for its date and one that is not finished. */
 const post = {
+  ...POST_DEFAULTS,
+  category_id: blogCategories[0].id,
   id: "00000000-0000-4000-8000-0000000000c1",
   slug: "database-only-post",
   name: "Database Only Post",
@@ -265,6 +285,12 @@ const tables = {
   clients: [client],
   faqs: [faq],
   blog_posts: [post, waitingPost, draftPost],
+  blog_categories: blogCategories,
+  /** An address the live post had before, and one of the post that waits. */
+  blog_redirects: [
+    { old_slug: "old-post", post_id: post.id },
+    { old_slug: "old-waiting-post", post_id: waitingPost.id },
+  ],
   site_settings: [settings],
   page_seo: [{ path: "/about", title: "Database about title", description: "Database about text." }],
   enquiries,
@@ -275,6 +301,15 @@ const tables = {
 Object.assign(firstRows, structuredClone(tables));
 
 const isWanted = (row, [column, filter]) => {
+  // "(name.ilike.*tds*,body.ilike.*tds*)": one of them is enough.
+  if (column === "or")
+    return filter
+      .slice(1, -1)
+      .split(",")
+      .some((part) => {
+        const [name, , pattern] = part.split(".");
+        return String(row[name]).toLowerCase().includes(pattern.replaceAll("*", "").toLowerCase());
+      });
   const value = String(row[column]);
   if (filter.startsWith("eq.")) return value === filter.slice(3);
   if (filter.startsWith("ilike.")) return value.includes(filter.slice(6).replaceAll("%", ""));
@@ -286,8 +321,31 @@ const isWanted = (row, [column, filter]) => {
 };
 
 /** What a visitor may read, as the rules of the real database say it. A scheduled post is there from its date. */
-const isOnWebsite = (table, row) =>
-  row.is_published !== false && (table !== "blog_posts" || new Date(row.publish_at) <= new Date());
+const isOnWebsite = (table, row) => {
+  if (table === "blog_redirects") {
+    const goal = tables.blog_posts.find(({ id }) => id === row.post_id);
+    return Boolean(goal) && isOnWebsite("blog_posts", goal);
+  }
+  return row.is_published !== false && (table !== "blog_posts" || new Date(row.publish_at) <= new Date());
+};
+
+/** The words of a text without its marks, see "word_count" in supabase/1_schema.sql. */
+const countWords = (body) =>
+  body
+    .replace(/(^|\n)[ \t]*(#{2,3}|[-*•>]|!!)[ \t]+|\||-{3,}|!\[[^\]]*\]\([^)]*\)/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+/** What the real database does after a post was saved: one post at the top, and the old address is kept. */
+function afterPost(row, old) {
+  if (row.is_featured)
+    for (const other of tables.blog_posts) if (other.id !== row.id) other.is_featured = false;
+  if (!old || old.slug === row.slug) return;
+  tables.blog_redirects = tables.blog_redirects.filter(
+    ({ old_slug }) => ![old.slug, row.slug].includes(old_slug),
+  );
+  if (isOnWebsite("blog_posts", old)) tables.blog_redirects.push({ old_slug: old.slug, post_id: row.id });
+}
 
 /** What the real database does with a blog post before it keeps it, see date_blog_post in supabase/1_schema.sql. */
 function datePost(row, old) {
@@ -311,6 +369,7 @@ function withNames(table, row) {
     };
   }
   if (table === "services") return short;
+  if (table === "blog_posts") return { ...row, word_count: countWords(row.body) };
   if (table === "product_models") {
     const parent = tables.products.find(({ id }) => id === row.product_id);
     return { ...short, product: parent ? { name: parent.name } : null };
@@ -406,6 +465,9 @@ function change(table, method, params, body) {
   const now = new Date().toISOString();
   if (method === "DELETE") {
     const gone = tables[table].filter(matches);
+    if (table === "blog_categories")
+      for (const row of tables.blog_posts)
+        if (gone.some(({ id }) => id === row.category_id)) row.category_id = null;
     tables[table] = tables[table].filter((row) => !matches(row));
     if (table === "enquiry_notes") for (const row of gone) record(row.enquiry_id, "note_deleted");
     return gone;
@@ -415,7 +477,10 @@ function change(table, method, params, body) {
     for (const row of touched) {
       const old = { ...row };
       Object.assign(row, body, { updated_at: now });
-      if (table === "blog_posts") datePost(row, old);
+      if (table === "blog_posts") {
+        datePost(row, old);
+        afterPost(row, old);
+      }
       if (table === "enquiries") recordChange(old, row);
       if (table === "enquiry_notes") record(row.enquiry_id, "note_edited");
     }
@@ -441,8 +506,12 @@ function change(table, method, params, body) {
         search_text: `${row.name} ${row.item}`.toLowerCase(),
       });
     if (table === "enquiry_notes") record(row.enquiry_id, "note_added");
-    if (table === "blog_posts") datePost(row);
     tables[table].push(row);
+    if (table === "blog_posts") {
+      Object.assign(row, { ...POST_DEFAULTS, ...row });
+      datePost(row);
+      afterPost(row);
+    }
     return row;
   });
 }

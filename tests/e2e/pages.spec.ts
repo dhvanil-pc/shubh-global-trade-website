@@ -416,23 +416,23 @@ test("four trust points sit under the hero, two by two on phones", async ({ page
   }
 });
 
-test("labels on the hero photo stay readable and inside the photo", async ({ page }) => {
+test("the hero shows the whole machine at every width, with nothing drawn over it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [320, 360, 390, 640, 768, 1024, 1280, 1920]) {
+  for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    const photo = (await page.locator(".hero-fill").boundingBox())!;
-    const labels = await page.locator("[data-photo-label]").all();
-    expect(labels).toHaveLength(2);
-    for (const label of labels) {
-      const box = (await label.boundingBox())!;
-      const size = await label.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-      expect(size, `text size at ${width}`).toBeGreaterThanOrEqual(15);
-      expect(box.x, `left edge at ${width}`).toBeGreaterThan(photo.x);
-      expect(box.x + box.width, `right edge at ${width}`).toBeLessThan(photo.x + photo.width);
-      expect(box.y, `top edge at ${width}`).toBeGreaterThan(photo.y);
-      expect(box.y + box.height, `bottom edge at ${width}`).toBeLessThan(photo.y + photo.height);
-    }
+    const frame = page.locator(".hero-fill");
+    const box = (await frame.boundingBox())!;
+    // The machine fills 14 to 88% of the photo from side to side: a frame that is not narrower than 5:3 keeps it whole.
+    expect(box.width / box.height, `shape at ${width}`).toBeGreaterThanOrEqual(1.66);
+    expect(box.width / box.height, `shape at ${width}`).toBeLessThanOrEqual(2.05);
+    expect(box.x + box.width, `right edge at ${width}`).toBeLessThanOrEqual(width + 1);
+    // Beside the words from 1024, below them before that.
+    const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    if (width >= 1024) expect(box.x).toBeGreaterThan(heading.x + heading.width - 1);
+    else expect(box.y).toBeGreaterThan(heading.y);
+    await expect(frame.locator(":scope > *")).toHaveCount(1);
+    await expect(frame.getByRole("img")).toHaveAttribute("fetchpriority", "high");
   }
 });
 

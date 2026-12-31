@@ -100,13 +100,16 @@ If its photos were deleted with it, add them again in the panel from the folder 
    begin
      foreach place slice 1 in array array[
        ['products', 'images'], ['product_models', 'images'], ['services', 'images'], ['projects', 'image'],
-       ['clients', 'logo'], ['blog_posts', 'image'], ['page_seo', 'share_image'], ['site_settings', 'share_image']
+       ['clients', 'logo'], ['blog_posts', 'image'], ['blog_posts', 'share_image'],
+       ['page_seo', 'share_image'], ['site_settings', 'share_image']
      ] loop
        execute format(
          'update public.%1$I set %2$I = replace(%2$I::text, $1, $2)::jsonb where strpos(%2$I::text, $1) > 0',
          place[1], place[2]
        ) using old_host, new_host;
      end loop;
+     -- Photos inside the texts of the blog.
+     update public.blog_posts set body = replace(body, old_host, new_host) where strpos(body, old_host) > 0;
    end;
    $$;
    ```

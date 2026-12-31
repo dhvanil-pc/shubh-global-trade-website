@@ -19,7 +19,8 @@ import { ItemForm } from "@/components/admin/item-form";
 import { LinesField } from "@/components/admin/lines-field";
 import { Thumbnail } from "@/components/admin/lists/list-row";
 import { PlacesField } from "@/components/admin/places-field";
-import { CapacityOptionsField, QuestionsField } from "@/components/admin/product-list-fields";
+import { CapacityOptionsField } from "@/components/admin/product-list-fields";
+import { QuestionsField } from "@/components/admin/questions-field";
 import {
   AddressField,
   BasicFields,
@@ -256,7 +257,7 @@ function Questions() {
       hint="They show on this product's page only. General questions belong under FAQs in the menu."
       isCollapsible
     >
-      <QuestionsField />
+      <QuestionsField example="Can it be fitted under the kitchen counter?" />
     </FormSection>
   );
 }

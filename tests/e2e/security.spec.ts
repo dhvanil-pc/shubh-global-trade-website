@@ -36,6 +36,8 @@ const PAGES = [
   "/blog",
   "/blog/new",
   `/blog/${ID}c1`,
+  "/blog/categories",
+  `/preview/${ID}c2`,
   "/faqs",
   "/faqs/new",
   `/faqs/${ID}b3`,

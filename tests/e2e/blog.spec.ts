@@ -1,5 +1,16 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { emptyHands, fillWebsite, newVisitor, postRow, setStub, signIn, SITE } from "../support/website";
+import {
+  blogCategoryRow,
+  emptyHands,
+  fillWebsite,
+  many,
+  newVisitor,
+  postRow,
+  productRow,
+  setStub,
+  signIn,
+  SITE,
+} from "../support/website";
 
 /** The blog: what visitors and Google get, and the way of a post from draft to live in the panel. */
 const POST = "/blog/database-only-post";
@@ -21,6 +32,28 @@ test("only a live post is on the website: its page, the list and the sitemap", a
     expect((await read(request, path)).status, path).toBe(404);
   for (const { text } of [list, post, sitemap])
     expect(text).not.toMatch(/waiting-post|Waiting Post|draft-post|Draft Post/);
+});
+
+test("an old address of a live post leads to the new one, and nowhere for a post that waits", async ({
+  request,
+}) => {
+  const moved = await request.get(`${SITE}/blog/old-post`, { maxRedirects: 0 });
+  expect(moved.status()).toBe(308);
+  expect(moved.headers().location).toMatch(/\/blog\/database-only-post$/);
+  expect((await read(request, "/blog/old-waiting-post")).status).toBe(404);
+});
+
+test("a search is not for Google, and a page of the list that is not there is not found", async ({
+  request,
+}) => {
+  const found = await read(request, "/blog?q=database");
+  expect(found.text).toContain("Database Only Post");
+  expect(found.text).toContain('content="noindex, follow');
+  const none = await read(request, "/blog?q=something-else");
+  expect(none.status).toBe(200);
+  expect(none.text).toContain("No articles found");
+  expect((await read(request, "/blog?category=test-guides")).text).toContain("Database Only Post");
+  for (const page of ["2", "0", "x"]) expect((await read(request, `/blog?page=${page}`)).status).toBe(404);
 });
 
 test("Google gets a title, a description, a picture and the dates of a post", async ({ request }) => {
@@ -54,6 +87,10 @@ test.describe("with posts of its own", () => {
       "## A part",
       "- First\n- Second",
       "1. Step one\n2. Step two",
+      "| Limit | Value |\n| --- | --- |\n| Upper | 2000 |",
+      "!! Mind this.",
+      "> Said so.",
+      '![A tap](/images/projects/pool-filter-valves.webp 885x590 "Our caption")',
       "[Products](/products) and [a post to come](/blog/test-post-2), <b>not code</b>.",
     ].join("\n\n");
     await fillWebsite(page, {
@@ -63,10 +100,14 @@ test.describe("with posts of its own", () => {
     await visitor.goto("/blog/test-post-1");
     const article = visitor.getByRole("article").first();
     await expect(article.getByRole("heading", { level: 2, name: "A part" })).toBeVisible();
+    await expect(article.getByRole("columnheader")).toHaveText(["Limit", "Value"]);
+    await expect(article.getByRole("cell")).toHaveText(["2000"]);
+    await expect(article.locator("blockquote")).toHaveText("Said so.");
+    await expect(article.getByRole("figure")).toContainText("Our caption");
     await expect(article.locator("ul > li")).toHaveText(["First", "Second"]);
     await expect(article.locator("ol > li")).toHaveText(["Step one", "Step two"]);
     await expect(article.locator("strong")).toHaveText("bold");
-    await expect(article.getByRole("link")).toHaveText(["Products"]);
+    await expect(article.locator("p > a")).toHaveText(["Products"]);
     await expect(article.getByText("a post to come")).toBeVisible();
     await expect(article.getByText("<b>not code</b>", { exact: false })).toBeVisible();
   });
@@ -90,8 +131,12 @@ test.describe("with posts of its own", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Enter a summary, or save it as a draft.").first()).toBeVisible();
     await page.getByRole("textbox", { name: "Summary" }).fill("What the post is about.");
-    await page.getByRole("textbox", { name: "Text of the post" }).fill("The first paragraph.");
-    await page.locator('input[type="file"]').setInputFiles("public/images/projects/pool-filter-valves.webp");
+    await page.getByRole("textbox", { name: "Text of the article" }).fill("The first paragraph.");
+    // The part with the mistake opened by itself.
+    await page
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles("public/images/projects/pool-filter-valves.webp");
     await page.getByLabel("What does this photo show?").fill("A pool filter");
     await page.getByRole("radio", { name: /^Scheduled/ }).check();
     await page.getByLabel("Date", { exact: true }).fill("2099-01-01");
@@ -103,13 +148,74 @@ test.describe("with posts of its own", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved. Visitors can read it now.")).toBeVisible();
     await visitor.goto("/blog");
-    await visitor.getByRole("link", { name: "A new post" }).click();
+    await visitor.getByRole("main").getByRole("link", { name: "A new post" }).click();
     await expect(visitor.getByRole("heading", { level: 1, name: "A new post" })).toBeVisible();
 
     await page.goto(`${SITE}/sgtadmin/blog`);
     await page.getByRole("switch", { name: "Show A new post on the website" }).click();
     await expect(page.getByText("A new post is a draft now. Visitors cannot see it.")).toBeVisible();
     expect(await status()).toBe(404);
+  });
+
+  test("categories, the order of questions, the large post and a new address are kept", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    await setStub(page.request, { rows: "first", keepsChanges: true });
+    await setStub(page.request, {
+      rows: {
+        products: [productRow(1)],
+        blog_categories: [blogCategoryRow(1)],
+        blog_posts: many(5, (number) => postRow(number, { is_featured: number === 1 })),
+      },
+    });
+    await signIn(page);
+
+    await page.goto(`${SITE}/sgtadmin/blog/categories`);
+    await page.getByRole("button", { name: "Add category" }).click();
+    await page.getByLabel("Name of the category").fill("Water Testing");
+    await page.locator("form").getByRole("button", { name: "Add category" }).click();
+    await expect(page.getByText("Water Testing was added.")).toBeVisible();
+
+    await page.goto(`${SITE}/sgtadmin/blog/${postRow(3).id}`);
+    await expect(page.getByLabel("Title", { exact: true })).toBeEditable();
+    await page.getByLabel("Category", { exact: true }).selectOption({ label: "Water Testing" });
+    await page.getByRole("heading", { name: "Key Takeaways" }).click();
+    await page.getByLabel("Points").fill("One point\nTwo points");
+    await page.getByRole("heading", { name: "Related Products" }).click();
+    await page.getByRole("checkbox", { name: "Test Product 1" }).check();
+    await page.getByRole("heading", { name: "Article FAQs" }).click();
+    for (const number of [1, 2]) {
+      await page.getByRole("button", { name: "Add a question" }).click();
+      await page.getByLabel(`Question ${number}`).fill(`Which one is number ${number}?`);
+      await page.getByLabel(`Answer ${number}`).fill(`Answer ${number}.`);
+    }
+    await page.getByRole("button", { name: "Move question 2 up" }).click();
+    await page.getByRole("heading", { name: "SEO Settings", level: 2 }).click();
+    await page.getByLabel("Page address").fill("another-address");
+    await page.getByRole("checkbox", { name: /^Show large/ }).check();
+    // Two points are too few.
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText(/^Write 3 to 5 points/)).toBeVisible();
+    await page.getByLabel("Points").fill("One point\nTwo points\nThree points");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved. Visitors can read it now.")).toBeVisible();
+
+    const visitor = await newVisitor(browser);
+    await visitor.goto("/blog");
+    await expect(visitor.getByRole("main").getByRole("article").first()).toContainText("Test Post 3");
+    await visitor.goto("/blog/test-post-3");
+    await expect(visitor).toHaveURL(/\/blog\/another-address$/);
+    const main = visitor.getByRole("main");
+    await expect(main.getByRole("region", { name: "Key takeaways" }).getByRole("listitem")).toHaveCount(3);
+    await expect(
+      main.getByRole("region", { name: "Questions about this topic" }).locator("summary"),
+    ).toHaveText(["Which one is number 2?", "Which one is number 1?"]);
+    await expect(
+      main.getByRole("region", { name: "Related products and services" }).getByRole("link"),
+    ).toHaveCount(1);
+    await visitor.context().close();
   });
 });
 
@@ -151,40 +257,98 @@ test.describe("how the blog is laid out", () => {
   const part = "Some words about water and what it carries. ".repeat(12);
   const body = [part, "## One", part, "## Two", part, "## Three", part].join("\n\n");
 
-  test("cards are one size, and a post asks for a call only once the reader is in it", async ({
+  test("cards of a row are one size, and the list never scrolls sideways", async ({ page, browser }) => {
+    test.setTimeout(90_000);
+    const categories = many(3, blogCategoryRow);
+    const posts = many(12, (number) =>
+      postRow(number, {
+        category_id: categories[number % 3].id,
+        short_description: "Words about water. ".repeat(1 + (number % 5) * 3),
+      }),
+    );
+    await fillWebsite(page, { blog_posts: posts, blog_categories: categories });
+    const visitor = await newVisitor(browser);
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+      await visitor.setViewportSize({ width, height: 800 });
+      await visitor.goto("/blog");
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBe(width);
+      const cards = await visitor.locator("main li > article").evaluateAll((all) =>
+        all.map((card) => {
+          const { top, width: wide, height } = card.getBoundingClientRect();
+          return { top: Math.round(top), size: `${Math.round(wide)}x${Math.round(height)}` };
+        }),
+      );
+      expect(cards).toHaveLength(9);
+      for (const [, row] of Map.groupBy(cards, ({ top }) => top))
+        expect(new Set(row.map(({ size }) => size)).size, `a row at ${width}`).toBe(1);
+      const perRow = cards.filter(({ top }) => top === cards[0].top).length;
+      expect(perRow, `cards in a row at ${width}`).toBe(width >= 1024 ? 3 : width >= 768 ? 2 : 1);
+    }
+
+    // Search, a category and the way back.
+    await visitor.getByRole("searchbox", { name: "Search articles" }).fill("Test Post 12");
+    await visitor.getByRole("button", { name: "Search" }).click();
+    await expect(visitor).toHaveURL(/\?q=Test\+Post\+12$/);
+    await expect(visitor.getByRole("main").getByRole("article")).toHaveCount(1);
+    await visitor.getByRole("link", { name: "Clear search" }).click();
+    await visitor.getByRole("link", { name: "Test Category 1", exact: true }).click();
+    await expect(visitor.getByRole("main").getByRole("article")).toHaveCount(4);
+    await expect(visitor.getByRole("searchbox")).toHaveValue("");
+    await visitor.goBack();
+    await expect(visitor.getByRole("main").getByRole("article")).toHaveCount(10);
+    await visitor
+      .getByRole("navigation", { name: "Pages of the blog" })
+      .getByRole("link", { name: "Next" })
+      .click();
+    await expect(visitor.getByRole("main").getByRole("article")).toHaveCount(2);
+    await visitor.context().close();
+  });
+
+  test("the contents and the ways to ask stay beside the article and never leave it", async ({
     page,
     browser,
   }) => {
-    await fillWebsite(page, { blog_posts: [postRow(1, { body }), postRow(2)] });
+    test.setTimeout(90_000);
+    const long = [body, body].join("\n\n## Between\n\n");
+    await fillWebsite(page, { blog_posts: [postRow(1, { body: long }), postRow(2)] });
     const visitor = await newVisitor(browser);
-
+    await visitor.emulateMedia({ reducedMotion: "reduce" });
     await visitor.setViewportSize({ width: 1366, height: 768 });
-    await visitor.goto("/blog");
-    const widths = await visitor
-      .locator("main li > article")
-      .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().width)));
-    expect(widths).toHaveLength(2);
-    expect(widths[0]).toBe(widths[1]);
-    expect(widths[0]).toBeLessThan(1366 / 3);
-
-    // On a computer: the photo at the left, the text at once beside it, and no ask panel until the reader scrolls.
     await visitor.goto("/blog/test-post-1");
     const article = visitor.getByRole("article").first();
-    const ask = visitor.getByRole("heading", { name: "Still have a question?" });
-    const text = (await article.locator("p").first().boundingBox())!;
-    const photo = (await article.locator("img").boundingBox())!;
-    expect(text.y).toBeLessThan(500);
-    expect(photo.x + photo.width).toBeLessThan(text.x);
-    await expect(ask).toBeHidden();
-    await visitor.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
-    await expect(ask).toBeInViewport();
-    expect((await ask.boundingBox())!.x).toBeLessThan(text.x);
+    const contents = visitor.getByRole("complementary").getByRole("navigation");
+    const contact = visitor.getByRole("complementary").getByRole("heading", { name: "Ask about your water" });
+    await expect(visitor.getByRole("main").locator("dl")).toHaveCount(0);
+    const photo = (await article.locator("img").first().boundingBox())!;
+    expect(photo.width / photo.height).toBeCloseTo(16 / 9, 1);
+    expect(photo.x + photo.width).toBeLessThan((await contents.boundingBox())!.x);
 
-    // On a phone: a short one in the middle of the text, before the part nearest to it.
+    // A press leads to the part, clear of the header, and marks it.
+    await contents.getByRole("link", { name: "Two" }).first().click();
+    await expect(visitor).toHaveURL(/#two$/);
+    const heading = article.locator("#two");
+    await expect(heading).toBeFocused();
+    expect((await heading.boundingBox())!.y).toBeGreaterThan(80);
+    await expect(contents.locator('[aria-current="location"]')).toHaveText("Two");
+    await expect(contact).toBeInViewport();
+
+    // At the end of the article the part at the side ends too.
+    await visitor.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    const end = (await article.boundingBox())!;
+    const side = (await visitor.getByRole("complementary").locator("> div").boundingBox())!;
+    expect(side.y + side.height).toBeLessThanOrEqual(end.y + end.height + 1);
+
+    // On a phone the contents are folded above the text, and nothing stands at the side.
     await visitor.setViewportSize({ width: 390, height: 844 });
-    await expect(ask).toHaveCount(1);
-    await expect(article.locator("aside + h2")).toHaveText("Two");
-    await expect(article.locator("aside dl")).toHaveCount(0);
+    await visitor.goto("/blog/test-post-1");
+    await expect(contents).toBeHidden();
+    await article.getByText("In this article").click();
+    await article.getByRole("link", { name: "Three" }).first().click();
+    await expect(article.locator("#three")).toBeInViewport();
+    for (const width of [320, 390, 768, 1024, 1920]) {
+      await visitor.setViewportSize({ width, height: 800 });
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBe(width);
+    }
     await visitor.context().close();
   });
 });

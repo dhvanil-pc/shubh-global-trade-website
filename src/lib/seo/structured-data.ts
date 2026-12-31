@@ -143,8 +143,8 @@ export function serviceData(service: Service, settings: SiteSettings) {
   };
 }
 
-/** One post. The company stands as its writer, as on the page. */
-export function postData(post: LivePost, settings: SiteSettings) {
+/** One post. The company stands as its writer, as on the page, unless the owner names a person. */
+export function postData(post: LivePost, settings: SiteSettings, category?: string) {
   const company = {
     "@type": "Organization",
     "@id": BUSINESS_ID,
@@ -152,7 +152,7 @@ export function postData(post: LivePost, settings: SiteSettings) {
     url: SITE_URL,
     logo: new URL(settings.logo.src, SITE_URL).href,
   };
-  const url = absoluteUrl(postPath(post.slug));
+  const url = post.canonicalUrl ?? absoluteUrl(postPath(post.slug));
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -164,7 +164,9 @@ export function postData(post: LivePost, settings: SiteSettings) {
     datePublished: post.publishAt,
     dateModified: changedAt(post),
     inLanguage: "en-IN",
-    author: company,
+    wordCount: post.wordCount,
+    ...(category && { articleSection: category }),
+    author: post.author ? { "@type": "Person", name: post.author, worksFor: company } : company,
     publisher: company,
   };
 }

@@ -81,6 +81,16 @@ const specificationRows = z
   )
   .max(30, "Use 30 rows or fewer.");
 
+/** Questions with their answers on the page of one item: a product or a blog post. */
+export const questionRows = z
+  .array(
+    z.object({
+      question: z.string().trim().min(1, "Enter a question.").max(160, "Too long. Use 160 letters or fewer."),
+      answer: z.string().trim().min(1, "Enter an answer.").max(1000, "Too long. Use 1,000 letters or fewer."),
+    }),
+  )
+  .max(10, "Use 10 questions or fewer.");
+
 export const productSchema = z
   .object({
     ...itemFields,
@@ -104,22 +114,7 @@ export const productSchema = z
         }),
       )
       .max(12, "Use 12 rows or fewer."),
-    faqs: z
-      .array(
-        z.object({
-          question: z
-            .string()
-            .trim()
-            .min(1, "Enter a question.")
-            .max(160, "Too long. Use 160 letters or fewer."),
-          answer: z
-            .string()
-            .trim()
-            .min(1, "Enter an answer.")
-            .max(1000, "Too long. Use 1,000 letters or fewer."),
-        }),
-      )
-      .max(10, "Use 10 questions or fewer."),
+    faqs: questionRows,
   })
   .superRefine((value, context) => {
     const { capacityMinLph: min, capacityMaxLph: max } = value;

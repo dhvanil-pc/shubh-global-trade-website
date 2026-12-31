@@ -13,7 +13,8 @@ const FORMS: string[] = [ADMIN_ROUTES.settings, ADMIN_ROUTES.profile];
 export function PanelLoading() {
   const pathname = usePathname();
   // An item stands one level under its list.
-  const isForm = FORMS.includes(pathname) || pathname.split("/").length > 3;
+  const isList = pathname === ADMIN_ROUTES.blogCategories;
+  const isForm = !isList && (FORMS.includes(pathname) || pathname.split("/").length > 3);
   return (
     <div role="status">
       <span className="sr-only">Loading...</span>

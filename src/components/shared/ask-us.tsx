@@ -9,12 +9,10 @@ interface AskUsProps {
   nameAs?: "h2" | "h3";
   /** A navy panel instead of a line above. */
   isOnNavy?: boolean;
-  /** Without the opening hours, where it stands inside a text. */
-  isShort?: boolean;
 }
 
 /** Beside a list of questions: a way to ask one that is not there, and when the shop is open. */
-export async function AskUs({ nameAs: Name = "h3", isOnNavy, isShort }: AskUsProps) {
+export async function AskUs({ nameAs: Name = "h3", isOnNavy }: AskUsProps) {
   const { hours } = await getSettings();
   const { promptTitle, prompt, hoursLabel } = homeContent.faq;
   return (
@@ -50,20 +48,18 @@ export async function AskUs({ nameAs: Name = "h3", isOnNavy, isShort }: AskUsPro
           className={phoneRowButton}
         />
       </div>
-      {!isShort && (
-        <dl className="mt-6 text-[0.9375rem] md:text-base">
-          <dt className="font-semibold text-navy in-[.on-navy]:text-white">{hoursLabel}</dt>
-          {openingRows(hours).map((row) => (
-            <dd
-              key={row.label}
-              className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 in-[.on-navy]:border-sky/30"
-            >
-              <span className="text-slate in-[.on-navy]:text-sky">{row.label}</span>
-              <span className="text-ink tabular-nums in-[.on-navy]:text-white">{row.display}</span>
-            </dd>
-          ))}
-        </dl>
-      )}
+      <dl className="mt-6 text-[0.9375rem] md:text-base">
+        <dt className="font-semibold text-navy in-[.on-navy]:text-white">{hoursLabel}</dt>
+        {openingRows(hours).map((row) => (
+          <dd
+            key={row.label}
+            className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 in-[.on-navy]:border-sky/30"
+          >
+            <span className="text-slate in-[.on-navy]:text-sky">{row.label}</span>
+            <span className="text-ink tabular-nums in-[.on-navy]:text-white">{row.display}</span>
+          </dd>
+        ))}
+      </dl>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ExternalLink, Plus } from "lucide-react";
+import { ExternalLink, Eye, Plus } from "lucide-react";
 import { AdminLink } from "@/components/admin/admin-link";
 import { BackLink } from "@/components/admin/back-link";
 import { Button } from "@/components/ui/button";
@@ -16,13 +16,15 @@ interface AdminHeadingProps {
   action?: { label: string; href: string };
   /** The public page of an item that visitors can already see. */
   publicHref?: string;
+  /** The same for something only the owner can see yet. */
+  previewHref?: string;
   /** The main button, when it opens something on this page instead of another page. */
   children?: React.ReactNode;
 }
 
 /** The top of every admin page: where you are, one sentence, and the main button at the right. */
 export function AdminHeading(props: AdminHeadingProps) {
-  const { title, badge, intro, back, steps, action, publicHref, children } = props;
+  const { title, badge, intro, back, steps, action, publicHref, previewHref, children } = props;
   return (
     <div className="relative mb-4 lg:mb-5">
       {back && (
@@ -39,17 +41,19 @@ export function AdminHeading(props: AdminHeadingProps) {
           </div>
           {intro && <div className="mt-1 max-w-[75ch] text-slate">{intro}</div>}
         </div>
-        {publicHref && (
+        {(publicHref ?? previewHref) && (
           <Button
             asChild
             variant="outline"
             // On a phone it shares the line with the way back.
             className="px-4 max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:border-transparent max-sm:bg-transparent max-sm:px-2"
           >
-            <a href={publicHref} target="_blank" rel="noopener">
-              <ExternalLink aria-hidden />
-              View page
-              <span className="sr-only"> on the website, in a new tab</span>
+            <a href={publicHref ?? previewHref} target="_blank" rel="noopener">
+              {publicHref ? <ExternalLink aria-hidden /> : <Eye aria-hidden />}
+              {publicHref ? "View page" : "Preview"}
+              <span className="sr-only">
+                {publicHref ? " on the website, in a new tab" : " as visitors will see it, in a new tab"}
+              </span>
             </a>
           </Button>
         )}

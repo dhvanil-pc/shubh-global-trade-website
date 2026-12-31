@@ -33,6 +33,7 @@ const SCREENS = [
   "/sgtadmin/blog",
   "/sgtadmin/blog/new",
   `/sgtadmin/blog/${ID}c1`,
+  "/sgtadmin/blog/categories",
   "/sgtadmin/faqs",
   `/sgtadmin/faqs/${ID}b3`,
   "/sgtadmin/settings",

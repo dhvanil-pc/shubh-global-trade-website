@@ -9,6 +9,9 @@ import { formatWhen } from "@/lib/admin/dates";
 import type { PostSummary } from "@/lib/admin/queries";
 import { postDateText, stateAfter } from "@/lib/admin/post-words";
 import { STATE_WORDS } from "@/lib/blog/state";
+import type { BlogCategory } from "@/types/blog";
+
+const NO_CATEGORY = "none";
 
 const stateOf = (post: PostSummary) => stateAfter(post, post.isPublished);
 
@@ -33,11 +36,14 @@ const CHANGED = {
 /** Blog posts with their dates. The switch turns a draft on: it is live at once, or on its date. */
 export function PostList({
   posts,
+  categories,
   initialNotice,
 }: {
   posts: PostSummary[];
+  categories: BlogCategory[];
   initialNotice: NoticeContent | null;
 }) {
+  const nameOf = (post: PostSummary) => categories.find(({ id }) => id === post.categoryId)?.name;
   return (
     <ListFrame
       table="blog_posts"
@@ -46,6 +52,16 @@ export function PostList({
       addHref={`${ADMIN_ROUTES.blog}/new`}
       initialNotice={initialNotice}
       searchIn={(post) => `${post.name} ${post.shortDescription}`}
+      group={{
+        param: "category",
+        label: "Category",
+        all: "All categories",
+        options: [
+          ...categories.map(({ id, name }) => ({ value: id, label: name })),
+          { value: NO_CATEGORY, label: "Without a category" },
+        ],
+        of: (post) => (nameOf(post) ? post.categoryId! : NO_CATEGORY),
+      }}
       tabs={TABS}
       sorts={SORTS}
       changeText={(post, isPublished) => CHANGED[stateAfter(post, isPublished)](post)}
@@ -65,7 +81,14 @@ export function PostList({
                 stateWords={STATE_WORDS[state]}
                 onChange={(isPublished) => change(post, isPublished)}
                 detail={
-                  <p className="mt-0.5 leading-snug text-slate">{postDateText(state, post.publishAt)}</p>
+                  <p className="mt-0.5 leading-snug text-slate">
+                    {[postDateText(state, post.publishAt), nameOf(post)].filter(Boolean).join(" | ")}
+                    {post.isFeatured && (
+                      <span className="ml-2 inline-block rounded-full bg-blue-soft px-2 text-sm font-semibold text-blue">
+                        Featured
+                      </span>
+                    )}
+                  </p>
                 }
               />
             );

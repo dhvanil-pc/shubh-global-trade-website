@@ -5,25 +5,25 @@ import { homeContent } from "@/content/home";
 import { getSettings } from "@/lib/site";
 import { cn, fill } from "@/lib/utils";
 
-/** Points on the photo, in % of its width and height, with the box above or below. */
-const LABELS = [
-  { text: "RO membranes", x: 52.84, y: 36.6, side: "above" },
-  { text: "Cartridge filters", x: 57.86, y: 70.3, side: "below" },
-] as const;
-
-/** On phones the space above the photo is kept small, so the photo shows on the first screen. */
+/**
+ * The words at the left, the whole plant at the right (the owner's brief of 31 December 2026: nothing drawn over the
+ * photo, and nothing of the machine cut off). The machine fills the photo (2.05:1) from its top to its bottom and
+ * from 14% to 88% of its width, so only its empty sides may be cut and a frame is never narrower than 5:3. That is
+ * why the photo keeps its own shape on wide screens instead of filling the height beside the words.
+ * On phones the space above the photo is kept small, so the photo shows on the first screen.
+ */
 export async function Hero() {
   const { hero } = homeContent;
   const { companyName } = await getSettings();
   return (
     <section className="on-navy bg-navy text-white @container">
-      <div className="grid lg:min-h-[min(39rem,calc(100svh-8rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] 2xl:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-        <div className="pad-page-start flex flex-col justify-center py-5 pr-(--gutter) max-[359px]:py-3 md:py-14 xl:pr-12">
+      <div className="grid lg:grid-cols-[minmax(0,0.79fr)_minmax(0,1fr)] lg:items-center">
+        <div className="pad-page-start flex flex-col justify-center py-5 pr-(--gutter) max-[359px]:py-3 md:py-10 xl:py-12 xl:pr-12">
           {/* The smallest phones are tighter here, so the photo still starts on the first screen. */}
           <p className="mb-2 text-base font-semibold text-sky max-md:mb-1.5 max-md:leading-normal max-[359px]:mb-0.5 max-[359px]:text-sm md:text-xl xl:mb-3">
             {fill(hero.welcome, { company: companyName })}
           </p>
-          <h1 className="text-h1-home">{hero.h1}</h1>
+          <h1 className="text-h1-home lg:max-xl:text-[2.25rem]">{hero.h1}</h1>
           <p className="mt-5 max-w-[42ch] text-[clamp(1.0625rem,1rem+0.25vw,1.25rem)] leading-[1.55] text-white max-md:mt-2.5 max-md:text-[0.9375rem] max-md:leading-normal xl:mt-6">
             {hero.lead}
           </p>
@@ -37,54 +37,19 @@ export async function Hero() {
             <CallButton size="hero" variant="outline-inverse" isShort="phone" className={phoneRowCompact} />
           </div>
         </div>
-        <figure className="relative">
-          <div className="hero-fill overflow-hidden [container-type:size] max-lg:relative max-lg:aspect-[3/2] lg:absolute lg:inset-0">
-            <Image
-              src="/images/pages/technician-ro-plant-inspection.webp"
-              alt="Technician checking an RO plant with white membrane housings, blue cartridge filters and two blue pressure vessels"
-              fill
-              preload
-              fetchPriority="high"
-              sizes="(min-width: 1024px) max(54vw, 890px), 100vw"
-              className="object-cover object-[75%_38%]"
-            />
-            <PhotoLabels />
-          </div>
-        </figure>
+        <div className="hero-fill relative aspect-video overflow-hidden bg-stage md:max-lg:aspect-[1796/876] lg:my-10 lg:aspect-[5/3] lg:rounded-l-raised min-[137.5rem]:aspect-[1796/876]">
+          {/* Wider than its frame wherever the empty sides are cut, so "sizes" asks for that width. */}
+          <Image
+            src="/images/pages/commercial-ro-plant-front-view.webp"
+            alt="Commercial RO plant on a steel frame, seen from the front: pump, control panel, two cartridge filters and two blue pressure vessels"
+            fill
+            preload
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 69vw, (min-width: 768px) 100vw, 116vw"
+            className="object-cover object-[55%_50%]"
+          />
+        </div>
       </div>
     </section>
-  );
-}
-
-/**
- * Real text pinned to points on the photo. The layer has the size the photo has after "object-cover"
- * (1495:1052, filling the frame) and the same position (75% 38%, which keeps the technician in view), so the points stay in place at every crop while the text keeps its size.
- */
-function PhotoLabels() {
-  return (
-    <div
-      aria-hidden
-      className="hero-labels pointer-events-none absolute top-[38%] left-3/4 aspect-[1495/1052] w-[max(100cqw,142.11cqh)] -translate-x-3/4 -translate-y-[38%] text-[min(0.9375rem,4.7cqw)] leading-tight font-semibold text-navy sm:text-[min(1rem,4.4cqw)] xl:text-[min(1.0625rem,4.4cqw)]"
-    >
-      {LABELS.map(({ text, x, y, side }) => (
-        <div
-          key={text}
-          className={`absolute flex -translate-x-1/2 items-center ${side === "above" ? "-translate-y-full flex-col" : "flex-col-reverse"}`}
-          style={{ left: `${x}%`, top: `${y}%` }}
-        >
-          <span
-            data-photo-label
-            className="rounded-control bg-white px-2 py-1 whitespace-nowrap sm:px-3 sm:py-1.75 xl:px-3.5 xl:py-2"
-          >
-            {text}
-          </span>
-          <span className="relative h-[14cqh] w-0.5 bg-white">
-            <span
-              className={`absolute left-1/2 size-3 -translate-x-1/2 rounded-full bg-white ${side === "above" ? "-bottom-1.5" : "-top-1.5"}`}
-            />
-          </span>
-        </div>
-      ))}
-    </div>
   );
 }

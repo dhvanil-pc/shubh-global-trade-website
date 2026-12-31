@@ -41,7 +41,7 @@ const PICTURE_COLUMN = {
   product_models: "images",
   projects: "image",
   clients: "logo",
-  blog_posts: "image",
+  blog_posts: "image, share_image, body",
 };
 
 /**
