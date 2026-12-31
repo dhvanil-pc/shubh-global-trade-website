@@ -361,20 +361,27 @@ test("the line at the top stays one low row with everything in it", async ({ pag
     await page.goto("/");
     const strip = page.getByRole("complementary", { name: "Contact details" });
     expect((await strip.boundingBox())!.height, `${width}`).toBe(40);
-    await expect(strip.getByText(/across gujarat/i).filter({ visible: true })).toHaveText(
-      width < 1024 ? "Serving across Gujarat" : "Ahmedabad • Gandhinagar • Across Gujarat",
-    );
+    if (width >= 768)
+      await expect(strip.getByText(/across gujarat/i).filter({ visible: true })).toHaveText(
+        width < 1024 ? "Serving across Gujarat" : "Ahmedabad • Gandhinagar • Across Gujarat",
+      );
     const cut = await strip
       .locator(".truncate")
       .evaluateAll((all) => all.some((text) => text.scrollWidth > text.clientWidth + 1));
     expect(cut, `words cut off at ${width}`).toBe(false);
     const links = strip.getByRole("link");
-    // On a phone Call stands in the bar below, so the line names GeM instead of a second phone icon.
-    await expect(links).toHaveCount(width < 768 ? 0 : 5);
-    if (width < 768) await expect(strip.getByText(/^GeM/).filter({ visible: true })).toHaveCount(1);
-    else await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");
+    // On a phone only GeM and a small Instagram icon, as the owner asked on 31 December 2026.
+    await expect(links).toHaveCount(width < 768 ? 1 : 5);
+    if (width < 768) {
+      await expect(strip.getByText(/gujarat/i).filter({ visible: true })).toHaveCount(0);
+      await expect(strip.getByText("GeM registered seller")).toBeVisible();
+      await expect(links).toHaveAccessibleName("Instagram");
+    } else await expect(links.first()).toHaveAccessibleName("Call +91 98988 17740");
   }
-  const instagram = page.getByRole("complementary").getByRole("link", { name: "Instagram" });
+  const instagram = page
+    .getByRole("complementary")
+    .getByRole("link", { name: "Instagram" })
+    .filter({ visible: true });
   await expect(instagram.getByText("Instagram")).toBeHidden();
   await instagram.hover();
   await expect(instagram.getByText("Instagram")).toBeVisible();

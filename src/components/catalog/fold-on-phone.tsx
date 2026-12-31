@@ -31,7 +31,7 @@ export function FoldOnPhone({ id, title, children }: FoldOnPhoneProps) {
               aria-expanded={isOpen}
               aria-controls={contentId}
               onClick={() => setIsOpen(!isOpen)}
-              className="flex min-h-14 w-full items-center justify-between gap-4 text-left md:hidden"
+              className="flex min-h-13 w-full items-center justify-between gap-4 text-left md:hidden"
             >
               {title}
               <ChevronDown

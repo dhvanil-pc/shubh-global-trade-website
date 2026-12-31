@@ -73,7 +73,7 @@ export function MobileMenu({ callButton, contact }: Record<"callButton" | "conta
                   href={item.href}
                   aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
                   onClick={() => setOpenOn(null)}
-                  className="flex min-h-14 items-center text-xl font-semibold transition-colors duration-150 [font-stretch:95%] active:text-sky aria-[current=page]:-mx-[min(0.875rem,4vw)] aria-[current=page]:my-1.5 aria-[current=page]:min-h-12 aria-[current=page]:rounded-control aria-[current=page]:bg-navy-line aria-[current=page]:px-[min(0.875rem,4vw)]"
+                  className="flex min-h-12 items-center text-lg font-semibold transition-colors duration-150 [font-stretch:95%] active:text-sky aria-[current=page]:-mx-[min(0.875rem,4vw)] aria-[current=page]:my-1.5 aria-[current=page]:min-h-11 aria-[current=page]:rounded-control aria-[current=page]:bg-navy-line aria-[current=page]:px-[min(0.875rem,4vw)]"
                 >
                   {item.label}
                 </Link>

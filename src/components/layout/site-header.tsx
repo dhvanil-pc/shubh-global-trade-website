@@ -4,10 +4,12 @@ import { Logo } from "@/components/layout/logo";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { CallButton } from "@/components/shared/call-buttons";
+import { InstagramIcon } from "@/components/shared/brand-icons";
 import { QuoteButton } from "@/components/shared/contact-buttons";
 import { externalProps, socialLinks } from "@/components/shared/social-links";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
+import { pageContent } from "@/content/pages";
 import { getSettings } from "@/lib/site";
 import { formatPhone, phoneHref, servingShort, servingText } from "@/lib/site/contact";
 import type { SiteSettings } from "@/types/site";
@@ -59,11 +61,11 @@ export async function SiteHeader() {
 /**
  * Where we work, phone, email and social media in one low line. Scrolls away; the main bar stays.
  * All widths inside are in "em" of a text size with a limit, so the line never breaks, also with doubled text.
- * A phone shows where we work and that we are on GeM: Call stands in the bar below it and at the foot of the screen,
- * WhatsApp at the foot of the screen, and the rest in the menu (the owner asked for this on 30 December 2026).
+ * A phone shows that we are on GeM and a small Instagram icon, and nothing else (the owner asked for exactly this on
+ * 31 December 2026). Call and WhatsApp stand at the foot of the screen, the rest in the menu.
  */
 function ContactStrip({ settings }: { settings: SiteSettings }) {
-  const { phone, email, areasServed } = settings;
+  const { phone, email, areasServed, instagramUrl } = settings;
   return (
     <aside
       aria-label="Contact details"
@@ -71,19 +73,26 @@ function ContactStrip({ settings }: { settings: SiteSettings }) {
     >
       <div className="page-width flex h-10 items-center justify-between gap-[1em] lg:gap-[1.5em] whitespace-nowrap">
         {areasServed.length > 0 && (
-          <p className="flex min-w-0 items-center gap-[0.55em]">
+          <p className="flex min-w-0 items-center gap-[0.55em] max-md:hidden">
             <MapPin aria-hidden className={STRIP_ICON} />
             <span className="truncate lg:hidden">{servingShort(areasServed)}</span>
             <span className="truncate max-lg:hidden">{servingText(areasServed)}</span>
           </p>
         )}
-        <p className="ml-auto flex shrink-0 items-center gap-[0.55em] md:hidden">
-          <Landmark aria-hidden className={`${STRIP_ICON} max-[22.4375rem]:hidden`} />
-          <span>
-            GeM <span className="max-[22.4375rem]:hidden">registered </span>
-            <span className="min-[22.5rem]:max-[25.8125rem]:hidden">seller</span>
-          </span>
+        <p className="flex min-w-0 items-center gap-[0.55em] md:hidden">
+          <Landmark aria-hidden className={STRIP_ICON} />
+          <span className="truncate">{pageContent.gem.label}</span>
         </p>
+        {instagramUrl && (
+          <a
+            href={instagramUrl}
+            {...externalProps}
+            aria-label="Instagram"
+            className="-mr-3 grid size-11 shrink-0 place-items-center active:text-sky md:hidden"
+          >
+            <InstagramIcon aria-hidden className="size-4.5" />
+          </a>
+        )}
         <div className="ml-auto flex shrink-0 items-center max-md:hidden">
           <a href={phoneHref(phone)} className={`${STRIP_LINK} tabular-nums`}>
             <Phone aria-hidden className={STRIP_ICON} />

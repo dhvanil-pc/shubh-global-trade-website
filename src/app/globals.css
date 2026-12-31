@@ -40,15 +40,23 @@
   --gutter: min(1.25rem, 6vw);
   /* Client logos grow with the screen. */
   --logo-scale: 0.62;
-  /* Headings on phones: smaller than on a tablet, and a little larger on a larger phone (from 320 to 430px). */
-  --size-h1: clamp(1.625rem, 0.9rem + 3.6vw, 1.875rem);
-  --size-h1-home: var(--size-h1);
-  --size-section: clamp(1.5rem, 0.95rem + 2.75vw, 1.6875rem);
-  --size-h2: 1.5rem;
-  --size-title: 1.3125rem;
-  --size-card: 1.25rem;
-  --size-h3: 1.125rem;
-  --size-body-lg: 1.0625rem;
+  /* Phones: one calm scale, 16px for all text and names of 17 to 26px (the owner asked for normal, easy to scan sizes).
+     The heading of the homepage grows with the screen, so it stays on two lines from 360px. */
+  --size-h1: clamp(1.5rem, 1.125rem + 1.6vw, 1.625rem);
+  --size-h1-home: clamp(1.375rem, 6.85vw - 0.17rem, 1.6875rem);
+  --size-section: clamp(1.3125rem, 1.1rem + 1.1vw, 1.4375rem);
+  --size-h2: 1.3125rem;
+  --size-title: 1.25rem;
+  --size-card: 1.125rem;
+  --size-h3: 1.0625rem;
+  --size-body-lg: 1rem;
+  --size-lede: 1rem;
+  /* Buttons on phones: 44px high with 15px words, like other good phone websites. */
+  --button-height: 2.75rem;
+  --button-height-lg: 2.75rem;
+  --button-height-hero: 2.875rem;
+  --button-text: 0.9375rem;
+  --button-text-lg: 0.9375rem;
   @media (min-width: 48rem) {
     --gutter: 2rem;
     --logo-scale: 0.88;
@@ -60,6 +68,12 @@
     --size-card: clamp(1.3125rem, 1.2rem + 0.35vw, 1.5rem);
     --size-h3: clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem);
     --size-body-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    --size-lede: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+    --button-height: 3rem;
+    --button-height-lg: 3.25rem;
+    --button-height-hero: 3.75rem;
+    --button-text: 1rem;
+    --button-text-lg: 1.125rem;
   }
   @media (min-width: 80rem) {
     --gutter: 3rem;
@@ -127,7 +141,7 @@
   --text-fact: min(7.2vw, clamp(1.625rem, 1.4rem + 0.96vw, 2.1875rem));
   --text-card: min(7.5vw, var(--size-card));
   --text-h3: min(7vw, var(--size-h3));
-  --text-lede: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --text-lede: var(--size-lede);
   /* Admin panel: the name of a page, and the name of a card. */
   --text-page: min(9vw, clamp(1.75rem, 1.6rem + 0.6vw, 2rem));
   --text-panel: min(7vw, clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem));
@@ -165,7 +179,12 @@
   /* The website on phones: lines a little closer, like the text on its cards. */
   @media (width < 48rem) {
     body:not(:has(.admin-look)) {
+      --text-lg: 1.0625rem;
+      --text-xl: 1.125rem;
       line-height: 1.5;
+    }
+    body:not(:has(.admin-look)) :is(h1, h2) {
+      line-height: 1.2;
     }
   }
   h1,
@@ -242,7 +261,7 @@
 }
 
 @utility section-space {
-  padding-block: 2.75rem;
+  padding-block: 2.5rem;
   @media (min-width: 48rem) {
     padding-block: 5rem;
   }
@@ -269,6 +288,8 @@
   --field-height: 2.875rem;
   --button-height: 2.75rem;
   --button-height-sm: 2.75rem;
+  --button-height-lg: 3.25rem;
+  --button-text: var(--text-base);
   @media (min-width: 64rem) {
     --text-base: 0.9375rem;
     --text-lg: 1.0625rem;

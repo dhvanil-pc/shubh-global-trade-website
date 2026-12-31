@@ -23,7 +23,7 @@ export function KeyFacts() {
       aria-label="Key facts"
       className="on-navy border-sky/35 bg-navy text-white @container lg:border-t"
     >
-      <ul className="page-width grid grid-cols-1 gap-y-3.5 py-4 md:gap-y-5.5 md:py-7 lg:py-7.5 xl:py-8.5 @min-[17rem]:grid-cols-[1.08fr_1fr] @min-[22.5rem]:grid-cols-2 @min-[46.5rem]:grid-cols-[repeat(4,auto)] @min-[78rem]:grid-cols-[calc(25%-0.625rem)_calc(25%+0.625rem)_calc(25%+0.625rem)_calc(25%-0.625rem)]">
+      <ul className="page-width grid grid-cols-1 gap-y-3 py-3.5 md:gap-y-5.5 md:py-7 lg:py-7.5 xl:py-8.5 @min-[17rem]:grid-cols-[1.08fr_1fr] @min-[22.5rem]:grid-cols-2 @min-[46.5rem]:grid-cols-[repeat(4,auto)] @min-[78rem]:grid-cols-[calc(25%-0.625rem)_calc(25%+0.625rem)_calc(25%+0.625rem)_calc(25%-0.625rem)]">
         {homeContent.facts.map(({ icon, value, label }) => {
           const Icon = ICONS[icon] ?? BadgeCheck;
           return (
@@ -34,10 +34,10 @@ export function KeyFacts() {
               {/* The drawing sits a little inside its box, so it is moved out to the text edge. */}
               <Icon
                 aria-hidden
-                className="size-6 shrink-0 stroke-[1.75] text-sky md:-ml-0.5 md:size-9 md:stroke-2 @min-[78rem]:size-11 @min-[78rem]:stroke-[1.75]"
+                className="size-5.5 shrink-0 stroke-[1.75] text-sky md:-ml-0.5 md:size-9 md:stroke-2 @min-[78rem]:size-11 @min-[78rem]:stroke-[1.75]"
               />
               <p className="leading-snug font-medium">
-                <strong className="block text-[min(4.7vw,1.0625rem)] leading-tight font-[650] tracking-[-0.01em] [font-stretch:90%] md:text-[calc(var(--text-fact)*0.86)] md:leading-[calc(var(--text-fact)*1.15)] md:[font-stretch:95%]">
+                <strong className="block text-[min(4.5vw,1rem)] leading-tight font-[650] tracking-[-0.01em] [font-stretch:90%] md:text-[calc(var(--text-fact)*0.86)] md:leading-[calc(var(--text-fact)*1.15)] md:[font-stretch:95%]">
                   {value}
                 </strong>{" "}
                 <span className="block text-[0.875rem] leading-tight [font-stretch:87%] md:mt-0.5 md:text-[0.9375rem] md:leading-snug md:[font-stretch:100%] @min-[46.5rem]:mt-1 @min-[78rem]:text-base @min-[78rem]:leading-[1.4609rem]">

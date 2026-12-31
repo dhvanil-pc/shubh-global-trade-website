@@ -3,7 +3,7 @@ import { ArrowRight, Clock, Landmark, MapPin, Phone, type LucideIcon } from "luc
 import { BLOCK, HEADING, TWO_UP } from "@/components/catalog/detail-layout";
 import { AskUs } from "@/components/shared/ask-us";
 import { CallButton } from "@/components/shared/call-buttons";
-import { phoneRow, phoneRowButton, QuoteButton } from "@/components/shared/contact-buttons";
+import { phoneRow, phoneRowCompact, QuoteButton } from "@/components/shared/contact-buttons";
 import { CtaBand } from "@/components/shared/cta-band";
 import { ItemQuestions } from "@/components/shared/item-questions";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -44,8 +44,8 @@ export async function CityPage({ content }: { content: CityContent }) {
       <JsonLd data={localBusinessData(settings)} />
       <PageHeader title={h1} intro={fill(intro, details)} crumbs={[{ label: city, href: path }]}>
         <div className={cn("mt-5 flex flex-wrap gap-3 md:mt-7", phoneRow)}>
-          <QuoteButton size="lg" variant="inverse" className={phoneRowButton} />
-          <CallButton size="lg" variant="outline-inverse" isShort="phone" className={phoneRowButton} />
+          <QuoteButton size="lg" variant="inverse" className={phoneRowCompact} />
+          <CallButton size="lg" variant="outline-inverse" isShort="phone" className={phoneRowCompact} />
         </div>
       </PageHeader>
 

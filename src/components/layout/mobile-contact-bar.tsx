@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** White line and shadow, so a button stands out on white and on navy alike. */
 const buttonClasses =
-  "pointer-events-auto grid size-13 place-items-center rounded-full border-2 border-white text-white shadow-raised motion-safe:transition-transform active:scale-95 low:size-11";
+  "pointer-events-auto grid size-12 place-items-center rounded-full border-2 border-white text-white shadow-raised motion-safe:transition-transform active:scale-95 low:size-11";
 
 /**
  * Call at the left and WhatsApp at the right, always in thumb reach on phones: two round buttons with nothing
@@ -26,7 +26,7 @@ export async function MobileContactBar() {
         aria-label={`Call ${formatPhone(phone)}`}
         className={cn(buttonClasses, "bg-blue")}
       >
-        <Phone aria-hidden className="size-5.5 stroke-2" />
+        <Phone aria-hidden className="size-5 stroke-2" />
       </a>
       <a
         href={whatsappHref(whatsappNumber, whatsappMessage)}
@@ -35,7 +35,7 @@ export async function MobileContactBar() {
         aria-label="WhatsApp"
         className={cn(buttonClasses, "bg-green")}
       >
-        <WhatsAppIcon aria-hidden className="size-6.5" />
+        <WhatsAppIcon aria-hidden className="size-6" />
       </a>
     </nav>
   );

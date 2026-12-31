@@ -29,7 +29,7 @@ export async function Faq() {
           <Link
             prefetch
             href={ROUTES.faqs}
-            className="text-link mt-2 inline-flex min-h-11 items-center text-[1.0625rem] font-medium md:mt-4 md:text-lg"
+            className="text-link mt-2 inline-flex min-h-11 items-center text-base font-medium md:mt-4 md:text-lg"
           >
             {all}
           </Link>

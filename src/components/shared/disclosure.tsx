@@ -35,7 +35,7 @@ export function Disclosure({
       <summary
         onClick={onSummaryClick}
         className={cn(
-          "flex min-h-14 list-none items-center justify-between gap-5 py-3.5 [&::-webkit-details-marker]:hidden",
+          "flex min-h-13 md:min-h-14 list-none items-center justify-between gap-5 py-3.5 [&::-webkit-details-marker]:hidden",
           summaryClassName,
         )}
       >

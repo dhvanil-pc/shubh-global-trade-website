@@ -2,6 +2,7 @@ import { Clock, Landmark, Mail, MapPin, Phone, type LucideIcon } from "lucide-re
 import { ContactForm } from "@/components/forms/contact-form";
 import { FormHelp } from "@/components/forms/form-help";
 import { CallButton, WhatsAppButton } from "@/components/shared/call-buttons";
+import { phoneRowCompact } from "@/components/shared/contact-buttons";
 import { JsonLd } from "@/components/shared/json-ld";
 import { MapEmbed } from "@/components/shared/map-embed";
 import { PageHeader } from "@/components/shared/page-header";
@@ -50,8 +51,8 @@ export default async function ContactPage() {
         imageClassName="[&_img]:object-[50%_22%]"
       >
         <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
-          <CallButton size="lg" variant="inverse" isShort="phone" className="max-sm:flex-1 max-sm:px-3" />
-          <WhatsAppButton size="lg" variant="outline-inverse" className="max-sm:flex-1 max-sm:px-3" />
+          <CallButton size="lg" variant="inverse" isShort="phone" className={phoneRowCompact} />
+          <WhatsAppButton size="lg" variant="outline-inverse" className={phoneRowCompact} />
         </div>
       </PageHeader>
 

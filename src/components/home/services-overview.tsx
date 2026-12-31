@@ -20,7 +20,7 @@ export function ServicesOverview({ services }: { services: Service[] }) {
           isOnNavy
           action={
             services.length > 0 && (
-              <Button asChild size="lg" variant="inverse" className="max-md:w-full">
+              <Button asChild size="lg" variant="inverse">
                 <Link prefetch href={ROUTES.services}>
                   {link}
                   <ArrowRight aria-hidden />

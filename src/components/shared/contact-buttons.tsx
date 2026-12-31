@@ -6,6 +6,8 @@ import { labels } from "@/content/labels";
 /** Two buttons in one row on phones. They share the width, and drop under each other when the text is very large. */
 export const phoneRow = "max-sm:flex-row max-sm:flex-wrap max-sm:gap-2.5";
 export const phoneRowButton = "max-sm:grow max-sm:px-2.5";
+/** In a header or the closing band the two buttons are as wide as their words, so they do not fill the screen. */
+export const phoneRowCompact = "max-sm:px-[min(1.125rem,4.5vw)]";
 
 type ButtonProps = Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "className">;
 

@@ -22,7 +22,7 @@ export function ProductsOverview({ products }: { products: Product[] }) {
           intro={intro}
           action={
             products.length > 0 && (
-              <Button asChild size="lg" className="max-md:w-full">
+              <Button asChild size="lg">
                 <Link prefetch href={ROUTES.products}>
                   {link}
                   <ArrowRight aria-hidden />

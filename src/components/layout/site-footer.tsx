@@ -19,7 +19,7 @@ const contactLinks = ({ phone, phoneSecondary, email }: SiteSettings) => [
 ];
 
 const linkClasses = "inline-flex min-h-11 items-center gap-3 lg:min-h-9.5";
-const headingClasses = "text-lg max-md:text-[1.0625rem]";
+const headingClasses = "text-lg max-md:text-base";
 const iconClasses = "size-[1.125rem] shrink-0 text-cyan";
 
 /** Contact details are white because visitors look for them; page links are quieter. */

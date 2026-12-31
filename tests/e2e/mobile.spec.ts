@@ -43,7 +43,7 @@ test("the photo of the hero starts on the first screen", async ({ page }) => {
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/");
     const photo = (await page.locator(".hero-fill").boundingBox())!;
-    expect(photo.y, `at ${width}px`).toBeLessThan(460);
+    expect(photo.y, `at ${width}px`).toBeLessThan(400);
   }
 });
 

@@ -101,7 +101,7 @@ export function IndustryExplorer({ heading, industries }: IndustryExplorerProps)
               title={industry.name}
               icon={<IndustryIcon name={industry.icon} />}
               titleClassName="text-card transition-colors duration-150 max-md:group-open/row:text-white md:group-hover/row:text-blue md:group-open/row:text-blue"
-              summaryClassName="max-md:min-h-15 max-md:py-2.5 max-md:group-open/row:-mx-(--inset) max-md:group-open/row:mb-3 max-md:group-open/row:rounded-t-raised max-md:group-open/row:bg-navy max-md:group-open/row:px-(--inset) md:group-open/row:min-h-13 md:group-open/row:py-2.5"
+              summaryClassName="max-md:min-h-13 max-md:py-2 max-md:group-open/row:-mx-(--inset) max-md:group-open/row:mb-3 max-md:group-open/row:rounded-t-raised max-md:group-open/row:bg-navy max-md:group-open/row:px-(--inset) md:group-open/row:min-h-13 md:group-open/row:py-2.5"
               iconClassName="max-md:group-open/row:text-white"
               open={open.has(index)}
               onSummaryClick={(event) => toggle(event, index)}

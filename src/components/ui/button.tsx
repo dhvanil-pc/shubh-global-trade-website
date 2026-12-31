@@ -4,7 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-base font-semibold sm:whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg.lucide]:stroke-[1.75]",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-(length:--button-text) font-semibold sm:whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg.lucide]:stroke-[1.75]",
   {
     variants: {
       variant: {
@@ -17,12 +17,12 @@ const buttonVariants = cva(
         ghost: "text-blue hover:bg-mist hover:text-deep",
       },
       size: {
-        default: "min-h-(--button-height,3rem) px-6 py-2",
-        lg: "min-h-13 px-6 py-2.5",
+        default: "min-h-(--button-height) px-6 py-2 max-md:px-5",
+        lg: "min-h-(--button-height-lg) px-6 py-2 max-md:px-5 md:py-2.5",
         /* The closing band only. */
-        xl: "min-h-14 px-7 py-3 text-lg",
+        xl: "min-h-(--button-height-lg) px-5 py-2 text-(length:--button-text-lg) md:min-h-14 md:px-7 md:py-3",
         /* The first two buttons on the homepage. */
-        hero: "min-h-15 px-8 py-3 text-lg",
+        hero: "min-h-(--button-height-hero) px-5 py-2 text-(length:--button-text-lg) md:px-8 md:py-3",
         header: "min-h-11 px-4 py-2",
         sm: "min-h-(--button-height-sm,2.75rem) px-3 py-1.5 text-[0.9375rem]",
         icon: "size-(--button-height-sm,2.75rem)",

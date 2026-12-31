@@ -35,11 +35,11 @@ export async function FaqList({ faqs, nameAs }: { faqs: Faq[]; nameAs?: "h2" | "
             /* Thin lines between closed rows only: the open panel has its own edge. */
             "before:absolute before:inset-x-(--inset) before:top-0 before:h-px before:bg-line first:before:hidden open:before:hidden [[open]+&]:before:hidden",
           )}
-          summaryClassName="min-h-16 md:min-h-18"
-          titleClassName="transition-colors duration-150 group-open/row:text-blue group-hover/row:text-blue max-md:text-[min(1.125rem,7vw)] max-md:leading-[1.3]"
+          summaryClassName="min-h-13 md:min-h-18"
+          titleClassName="transition-colors duration-150 group-open/row:text-blue group-hover/row:text-blue max-md:text-[min(1.0625rem,7vw)] max-md:leading-[1.3]"
         >
           <div className="pb-3 md:pr-12 md:pb-4">
-            <div className="max-w-[52ch] space-y-3 text-[1.0625rem] leading-relaxed text-pretty text-ink md:text-lg md:leading-relaxed">
+            <div className="max-w-[52ch] space-y-3 text-base leading-relaxed text-pretty text-ink md:text-lg md:leading-relaxed">
               {paragraphs(item.answer).map((text, place, all) => (
                 <p key={text} className={cn(place === 0 && all.length > 1 && "font-semibold text-navy")}>
                   {text}
@@ -50,7 +50,7 @@ export async function FaqList({ faqs, nameAs }: { faqs: Faq[]; nameAs?: "h2" | "
               <Link
                 prefetch
                 href={item.linkHref}
-                className="text-link mt-1.5 inline-flex min-h-11 items-center gap-2 text-[1.0625rem] font-medium md:text-lg"
+                className="text-link mt-1.5 inline-flex min-h-11 items-center gap-2 text-base font-medium md:text-lg"
               >
                 {item.linkLabel}
                 <ArrowRight aria-hidden className="size-5 shrink-0" />

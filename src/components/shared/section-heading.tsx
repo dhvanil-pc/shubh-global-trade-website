@@ -17,12 +17,12 @@ export function SectionHeading({ id, heading, intro, action, isOnNavy, children 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-x-10">
       <div data-reveal="" className={cn(isOnNavy && "on-navy")}>
-        <h2 id={id} className="text-section leading-[1.05]">
+        <h2 id={id} className="text-section leading-[1.05] max-md:leading-[1.2]">
           {heading}
         </h2>
         <p
           className={cn(
-            "mt-2.5 max-w-[46ch] text-body-lg leading-normal md:mt-3.5",
+            "mt-2 max-w-[46ch] text-body-lg leading-normal md:mt-3.5",
             isOnNavy ? "text-sky" : "text-ink in-[.on-navy]:text-white",
           )}
         >

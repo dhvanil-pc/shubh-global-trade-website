@@ -23,7 +23,7 @@ export async function ProjectsShowcase() {
           heading={heading}
           intro={intro}
           action={
-            <Button asChild size="lg" className="max-md:w-full">
+            <Button asChild size="lg">
               <Link prefetch href={ROUTES.projects}>
                 {link}
                 <ArrowRight aria-hidden />
