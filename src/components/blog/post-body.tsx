@@ -101,8 +101,7 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
 }
 
 /** A box that starts with a whole sentence in bold: that sentence stands above the rest, like a name. */
-const hasName = (line: Inline[]) =>
-  line.length > 1 && line[0].kind === "bold" && /[.?!]$/.test(line[0].text);
+const hasName = (line: Inline[]) => line.length > 1 && line[0].kind === "bold" && /[.?!]$/.test(line[0].text);
 
 /**
  * Steps stand on a card with a large number each. Points that start with a name in bold are longer, so thin lines keep
