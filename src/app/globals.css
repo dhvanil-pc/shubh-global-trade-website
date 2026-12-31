@@ -83,7 +83,8 @@
   /* Client logos grow with the screen. */
   --logo-scale: 0.62;
   /* Phones: one calm scale, 16px for all text and names of 17 to 26px (the owner asked for normal, easy to scan sizes).
-     The heading of the homepage grows with the screen, so it stays on two lines from 360px. */
+     The heading of the homepage grows with the screen, so it stays on two lines from 360px: this is the largest size
+     that does (24px at 390, 27px at 430). Larger, "and Gandhinagar" stands alone on a third line. */
   --size-h1: clamp(1.5rem, 1.125rem + 1.6vw, 1.625rem);
   --size-h1-home: clamp(1.375rem, 6.85vw - 0.17rem, 1.6875rem);
   --size-section: clamp(1.3125rem, 1.1rem + 1.1vw, 1.4375rem);
