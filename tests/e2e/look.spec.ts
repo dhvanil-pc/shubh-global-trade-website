@@ -63,12 +63,12 @@ A small TDS meter is enough.
     await visitor.evaluate(() => document.fonts.ready);
     await visitor.waitForLoadState("networkidle");
     expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBe(width);
-    await visitor.screenshot({ path: `look/${width}.png` });
-    await visitor.screenshot({ path: `look/${width}-full.png`, fullPage: true });
+    await visitor.screenshot({ path: `look/${width}.jpg`, type: "jpeg", quality: 80 });
+    await visitor.screenshot({ path: `look/${width}-full.jpg`, fullPage: true, type: "jpeg", quality: 70 });
   }
   await visitor.setViewportSize({ width: 1366, height: 900 });
   await visitor.goto("/blog/test-post-2");
-  await visitor.screenshot({ path: "look/short.png" });
+  await visitor.screenshot({ path: "look/short.jpg", type: "jpeg", quality: 70 });
   await visitor.context().close();
   await emptyHands(page);
 });

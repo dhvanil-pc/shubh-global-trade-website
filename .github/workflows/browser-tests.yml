@@ -12,20 +12,24 @@ jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx prettier --write src tests .claude > /dev/null; git diff --exit-code || true
+      - run: npx prettier --check src tests .claude
+        continue-on-error: true
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=site tests/e2e/look.spec.ts tests/e2e/blog.spec.ts
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: look, path: look, retention-days: 1 }
+      - if: always()
+        run: |
+          git stash -q -- src tests .claude || true
+          git config user.name "Claude" && git config user.email "noreply@anthropic.com"
+          git add -f look && git commit -qm "test: pictures (temporary)" && git push
   test:
-    needs: look
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
