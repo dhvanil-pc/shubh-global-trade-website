@@ -59,13 +59,23 @@ test("look", async ({ page, browser }) => {
   });
   const visitor = await newVisitor(browser);
   await visitor.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [320, 390, 768, 1024, 1366, 1920]) {
+  for (const width of process.env.LOOK === "before" ? [390, 1366] : [320, 390, 768, 1024, 1366, 1920]) {
     await visitor.setViewportSize({ width, height: width < 700 ? 844 : 900 });
     await visitor.goto("/blog/test-post-1");
     await visitor.evaluate(() => document.fonts.ready);
     await visitor.waitForLoadState("networkidle");
     expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBe(width);
     await visitor.screenshot({ path: `look/${width}.jpg`, type: "jpeg", quality: 80 });
+    // Pictures further down load when they are reached.
+    await visitor.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+        window.scrollTo(0, y);
+        await new Promise((done) => setTimeout(done, 60));
+      }
+    });
+    await visitor.waitForLoadState("networkidle");
+    await visitor.evaluate(() => window.scrollTo(0, 0));
+    await visitor.waitForTimeout(400);
     await visitor.screenshot({ path: `look/${width}-full.jpg`, fullPage: true, type: "jpeg", quality: 70 });
   }
   await visitor.setViewportSize({ width: 1366, height: 900 });

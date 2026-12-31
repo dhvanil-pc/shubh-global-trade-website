@@ -15,7 +15,7 @@ export function Takeaways({ points }: { points: string[] }) {
       <ul className="mt-3 divide-y divide-line border-t border-line text-post leading-normal text-ink md:mt-4">
         {points.map((point) => (
           <li key={point} className="flex gap-3 py-2.5 last:pb-0 md:py-3">
-            <Droplet aria-hidden className="mt-1 size-4.5 shrink-0 stroke-2 text-blue" />
+            <Droplet aria-hidden className="mt-[0.35em] size-4 shrink-0 fill-blue text-blue" />
             <span className="min-w-0">{point}</span>
           </li>
         ))}
