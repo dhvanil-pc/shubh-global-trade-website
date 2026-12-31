@@ -14,7 +14,7 @@ Real installations shown large and labelled like equipment. Real figures (litres
 ## Type
 
 - Phones have a scale of their own (`--size-*` in `:root`; the owner asked twice for smaller, normal, easy to scan sizes, last on 31 December 2026): homepage name 22 to 27px on two lines from 360px, page names 24 to 26px, section names 21 to 23px, `text-h2` 21px, `text-title` 20px, cards 18px, questions and `text-h3` 17px, all other text 16px (hero sentence 15px) with a line height of 1.5. From 768px everything is as it was.
-- Encode Sans for everything. Headings width 95, weight 650. `figures` utility for numbers and units: width 92, tabular. Body width 100.
+- Encode Sans for everything. Headings width 95, weight 650. Until it has arrived, Arial or Roboto stands in, made equally wide in `globals.css` (`Encode Arial`, `Encode Roboto`): never let Next.js make that stand-in, it measures the narrowest cut and the text jumps. `figures` utility for numbers and units: width 92, tabular. Body width 100.
 - Sizes are tokens: `text-h1-home`, `text-h1`, `text-section` (homepage section names), `text-h2`, `text-title`, `text-card` (every card and industry name), `text-h3`, `text-lede`. The `vw` limits in them keep doubled text on a phone screen.
 - Readable text is at least 14px on phones (13px for the size scale at 360), body lines about 75 characters (`max-w-[52ch]`), buttons 16px (18px in the hero and closing band; 15px everywhere on phones).
 - Focus: fields (inputs, textareas, dropdowns) get one 2px blue edge on their own border, with the same corners; buttons and links get one 2px line around them, white on navy. Set once in `globals.css`; a component never adds its own focus border, ring or shadow.
