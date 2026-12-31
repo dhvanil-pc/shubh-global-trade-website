@@ -274,6 +274,13 @@ test.describe("how the blog is laid out", () => {
       await visitor.setViewportSize({ width, height: 800 });
       await visitor.goto("/blog");
       expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBe(width);
+      // The words of the large card keep clear of its photo.
+      if (width >= 768) {
+        const large = visitor.locator("main article").first();
+        const photo = (await large.locator("img").boundingBox())!;
+        const name = (await large.getByRole("heading").boundingBox())!;
+        expect(name.x - photo.x - photo.width, `beside the photo at ${width}`).toBeGreaterThanOrEqual(20);
+      }
       const cards = await visitor.locator("main li > article").evaluateAll((all) =>
         all.map((card) => {
           const { top, width: wide, height } = card.getBoundingClientRect();
@@ -311,7 +318,9 @@ test.describe("how the blog is laid out", () => {
     browser,
   }) => {
     test.setTimeout(90_000);
-    const long = [body, body].join("\n\n## Between\n\n");
+    const wide =
+      "| Reading | Meaning | Next step |\n| --- | --- | --- |\n| Below 500 | Within the limit | Third value |";
+    const long = [wide, body, body].join("\n\n## Between\n\n");
     await fillWebsite(page, { blog_posts: [postRow(1, { body: long }), postRow(2)] });
     const visitor = await newVisitor(browser);
     await visitor.emulateMedia({ reducedMotion: "reduce" });
@@ -350,6 +359,12 @@ test.describe("how the blog is laid out", () => {
     await article.getByText("In this article").click();
     await article.getByRole("link", { name: "Three" }).first().click();
     await expect(article.locator("#three")).toBeInViewport();
+    // A table of three columns stands as blocks on a phone, so all of it is on the screen.
+    const table = article.getByRole("table");
+    await expect(table.getByRole("cell").last()).toContainText("Third value");
+    expect(
+      await table.evaluate(({ scrollWidth, parentElement }) => scrollWidth <= parentElement!.clientWidth),
+    ).toBe(true);
     for (const width of [320, 390, 768, 1024, 1920]) {
       await visitor.setViewportSize({ width, height: 800 });
       expect(await visitor.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBe(width);

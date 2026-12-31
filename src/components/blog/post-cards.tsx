@@ -53,7 +53,8 @@ export function LeadPost({ post, categories, nameAs }: { post: LiveCard } & Omit
         post={post}
         priority
         sizes="(min-width: 1376px) 640px, (min-width: 768px) 48vw, 92vw"
-        className="aspect-video md:aspect-auto md:min-h-72 lg:aspect-video lg:min-h-0"
+        // "w-full" keeps it to its half when long words make the card higher than 16:9.
+        className="aspect-video w-full md:aspect-auto md:min-h-72 lg:aspect-video lg:min-h-0"
       />
       <div className="flex flex-col justify-center px-[min(1rem,4.5vw)] pt-3.5 pb-4.5 md:p-6 lg:p-8 xl:p-11">
         <Words post={post} categories={categories} nameAs={nameAs} isLarge />

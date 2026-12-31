@@ -110,57 +110,81 @@ function Lines({ lines, inline }: { lines: Inline[][]; inline: DrawInline }) {
   ));
 }
 
-/** A table that is wider than a phone scrolls inside its own frame, also with the keyboard, and never the page. */
+/**
+ * A table of three columns or more does not fit on a phone. There each row stands as a small block, with the name of
+ * the column above each value, so nothing is hidden at the side. The roles keep it a table for screen readers. A table
+ * that is still wider scrolls inside its own frame, also with the keyboard, and never the page.
+ */
 function Table({ rows, inline }: { rows: Inline[][][]; inline: DrawInline }) {
   const [head, ...body] = rows;
+  const isWide = head.length > 2;
   return (
-    <div
-      role="region"
-      aria-label={`Table: ${head.map((cell) => cell.map(({ text }) => text).join("")).join(", ")}`}
-      tabIndex={0}
-      className="overflow-x-auto rounded-raised border border-line"
-    >
-      <table
-        className={cn(
-          "w-full border-collapse text-left text-base leading-normal wrap-normal",
-          head.length > 2 && "min-w-[min(34rem,150vw)]",
-        )}
+    <div className="@container">
+      <div
+        role="region"
+        aria-label={`Table: ${head.map((cell) => cell.map(({ text }) => text).join("")).join(", ")}`}
+        tabIndex={0}
+        className="overflow-x-auto rounded-raised border border-line"
       >
-        <thead className="bg-stage text-navy">
-          <tr>
-            {head.map((cell, index) => (
-              <th
-                key={index}
-                scope="col"
-                className="px-3.5 py-2.5 align-bottom font-semibold md:px-4.5 md:py-3"
-              >
-                {inline(cell)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line border-t border-line">
-          {body.map((row, place) => (
-            <tr key={place}>
-              {row.map((cell, index) => {
-                const Cell = index === 0 ? "th" : "td";
-                return (
-                  <Cell
-                    key={index}
-                    scope={index === 0 ? "row" : undefined}
-                    className={cn(
-                      "px-3.5 py-2.5 align-top md:px-4.5 md:py-3",
-                      index === 0 && "font-semibold text-navy",
-                    )}
-                  >
-                    {inline(cell)}
-                  </Cell>
-                );
-              })}
+        <table
+          role="table"
+          className={cn(
+            "w-full border-collapse text-left text-base leading-normal wrap-normal",
+            isWide && "@max-lg:block @max-lg:wrap-anywhere",
+          )}
+        >
+          <thead role="rowgroup" className={cn("bg-stage text-navy", isWide && "@max-lg:sr-only")}>
+            <tr role="row">
+              {head.map((cell, index) => (
+                <th
+                  key={index}
+                  role="columnheader"
+                  scope="col"
+                  className="px-3.5 py-2.5 align-bottom font-semibold md:px-4.5 md:py-3"
+                >
+                  {inline(cell)}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody
+            role="rowgroup"
+            className={cn(
+              "divide-y divide-line border-t border-line",
+              isWide && "@max-lg:block @max-lg:border-t-0",
+            )}
+          >
+            {body.map((row, place) => (
+              <tr key={place} role="row" className={cn(isWide && "@max-lg:block @max-lg:pb-3")}>
+                {row.map((cell, index) => {
+                  const Cell = index === 0 ? "th" : "td";
+                  return (
+                    <Cell
+                      key={index}
+                      role={index === 0 ? "rowheader" : "cell"}
+                      scope={index === 0 ? "row" : undefined}
+                      className={cn(
+                        "px-3.5 py-2.5 align-top md:px-4.5 md:py-3",
+                        index === 0 && "font-semibold text-navy",
+                        isWide && "@max-lg:block",
+                        isWide &&
+                          (index === 0 ? "@max-lg:bg-stage @max-lg:py-2" : "@max-lg:pt-2.5 @max-lg:pb-0"),
+                      )}
+                    >
+                      {isWide && index > 0 && (
+                        <span aria-hidden className="block text-sm font-semibold text-slate @lg:hidden">
+                          {inline(head[index] ?? [])}
+                        </span>
+                      )}
+                      {inline(cell)}
+                    </Cell>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
