@@ -5,13 +5,23 @@ import { formatAgo, formatWhen } from "@/lib/admin/dates";
 import type { Activity } from "@/lib/admin/queries";
 
 /** The word for one item of each table, and the page where it is changed. */
-const AREAS: Record<string, { noun: string; path: string; hasOwnPage: boolean }> = {
+const AREAS: Record<
+  string,
+  { noun: string; path: string; hasOwnPage: boolean; words?: Partial<typeof ACTIONS> }
+> = {
   products: { noun: "Product", path: ADMIN_ROUTES.products, hasOwnPage: true },
   services: { noun: "Service", path: ADMIN_ROUTES.services, hasOwnPage: true },
   categories: { noun: "Category", path: ADMIN_ROUTES.categories, hasOwnPage: false },
   projects: { noun: "Work photo", path: ADMIN_ROUTES.projects, hasOwnPage: true },
   clients: { noun: "Client", path: ADMIN_ROUTES.clients, hasOwnPage: true },
   faqs: { noun: "Question", path: ADMIN_ROUTES.faqs, hasOwnPage: true },
+  blog_posts: {
+    noun: "Blog post",
+    path: ADMIN_ROUTES.blog,
+    hasOwnPage: true,
+    // It can also wait for its date.
+    words: { shown: "set to go live", hidden: "changed to a draft" },
+  },
   product_models: { noun: "Model", path: ADMIN_ROUTES.models, hasOwnPage: true },
   site_settings: { noun: "Website Settings", path: ADMIN_ROUTES.settings, hasOwnPage: false },
   page_seo: { noun: "Words in Google", path: ADMIN_ROUTES.seo, hasOwnPage: false },
@@ -70,7 +80,7 @@ export function ActivityList({ activity }: { activity: Activity[] }) {
                 </AdminLink>
               )}{" "}
               <span className="text-slate">
-                {area.noun} {ACTIONS[entry.action]}
+                {area.noun} {area.words?.[entry.action] ?? ACTIONS[entry.action]}
               </span>
             </p>
             <p className="shrink-0 text-right text-sm text-slate" title={formatWhen(entry.created_at)}>

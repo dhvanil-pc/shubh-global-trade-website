@@ -318,14 +318,14 @@
   --group-space: 1.125rem;
   --heading-space: 0.375rem;
   --menu-pad: 0.75rem;
-  @media (height < 52rem) {
+  @media (height < 55rem) {
     --brand: 3.75rem;
     --row: 2.5rem;
     --account: 2.75rem;
     --group-space: 0.875rem;
     --menu-pad: 0.5rem;
   }
-  @media (height < 47rem) {
+  @media (height < 49.5rem) {
     --brand: 3.5rem;
     --row: 2.25rem;
     --account: 2.5rem;
@@ -333,12 +333,15 @@
     --heading-space: 0.25rem;
     --menu-pad: 0.375rem;
   }
-  @media (height < 42rem) {
+  @media (height < 44.25rem) {
     --row: 2rem;
     --account: 2.375rem;
     --group-space: 0.625rem;
     --heading-space: 0.1875rem;
     --menu-pad: 0.375rem;
+  }
+  @media (height < 40.25rem) {
+    --row: 1.875rem;
   }
 }
 

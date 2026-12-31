@@ -55,26 +55,39 @@ interface ReaderOptions<T> {
   read: (client: SupabaseClient) => Promise<T>;
   /** The saved copy that ships with the site. */
   saved: () => T;
+  /**
+   * For content that changes without anybody saving something. An older copy is not shown, except when Supabase
+   * does not answer. Without it a copy is renewed every five minutes, and one visitor still sees the old one.
+   */
+  freshSeconds?: number;
+}
+
+/** What was read, and when. */
+interface Kept<T> {
+  found: T;
+  readAt: number;
 }
 
 /**
  * Database first. The saved copy is used only when Supabase is not set up or cannot be reached.
  * An empty or shorter answer from Supabase is a real answer and is shown as it is.
  */
-export function createCachedReader<T extends object>({ name, read, saved }: ReaderOptions<T>) {
+export function createCachedReader<T extends object>({ name, read, saved, freshSeconds }: ReaderOptions<T>) {
   /** Its own pause: while one reader cannot be served, the other keeps its good copy. */
   let retryAt = 0;
-  let underway: { since: number; answer: Promise<T> } | null = null;
+  /** The same pause for renewing a copy that is still there. */
+  let renewAt = 0;
+  let underway: { since: number; answer: Promise<Kept<T>> } | null = null;
 
   /**
    * Visitors who arrive while the copy is renewed wait for the same answer, so a crowd costs one read. A read that
    * began before a change is done again: Next.js would keep what stood there before as if it were new.
    */
-  function readOnce(connection: SupabaseSettings): Promise<T> {
+  function readOnce(connection: SupabaseSettings): Promise<Kept<T>> {
     const since = changes.count;
     if (underway?.since === since) return underway.answer;
     const answer = read(createVisitorClient(connection))
-      .then((found) => (since === changes.count ? found : readOnce(connection)))
+      .then((found) => (since === changes.count ? { found, readAt: Date.now() } : readOnce(connection)))
       .finally(() => {
         if (underway?.answer === answer) underway = null;
       });
@@ -84,10 +97,23 @@ export function createCachedReader<T extends object>({ name, read, saved }: Read
 
   /** Errors are not cached, so a failed read can never replace the last good answer. */
   const readCached = (connection: SupabaseSettings) =>
-    unstable_cache(() => readOnce(connection), [name, connection.url], {
+    unstable_cache(() => readOnce(connection), [name, "with-time", connection.url], {
       tags: [CONTENT_TAG],
-      revalidate: REVALIDATE_SECONDS,
+      revalidate: freshSeconds ?? REVALIDATE_SECONDS,
     })();
+
+  /** Next.js gives out an old copy once more while it fetches the new one. This waits for the new one instead. */
+  async function readFresh(connection: SupabaseSettings): Promise<T> {
+    const kept = await readCached(connection);
+    const isOld = freshSeconds !== undefined && Date.now() - kept.readAt > freshSeconds * 1000;
+    if (!isOld || Date.now() < renewAt) return kept.found;
+    try {
+      return (await readOnce(connection)).found;
+    } catch {
+      renewAt = Date.now() + RETRY_AFTER_MS;
+      return kept.found;
+    }
+  }
 
   return cache(async (): Promise<T & { source: ContentSource }> => {
     const connection = getSupabaseSettings();
@@ -100,7 +126,7 @@ export function createCachedReader<T extends object>({ name, read, saved }: Read
     }
     if (Date.now() >= retryAt) {
       try {
-        return { ...(await readCached(connection)), source: "database" };
+        return { ...(await readFresh(connection)), source: "database" };
       } catch (error) {
         retryAt = Date.now() + RETRY_AFTER_MS;
         const reason = error instanceof Error ? error.message : String(error);

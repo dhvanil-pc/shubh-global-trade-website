@@ -11,12 +11,14 @@ import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result"
 import { GONE, idSchema, INVALID, itemTableSchema, oldPictures, saveItem } from "@/lib/admin/save-item";
 import { admitAdmin } from "@/lib/auth/require-admin";
 import { modelToRow, productToRow, serviceToRow } from "@/lib/catalog/rows";
+import { postToRow } from "@/lib/blog/rows";
 import { clientToRow, faqToRow, projectToRow } from "@/lib/site/rows";
 import { CONTENT_TAG } from "@/lib/supabase/cached-reader";
+import { postSchema } from "@/schemas/blog";
 import { modelSchema, productSchema, serviceSchema } from "@/schemas/catalog";
 import { clientSchema, faqSchema, projectSchema } from "@/schemas/site";
 
-/** Products, services, projects, clients and questions: saving, showing, ordering and deleting. */
+/** Products, services, projects, clients, questions and blog posts: saving, showing, ordering and deleting. */
 
 export async function saveProduct(id: string | null, input: unknown) {
   const [admin, before] = await Promise.all([admitAdmin(), oldPictures("products", id)]);
@@ -62,6 +64,17 @@ export async function saveFaq(id: string | null, input: unknown) {
   return data ? saveItem(admin, "faqs", id, faqToRow(data)) : failure(INVALID);
 }
 
+export async function savePost(id: string | null, input: unknown) {
+  const [admin, before] = await Promise.all([admitAdmin(), oldPictures("blog_posts", id)]);
+  if (!admin.ok) return admin;
+  const { data } = postSchema.safeParse(input);
+  return data ? saveItem(admin, "blog_posts", id, postToRow(data), before) : failure(INVALID);
+}
+
+/** What a value refused by the rules of the table means. A blog post only goes live when it is complete. */
+const UNFINISHED_POST =
+  "This post is not finished. Open it and check that it has a summary, a photo and a text, then try again.";
+
 export async function setPublished(table: string, id: string, isPublished: boolean): Promise<ActionResult> {
   const admin = await admitAdmin();
   if (!admin.ok) return admin;
@@ -75,6 +88,7 @@ export async function setPublished(table: string, id: string, isPublished: boole
     .update({ is_published: parsed.data.isPublished })
     .eq("id", parsed.data.id)
     .select("id");
+  if (error?.code === "23514" && parsed.data.table === "blog_posts") return failure(UNFINISHED_POST);
   if (error) return databaseFailure(error);
   if (data.length === 0) return failure(GONE);
   updateTag(CONTENT_TAG);
@@ -88,6 +102,7 @@ const LIST_PATHS: Record<ItemTable, string> = {
   clients: ADMIN_ROUTES.clients,
   faqs: ADMIN_ROUTES.faqs,
   product_models: ADMIN_ROUTES.models,
+  blog_posts: ADMIN_ROUTES.blog,
 };
 
 /** Deletes one item from its own page, then opens the list it belonged to. */
@@ -117,7 +132,8 @@ export async function saveOrder(table: string, ids: string[]): Promise<ActionRes
   const { client } = admin;
   const parsed = z
     .object({
-      list: z.enum([...itemTableSchema.options, "categories"]),
+      // Blog posts stand in the order of their dates.
+      list: z.enum([...itemTableSchema.exclude(["blog_posts"]).options, "categories"]),
       ids: z.array(idSchema).min(1).max(500),
     })
     .safeParse({ list: table, ids });

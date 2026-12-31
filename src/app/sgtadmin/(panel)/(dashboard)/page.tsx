@@ -68,6 +68,14 @@ const HOW_TO: { question: string; steps: string[]; needsAi?: boolean }[] = [
     ],
   },
   {
+    question: "How do I write a blog post?",
+    steps: [
+      "Open Blog and press Add post. Write the title, a summary and the text, and add a photo.",
+      "Choose Draft to keep it to yourself, Live to show it now, or Scheduled for a day and time.",
+      "Press Add post. A scheduled post goes live by itself.",
+    ],
+  },
+  {
     question: "How do I hide something?",
     steps: [
       "Open the list, for example Products or Our Work.",
@@ -300,10 +308,16 @@ function MostRequested({ items }: { items: DashboardSummary["most_asked"] }) {
 }
 
 function ContentSummary({ summary }: { summary: DashboardSummary }) {
-  const rows: { label: string; href: string; shown?: Shown }[] = [
+  const rows: { label: string; href: string; shown?: Shown; otherWords?: string }[] = [
     { label: "Products", href: ADMIN_ROUTES.products, shown: summary.products },
     { label: "Product Range", href: ADMIN_ROUTES.models, shown: summary.models },
     { label: "Services", href: ADMIN_ROUTES.services, shown: summary.services },
+    {
+      label: "Blog",
+      href: ADMIN_ROUTES.blog,
+      shown: summary.posts,
+      otherWords: "not live yet",
+    },
     { label: "Our Work", href: ADMIN_ROUTES.projects, shown: summary.projects },
     { label: "Clients", href: ADMIN_ROUTES.clients, shown: summary.clients },
     { label: "FAQs", href: ADMIN_ROUTES.faqs, shown: summary.faqs },
@@ -311,13 +325,13 @@ function ContentSummary({ summary }: { summary: DashboardSummary }) {
   return (
     <ul className={LIST}>
       {rows.map(
-        ({ label, href, shown }) =>
+        ({ label, href, shown, otherWords = "hidden" }) =>
           shown && (
             <li key={label} className="last:-mb-2">
               <AdminLink href={href} className={LIST_ROW}>
                 <span className="font-medium text-navy group-hover:text-blue">{label}</span>
                 <span className="text-slate">
-                  {shown.total > shown.visible && `${shown.total - shown.visible} hidden, `}
+                  {shown.total > shown.visible && `${shown.total - shown.visible} ${otherWords}, `}
                   <span className="figures text-navy">{shown.visible}</span> on website
                 </span>
               </AdminLink>

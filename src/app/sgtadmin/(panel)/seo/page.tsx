@@ -7,13 +7,14 @@ import { getSettings } from "@/lib/site";
 
 export const metadata = { title: "SEO Settings" };
 
-/** "?part=products&edit=ID" opens one entry. The product and service forms link to it. */
+/** "?part=products&edit=ID" opens one entry. The forms of products, services and blog posts link to it. */
 export default async function AdminSeoPage({ searchParams }: PageProps<"/sgtadmin/seo">) {
-  const [{ part, edit }, stored, products, services, website, { companyName }] = await Promise.all([
+  const [{ part, edit }, stored, products, services, posts, website, { companyName }] = await Promise.all([
     searchParams,
     listPageSeo(),
     listItemSeo("products"),
     listItemSeo("services"),
+    listItemSeo("blog_posts"),
     readWebsiteSeo(),
     getSettings(),
   ]);
@@ -32,6 +33,7 @@ export default async function AdminSeoPage({ searchParams }: PageProps<"/sgtadmi
         pages={pages}
         products={products}
         services={services}
+        posts={posts}
         website={website}
         companyName={companyName}
         start={{ part: [part].flat()[0], edit: [edit].flat()[0] }}

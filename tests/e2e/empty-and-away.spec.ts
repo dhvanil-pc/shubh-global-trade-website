@@ -7,6 +7,7 @@ import {
   modelRow,
   newVisitor,
   productRow,
+  postRow,
   projectRow,
   readAgain,
   serviceRow,
@@ -22,6 +23,7 @@ const FIXED_PAGES = [
   "/projects",
   "/about",
   "/contact",
+  "/blog",
   "/faqs",
   "/ahmedabad",
   "/gandhinagar",
@@ -45,6 +47,7 @@ test("a website without products, services, projects, clients and questions has 
     services: [],
     projects: [],
     faqs: [],
+    blog_posts: [],
     clients: [clientRow(1, { is_published: false })],
   });
   const visitor = await newVisitor(browser);
@@ -116,9 +119,19 @@ test("what is hidden in the panel is nowhere on the website, also not where some
     ],
     clients: [clientRow(1), clientRow(2, { name: "Secret Client", ...hidden })],
     faqs: [faqRow(1), faqRow(2, { question: "Secret question?", ...hidden })],
+    blog_posts: [
+      postRow(1, { body: "Read [the next one](/blog/test-post-2)." }),
+      postRow(2, { name: "Secret Post", ...hidden }),
+      postRow(3, { name: "Secret Later Post", publish_at: "2099-01-01T03:30:00.000Z" }),
+    ],
   });
   const visitor = await newVisitor(browser);
-  for (const path of ["/products/test-product-2", "/services/test-service-2"]) {
+  for (const path of [
+    "/products/test-product-2",
+    "/services/test-service-2",
+    "/blog/test-post-2",
+    "/blog/test-post-3",
+  ]) {
     const answer = await visitor.goto(path);
     expect(answer!.status(), path).toBe(404);
     await expect(visitor.getByRole("heading", { level: 1 })).toBeVisible();
@@ -128,12 +141,14 @@ test("what is hidden in the panel is nowhere on the website, also not where some
     ...FIXED_PAGES,
     "/products/test-product-1",
     "/services/test-service-1",
+    "/blog/test-post-1",
     "/sitemap.xml",
   ]) {
     const text = await (await visitor.request.get(path)).text();
     expect(text, path).not.toContain("Secret");
     expect(text, path).not.toContain("test-product-2");
     expect(text, path).not.toContain("test-service-2");
+    expect(text, path).not.toMatch(/test-post-[23]/);
   }
   // An old link in a message still opens the form, with nothing chosen.
   await visitor.goto("/request-a-quote?item=test-product-2");

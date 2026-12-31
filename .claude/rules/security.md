@@ -12,3 +12,4 @@
 - The AI (Google Gemini, free plan) may read and keep what it is sent. Only the website texts listed in `requestSchema` of `src/lib/admin/ai-actions.ts` go to it, never anything about an enquiry or a visitor. It is called from the server only, and its texts are never logged.
 - A new table gets row level security and explicit grants in the same migration, and the same SQL goes into `supabase/1_schema.sql`.
 - Changing the password asks for the current one first and signs out other devices.
+- Visitors read a blog post only when it is published and its date has come. The rule of the table decides this, not the page, so a draft or a scheduled post cannot be read through the interface of Supabase either.

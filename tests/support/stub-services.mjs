@@ -137,6 +137,38 @@ const faq = {
   link_href: "/products",
   ...listed,
 };
+/** Three blog posts: one that visitors can read, one that waits for its date and one that is not finished. */
+const post = {
+  id: "00000000-0000-4000-8000-0000000000c1",
+  slug: "database-only-post",
+  name: "Database Only Post",
+  short_description: "A post that exists only in the test database.",
+  body: "The first paragraph.\n\n## A heading\n\n- One point\n- Another point with a [link](/products)",
+  image: picture,
+  seo_title: null,
+  seo_description: null,
+  is_published: true,
+  publish_at: "2026-11-02T03:30:00.000Z",
+  created_at: "2026-11-01T08:00:00.000Z",
+  updated_at: "2026-11-01T08:00:00.000Z",
+};
+const waitingPost = {
+  ...post,
+  id: "00000000-0000-4000-8000-0000000000c2",
+  slug: "waiting-post",
+  name: "Waiting Post",
+  publish_at: "2099-01-01T03:30:00.000Z",
+};
+const draftPost = {
+  ...post,
+  id: "00000000-0000-4000-8000-0000000000c3",
+  slug: "draft-post",
+  name: "Draft Post",
+  body: "",
+  image: null,
+  is_published: false,
+  publish_at: null,
+};
 const settings = {
   id: true,
   company_name: "Database Water Company",
@@ -187,6 +219,7 @@ const summary = {
   clients: { total: 1, visible: 1 },
   models: { total: 1, visible: 1 },
   faqs: { total: 2, visible: 1 },
+  posts: { total: 3, visible: 1 },
   // 30 days up to today: 5 enquiries on the tenth day and 2 on the last one.
   trend: Array.from({ length: 30 }, (_, index) => ({
     day: new Date(Date.now() - (29 - index) * 86_400_000).toLocaleDateString("en-CA", {
@@ -231,6 +264,7 @@ const tables = {
   projects: [project],
   clients: [client],
   faqs: [faq],
+  blog_posts: [post, waitingPost, draftPost],
   site_settings: [settings],
   page_seo: [{ path: "/about", title: "Database about title", description: "Database about text." }],
   enquiries,
@@ -245,10 +279,24 @@ const isWanted = (row, [column, filter]) => {
   if (filter.startsWith("eq.")) return value === filter.slice(3);
   if (filter.startsWith("ilike.")) return value.includes(filter.slice(6).replaceAll("%", ""));
   if (filter.startsWith("gte.")) return value >= new Date(filter.slice(4)).toISOString();
+  if (filter.startsWith("lte.")) return row[column] !== null && new Date(value) <= new Date(filter.slice(4));
   if (filter.startsWith("lt.")) return value < new Date(filter.slice(3)).toISOString();
   if (filter.startsWith("in.(")) return filter.slice(4, -1).replaceAll('"', "").split(",").includes(value);
   return true;
 };
+
+/** What a visitor may read, as the rules of the real database say it. A scheduled post is there from its date. */
+const isOnWebsite = (table, row) =>
+  row.is_published !== false && (table !== "blog_posts" || new Date(row.publish_at) <= new Date());
+
+/** What the real database does with a blog post before it keeps it, see date_blog_post in supabase/1_schema.sql. */
+function datePost(row, old) {
+  if (!row.is_published || row.publish_at) return;
+  const now = new Date().toISOString();
+  row.publish_at = old?.publish_at && old.publish_at <= now ? old.publish_at : now;
+}
+const isUnfinished = (row) =>
+  row.is_published && !(row.short_description?.trim() && row.body?.trim() && row.image);
 
 /** The short forms the lists ask for: the first photo, the models, and what an item belongs to. */
 function withNames(table, row) {
@@ -275,11 +323,12 @@ function inOrder(rows, order) {
   if (!order) return rows;
   const rules = order.split(",").map((rule) => rule.split("."));
   return rows.toSorted((one, other) => {
-    for (const [column, direction] of rules) {
+    for (const [column, direction, nulls] of rules) {
       const [first, second] = [one[column] ?? null, other[column] ?? null];
       if (first === second) continue;
-      if (first === null) return 1;
-      if (second === null) return -1;
+      const missing = nulls === "nullsfirst" ? -1 : 1;
+      if (first === null) return missing;
+      if (second === null) return -missing;
       const difference = typeof first === "number" ? first - second : String(first).localeCompare(second);
       if (difference !== 0) return direction === "desc" ? -difference : difference;
     }
@@ -303,6 +352,10 @@ function summaryNow() {
     clients: shown("clients"),
     models: shown("product_models"),
     faqs: shown("faqs"),
+    posts: {
+      total: tables.blog_posts.length,
+      visible: tables.blog_posts.filter((row) => isOnWebsite("blog_posts", row)).length,
+    },
     enquiries: {
       ...summary.enquiries,
       new: withStatus("new").length,
@@ -362,6 +415,7 @@ function change(table, method, params, body) {
     for (const row of touched) {
       const old = { ...row };
       Object.assign(row, body, { updated_at: now });
+      if (table === "blog_posts") datePost(row, old);
       if (table === "enquiries") recordChange(old, row);
       if (table === "enquiry_notes") record(row.enquiry_id, "note_edited");
     }
@@ -372,7 +426,7 @@ function change(table, method, params, body) {
     const old = tables[table].find((row) => row[key] === values[key] && values[key] !== undefined);
     if (old) return Object.assign(old, values, { updated_at: now });
     // A column that is not filled in is empty, not missing.
-    const isItem = table === "products" || table === "services";
+    const isItem = ["products", "services", "blog_posts"].includes(table);
     const row = {
       ...(key === "id" && { id: randomUUID() }),
       ...(isItem && { seo_title: null, seo_description: null }),
@@ -387,6 +441,7 @@ function change(table, method, params, body) {
         search_text: `${row.name} ${row.item}`.toLowerCase(),
       });
     if (table === "enquiry_notes") record(row.enquiry_id, "note_added");
+    if (table === "blog_posts") datePost(row);
     tables[table].push(row);
     return row;
   });
@@ -485,6 +540,16 @@ createServer(async (request, response) => {
             isWanted({ id: row.product_id }, ["id", searchParams.get("id")]),
           );
         if (isInUse) return reply(409, { code: "23503", message: "stub: still in use" });
+        if (table === "blog_posts" && body) {
+          const before = tables.blog_posts.filter((row) =>
+            [...searchParams].every((filter) => isWanted(row, filter)),
+          );
+          const values = JSON.parse(body);
+          const after =
+            request.method === "PATCH" ? before.map((row) => ({ ...row, ...values })) : [values].flat();
+          if (after.some(isUnfinished))
+            return reply(400, { code: "23514", message: "stub: complete_before_live" });
+        }
         const changed = change(table, request.method, searchParams, body ? JSON.parse(body) : null);
         if (request.headers.accept?.includes("vnd.pgrst.object")) return reply(200, changed[0] ?? null);
         return reply(200, changed);
@@ -496,7 +561,7 @@ createServer(async (request, response) => {
     // Row level security: without a login only what is on the website can be read.
     const isVisitor = !request.headers.authorization?.includes(".");
     const found = tables[table]
-      .filter((row) => !isVisitor || row.is_published !== false)
+      .filter((row) => !isVisitor || isOnWebsite(table, row))
       .filter((row) => [...searchParams].every((filter) => isWanted(row, filter)))
       .map((row) => withNames(table, row));
     const first = Number(searchParams.get("offset") ?? 0);

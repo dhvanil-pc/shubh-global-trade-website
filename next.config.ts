@@ -24,6 +24,7 @@ const PUBLIC_PAGES = [
   "/",
   "/products/:path*",
   "/services/:path*",
+  "/blog/:path*",
   "/:page(projects|about|contact|faqs|request-a-quote|privacy|ahmedabad|gandhinagar)",
 ];
 

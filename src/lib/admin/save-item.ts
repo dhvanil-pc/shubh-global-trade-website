@@ -28,6 +28,7 @@ export const itemTableSchema = z.enum([
   "clients",
   "faqs",
   "product_models",
+  "blog_posts",
 ]);
 
 /** The place in a list is changed by saveOrder() only: a form that was open for a while holds an old one. */
@@ -40,6 +41,7 @@ const PICTURE_COLUMN = {
   product_models: "images",
   projects: "image",
   clients: "logo",
+  blog_posts: "image",
 };
 
 /**

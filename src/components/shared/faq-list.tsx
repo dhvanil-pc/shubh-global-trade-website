@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Disclosure } from "@/components/shared/disclosure";
 import { OneOpen } from "@/components/shared/one-open";
-import { productPath, ROUTES, servicePath } from "@/config/routes";
-import { getCatalog } from "@/lib/catalog";
+import { openPages } from "@/lib/open-pages";
 import { cn, paragraphs } from "@/lib/utils";
 import type { Faq } from "@/types/site";
 
@@ -12,15 +11,8 @@ import type { Faq } from "@/types/site";
  * the short answer and stands out.
  */
 export async function FaqList({ faqs, nameAs }: { faqs: Faq[]; nameAs?: "h2" | "h3" }) {
-  const { products, services } = await getCatalog();
-  /* A product or service can be hidden, deleted or get a new address. A link to its old page is left out. */
-  const itemPages = new Set([
-    ...products.map(({ slug }) => productPath(slug)),
-    ...services.map(({ slug }) => servicePath(slug)),
-  ]);
-  const isOnWebsite = (href: string) =>
-    itemPages.has(href) ||
-    !(href.startsWith(`${ROUTES.products}/`) || href.startsWith(`${ROUTES.services}/`));
+  /* A link to a product or service that is hidden now is left out. */
+  const isOnWebsite = await openPages();
 
   return (
     <OneOpen>

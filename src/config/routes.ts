@@ -8,6 +8,7 @@ export const ROUTES = {
   about: "/about",
   contact: "/contact",
   faqs: "/faqs",
+  blog: "/blog",
   ahmedabad: "/ahmedabad",
   gandhinagar: "/gandhinagar",
   quote: "/request-a-quote",
@@ -16,6 +17,7 @@ export const ROUTES = {
 
 export const productPath = (slug: string) => `${ROUTES.products}/${slug}`;
 export const servicePath = (slug: string) => `${ROUTES.services}/${slug}`;
+export const postPath = (slug: string) => `${ROUTES.blog}/${slug}`;
 
 /** Opens the quote form with a product or service, and a capacity, already filled in. */
 export function quotePath({ item, capacity }: { item?: string; capacity?: number } = {}): string {

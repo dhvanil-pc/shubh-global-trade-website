@@ -125,7 +125,14 @@ interface SaveItemOptions<Input extends FieldValues, T> {
   id: string | null;
   listPath: string;
   save: (id: string | null, values: T) => Promise<ActionResult<{ id: string }>>;
+  /** The names of the boxes, where they are not the usual ones. */
+  fieldNames?: Record<string, string>;
+  /** What to say when it worked. */
+  savedText?: (values: T) => string;
 }
+
+const usualText = ({ isPublished }: { isPublished: boolean }) =>
+  isPublished ? "Saved. Visitors see the new version now." : "Saved. It is still hidden from visitors.";
 
 /** Saving one item of a list. A new item opens the list, which says that it was added. */
 export function useSaveItem<Input extends FieldValues, T extends Input & { isPublished: boolean }>({
@@ -133,6 +140,8 @@ export function useSaveItem<Input extends FieldValues, T extends Input & { isPub
   id,
   listPath,
   save,
+  fieldNames,
+  savedText = usualText,
 }: SaveItemOptions<Input, T>) {
   const router = useRouter();
   /** Until the list is on screen. The button stays busy, so a second press cannot add the item again. */
@@ -146,12 +155,7 @@ export function useSaveItem<Input extends FieldValues, T extends Input & { isPub
       return null;
     }
     startFrom(values);
-    return {
-      ok: true,
-      text: values.isPublished
-        ? "Saved. Visitors see the new version now."
-        : "Saved. It is still hidden from visitors.",
-    };
-  });
+    return { ok: true, text: savedText(values) };
+  }, fieldNames);
   return { ...saving, isLeaving };
 }

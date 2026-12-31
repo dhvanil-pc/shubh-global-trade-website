@@ -64,11 +64,12 @@ Menu names in Supabase change from time to time. If a name differs, look for the
 | **Categories**       | Keep similar products together on the Products page. **Manage products** decides what is in a category                                                                                                                                                    |
 | **Services**         | The same as Products, for your services                                                                                                                                                                                                                   |
 | **Enquiries**        | Every message from the forms. Search, choose a status or dates, and press a row to open it at the side: call, WhatsApp or email the person, change the status, plan a follow-up, write notes that only you can see. **Export CSV** gives a file for Excel |
+| **Blog**             | Short guides for visitors and for Google. A **Draft** is only seen by you, **Live** is on the website, and **Scheduled** goes live by itself on the day and time you choose. The buttons above the text add a heading, a list, bold words or a link       |
 | **Our Work**         | Photos of finished work, as pictures or as a list. **Show on the homepage too** puts one on the homepage (the first 7)                                                                                                                                    |
 | **Clients**          | Names and logos. Five stand in a row on a computer, two on a phone                                                                                                                                                                                        |
 | **FAQs**             | The questions and answers on the FAQs page and the homepage                                                                                                                                                                                               |
 | **Website Settings** | Business name, company logo, phone numbers, email, WhatsApp, address, map, opening hours and social links. Every page follows. **Admin Menu Preferences** shows or hides the menus of the panel                                                           |
-| **SEO Settings**     | The words Google shows for each page, product and service, with a preview and advice on the length, the picture beside a shared link, and the codes of Google Search Console and Bing                                                                     |
+| **SEO Settings**     | The words Google shows for each page, product, service and blog post, with a preview and advice on the length, the picture beside a shared link, and the codes of Google Search Console and Bing                                                          |
 | **Admin Profile**    | Your name, your password and signing out                                                                                                                                                                                                                  |
 
 - A login ends after 8 hours without use, and after 3 days in any case. Then sign in again.
@@ -120,6 +121,8 @@ Good to know:
 
 The website keeps a saved copy of the original content in `src/content` (`catalog-seed.ts`, `projects.ts`, `clients.ts`, `faqs.ts`, `site-settings.ts` and `page-meta.ts`).
 
+Blog posts have no saved copy: they stand in the database only. While it is away, visitors see the copy the website still has, and after a restart a short sentence with a link to the questions page.
+
 | Situation                                                              | What visitors see                                                           |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Supabase not set up                                                    | The saved copy                                                              |
@@ -156,7 +159,7 @@ src/app          Pages. (site) is public, admin is the panel
 src/components   ui (basic parts), shared, layout, home, catalog, forms, admin
 src/config       site.ts (website address), server-settings.ts (private keys), routes, navigation
 src/content      Page texts, and the saved copy of everything the admin panel can change
-src/lib          catalog, site (settings, projects, clients, FAQs), admin (reads and saves), auth, email, inquiry, seo, supabase
+src/lib          catalog, site (settings, projects, clients, FAQs), blog, admin (reads and saves), auth, email, inquiry, seo, supabase
 src/schemas      Rules for every form, shared by browser and server
 supabase         SQL files, numbered in the order to run them
 docs             Going online, backup, handover, verified facts, redesign and SEO plan, performance, open questions for the owner

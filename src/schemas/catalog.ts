@@ -12,7 +12,7 @@ const optionalText = (max: number, message: string) =>
     .transform((value) => value || null)
     .nullable();
 
-const slug = z
+export const slug = z
   .string()
   .trim()
   .min(1, "Enter a page address, for example commercial-ro.")

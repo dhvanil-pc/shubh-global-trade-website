@@ -30,6 +30,12 @@ export const savedPages: PageSeo[] = [
       "Photos of completed work: RO systems from 25 to 120 LPH with water coolers, under-counter RO, a 1,500 litre softener with carbon filter, and a pool filter.",
   },
   {
+    path: "/blog",
+    title: "Water Treatment Blog: RO, Softeners, Pumps and TDS | Gujarat",
+    description:
+      "Short guides in simple English for homes and businesses in Ahmedabad and Gandhinagar: TDS, hard water, RO filters, plant sizes and low water pressure.",
+  },
+  {
     path: "/about",
     title: "About Us: Water Treatment Since 2009 | Shubh Global Trade",
     description:

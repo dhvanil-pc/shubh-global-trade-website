@@ -196,8 +196,15 @@ export function PageSeoForm({ page, entry, usualPicture, onClose }: EntryFormPro
   );
 }
 
+/** Where each kind of item is stored and changed, and what it is called. */
+const ITEMS = {
+  products: { table: "products", path: ADMIN_ROUTES.products, noun: "product", summary: "subtitle" },
+  services: { table: "services", path: ADMIN_ROUTES.services, noun: "service", summary: "subtitle" },
+  posts: { table: "blog_posts", path: ADMIN_ROUTES.blog, noun: "blog post", summary: "summary" },
+} as const;
+
 export function ItemSeoForm({ entry, usualPicture, onClose }: EntryFormProps) {
-  const table = entry.part === "services" ? "services" : "products";
+  const { table, path, noun, summary } = ITEMS[entry.part === "pages" ? "products" : entry.part];
   const form = useForm<ItemSeoValues>({
     resolver: itemRules,
     shouldFocusError: false,
@@ -213,11 +220,11 @@ export function ItemSeoForm({ entry, usualPicture, onClose }: EntryFormProps) {
       onCancel={() => onClose(false)}
       preview={<EntryPreview entry={entry} image={entry.image ?? usualPicture ?? COMPANY_PICTURE} />}
     >
-      <GoogleWords titleHint="Leave empty to use the name." textHint="Leave empty to use the subtitle." />
+      <GoogleWords titleHint="Leave empty to use the name." textHint={`Leave empty to use the ${summary}.`} />
       <p className="px-1 text-slate">
         A shared link shows the main photo.{" "}
-        <AdminLink href={`${ADMIN_ROUTES[table]}/${entry.key}`} className="text-link font-semibold">
-          Change the photos of this {table === "products" ? "product" : "service"}
+        <AdminLink href={`${path}/${entry.key}`} className="text-link font-semibold">
+          Change the photos of this {noun}
         </AdminLink>
       </p>
     </ItemForm>

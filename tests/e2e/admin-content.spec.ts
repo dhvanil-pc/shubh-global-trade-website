@@ -8,6 +8,7 @@ import {
   openSections,
   PICTURE,
   productRow,
+  postRow,
   projectRow,
   readStub,
   serviceRow,
@@ -136,6 +137,14 @@ const FULL: {
     table: "faqs",
     row: faqRow(1, { answer: "Short.\n\nLong.", link_label: "See all products", link_href: "/products" }),
   },
+  {
+    kind: "blog post",
+    path: `blog/${postRow(1).id}`,
+    label: "Title",
+    column: "name",
+    table: "blog_posts",
+    row: postRow(1, { body: "First.\n\n## Second\n\n- Third" }),
+  },
 ];
 
 for (const { kind, path, label, column, table, row, follows } of FULL)
@@ -148,7 +157,7 @@ for (const { kind, path, label, column, table, row, follows } of FULL)
     await expect(savedMessage(page)).toBeVisible();
     const [write] = await writesOf(page);
     // The words in Google and the order have a form of their own, and the database keeps the dates itself.
-    const NOT_SENT = ["id", "created_at", "sort_order", "seo_title", "seo_description"];
+    const NOT_SENT = ["id", "created_at", "updated_at", "sort_order", "seo_title", "seo_description"];
     const kept = Object.fromEntries(Object.entries(row).filter(([name]) => !NOT_SENT.includes(name)));
     expect(write).toMatchObject({ method: "PATCH", table });
     expect(write.search).toContain(`id=eq.${row.id}`);
@@ -334,12 +343,20 @@ test("a list of more than 20 comes on pages, and search and filter look through 
 });
 
 test("a list with nothing in it says how to start", async ({ page }) => {
-  await openWith(page, "products", { products: [], product_models: [], projects: [], clients: [], faqs: [] });
+  await openWith(page, "products", {
+    products: [],
+    product_models: [],
+    projects: [],
+    clients: [],
+    faqs: [],
+    blog_posts: [],
+  });
   for (const [path, noun] of [
     ["products", "product"],
     ["services", "service"],
     ["projects", "work photo"],
     ["clients", "client"],
+    ["blog", "blog post"],
     ["faqs", "question"],
   ]) {
     await page.goto(`${SITE}/sgtadmin/${path}`);

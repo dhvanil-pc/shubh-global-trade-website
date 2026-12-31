@@ -110,6 +110,25 @@ export const faqRow = (number: number, values: Row = {}): Row => ({
   ...listed(number),
   ...values,
 });
+/** Live since a day in October 2026. The higher number is the newer one. */
+export const postRow = (number: number, values: Row = {}): Row => {
+  const { is_published, created_at } = listed(number);
+  return {
+    id: id("ab", number),
+    slug: `test-post-${number}`,
+    name: `Test Post ${number}`,
+    short_description: `The summary of post ${number}.`,
+    body: "The first paragraph.",
+    image: PICTURE,
+    seo_title: null,
+    seo_description: null,
+    is_published,
+    publish_at: created_at,
+    created_at,
+    updated_at: created_at,
+    ...values,
+  };
+};
 export const settingsRow = (values: Row = {}): Row => ({
   id: true,
   company_name: "Database Water Company",

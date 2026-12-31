@@ -4,7 +4,7 @@ import { FIRST_LOGO, isFirstLogo, logoOnDarkFor } from "@/config/logo";
 import type { Client, Faq, PageSeo, Project, SiteSettings, WebsiteSeo } from "@/types/site";
 
 /** Database rows and their translation to the types used by the site. Rows are checked, not trusted. */
-const sizedImage = z.object({
+export const sizedImage = z.object({
   src: z.string().min(1),
   alt: z.string().default(""),
   width: z.number().positive(),

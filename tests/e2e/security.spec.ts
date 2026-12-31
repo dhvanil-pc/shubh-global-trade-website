@@ -33,6 +33,9 @@ const PAGES = [
   "/clients",
   "/clients/new",
   `/clients/${ID}b2`,
+  "/blog",
+  "/blog/new",
+  `/blog/${ID}c1`,
   "/faqs",
   "/faqs/new",
   `/faqs/${ID}b3`,
@@ -442,6 +445,8 @@ test("nothing a visitor receives names the admin address, a key or a private add
     "/request-a-quote",
     "/privacy",
     "/gandhinagar",
+    "/blog",
+    "/blog/database-only-post",
   ]) {
     await page.goto(`${SITE}${path}`, { waitUntil: "networkidle" });
     expect(await page.content(), path).not.toMatch(PRIVATE);

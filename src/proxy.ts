@@ -68,5 +68,5 @@ async function answer(request: NextRequest): Promise<NextResponse> {
  */
 export const config = {
   matcher:
-    "/((?!$|_next|images|product|services|projects|about|contact|faqs|request-a-quote|privacy|ahmedabad|gandhinagar|robots|sitemap|icon|apple-icon).*)",
+    "/((?!$|_next|images|product|services|projects|blog|about|contact|faqs|request-a-quote|privacy|ahmedabad|gandhinagar|robots|sitemap|icon|apple-icon).*)",
 };

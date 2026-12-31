@@ -26,7 +26,7 @@ export interface Picture {
   src: string;
 }
 
-/** The pictures of a product or service (images), a project (image), a client or the company (logo) or a shared link. */
+/** The pictures of a product or service (images), a project or a blog post (image), a client or the company (logo) or a shared link. */
 export function picturesIn(row: Record<string, unknown>): Picture[] {
   return [row.images, row.image, row.logo, row.logo_on_dark, row.share_image]
     .flat()
@@ -77,6 +77,7 @@ export async function removeUnusedImages(client: SupabaseClient, supabaseUrl: st
     client.from("services").select("images"),
     client.from("projects").select("image"),
     client.from("clients").select("logo"),
+    client.from("blog_posts").select("image"),
     client.from("page_seo").select("*"),
     client.from("site_settings").select("*"),
   ]);

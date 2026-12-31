@@ -1,8 +1,10 @@
 import type { Crumb } from "@/components/shared/breadcrumbs";
 import { GEM_SELLER_ID } from "@/config/company";
-import { absoluteUrl, productPath, ROUTES, servicePath } from "@/config/routes";
+import { absoluteUrl, postPath, productPath, ROUTES, servicePath } from "@/config/routes";
 import { SITE_URL } from "@/config/site";
 import { pageContent } from "@/content/pages";
+import type { LivePost } from "@/lib/blog";
+import { changedAt } from "@/lib/blog/dates";
 import { directionsHref, openingRows } from "@/lib/site/contact";
 import type { Product, ProductModel, Service } from "@/types/catalog";
 import type { Faq, SiteSettings } from "@/types/site";
@@ -138,6 +140,32 @@ export function serviceData(service: Service, settings: SiteSettings) {
     ...(service.images[0] && { image: new URL(service.images[0].src, SITE_URL).href }),
     areaServed: settings.areasServed,
     provider: { "@type": "LocalBusiness", ...businessBasics(settings) },
+  };
+}
+
+/** One post. The company stands as its writer, as on the page. */
+export function postData(post: LivePost, settings: SiteSettings) {
+  const company = {
+    "@type": "Organization",
+    "@id": BUSINESS_ID,
+    name: settings.companyName,
+    url: SITE_URL,
+    logo: new URL(settings.logo.src, SITE_URL).href,
+  };
+  const url = absoluteUrl(postPath(post.slug));
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.name,
+    description: post.shortDescription,
+    url,
+    mainEntityOfPage: url,
+    ...(post.image && { image: new URL(post.image.src, SITE_URL).href }),
+    datePublished: post.publishAt,
+    dateModified: changedAt(post),
+    inLanguage: "en-IN",
+    author: company,
+    publisher: company,
   };
 }
 

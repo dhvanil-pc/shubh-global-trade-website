@@ -15,7 +15,7 @@ import { absoluteUrl } from "@/config/routes";
 import { slugify } from "@/lib/slugify";
 import type { ServiceValues } from "@/schemas/catalog";
 
-/** Fields that products and services have in common. Both forms contain every field of ServiceValues used here. */
+/** Fields that products and services have in common. Blog posts share the page address. Both forms contain every field of ServiceValues used here. */
 type SharedValues = Omit<ServiceValues, "includes" | "suitedFor">;
 type Noun = "product" | "service";
 
@@ -140,7 +140,7 @@ export function PhotoFields({ noun, onBusyChange }: PhotoFieldsProps) {
 }
 
 interface AddressFieldProps {
-  noun: Noun;
+  noun: Noun | "post";
   isNew: boolean;
   pathPrefix: string;
   companyName: string;
@@ -166,7 +166,7 @@ export function AddressField({ noun, isNew, pathPrefix, companyName, seo }: Addr
         label="Last part of the web address"
         hint={
           isNew
-            ? "Filled in for you from the name. Use small letters, numbers and dashes."
+            ? "Filled in for you. Use small letters, numbers and dashes."
             : "If you change it, old links to this page stop working."
         }
         // Without a name there is no address yet. That is one problem to fix, not two.
@@ -201,7 +201,7 @@ export function AddressField({ noun, isNew, pathPrefix, companyName, seo }: Addr
             </AdminLink>
           </>
         ) : (
-          `Google gets the name and the subtitle. After adding the ${noun} you can write other words under SEO Settings.`
+          `Google gets the ${noun === "post" ? "title and the summary" : "name and the subtitle"}. After adding the ${noun} you can write other words under SEO Settings.`
         )}
       </p>
     </FormSection>

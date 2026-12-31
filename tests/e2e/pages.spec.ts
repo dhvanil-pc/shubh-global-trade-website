@@ -21,6 +21,7 @@ const PAGES = [
   "/projects",
   "/about",
   "/contact",
+  "/blog",
   "/faqs",
   "/ahmedabad",
   "/gandhinagar",

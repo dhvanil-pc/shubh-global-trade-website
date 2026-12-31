@@ -30,6 +30,9 @@ const SCREENS = [
   `/sgtadmin/projects/${ID}b1`,
   "/sgtadmin/clients",
   `/sgtadmin/clients/${ID}b2`,
+  "/sgtadmin/blog",
+  "/sgtadmin/blog/new",
+  `/sgtadmin/blog/${ID}c1`,
   "/sgtadmin/faqs",
   `/sgtadmin/faqs/${ID}b3`,
   "/sgtadmin/settings",
@@ -306,6 +309,7 @@ test("the dashboard shows enquiries, recent changes and no warnings", async ({ p
     ["View Enquiries", "/enquiries"],
     ["View all new enquiries", "/enquiries?status=new"],
     [`${PRODUCT} 22 requests`, `/enquiries?q=${encodeURIComponent(PRODUCT)}`],
+    ["Blog 2 not live yet, 1 on website", "/blog"],
     ["FAQs 1 hidden, 1 on website", "/faqs"],
   ])
     await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/sgtadmin${path}`);
@@ -469,6 +473,7 @@ test("the menu has every page, also on a phone", async ({ page }) => {
     "Product Range",
     "Categories",
     "Services",
+    "Blog",
     "Our Work",
     "Clients",
     "FAQs",
@@ -1065,12 +1070,12 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("The whole website shows the new details now.")).toBeVisible();
   };
-  await expect(menu.getByRole("link")).toHaveCount(10);
-  await expect(page.getByRole("switch", { name: /in the menu$/ })).toHaveCount(9);
+  await expect(menu.getByRole("link")).toHaveCount(11);
+  await expect(page.getByRole("switch", { name: /in the menu$/ })).toHaveCount(10);
   await page.getByRole("switch", { name: "Show FAQs in the menu" }).click();
   await page.getByRole("switch", { name: "Show Enquiries in the menu" }).click();
   await save();
-  await expect(menu.getByRole("link")).toHaveCount(8);
+  await expect(menu.getByRole("link")).toHaveCount(9);
   await expect(menu.getByRole("link", { name: /FAQs|Enquiries/ })).toHaveCount(0);
 
   // The page itself still works, and the bar of a phone follows the setting too.
@@ -1086,7 +1091,7 @@ test("menus are hidden and shown under Website Settings", async ({ page, request
   await page.getByRole("switch", { name: "Show FAQs in the menu" }).click();
   await page.getByRole("switch", { name: "Show Enquiries in the menu" }).click();
   await save();
-  await expect(menu.getByRole("link")).toHaveCount(10);
+  await expect(menu.getByRole("link")).toHaveCount(11);
   expect(await readWrites(request)).toMatchObject([
     { table: "site_settings", body: { hidden_menus: ["/admin/enquiries", "/admin/faqs"] } },
     { table: "site_settings", body: { hidden_menus: [] } },

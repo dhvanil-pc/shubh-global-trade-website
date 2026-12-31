@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { absoluteUrl, ROUTES } from "@/config/routes";
+import { absoluteUrl, postPath, ROUTES } from "@/config/routes";
 import { getPageSeo, getSiteContent, getSettings } from "@/lib/site";
+import type { LivePost } from "@/lib/blog";
+import { changedAt } from "@/lib/blog/dates";
 import type { CatalogImage } from "@/types/catalog";
 import type { SizedImage } from "@/types/site";
 
@@ -10,6 +12,8 @@ interface PageMetadataInput {
   path: string;
   /** The page's own photo, for WhatsApp, Facebook and others. Without one the picture of the website is shown. */
   photo?: SharePhoto | null;
+  /** On a post of the blog: when it went live and when it was last changed. */
+  article?: { publishedTime: string; modifiedTime: string };
 }
 
 type SharePhoto = Pick<CatalogImage, "src" | "alt"> & Partial<Pick<SizedImage, "width" | "height">>;
@@ -33,7 +37,8 @@ function shareImage(photo: SharePhoto | null | undefined, companyName: string) {
 }
 
 /** Complete metadata for one page. The canonical address always comes from the central routes. */
-async function buildMetadata({ title, description, path, photo }: PageMetadataInput): Promise<Metadata> {
+async function buildMetadata(page: PageMetadataInput): Promise<Metadata> {
+  const { title, description, path, photo, article } = page;
   const { settings, seo } = await getSiteContent();
   const { companyName } = settings;
   const url = absoluteUrl(path);
@@ -52,7 +57,7 @@ async function buildMetadata({ title, description, path, photo }: PageMetadataIn
     }),
     robots: { index: true, follow: true, "max-image-preview": "large" },
     openGraph: {
-      type: "website",
+      ...(article ? { type: "article", ...article } : { type: "website" }),
       locale: "en_IN",
       siteName: companyName,
       title,
@@ -86,5 +91,17 @@ export async function catalogMetadata(item: CatalogMetadataItem, path: string): 
     description: item.seoDescription || item.shortDescription,
     path,
     photo: item.images[0],
+  });
+}
+
+/** A post of the blog: the words from SEO Settings if given, otherwise its title and summary. */
+export async function postMetadata(post: LivePost): Promise<Metadata> {
+  const { companyName } = await getSettings();
+  return buildMetadata({
+    title: post.seoTitle || `${post.name} | ${companyName}`,
+    description: post.seoDescription || post.shortDescription,
+    path: postPath(post.slug),
+    photo: post.image,
+    article: { publishedTime: post.publishAt, modifiedTime: changedAt(post) },
   });
 }

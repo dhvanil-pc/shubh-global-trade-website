@@ -1,14 +1,18 @@
-import { absoluteUrl, productPath, servicePath } from "@/config/routes";
+import { absoluteUrl, postPath, productPath, servicePath } from "@/config/routes";
 import type { ItemSeo } from "@/lib/admin/queries";
 import type { PageSeo, SizedImage } from "@/types/site";
 
-export type SeoPart = "pages" | "products" | "services";
+/** The kinds of item that have a page and words in Google of their own. */
+export type SeoItemPart = "products" | "services" | "posts";
+export type SeoPart = "pages" | SeoItemPart;
+
+const PATHS = { products: productPath, services: servicePath, posts: postPath };
 
 /** The lengths that Google usually shows whole. Advice only. */
 export const BEST_TITLE = [50, 60] as const;
 export const BEST_TEXT = [120, 160] as const;
 
-/** A fixed page, a product or a service: what Google gets for it now. */
+/** A fixed page, a product, a service or a blog post: what Google gets for it now. */
 export interface SeoEntry {
   /** The path of a page, or the ID of an item. */
   key: string;
@@ -41,11 +45,11 @@ export const pageEntry = (page: PageSeo & { name: string }): SeoEntry => ({
   isPublished: true,
 });
 
-export const itemEntry = (part: "products" | "services", item: ItemSeo, companyName: string): SeoEntry => ({
+export const itemEntry = (part: SeoItemPart, item: ItemSeo, companyName: string): SeoEntry => ({
   key: item.id,
   part,
   name: item.name,
-  address: absoluteUrl((part === "products" ? productPath : servicePath)(item.slug)),
+  address: absoluteUrl(PATHS[part](item.slug)),
   ownTitle: item.title ?? "",
   ownText: item.description ?? "",
   autoTitle: `${item.name} | ${companyName}`,
@@ -83,6 +87,7 @@ export function remarksOn(entry: SeoEntry, all: SeoEntry[]): SeoRemark[] {
     else if (!entry.ownTitle) remarks.push({ text: "Title uses the name", isProblem: false });
     else if (!entry.ownText) remarks.push({ text: "Text uses the subtitle", isProblem: false });
   }
-  if (!entry.isPublished) remarks.push({ text: "Hidden", isProblem: false });
+  if (!entry.isPublished)
+    remarks.push({ text: entry.part === "posts" ? "Not live yet" : "Hidden", isProblem: false });
   return remarks;
 }

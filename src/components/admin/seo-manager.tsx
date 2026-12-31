@@ -29,6 +29,7 @@ interface SeoManagerProps {
   pages: NamedPage[];
   products: ItemSeo[];
   services: ItemSeo[];
+  posts: ItemSeo[];
   website: WebsiteSeo;
   companyName: string;
   /** From the address, for example from the link on a product form. */
@@ -41,6 +42,7 @@ const LABELS: Record<Part, string> = {
   pages: "Pages",
   products: "Products",
   services: "Services",
+  posts: "Blog posts",
   website: "Website",
 };
 const isPart = (value: string | undefined): value is Part => value !== undefined && value in LABELS;
@@ -48,12 +50,14 @@ const isPart = (value: string | undefined): value is Part => value !== undefined
 /** A shorter list is seen at a glance. */
 const SEARCH_FROM = 6;
 
-/** Everything search engines and shared links show, in four parts. One entry at a time is open for editing. */
-export function SeoManager({ pages, products, services, website, companyName, start }: SeoManagerProps) {
+/** Everything search engines and shared links show, in five parts. One entry at a time is open for editing. */
+export function SeoManager(props: SeoManagerProps) {
+  const { pages, products, services, posts, website, companyName, start } = props;
   const entries = [
     ...pages.map(pageEntry),
     ...products.map((item) => itemEntry("products", item, companyName)),
     ...services.map((item) => itemEntry("services", item, companyName)),
+    ...posts.map((item) => itemEntry("posts", item, companyName)),
   ];
   const [part, setPart] = useState<Part>(isPart(start.part) ? start.part : "pages");
   const [openKey, setOpenKey] = useState<string | null>(start.edit ?? null);
@@ -120,6 +124,7 @@ export function SeoManager({ pages, products, services, website, companyName, st
               { key: "pages", label: LABELS.pages, count: count("pages") },
               { key: "products", label: LABELS.products, count: count("products") },
               { key: "services", label: LABELS.services, count: count("services") },
+              { key: "posts", label: LABELS.posts, count: count("posts") },
               { key: "website", label: LABELS.website },
             ]}
           />

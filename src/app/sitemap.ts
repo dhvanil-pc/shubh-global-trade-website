@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl, productPath, ROUTES, servicePath } from "@/config/routes";
+import { absoluteUrl, postPath, productPath, ROUTES, servicePath } from "@/config/routes";
 import { SITE_URL } from "@/config/site";
+import { getBlog } from "@/lib/blog";
+import { changedAt } from "@/lib/blog/dates";
 import { getCatalog } from "@/lib/catalog";
 import { getSiteContent } from "@/lib/site";
 
@@ -25,10 +27,13 @@ const pictures = (images: { src: string }[]) => [
  * saved. Drafts and the admin panel never appear. A page gets a date only where the database knows one.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ products, services, models }, { projects, faqs }] = await Promise.all([
+  const [{ products, services, models }, { projects, faqs }, { posts }] = await Promise.all([
     getCatalog(),
     getSiteContent(),
+    getBlog(),
   ]);
+  /** A post that was scheduled is new on its date, not on the day it was written. */
+  const dated = posts.map((post) => ({ ...post, updatedAt: changedAt(post) }));
   const page = (path: string, saved: Saved[] = [], images: { src: string }[] = []) => {
     const lastModified = newest(...saved);
     return {
@@ -52,6 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       projects,
       projects.map((project) => project.image),
     ),
+    page(ROUTES.blog, dated),
+    ...dated.map((post) => page(postPath(post.slug), [post], post.image ? [post.image] : [])),
     page(ROUTES.about),
     page(ROUTES.ahmedabad),
     page(ROUTES.gandhinagar),

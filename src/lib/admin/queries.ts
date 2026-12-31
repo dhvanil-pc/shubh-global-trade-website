@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { dateRange, type EnquiryView } from "@/lib/admin/enquiry-view";
 import { requireAdmin, requireLogin } from "@/lib/auth/require-admin";
+import { postFromRow } from "@/lib/blog/rows";
+import { postState } from "@/lib/blog/state";
 import { categoryFromRow, modelFromRow, productFromRow, serviceFromRow } from "@/lib/catalog/rows";
 import {
   clientFromRow,
@@ -58,7 +60,8 @@ const inOrder =
   (client: AdminClient) =>
     client.from(table).select(columns).order("sort_order").order(thenBy);
 
-export type ItemTable = "products" | "services" | "projects" | "clients" | "faqs" | "product_models";
+export type ItemTable =
+  "products" | "services" | "projects" | "clients" | "faqs" | "product_models" | "blog_posts";
 
 /** One line of a list in the panel. */
 export interface ItemSummary<Image = CatalogImage> {
@@ -196,6 +199,36 @@ export async function listFaqs(): Promise<FaqSummary[]> {
   }));
 }
 
+export interface PostSummary extends ItemSummary<SizedImage> {
+  slug: string;
+  shortDescription: string;
+  publishAt: string | null;
+  /** Its date has come, or it has none. So it is live as soon as it is no draft. */
+  isDue: boolean;
+}
+
+/** What waits or is unfinished first, then the live ones, the newest first. */
+export async function listPosts(): Promise<PostSummary[]> {
+  const { data } = await read("the blog posts", (client) =>
+    client
+      .from("blog_posts")
+      .select("id, name, slug, short_description, image, is_published, publish_at, created_at")
+      .order("publish_at", { ascending: false, nullsFirst: true })
+      .order("created_at", { ascending: false }),
+  );
+  return (data ?? []).map((row: Row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    shortDescription: row.short_description,
+    image: row.image,
+    isPublished: row.is_published,
+    publishAt: row.publish_at,
+    isDue: postState({ isPublished: true, publishAt: row.publish_at }) === "live",
+    createdAt: row.created_at,
+  }));
+}
+
 /** Names for a menu: categories, services or products to choose from. */
 export async function listNames(
   table: "categories" | "services" | "products",
@@ -233,7 +266,7 @@ export async function listProjectGroups(): Promise<string[]> {
 }
 
 /** A new item goes to the end of its list. */
-export async function nextOrder(table: ItemTable | "categories"): Promise<number> {
+export async function nextOrder(table: Exclude<ItemTable, "blog_posts"> | "categories"): Promise<number> {
   const { data } = await read("the order", (client) =>
     client.from(table).select("sort_order").order("sort_order", { ascending: false }).limit(1),
   );
@@ -290,6 +323,11 @@ export const findProductWithModels = findByName(
   "*, models:product_models(id, name, capacity, image:images->0, is_published, sort_order)",
 );
 export const findService = findByName("services", serviceFromRow);
+/** With what it is now, so a page need not look at the clock. */
+export const findPost = findByName("blog_posts", (row) => {
+  const post = postFromRow(row);
+  return { post, state: postState(post) };
+});
 export const findProject = findIn("projects", projectFromRow);
 export const findClient = findIn("clients", clientFromRow);
 export const findFaq = findIn("faqs", faqFromRow);
@@ -315,10 +353,10 @@ export async function readWebsiteSeo(): Promise<WebsiteSeo> {
   return websiteSeoFromRow(data);
 }
 
-/** A product or service with its words in Google. */
+/** A product, a service or a blog post with its words in Google. */
 export interface ItemSeo {
   /** The main photo, which is also the picture beside a shared link. */
-  image: CatalogImage | null;
+  image: Pick<CatalogImage, "src" | "alt"> | null;
   id: string;
   slug: string;
   name: string;
@@ -328,15 +366,16 @@ export interface ItemSeo {
   isPublished: boolean;
 }
 
-export async function listItemSeo(table: "products" | "services"): Promise<ItemSeo[]> {
+const SEO_COLUMNS = "id, slug, name, short_description, seo_title, seo_description, is_published";
+
+export async function listItemSeo(table: "products" | "services" | "blog_posts"): Promise<ItemSeo[]> {
   const { data } = await read(
     table,
-    inOrder(
-      table,
-      "id, slug, name, short_description, image:images->0, seo_title, seo_description, is_published",
-    ),
+    table === "blog_posts"
+      ? (client) => client.from(table).select(`${SEO_COLUMNS}, image, publish_at`).order("publish_at")
+      : inOrder(table, `${SEO_COLUMNS}, image:images->0`),
   );
-  return data.map((row: Record<string, never>) => ({
+  return (data ?? []).map((row: Record<string, never>) => ({
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -344,7 +383,8 @@ export async function listItemSeo(table: "products" | "services"): Promise<ItemS
     title: row.seo_title,
     description: row.seo_description,
     image: row.image ?? null,
-    isPublished: row.is_published,
+    // A post that waits for its date has no page yet.
+    isPublished: postState({ isPublished: row.is_published, publishAt: row.publish_at ?? null }) === "live",
   }));
 }
 
@@ -552,9 +592,11 @@ export interface DashboardSummary {
   services: Shown;
   projects: Shown;
   clients: Shown;
-  /** The last three are missing until the newest version of the database function is in place. */
+  /** The last four are missing until the newest version of the database function is in place. */
   models?: Shown;
   faqs?: Shown;
+  /** "visible" are the posts visitors can read now. */
+  posts?: Shown;
   /** One entry for each of the last 30 days, the oldest first. The day is written as 2026-12-31. */
   trend?: { day: string; count: number }[];
   enquiries: { new: number; contacted: number; total: number; this_month: number; last_month: number };

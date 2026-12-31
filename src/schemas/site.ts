@@ -6,7 +6,7 @@ import { ownImageAddress } from "@/schemas/catalog";
 import { WEEK } from "@/types/site";
 
 /** Rules for projects, clients, questions, settings and the admin's own details. Shared by browser and server. */
-const text = (max: number, whenEmpty: string) =>
+export const text = (max: number, whenEmpty: string) =>
   z.string().trim().min(1, whenEmpty).max(max, `Too long. Use ${max} letters or fewer.`);
 const optional = (max: number) =>
   z
@@ -18,7 +18,7 @@ const optional = (max: number) =>
 
 const listed = { sortOrder: z.number().int().min(0).max(9999), isPublished: z.boolean() };
 
-const sizedPicture = (alt: z.ZodType<string, string>) =>
+export const sizedPicture = (alt: z.ZodType<string, string>) =>
   z.object({
     src: ownImageAddress,
     alt,

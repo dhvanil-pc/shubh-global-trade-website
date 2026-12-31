@@ -59,6 +59,8 @@ interface ItemRowProps {
   /** Between the name and the switch, from 1024. On smaller screens it stands under the name. */
   aside?: React.ReactNode;
   isPublished: boolean;
+  /** What the switch means now, where "On website" and "Hidden" do not say it. */
+  stateWords?: string;
   onChange: (isPublished: boolean) => void;
   /** The page visitors see, if it has one of its own. */
   publicHref?: string;
@@ -68,6 +70,7 @@ interface ItemRowProps {
 /** The whole row opens the item. The switch and the buttons lie above that and work on their own. */
 export function ItemRow(props: ItemRowProps) {
   const { name, editHref, thumbnail, detail, aside, isPublished, onChange, publicHref } = props;
+  const { stateWords } = props;
   const Heading = props.headingAs ?? "h2";
   return (
     <li className="group relative flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-2.5 transition-colors duration-150 hover:bg-canvas max-sm:py-3 md:px-4">
@@ -86,7 +89,7 @@ export function ItemRow(props: ItemRowProps) {
       </div>
       {aside && <div className="w-32 shrink-0 max-lg:hidden xl:w-36">{aside}</div>}
       <div className="flex items-center gap-2 max-md:w-full max-md:justify-between md:gap-4">
-        <ShowSwitch name={name} isPublished={isPublished} onChange={onChange} />
+        <ShowSwitch name={name} isPublished={isPublished} words={stateWords} onChange={onChange} />
         <div className="flex items-center justify-end gap-1.5 md:w-42">
           <ViewButton name={name} isPublished={isPublished} href={publicHref} />
           <Button asChild variant="outline" size="sm" className="relative z-10 px-3.5">
@@ -105,11 +108,13 @@ export function ItemRow(props: ItemRowProps) {
 export function ShowSwitch({
   name,
   isPublished,
+  words = isPublished ? "On website" : "Hidden",
   onChange,
   className,
 }: {
   name: string;
   isPublished: boolean;
+  words?: string;
   onChange: (isPublished: boolean) => void;
   className?: string;
 }) {
@@ -133,7 +138,7 @@ export function ShowSwitch({
           isPublished ? "text-blue" : "text-slate",
         )}
       >
-        {isPublished ? "On website" : "Hidden"}
+        {words}
       </span>
     </label>
   );

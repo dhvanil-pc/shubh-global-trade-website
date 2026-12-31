@@ -70,7 +70,7 @@ Right after a change it is even easier: many messages in the panel have **Undo**
 
 ## An item was deleted
 
-1. Look for it in the backup, as above. It is one line that starts with `INSERT INTO public.products` (or `services`, `projects`, `clients`, `faqs`, `enquiries`).
+1. Look for it in the backup, as above. It is one line that starts with `INSERT INTO public.products` (or `services`, `projects`, `clients`, `faqs`, `blog_posts`, `enquiries`).
 2. Copy that whole line. Some texts run over several lines: it ends with `);`.
 3. In Supabase, open **SQL Editor**, paste it and press **Run**. It is on the website within 5 minutes, or at once after you save anything in the panel.
 
@@ -100,7 +100,7 @@ If its photos were deleted with it, add them again in the panel from the folder 
    begin
      foreach place slice 1 in array array[
        ['products', 'images'], ['product_models', 'images'], ['services', 'images'], ['projects', 'image'],
-       ['clients', 'logo'], ['page_seo', 'share_image'], ['site_settings', 'share_image']
+       ['clients', 'logo'], ['blog_posts', 'image'], ['page_seo', 'share_image'], ['site_settings', 'share_image']
      ] loop
        execute format(
          'update public.%1$I set %2$I = replace(%2$I::text, $1, $2)::jsonb where strpos(%2$I::text, $1) > 0',

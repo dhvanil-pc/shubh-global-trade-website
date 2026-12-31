@@ -10,7 +10,7 @@ export const isActivePath = (pathname: string, href: string) =>
 export function MainNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="ml-auto h-full max-lg:hidden">
+    <nav aria-label="Main" className="ml-auto h-full shrink-0 whitespace-nowrap max-lg:hidden">
       <ul className="flex h-full items-center gap-6 pr-6 xl:gap-[min(2.25rem,2.82vw)] xl:pr-8">
         {MAIN_NAV.map((item) => (
           <li key={item.href} className="h-full">

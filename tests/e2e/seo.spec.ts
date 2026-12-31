@@ -19,6 +19,16 @@ const REQUIRED: Record<string, string[]> = {
   WebSite: ["name", "url"],
   Service: ["name", "description", "url", "image", "areaServed", "provider"],
   Product: ["name", "description", "url", "image", "offers"],
+  BlogPosting: [
+    "headline",
+    "description",
+    "url",
+    "image",
+    "datePublished",
+    "dateModified",
+    "author",
+    "publisher",
+  ],
   Offer: ["price", "priceCurrency", "url", "seller"],
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
@@ -169,7 +179,7 @@ test.describe("without JavaScript", () => {
         query,
       ).toEqual(["/request-a-quote"]);
     }
-    for (const path of ["/does-not-exist", "/products/none", "/services/none"]) {
+    for (const path of ["/does-not-exist", "/products/none", "/services/none", "/blog/none"]) {
       const { status, title, meta, canonical } = await read(page, path);
       expect({ status, title, robots: meta.robots, canonical }, path).toEqual({
         status: 404,

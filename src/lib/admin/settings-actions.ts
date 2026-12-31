@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { after } from "next/server";
+import { z } from "zod";
 import { savedPages } from "@/content/page-meta";
 import { hasOnlyOwnImages, picturesIn, removeUnusedImages } from "@/lib/admin/images";
 import { databaseFailure, failure, type ActionResult } from "@/lib/admin/result";
@@ -58,16 +59,20 @@ export async function savePageSeo(path: string, input: unknown): Promise<ActionR
   return { ok: true, data: undefined };
 }
 
-/** Words in Google of a product or a service. Everything else about it stays as it is. */
+/** What has words in Google of its own. */
+const seoTables = z.enum(["products", "services", "blog_posts"]);
+
+/** Words in Google of a product, a service or a blog post. Everything else about it stays as it is. */
 export async function saveItemSeo(table: string, id: string, input: unknown): Promise<ActionResult> {
   const admin = await admitAdmin();
   if (!admin.ok) return admin;
   const { client } = admin;
   const { data } = itemSeoSchema.safeParse(input);
-  if (!data || (table !== "products" && table !== "services")) return failure(INVALID);
+  const { data: known } = seoTables.safeParse(table);
+  if (!data || !known) return failure(INVALID);
   if (!idSchema.safeParse(id).success) return failure(GONE);
   const { data: saved, error } = await client
-    .from(table)
+    .from(known)
     .update({ seo_title: data.title, seo_description: data.description })
     .eq("id", id)
     .select("id")

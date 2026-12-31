@@ -12,6 +12,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: "Products", href: ROUTES.products },
   { label: "Services", href: ROUTES.services },
   { label: "Our Work", href: ROUTES.projects },
+  { label: "Blog", href: ROUTES.blog },
   { label: "About", href: ROUTES.about },
   { label: "Contact", href: ROUTES.contact },
 ];

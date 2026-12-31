@@ -34,8 +34,8 @@ interface ListFrameProps<Item extends ListItem> {
   addHref: string;
   /** What the previous page did, for example "Water softener was added." */
   initialNotice: NoticeContent | null;
-  /** What the order decides on the website. */
-  orderHint: string;
+  /** What the order decides on the website. Left out for a list that stands in the order of its dates. */
+  orderHint?: string;
   /** The words the search looks through. */
   searchIn: (item: Item) => string;
   /** Adds a dropdown that shows one group at a time. */
@@ -49,6 +49,12 @@ interface ListFrameProps<Item extends ListItem> {
     /** Where a new item of this group is made. */
     addHref?: (value: string) => string;
   };
+  /** The buttons that show one part of the list. Without them: all, on the website, hidden. */
+  tabs?: readonly ListTab<Item>[];
+  /** The orders to choose from. The first is the order the items come in. */
+  sorts?: readonly { value: string; label: string }[];
+  /** What to say after the switch of an item was pressed. */
+  changeText?: (item: Item, isPublished: boolean) => string;
   /** Pictures or rows, for lists that offer both. The first is the usual one. */
   views?: [ListView, ListView];
   pageSize?: number;
@@ -67,12 +73,19 @@ export interface ListTools<Item> {
   setGroup: (value: string) => void;
 }
 
-const SHOWN = [
-  { key: "all", label: "All" },
-  { key: "visible", label: "On website" },
-  { key: "hidden", label: "Hidden" },
-] as const;
-type Shown = (typeof SHOWN)[number]["key"];
+export interface ListTab<Item> {
+  key: string;
+  label: string;
+  /** What an item of this part is: "hidden". For the sentence that says that there is none. */
+  is: string;
+  has: (item: Item) => boolean;
+}
+
+const TABS: readonly ListTab<ListItem>[] = [
+  { key: "all", label: "All", is: "here", has: () => true },
+  { key: "visible", label: "On website", is: "on the website", has: (item) => item.isPublished },
+  { key: "hidden", label: "Hidden", is: "hidden", has: (item) => !item.isPublished },
+];
 
 const SORTS = [
   { value: "website", label: "Website order" },
@@ -80,8 +93,8 @@ const SORTS = [
   { value: "newest", label: "Newest first" },
 ];
 
-const isShown = (item: ListItem, shown: Shown) =>
-  shown === "all" || item.isPublished === (shown === "visible");
+const changedText = (item: ListItem, isPublished: boolean) =>
+  isPublished ? `${item.name} is now on the website.` : `${item.name} is now hidden.`;
 
 function sorted<Item extends ListItem>(items: Item[], sort: string): Item[] {
   if (sort === "name") return items.toSorted((one, other) => one.name.localeCompare(other.name, "en"));
@@ -96,13 +109,14 @@ function sorted<Item extends ListItem>(items: Item[], sort: string): Item[] {
  */
 export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
   const { table, noun, items, addHref, initialNotice, orderHint, searchIn, group, views, orderAs } = props;
+  const { tabs = TABS, sorts = SORTS, changeText = changedText } = props;
   const pageSize = props.pageSize ?? 20;
   const groupParam = group?.param ?? "group";
   const [state, setState] = useListState<Record<string, string>>({
     q: "",
     show: "all",
     [groupParam]: "",
-    sort: "website",
+    sort: sorts[0].value,
     view: views?.[0] ?? "list",
     page: "1",
   });
@@ -122,7 +136,7 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
         result?.ok
           ? {
               ok: true,
-              text: isPublished ? `${item.name} is now on the website.` : `${item.name} is now hidden.`,
+              text: changeText(item, isPublished),
               undo: canUndo ? () => change(item, !isPublished, false) : undefined,
             }
           : { ok: false, text: result?.message ?? "The change was not saved. Try again." },
@@ -150,7 +164,7 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
     );
   }
 
-  if (isOrdering) {
+  if (isOrdering && orderHint) {
     return (
       <OrderList
         table={table}
@@ -165,7 +179,7 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
     );
   }
 
-  const shown = SHOWN.some(({ key }) => key === state.show) ? (state.show as Shown) : "all";
+  const tab = tabs.find(({ key }) => key === state.show) ?? tabs[0];
   const view: ListView = views?.includes(state.view as ListView) ? (state.view as ListView) : "list";
   const chosen = group?.options.some(({ value }) => value === state[groupParam]) ? state[groupParam] : "";
   const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -174,18 +188,12 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
     const text = searchIn(item).toLowerCase();
     return (!chosen || group?.of(item) === chosen) && words.every((word) => text.includes(word));
   });
-  const wanted = sorted(
-    found.filter((item) => isShown(item, shown)),
-    state.sort,
-  );
+  const wanted = sorted(found.filter(tab.has), state.sort);
   const page = Math.min(
     Math.max(1, Number(state.page) || 1),
     Math.max(1, Math.ceil(wanted.length / pageSize)),
   );
-  const options = SHOWN.map((option) => ({
-    ...option,
-    count: found.filter((item) => isShown(item, option.key)).length,
-  }));
+  const options = tabs.map(({ key, label, has }) => ({ key, label, count: found.filter(has).length }));
   const showAll = () => setState({ q: "", show: "all", [groupParam]: "" });
   const isEmptyGroup = Boolean(chosen) && words.length === 0 && found.length === 0;
 
@@ -217,7 +225,7 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
         </div>
         <FilterTabs
           label={`Show ${noun}s`}
-          value={shown}
+          value={tab.key}
           onChange={(show) => setState({ show })}
           options={options}
           className={cn(group && "max-sm:hidden")}
@@ -226,7 +234,7 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
         {group && (
           <FilterSelect
             label={`Show ${noun}s`}
-            value={shown}
+            value={tab.key}
             onChange={(show) => setState({ show })}
             options={options.map(({ key, label, count }) => ({ value: key, label: `${label} (${count})` }))}
             className="basis-28 max-sm:order-2 sm:hidden"
@@ -236,21 +244,23 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
           <div className="contents items-center gap-2 sm:flex sm:grow sm:justify-end">
             <FilterSelect
               label={`Sort ${noun}s`}
-              value={SORTS.some(({ value }) => value === state.sort) ? state.sort : "website"}
+              value={sorts.some(({ value }) => value === state.sort) ? state.sort : sorts[0].value}
               onChange={(sort) => setState({ sort })}
-              options={SORTS}
+              options={sorts}
               className="max-sm:order-3 sm:max-w-40"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="hover:bg-stage max-sm:order-3"
-              onClick={() => setIsOrdering(true)}
-            >
-              <ArrowUpDown aria-hidden />
-              Change order
-            </Button>
+            {orderHint && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="hover:bg-stage max-sm:order-3"
+                onClick={() => setIsOrdering(true)}
+              >
+                <ArrowUpDown aria-hidden />
+                Change order
+              </Button>
+            )}
             {views && <ViewSwitch view={view} onChange={(next) => setState({ view: next })} />}
           </div>
         )}
@@ -281,14 +291,14 @@ export function ListFrame<Item extends ListItem>(props: ListFrameProps<Item>) {
             ? `No ${noun} matches "${state.q.trim()}".`
             : isEmptyGroup
               ? `${group?.options.find(({ value }) => value === chosen)?.label} has no ${noun}s yet.`
-              : `No ${noun} ${shown === "hidden" ? "is hidden" : "is on the website"}.`}
+              : `No ${noun} is ${tab.is}.`}
         </EmptyList>
       ) : (
         props.children(wanted.slice((page - 1) * pageSize, page * pageSize), {
           change,
           view,
           group: chosen,
-          isNarrowed: words.length > 0 || shown !== "all",
+          isNarrowed: words.length > 0 || tab !== tabs[0],
           setGroup: (value) => setState({ [groupParam]: value }),
         })
       )}

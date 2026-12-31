@@ -6,6 +6,7 @@ import {
   fillWebsite,
   modelRow,
   newVisitor,
+  postRow,
   productRow,
   projectRow,
   serviceRow,
@@ -23,6 +24,8 @@ const PAGES = [
   "/projects",
   "/about",
   "/contact",
+  "/blog",
+  "/blog/test-post-1",
   "/faqs",
   "/ahmedabad",
   "/gandhinagar",
@@ -44,6 +47,7 @@ const ROWS = {
   services: [serviceRow(1)],
   projects: [projectRow(1), projectRow(2), projectRow(3, { product_id: productRow(1).id })],
   faqs: [faqRow(1)],
+  blog_posts: [postRow(1), postRow(2)],
   site_settings: [FULL_SETTINGS],
 };
 
@@ -148,6 +152,7 @@ test("the main menu, the footer and the menu of a phone lead to their pages", as
     Products: "/products",
     Services: "/services",
     "Our Work": "/projects",
+    Blog: "/blog",
     About: "/about",
     Contact: "/contact",
   };

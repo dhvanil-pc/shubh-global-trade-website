@@ -60,6 +60,17 @@ export const pageContent = {
     intro:
       "RO systems, water coolers, a water softener and filters that we installed in Gujarat. Capacity is shown in LPH (litres per hour) where we have it.",
   },
+  blog: {
+    h1: "Water treatment blog",
+    intro:
+      "Short guides about drinking water, hard water, RO plants and pumps for homes and businesses in Ahmedabad and Gandhinagar.",
+    listHeading: "All posts",
+    moreHeading: "More from the blog",
+    emptyHeading: "No posts to read right now",
+    empty:
+      "Please look in again a little later. Until then, our questions page has short answers about choosing an RO system, testing your water, looking after filters and solving low water pressure.",
+    emptyLink: "Read the questions and answers",
+  },
   contact: {
     h1: "Contact {company}",
     intro: "Call, message us on WhatsApp or send the form. You can also visit our shop in {place}.",

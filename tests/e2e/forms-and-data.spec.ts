@@ -205,6 +205,7 @@ test("admin is locked without setup and without a login", async ({ page }) => {
     "/sgtadmin/enquiries",
     "/sgtadmin/projects",
     "/sgtadmin/clients",
+    "/sgtadmin/blog",
     "/sgtadmin/faqs",
     "/sgtadmin/settings",
     "/sgtadmin/seo",

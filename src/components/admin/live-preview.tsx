@@ -14,6 +14,8 @@ interface LivePreviewProps {
   isNew: boolean;
   /** False for something that is always on the website. */
   isPublished?: boolean;
+  /** What it is after saving, where "On website" and "Hidden" do not say it. */
+  stateWords?: string;
   /** Offers the look on a computer and on a phone, where they differ. */
   hasSizes?: boolean;
   children: (size: PreviewSize) => React.ReactNode;
@@ -29,7 +31,8 @@ const SIZES = [
  * It stays in view beside the form; a preview taller than the screen moves along until its end is in view, so it
  * never needs a scrollbar of its own.
  */
-export function LivePreview({ hint, isNew, isPublished = true, hasSizes, children }: LivePreviewProps) {
+export function LivePreview(props: LivePreviewProps) {
+  const { hint, isNew, isPublished = true, stateWords, hasSizes, children } = props;
   const [size, setSize] = useState<PreviewSize>("desktop");
   const { isDirty } = useFormContext().formState;
   const root = useRef<HTMLElement>(null);
@@ -48,8 +51,8 @@ export function LivePreview({ hint, isNew, isPublished = true, hasSizes, childre
     isNew || isDirty
       ? { words: "Not saved yet", look: "bg-orange-soft text-orange" }
       : isPublished
-        ? { words: "On website", look: "bg-success-soft text-green" }
-        : { words: "Hidden", look: "bg-canvas text-slate" };
+        ? { words: stateWords ?? "On website", look: "bg-success-soft text-green" }
+        : { words: stateWords ?? "Hidden", look: "bg-canvas text-slate" };
 
   return (
     <section

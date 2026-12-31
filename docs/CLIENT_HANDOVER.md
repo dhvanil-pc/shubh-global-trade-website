@@ -6,7 +6,7 @@ For the owner. No technical knowledge needed. How each page of the panel works s
 
 | What         | What it is                                                                                                                        |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| The website  | Home, products, services, our work, about, contact, questions, request a quote, privacy                                           |
+| The website  | Home, products, services, our work, blog, about, contact, questions, request a quote, privacy                                     |
 | SGT Admin    | The private panel where you read enquiries and change texts and photos. Ask your developer for its address, and do not publish it |
 | The database | All your content and all enquiries, at Supabase                                                                                   |
 | The code     | At GitHub. With it, any developer can work on the website                                                                         |
@@ -53,7 +53,7 @@ Read on 28 December 2026, in US dollars. Tax can come on top.
 
 **Every three months.** Ask your developer to install updates and to run the tests.
 
-## The ten most common things
+## The most common things
 
 | I want to                       | Do this                                                                                                                                                                          |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,6 +64,7 @@ Read on 28 December 2026, in US dollars. Tax can come on top.
 | Change opening hours            | **Website Settings**, open **Business Hours**, **Save changes**. Then the same page under **SEO Settings**                                                                       |
 | Say who gets the enquiry emails | **Website Settings**, **Contact Details**, **Add email** (up to 3)                                                                                                               |
 | Add a photo of finished work    | **Our Work**, **Add work photo**, choose the photo, fill in the words, turn the switch to "On website", **Add work photo**                                                       |
+| Write a blog post               | **Blog**, **Add post**. Write and save as often as you like: it stays a draft. Then choose **Live**, or **Scheduled** with a day and time, and save                              |
 | Add or change a product         | **Products**, **Add product**, or press the product. Look at **Live Preview**, then save                                                                                         |
 | Take something off the website  | Turn its switch to "Hidden". Do not delete it: hidden things can come back                                                                                                       |
 | Put things in another order     | Open the list, **Change order**, drag, **Save order**                                                                                                                            |
