@@ -4,7 +4,7 @@ interface SectionHeadingProps {
   id: string;
   heading: string;
   intro: string;
-  /** Usually the "View all" button. Beside the heading on wide screens, below the content on phones. */
+  /** Usually the "View all" button. Beside the heading on wide screens, in the middle below the content on phones. */
   action?: React.ReactNode;
   /** White name and pale blue sentence. The content below keeps the colours of a white ground. */
   isOnNavy?: boolean;
@@ -29,7 +29,13 @@ export function SectionHeading({ id, heading, intro, action, isOnNavy, children 
           {intro}
         </p>
       </div>
-      {action && <div className={cn("max-md:order-last max-md:mt-5", isOnNavy && "on-navy")}>{action}</div>}
+      {action && (
+        <div
+          className={cn("max-md:order-last max-md:mt-6 max-md:justify-self-center", isOnNavy && "on-navy")}
+        >
+          {action}
+        </div>
+      )}
       {children && <div className="mt-6 md:col-span-2 md:mt-8 lg:mt-11">{children}</div>}
     </div>
   );

@@ -10,7 +10,8 @@ const ICONS: Record<string, typeof Wrench> = {
 
 /**
  * Four reasons to trust the company: the base of the hero, on the same navy, with a thin line between them.
- * On phones it is one low block, two by two, with a small icon beside the words (the owner found it too large).
+ * On phones it is one low block, two by two, with a small icon beside the words (the owner found it too large). Thin
+ * lines make four clear fields, and the pale second lines let the eye go over the four values first.
  * Up to 78rem each column is as wide as its words, so the space before every line is the same.
  * Above that, points two to four give up some room to their line and the widths make up for it,
  * so the words start at even steps and the middle line stands at the page centre.
@@ -23,13 +24,13 @@ export function KeyFacts() {
       aria-label="Key facts"
       className="on-navy border-sky/35 bg-navy text-white @container lg:border-t"
     >
-      <ul className="page-width grid grid-cols-1 gap-y-3 py-3.5 md:gap-y-5.5 md:py-7 lg:py-7.5 xl:py-8.5 @min-[17rem]:grid-cols-[1.08fr_1fr] @min-[22.5rem]:grid-cols-2 @min-[46.5rem]:grid-cols-[repeat(4,auto)] @min-[78rem]:grid-cols-[calc(25%-0.625rem)_calc(25%+0.625rem)_calc(25%+0.625rem)_calc(25%-0.625rem)]">
+      <ul className="page-width grid grid-cols-1 py-2 md:gap-y-5.5 md:py-7 lg:py-7.5 xl:py-8.5 @min-[17rem]:grid-cols-[1.08fr_1fr] @min-[22.5rem]:grid-cols-2 @min-[46.5rem]:grid-cols-[repeat(4,auto)] @min-[78rem]:grid-cols-[calc(25%-0.625rem)_calc(25%+0.625rem)_calc(25%+0.625rem)_calc(25%-0.625rem)]">
         {homeContent.facts.map(({ icon, value, label }) => {
           const Icon = ICONS[icon] ?? BadgeCheck;
           return (
             <li
               key={label}
-              className="flex items-center gap-2 border-sky/30 md:flex-col md:items-start @min-[17rem]:even:border-l @min-[17rem]:even:pl-2.5 @min-[46.5rem]:gap-2.5 @min-[46.5rem]:not-first:border-l @min-[46.5rem]:not-first:pl-4 @min-[62.5rem]:flex-row @min-[62.5rem]:items-center @min-[62.5rem]:gap-3 @min-[62.5rem]:not-first:pl-5 @min-[78rem]:gap-3.5"
+              className="flex items-center gap-2 border-sky/30 max-md:py-3 max-md:not-first:border-t md:flex-col md:items-start max-md:@min-[17rem]:nth-2:border-t-0 @min-[17rem]:even:border-l @min-[17rem]:even:pl-2.5 max-md:@min-[23.4375rem]:gap-2.5 max-md:@min-[23.4375rem]:even:pl-4 max-md:@min-[27rem]:even:pl-5 @min-[46.5rem]:gap-2.5 @min-[46.5rem]:not-first:border-l @min-[46.5rem]:not-first:pl-4 @min-[62.5rem]:flex-row @min-[62.5rem]:items-center @min-[62.5rem]:gap-3 @min-[62.5rem]:not-first:pl-5 @min-[78rem]:gap-3.5"
             >
               {/* The drawing sits a little inside its box, so it is moved out to the text edge. */}
               <Icon
@@ -40,7 +41,7 @@ export function KeyFacts() {
                 <strong className="block text-[min(4.5vw,1rem)] leading-tight font-[650] tracking-[-0.01em] [font-stretch:90%] md:text-[calc(var(--text-fact)*0.86)] md:leading-[calc(var(--text-fact)*1.15)] md:[font-stretch:95%]">
                   {value}
                 </strong>{" "}
-                <span className="block text-[0.875rem] leading-tight [font-stretch:87%] md:mt-0.5 md:text-[0.9375rem] md:leading-snug md:[font-stretch:100%] @min-[46.5rem]:mt-1 @min-[78rem]:text-base @min-[78rem]:leading-[1.4609rem]">
+                <span className="block text-[0.875rem] leading-tight [font-stretch:87%] max-md:mt-0.5 max-md:text-sky max-md:@min-[24.375rem]:[font-stretch:100%] md:mt-0.5 md:text-[0.9375rem] md:leading-snug md:[font-stretch:100%] @min-[46.5rem]:mt-1 @min-[78rem]:text-base @min-[78rem]:leading-[1.4609rem]">
                   {label}
                 </span>
               </p>

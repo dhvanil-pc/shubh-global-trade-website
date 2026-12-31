@@ -10,6 +10,8 @@ import { cn, fill } from "@/lib/utils";
  * photo, and nothing of the machine cut off). The machine fills the photo (2.05:1) from its top to its bottom and
  * from 14% to 88% of its width, so only its empty sides may be cut and a frame is never narrower than 5:3. That is
  * why the photo keeps its own shape on wide screens instead of filling the height beside the words.
+ * On phones and tablets the photo is a card of its own, in line with the words, with room on all sides: from edge to
+ * edge it touched the buttons and the strip below, which the owner found cluttered.
  * On phones the space above the photo is kept small, so the photo shows on the first screen.
  */
 export async function Hero() {
@@ -37,7 +39,7 @@ export async function Hero() {
             <CallButton size="hero" variant="outline-inverse" isShort="phone" className={phoneRowCompact} />
           </div>
         </div>
-        <div className="hero-fill relative aspect-video overflow-hidden bg-stage md:max-lg:aspect-[1796/876] lg:my-10 lg:aspect-[5/3] lg:rounded-l-raised min-[137.5rem]:aspect-[1796/876]">
+        <div className="hero-fill relative aspect-video overflow-hidden bg-stage max-lg:mx-(--gutter) max-lg:rounded-card md:max-lg:aspect-[1796/876] lg:my-10 lg:aspect-[5/3] lg:rounded-l-raised min-[137.5rem]:aspect-[1796/876]">
           {/* Wider than its frame wherever the empty sides are cut, so "sizes" asks for that width. */}
           <Image
             src="/images/pages/commercial-ro-plant-front-view.webp"
@@ -45,7 +47,7 @@ export async function Hero() {
             fill
             preload
             fetchPriority="high"
-            sizes="(min-width: 1024px) 69vw, (min-width: 768px) 100vw, 116vw"
+            sizes="(min-width: 1024px) 69vw, (min-width: 768px) 94vw, 105vw"
             className="object-cover object-[55%_50%]"
           />
         </div>
