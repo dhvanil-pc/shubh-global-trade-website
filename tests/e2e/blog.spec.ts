@@ -114,6 +114,46 @@ test.describe("with posts of its own", () => {
     await expect(article.getByText("<b>not code</b>", { exact: false })).toBeVisible();
   });
 
+  test("a warning, the steps of a flow and the sources at the end are drawn from the text, also on a phone", async ({
+    page,
+    browser,
+  }) => {
+    const body = [
+      "The answer, with the [Indian standard](https://www.bis.gov.in/is-10500) and [our softeners](/products).",
+      "!! Mind this.",
+      "!! **Warning:** do not drink it.",
+      "!! Flow: Water comes in | Water softener | Taps, shower and geyser | RO purifier in the kitchen | Drinking water",
+      "Again the [same standard](https://www.bis.gov.in/is-10500), and the [survey](https://www.usgs.gov/hardness).",
+    ].join("\n\n");
+    await fillWebsite(page, { blog_posts: [postRow(1, { body })] });
+    for (const width of [1280, 390, 320]) {
+      const visitor = await newVisitor(browser, { width, height: 900 });
+      await visitor.goto("/blog/test-post-1");
+      const article = visitor.getByRole("article").first();
+      await expect(article.getByText("Warning: do not drink it.")).toBeVisible();
+      const steps = article.locator("ol > li");
+      await expect(steps).toHaveText([
+        "Water comes in",
+        "Water softener",
+        "Taps, shower and geyser",
+        "RO purifier in the kitchen",
+        "Drinking water",
+      ]);
+      const boxes = await steps.evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()),
+      );
+      // Beside each other where the column is wide, under each other on a phone; never wider than the screen.
+      const isRow = boxes.every(({ y }) => Math.abs(y - boxes[0].y) < 1);
+      expect(isRow, `${width}px`).toBe(width >= 1024);
+      expect(Math.max(...boxes.map(({ right }) => right))).toBeLessThanOrEqual(width);
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const sources = article.getByRole("region", { name: "Sources" });
+      await expect(sources.getByRole("link")).toHaveText(["Indian standard", "survey"]);
+      await expect(sources).toContainText("bis.gov.in");
+      await visitor.context().close();
+    }
+  });
+
   test("a draft becomes a scheduled post, goes live and comes off again", async ({ page, browser }) => {
     test.setTimeout(120_000);
     await setStub(page.request, { rows: "first", keepsChanges: true });

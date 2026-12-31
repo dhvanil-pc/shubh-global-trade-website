@@ -4,6 +4,7 @@ import { changedAt, formatPostDate } from "../../src/lib/blog/dates";
 import { cardFromRow, postFromRow, postToRow } from "../../src/lib/blog/rows";
 import { postState } from "../../src/lib/blog/state";
 import { arrangePosts, listHref, pageNumbers, readListQuery, relatedPosts } from "../../src/lib/blog/listing";
+import { postChecks } from "../../src/lib/blog/checks";
 import { searchWords } from "../../src/lib/blog/search-words";
 import {
   contentsOf,
@@ -13,6 +14,7 @@ import {
   readInline,
   readingMinutes,
   readPost,
+  sourcesOf,
 } from "../../src/lib/blog/text";
 import { postRow } from "../support/website";
 import { postSchema } from "../../src/schemas/blog";
@@ -25,6 +27,7 @@ const textOf = (body: string) =>
     if (block.kind === "table")
       return `table ${block.rows.map((row) => row.map(words).join("|")).join(" / ")}`;
     if (block.kind === "image") return `image ${block.caption}`;
+    if (block.kind === "flow") return `flow ${block.steps.map(words).join(" > ")}`;
     return `${block.kind === "paragraph" ? "p" : block.kind} ${block.lines.map(words).join("|")}`;
   });
 
@@ -200,6 +203,45 @@ test("tables, quotes, boxes and pictures are read from their marks", () => {
   expect(countWords(`## One two\n\n- three\n\n| four | five |\n|---|---|\n\n!! six\n\n${line}`)).toBe(6);
 });
 
+test("a box that warns and a flow of steps are read from the box mark, and old boxes stay boxes", () => {
+  expect(
+    textOf(
+      "!! Mind this\n\n!! **Warning:** hot\n!! and heavy\n!! Careful: wet floor\n\n!! Flow: Tap | **Softener** | RO purifier\n!! After",
+    ),
+  ).toEqual([
+    "note Mind this",
+    "warning Warning: hot|and heavy",
+    "warning Careful: wet floor",
+    "flow Tap > Softener > RO purifier",
+    "note After",
+  ]);
+  // One step is no flow, and no more than six fit beside each other.
+  expect(textOf("!! Flow: only one")).toEqual(["note Flow: only one"]);
+  expect(textOf("!! Flow: 1 | 2 | 3 | 4 | 5 | 6 | 7")).toEqual(["flow 1 > 2 > 3 > 4 > 5 > 6"]);
+  // "Warning" inside a sentence does not make a warning.
+  expect(textOf("!! No warning here")).toEqual(["note No warning here"]);
+  // The database counts these words as it always did: the mark is left out, the words stay.
+  expect(countWords("!! Flow: Tap | RO\n\n!! Warning: hot")).toBe(5);
+});
+
+test("the sources of a post are its links to other websites, once each, named by their first link", () => {
+  const blocks = readPost(
+    [
+      "The [Indian standard](https://www.bis.gov.in/is-10500) and [our softeners](/products/water-softener).",
+      "| Place | Source |",
+      "| --- | --- |",
+      "| Gandhinagar | [Central Ground Water Board](https://cgwb.gov.in/report.pdf) |",
+      "",
+      "- Again the [same standard](https://www.bis.gov.in/is-10500)",
+    ].join("\n"),
+  );
+  expect(sourcesOf(blocks)).toEqual([
+    { href: "https://www.bis.gov.in/is-10500", text: "Indian standard", host: "bis.gov.in" },
+    { href: "https://cgwb.gov.in/report.pdf", text: "Central Ground Water Board", host: "cgwb.gov.in" },
+  ]);
+  expect(sourcesOf(readPost("No links at all, and [one of ours](/blog)."))).toEqual([]);
+});
+
 const live = (number: number, values: Record<string, unknown> = {}) =>
   cardFromRow({ ...postRow(number, values), word_count: 200 });
 const group = (number: number) => ({
@@ -291,4 +333,45 @@ test("related posts: chosen by hand first, then the same category, then the same
   // The post itself, and one that is not live, are left out.
   expect(next([posts[3].id, posts[0].id, "gone"])).toEqual(["4", "3", "5"]);
   expect(relatedPosts({ ...live(9), relatedPostIds: [] }, posts)).toEqual([]);
+});
+
+test("the writing checks say what a reader would miss, and a complete article meets all of them", () => {
+  const sentence =
+    "says what to check and what to do, in short plain sentences for a reader who is new to this.";
+  const paragraph = (index: number) => `Part ${index} ${sentence} `.repeat(4).trim();
+  const complete = {
+    body: [
+      "The answer first, in a few plain words.",
+      ...[1, 2, 3].flatMap((index) => [`## Question ${index}?`, paragraph(index), paragraph(index + 3)]),
+      "A water test decides. Groundwater had 1,072 mg/L ([Central Ground Water Board](https://cgwb.gov.in/r.pdf)).",
+      "See [our softeners](/products/water-softener) and [the RO plants](/products/ro-plant).",
+    ].join("\n\n"),
+    takeaways: ["One", "Two", "Three"],
+    faqs: [{}, {}, {}, {}],
+    relatedProductIds: ["p"],
+    relatedServiceIds: [],
+    image: { alt: "A softener beside a water tank" },
+  };
+  const unmet = (values: Partial<typeof complete>) =>
+    postChecks({ ...complete, ...values })
+      .filter(({ isMet }) => !isMet)
+      .map(({ id }) => id);
+  expect(unmet({})).toEqual([]);
+  // A heading may come first; the first words under it are the answer, not a list.
+  expect(unmet({ body: "## First a heading\n\n- Then a list" })).toEqual(
+    expect.arrayContaining(["answer", "length", "headings", "links"]),
+  );
+  expect(unmet({ body: `${complete.body}\n\nTDS was 1,200.`.replace("A water test decides. ", "") })).toEqual(
+    ["test"],
+  );
+  expect(unmet({ body: complete.body.replace(/\(\[Central[^)]*\)\)/, "") })).toEqual(["sources"]);
+  expect(unmet({ body: `${complete.body}\n\nA lifetime warranty at Rs 5,000.` })).toEqual(["promises"]);
+  expect(unmet({ body: `${complete.body}\n\nSafe water 💧\n\n# Big` })).toEqual(["marks"]);
+  expect(unmet({ body: `${complete.body}\n\n${paragraph(9).repeat(2)}` })).toEqual(["paragraphs"]);
+  expect(unmet({ takeaways: [], faqs: [], relatedProductIds: [], image: { alt: "Photo" } })).toEqual([
+    "takeaways",
+    "questions",
+    "related",
+    "photo",
+  ]);
 });

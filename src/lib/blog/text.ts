@@ -12,9 +12,12 @@ import type { SizedImage } from "@/types/site";
  *   | Name | Value |                        a table; its first line is the heading
  *   > Words                                 a quote
  *   !! Words                                a box with something important
+ *   !! Warning: Words                       a box that warns; also "Careful:" or "Caution:", which stay as they are
+ *   !! Flow: Tap | Softener | RO purifier   how the water goes, step by step, drawn as boxes with arrows
  *   ![what is in it](address 1600x900 "x")  a picture, with its size and the words below it. The panel writes this line.
  *
  * An empty line starts a new paragraph. The parts are drawn by React, so nothing typed here can become code.
+ * The warning and the flow start with "!!" like the box, so the database counts their words the same way.
  */
 export type Inline =
   | { kind: "text"; text: string }
@@ -25,8 +28,10 @@ export type Block =
   /** The id is the address of this part of the page. No two are the same. */
   | { kind: "heading"; level: 2 | 3; id: string; content: Inline[] }
   | { kind: "list"; isOrdered: boolean; items: Inline[][] }
-  /** Each line of a paragraph stands on a line of its own. */
-  | { kind: "paragraph" | "quote" | "note"; lines: Inline[][] }
+  /** Each line of a paragraph stands on a line of its own. A warning starts with the word that says so. */
+  | { kind: "paragraph" | "quote" | "note" | "warning"; lines: Inline[][] }
+  /** Two to six steps, in their order. */
+  | { kind: "flow"; steps: Inline[][] }
   /** The first row is the heading. Every row has as many cells as that one. */
   | { kind: "table"; rows: Inline[][][] }
   | { kind: "image"; image: SizedImage; caption: string };
@@ -80,6 +85,12 @@ const readCells = (line: string) =>
     .split("|")
     .map((cell) => readInline(cell.trim()));
 
+/** A box whose words start with one of these warns. The word stays, in bold if it was typed so. */
+const WARNING = /^(?:\*\*)?(?:warning|careful|caution)\b/i;
+/** "Flow:" and the steps, with "|" between them. More than six do not fit beside each other. */
+const FLOW = /^flow:\s*(.+\|.+)$/i;
+const MAX_STEPS = 6;
+
 /** Lines that stand together under one mark. */
 const BOXES = [
   { kind: "quote", mark: /^>\s*(.+)$/ },
@@ -131,8 +142,21 @@ export function readPost(body: string): Block[] {
         }
       }
     } else if (box?.words) {
-      if (last?.kind === box.kind && !isNewPart) last.lines.push(readInline(box.words));
-      else blocks.push({ kind: box.kind, lines: [readInline(box.words)] });
+      const steps =
+        box.kind === "note"
+          ? FLOW.exec(box.words)?.[1]
+              .split("|")
+              .map((step) => step.trim())
+          : [];
+      const kind =
+        box.kind === "note" && (WARNING.test(box.words) || (last?.kind === "warning" && !isNewPart))
+          ? "warning"
+          : box.kind;
+      if (steps && steps.filter(Boolean).length >= 2)
+        blocks.push({ kind: "flow", steps: steps.filter(Boolean).slice(0, MAX_STEPS).map(readInline) });
+      else if (last?.kind === kind && !isNewPart && !(kind === "warning" && WARNING.test(box.words)))
+        last.lines.push(readInline(box.words));
+      else blocks.push({ kind, lines: [readInline(box.words)] });
     } else if (item) {
       const isOrdered = item[1] !== undefined;
       // Points with an empty line between them still belong to one list.
@@ -167,3 +191,28 @@ export const countWords = (body: string) =>
 
 /** How long it takes to read, at 200 words a minute. */
 export const readingMinutes = (words: number) => Math.max(1, Math.round(words / 200));
+
+/**
+ * Every address outside this website that a text links to, once, in its order: the sources of the post, listed at its
+ * end. The words of the first link to an address name it, so they should be the name of the source.
+ */
+export function sourcesOf(blocks: Block[]): { href: string; text: string; host: string }[] {
+  const lines = blocks.flatMap((block): Inline[][] => {
+    if (block.kind === "heading") return [block.content];
+    if (block.kind === "list") return block.items;
+    if (block.kind === "table") return block.rows.flat();
+    if (block.kind === "flow") return block.steps;
+    if (block.kind === "image") return [];
+    return block.lines;
+  });
+  const sources = new Map<string, { href: string; text: string; host: string }>();
+  for (const part of lines.flat()) {
+    if (part.kind !== "link" || !part.href.startsWith("https://") || sources.has(part.href)) continue;
+    sources.set(part.href, {
+      href: part.href,
+      text: part.text,
+      host: new URL(part.href).hostname.replace(/^www\./, ""),
+    });
+  }
+  return [...sources.values()];
+}

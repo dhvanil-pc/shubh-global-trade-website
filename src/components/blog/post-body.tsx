@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { ArrowDown, ArrowRight, Info, TriangleAlert } from "lucide-react";
 import { externalProps } from "@/components/shared/social-links";
 import type { Block, Inline } from "@/lib/blog/text";
 import { cn } from "@/lib/utils";
@@ -73,15 +73,25 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
       </figure>
     );
   }
-  if (block.kind === "note")
+  if (block.kind === "note" || block.kind === "warning") {
+    // The same box; the drawing tells the two apart, and a warning starts with the word that says so.
+    const Icon = block.kind === "warning" ? TriangleAlert : Info;
     return (
       <div className="flex gap-3 rounded-raised bg-stage p-[min(1rem,4.5vw)] md:gap-3.5 md:p-5">
-        <Info aria-hidden className="mt-0.5 size-6 shrink-0 stroke-[1.75] text-blue" />
+        <Icon
+          aria-hidden
+          className={cn(
+            "mt-0.5 size-6 shrink-0 stroke-[1.75]",
+            block.kind === "warning" ? "text-navy" : "text-blue",
+          )}
+        />
         <p className="min-w-0">
           <Lines lines={block.lines} inline={inline} />
         </p>
       </div>
     );
+  }
+  if (block.kind === "flow") return <Flow steps={block.steps} inline={inline} />;
   if (block.kind === "quote")
     return (
       <blockquote className="border-y border-line py-4 font-medium text-navy md:py-5 md:text-h3 md:leading-normal">
@@ -124,6 +134,49 @@ function Lines({ lines, inline }: { lines: Inline[][]; inline: DrawInline }) {
   ));
 }
 
+const FLOW_COLUMNS = [
+  "",
+  "",
+  "@xl:grid-cols-2",
+  "@xl:grid-cols-3",
+  "@xl:grid-cols-4",
+  "@xl:grid-cols-5",
+  "@xl:grid-cols-6",
+];
+
+/**
+ * How the water goes, step by step: boxes of one size in a row with an arrow between them, under each other where the
+ * column is narrow. A list in its order, for screen readers; the arrows are only drawn.
+ */
+function Flow({ steps, inline }: { steps: Inline[][]; inline: DrawInline }) {
+  return (
+    <div className="@container">
+      <ol className={cn("grid gap-7", FLOW_COLUMNS[steps.length])}>
+        {steps.map((step, index) => (
+          <li
+            key={index}
+            className="relative flex min-h-12 items-center justify-center rounded-control bg-stage px-3 py-2.5 text-center text-base leading-snug font-semibold text-navy"
+          >
+            {index > 0 && (
+              <>
+                <ArrowDown
+                  aria-hidden
+                  className="absolute -top-6 left-1/2 size-5 -translate-x-1/2 text-blue @xl:hidden"
+                />
+                <ArrowRight
+                  aria-hidden
+                  className="absolute top-1/2 -left-6 hidden size-5 -translate-y-1/2 text-blue @xl:block"
+                />
+              </>
+            )}
+            <span className="min-w-0">{inline(step)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /**
  * A table of three columns or more does not fit on a phone. There each row stands as a small block, with the name of
  * the column above each value, so nothing is hidden at the side. The roles keep it a table for screen readers. A table
@@ -136,7 +189,10 @@ function Table({ rows, inline }: { rows: Inline[][][]; inline: DrawInline }) {
     <div className="@container">
       <div
         role="region"
-        aria-label={`Table: ${head.map((cell) => cell.map(({ text }) => text).join("")).join(", ")}`}
+        aria-label={`Table: ${head
+          .map((cell) => cell.map(({ text }) => text).join(""))
+          .filter(Boolean)
+          .join(", ")}`}
         tabIndex={0}
         className="overflow-x-auto rounded-raised border border-line"
       >
