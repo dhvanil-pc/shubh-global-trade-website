@@ -58,7 +58,13 @@ export function PostPreview({ isNew, categories }: PostPreviewProps) {
                   : "w-[60rem] [zoom:0.4]",
               )}
             >
-              <div className={cn("on-navy bg-navy text-white", isPhone ? "p-4" : "p-10")}>
+              <div
+                className={cn(
+                  "on-navy bg-navy text-white",
+                  isPhone ? "p-4" : "p-10",
+                  image && (isPhone ? "pb-20" : "pb-36"),
+                )}
+              >
                 <p className="text-article leading-[1.15] font-[650] [font-stretch:95%]">
                   {name || "Your title"}
                 </p>
@@ -67,11 +73,19 @@ export function PostPreview({ isNew, categories }: PostPreviewProps) {
                   category={categories.find(({ id }) => id === categoryId)?.name}
                   publishAt={publishAt || new Date(openedAt).toISOString()}
                   words={countWords(body)}
-                  className="mt-3 text-sm text-sky"
-                  categoryClassName="font-semibold text-white"
+                  hasIcons
+                  className="mt-3.5 text-sm text-sky"
+                  categoryClassName="rounded-control bg-navy-line px-2.5 py-1 font-semibold text-white"
                 />
               </div>
-              <div className={cn("overflow-hidden", isPhone ? "max-h-[32rem] p-4" : "max-h-[80rem] p-10")}>
+              <div
+                className={cn(
+                  "relative overflow-hidden",
+                  isPhone ? "max-h-[36rem] p-4" : "max-h-[87rem] p-10",
+                  // As on the website, the photo starts on the navy ground.
+                  image && (isPhone ? "-mt-16 pt-0" : "-mt-28 pt-0"),
+                )}
+              >
                 {image && (
                   <CatalogPhoto
                     image={{ ...image, fit: "cover" }}

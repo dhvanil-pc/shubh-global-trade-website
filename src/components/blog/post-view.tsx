@@ -42,9 +42,12 @@ export async function PostView({ post }: { post: LivePost }) {
           publishAt={post.publishAt}
           changedAt={changedAt(post)}
           words={post.wordCount}
-          className="mt-3 text-sm text-sky md:mt-4"
-          categoryClassName="font-semibold text-white"
+          hasIcons
+          className="mt-3.5 text-sm text-sky md:mt-5 md:text-[0.9375rem]"
+          categoryClassName="rounded-control bg-navy-line px-2.5 py-1 font-semibold text-white"
         />
+        {/* The navy ground goes on behind the top of the photo and of the contents, see PostArticle. */}
+        {post.image && <div aria-hidden className="h-16 md:h-28" />}
       </PageHeader>
 
       <PostArticle post={post} isOpen={isOpen} item={items[0]} contact={<PostContact title={post.name} />} />

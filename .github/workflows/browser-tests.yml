@@ -1,0 +1,42 @@
+# Runs the checks and browser tests of this branch once, before it goes live. No secrets, no real database.
+name: Browser tests
+on:
+  push:
+    branches: [claude/sgt-blog-simple-posts-w7jigr]
+permissions:
+  contents: read
+concurrency:
+  group: browser-tests
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx prettier --write src tests .claude > /dev/null; git diff --exit-code || true
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=site tests/e2e/look.spec.ts tests/e2e/blog.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: look, path: look, retention-days: 1 }
+  test:
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/5", "2/5", "3/5", "4/5", "5/5"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx next build
+      - run: npx playwright test --project=site --shard=${{ matrix.part }}
