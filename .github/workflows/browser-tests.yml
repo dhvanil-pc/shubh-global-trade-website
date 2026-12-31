@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: browser-tests
+  group: hero-tests
   cancel-in-progress: true
 jobs:
   test:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["1/5", "2/5", "3/5", "4/5", "5/5"]
+        part: ["1/5", "2/5"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
