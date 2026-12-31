@@ -24,7 +24,8 @@ interface PostArticleProps {
 }
 
 /**
- * One post from its photo to its questions. The text column is 760px at most, about 85 letters. The part at the side
+ * One post from its photo to its questions. The photo and the contents start on the navy ground of the header, which
+ * leaves the same room at its end. The text column is 760px at most, about 85 letters. The part at the side
  * belongs to the grid, so it ends with the article and never runs over what follows.
  */
 export function PostArticle({ post, isOpen, item, contact }: PostArticleProps) {
@@ -32,7 +33,13 @@ export function PostArticle({ post, isOpen, item, contact }: PostArticleProps) {
   const contents = contentsOf(blocks);
   const words = pageContent.blog;
   return (
-    <div className="page-width grid py-5 md:py-8 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-x-12 xl:grid-cols-[minmax(0,47.5rem)_21.5rem] xl:justify-between xl:py-10">
+    <div
+      className={cn(
+        "page-width relative grid pb-5 md:pb-8 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-x-12 xl:grid-cols-[minmax(0,47.5rem)_21.5rem] xl:justify-between xl:pb-10",
+        // Only a draft can be without a photo.
+        post.image ? "-mt-16 md:-mt-28" : "pt-5 md:pt-8 xl:pt-10",
+      )}
+    >
       <article className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[47.5rem]">
         {post.image && (
           <CatalogPhoto
@@ -82,7 +89,11 @@ export function PostArticle({ post, isOpen, item, contact }: PostArticleProps) {
         )}
       </article>
 
-      <aside className="max-lg:hidden" aria-label={words.contents}>
+      {/* Without contents the navy box with the ways to ask comes first: it starts below the navy ground. */}
+      <aside
+        className={cn("max-lg:hidden", post.image && !contents.length && "pt-36")}
+        aria-label={words.contents}
+      >
         <div className="sticky top-28 flex max-h-[calc(100dvh-8.5rem)] flex-col gap-5">
           {contents.length > 0 && (
             <nav

@@ -5,7 +5,7 @@ import { labels } from "@/content/labels";
 import { cn } from "@/lib/utils";
 
 const BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line bg-white px-3.5 text-[0.9375rem] font-semibold text-navy transition-colors duration-150 hover:border-blue hover:text-blue";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line bg-white px-3.5 text-[0.9375rem] max-sm:gap-1.5 max-sm:px-2 font-semibold text-navy transition-colors duration-150 hover:border-blue hover:text-blue";
 
 /** Plain links to the share pages of these services. No script of theirs is loaded, so they see no visitor before. */
 export function SharePost({ title, address }: { title: string; address: string }) {
@@ -46,13 +46,13 @@ export function SharePost({ title, address }: { title: string; address: string }
           href={href}
           {...externalProps}
           title={name}
-          className={cn(BUTTON, !hasName && "w-11 px-0")}
+          className={cn(BUTTON, hasName ? "max-sm:grow" : "w-11 px-0 max-sm:px-0")}
         >
           <Icon aria-hidden className={cn("size-5", color)} />
           <span className={cn(!hasName && "sr-only")}>{name}</span>
         </a>
       ))}
-      <CopyLink address={address} className={BUTTON} />
+      <CopyLink address={address} className={cn(BUTTON, "max-sm:grow")} />
     </div>
   );
 }

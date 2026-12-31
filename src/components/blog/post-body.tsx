@@ -19,23 +19,32 @@ type DrawInline = (content: Inline[]) => React.ReactNode;
 export function PostBody({ blocks, isOpen = () => true, isPreview = false }: PostBodyProps) {
   const inline: DrawInline = (content) =>
     content.map((part, index) => <Words key={index} part={part} isOpen={isOpen} isPreview={isPreview} />);
+  // The first words say what the article is about, so they are a little larger.
+  const lead = blocks.findIndex(({ kind }) => kind !== "heading");
   return (
     <div className="space-y-4 text-post text-pretty wrap-anywhere text-ink md:space-y-5">
       {blocks.map((block, index) => (
-        <Part key={index} block={block} inline={inline} isPreview={isPreview} />
+        <Part key={index} block={block} inline={inline} isPreview={isPreview} isLead={index === lead} />
       ))}
     </div>
   );
 }
 
-function Part({ block, inline, isPreview }: { block: Block; inline: DrawInline; isPreview: boolean }) {
+interface PartProps {
+  block: Block;
+  inline: DrawInline;
+  isPreview: boolean;
+  isLead: boolean;
+}
+
+function Part({ block, inline, isPreview, isLead }: PartProps) {
   if (block.kind === "heading")
     return block.level === 2 ? (
       // It gets the focus after a press in the contents, for the keyboard. No line around it: it cannot be pressed.
       <h2
         id={block.id}
         tabIndex={-1}
-        className="outline-none! pt-3 text-post-h2 leading-[1.25] first:pt-0 md:pt-5"
+        className="outline-none! text-post-h2 leading-[1.25] not-first:mt-7 not-first:border-t not-first:border-line not-first:pt-5 md:not-first:mt-9 md:not-first:pt-7"
       >
         {inline(block.content)}
       </h2>
@@ -100,7 +109,7 @@ function Part({ block, inline, isPreview }: { block: Block; inline: DrawInline; 
     );
   }
   return (
-    <p>
+    <p className={cn(isLead && "text-[1.0625rem] leading-[1.6] text-navy md:text-[1.25rem]")}>
       <Lines lines={block.lines} inline={inline} />
     </p>
   );
