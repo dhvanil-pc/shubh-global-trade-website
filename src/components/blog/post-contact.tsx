@@ -15,13 +15,14 @@ export function PostContact({ title }: { title: string }) {
         {contactHeading}
       </h2>
       <p className="mt-1 text-[0.9375rem] leading-snug text-sky">{contactText}</p>
-      <div className="mt-3.5 grid grid-cols-2 gap-2">
+      {/* From 1024 to 1279 the column is narrow, and the longer words get more of it. */}
+      <div className="mt-3.5 grid grid-cols-2 gap-2 lg:max-xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <CallButton isShort variant="outline-inverse" size="header" className="px-2" />
         <WhatsAppButton
           variant="outline-inverse"
           size="header"
           message={fill(whatsappMessage, { title })}
-          className="px-2 text-[0.9375rem]"
+          className="px-2 text-[0.9375rem] lg:max-xl:gap-1.5 lg:max-xl:px-1"
         />
         <QuoteButton variant="inverse" size="header" className="col-span-2" />
       </div>

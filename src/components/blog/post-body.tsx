@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Info, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowRight, Droplet, Info, TriangleAlert } from "lucide-react";
 import { externalProps } from "@/components/shared/social-links";
 import type { Block, Inline } from "@/lib/blog/text";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
       <h2
         id={block.id}
         tabIndex={-1}
-        className="outline-none! text-post-h2 leading-[1.25] not-first:mt-7 not-first:border-t not-first:border-line not-first:pt-5 md:not-first:mt-9 md:not-first:pt-7"
+        className="outline-none! text-post-h2 leading-[1.25] not-first:mt-9 md:not-first:mt-13"
       >
         {inline(block.content)}
       </h2>
@@ -85,7 +85,12 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
             block.kind === "warning" ? "text-navy" : "text-blue",
           )}
         />
-        <p className="min-w-0">
+        <p
+          className={cn(
+            "min-w-0",
+            hasName(block.lines[0]) && "[&>span:first-child>strong:first-child]:block",
+          )}
+        >
           <Lines lines={block.lines} inline={inline} />
         </p>
       </div>
@@ -100,28 +105,45 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
         </p>
       </blockquote>
     );
-  if (block.kind === "list") {
-    const List = block.isOrdered ? "ol" : "ul";
-    return (
-      <List
-        className={
-          block.isOrdered
-            ? "list-decimal space-y-2 pl-[1.4em] marker:font-semibold marker:text-blue"
-            : "list-disc space-y-2 pl-[1.2em] marker:text-blue"
-        }
-      >
-        {block.items.map((item, index) => (
-          <li key={index} className="pl-1">
-            {inline(item)}
-          </li>
-        ))}
-      </List>
-    );
-  }
+  if (block.kind === "list") return <List isOrdered={block.isOrdered} items={block.items} inline={inline} />;
   return (
     <p className={cn(isLead && "text-[1.0625rem] leading-[1.6] text-navy md:text-[1.25rem]")}>
       <Lines lines={block.lines} inline={inline} />
     </p>
+  );
+}
+
+/** A box that starts with a whole sentence in bold: that sentence stands above the rest, like a name. */
+const hasName = (line: Inline[]) => line.length > 1 && line[0].kind === "bold" && /[.?!]$/.test(line[0].text);
+
+/**
+ * Steps stand on a card with a large number each. Points that start with a name in bold are longer, so thin lines keep
+ * them apart. Short points only get a drop.
+ */
+function List({ isOrdered, items, inline }: { isOrdered: boolean; items: Inline[][]; inline: DrawInline }) {
+  if (isOrdered)
+    return (
+      <ol className="divide-y divide-line rounded-raised border border-line bg-white px-[min(1rem,4.5vw)] [counter-reset:step] md:px-5">
+        {items.map((item, index) => (
+          <li
+            key={index}
+            className="flex gap-3 py-3 leading-[1.6] [counter-increment:step] before:figures before:w-[1.1em] before:shrink-0 before:text-[1.625rem] before:leading-none before:text-blue before:content-[counter(step)] md:gap-4 md:py-4 md:before:text-[1.875rem]"
+          >
+            <span className="min-w-0">{inline(item)}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  const isNamed = items.every(([first, ...rest]) => first.kind === "bold" && rest.length > 0);
+  return (
+    <ul className={isNamed ? "divide-y divide-line border-y border-line" : "space-y-2"}>
+      {items.map((item, index) => (
+        <li key={index} className={cn("flex gap-3 leading-[1.6]", isNamed && "py-3 md:py-3.5")}>
+          <Droplet aria-hidden className="mt-[0.45em] size-3.5 shrink-0 fill-blue text-blue" />
+          <span className="min-w-0">{inline(item)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -203,14 +225,14 @@ function Table({ rows, inline }: { rows: Inline[][][]; inline: DrawInline }) {
             isWide && "@max-lg:block @max-lg:wrap-anywhere",
           )}
         >
-          <thead role="rowgroup" className={cn("bg-stage text-navy", isWide && "@max-lg:sr-only")}>
+          <thead role="rowgroup" className={cn("on-navy bg-navy text-white", isWide && "@max-lg:sr-only")}>
             <tr role="row">
               {head.map((cell, index) => (
                 <th
                   key={index}
                   role="columnheader"
                   scope="col"
-                  className="px-3.5 py-2.5 align-bottom font-semibold md:px-4.5 md:py-3"
+                  className="px-3.5 py-2.5 align-bottom font-semibold md:px-5 md:py-3.5"
                 >
                   {inline(cell)}
                 </th>
@@ -234,11 +256,11 @@ function Table({ rows, inline }: { rows: Inline[][][]; inline: DrawInline }) {
                       role={index === 0 ? "rowheader" : "cell"}
                       scope={index === 0 ? "row" : undefined}
                       className={cn(
-                        "px-3.5 py-2.5 align-top md:px-4.5 md:py-3",
-                        index === 0 && "font-semibold text-navy",
+                        "px-3.5 py-3 align-top md:px-5 md:py-3.5",
+                        index === 0 && "font-semibold text-navy @lg:min-w-35",
                         isWide && "@max-lg:block",
                         isWide &&
-                          (index === 0 ? "@max-lg:bg-stage @max-lg:py-2" : "@max-lg:pt-2.5 @max-lg:pb-0"),
+                          (index === 0 ? "@max-lg:bg-stage @max-lg:py-2.5" : "@max-lg:pt-2.5 @max-lg:pb-0"),
                       )}
                     >
                       {isWide && index > 0 && (

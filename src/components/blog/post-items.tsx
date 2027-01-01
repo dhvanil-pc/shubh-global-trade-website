@@ -19,6 +19,8 @@ export function PostItems({ items }: { items: PostItem[] }) {
       className={cn(
         "grid gap-3 md:grid-cols-2 md:gap-4.5",
         items.length !== 2 && items.length !== 4 && "lg:grid-cols-3",
+        // Two beside each other on a tablet: a last one alone takes the whole row.
+        "md:max-lg:[&>li:last-child:nth-child(odd)]:col-span-2",
       )}
     >
       {items.map(({ id, name, shortDescription, href, image }) => (

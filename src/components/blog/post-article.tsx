@@ -14,12 +14,19 @@ import { pageContent } from "@/content/pages";
 import { contentsOf, readPost, sourcesOf } from "@/lib/blog/text";
 import { cn, fill } from "@/lib/utils";
 import type { BlogPost } from "@/types/blog";
+import type { CatalogImage } from "@/types/catalog";
+
+interface HelpItem {
+  slug: string;
+  name: string;
+  image?: CatalogImage;
+}
 
 interface PostArticleProps {
   post: BlogPost;
   isOpen: (href: string) => boolean;
   /** The first product or service that belongs to the post: "Enquire now" opens the form with it chosen. */
-  item?: { slug: string; name: string };
+  item?: HelpItem;
   /** Beside the text from 1024: the contents and the ways to ask, which stay while the reader scrolls. */
   contact: React.ReactNode;
 }
@@ -134,26 +141,43 @@ function Sources({ sources, title }: { sources: ReturnType<typeof sourcesOf>; ti
   );
 }
 
-/** After the text: the next step for someone who has read it, about the thing they read about. */
-function Help({ title, item }: { title: string; item?: { slug: string; name: string } }) {
+/**
+ * After the text: the next step for someone who has read it, with the thing they read about. From 768 its photo fills
+ * the right side of the card; on a phone the photo stands with the related products below.
+ */
+function Help({ title, item }: { title: string; item?: HelpItem }) {
   const { helpHeading, helpHeadingGeneral, helpText, whatsappMessage } = pageContent.blog;
   return (
     <section
       aria-labelledby="help-heading"
-      className="mt-5 rounded-raised border border-line bg-mist p-[min(1.125rem,5vw)] md:mt-6 md:p-6"
+      className={cn(
+        "mt-5 overflow-hidden rounded-raised bg-stage md:mt-6",
+        item?.image && "md:grid md:grid-cols-[minmax(0,1fr)_34%]",
+      )}
     >
-      <h2 id="help-heading" className="text-h3">
-        {item ? fill(helpHeading, { name: item.name }) : helpHeadingGeneral}
-      </h2>
-      <p className="mt-1.5 max-w-[60ch] leading-normal">{helpText}</p>
-      <div className={cn("mt-4 flex gap-3", phoneRow)}>
-        {item ? (
-          <EnquireButton item={item.slug} name={item.name} className={phoneRowButton} />
-        ) : (
-          <QuoteButton className={phoneRowButton} />
-        )}
-        <WhatsAppButton message={fill(whatsappMessage, { title })} className={phoneRowButton} />
+      <div className="p-[min(1.125rem,5vw)] md:p-6 xl:p-7">
+        <h2 id="help-heading" className="text-title leading-[1.2] text-balance">
+          {item ? fill(helpHeading, { name: item.name }) : helpHeadingGeneral}
+        </h2>
+        <p className="mt-2 max-w-[60ch] leading-normal">{helpText}</p>
+        <div className={cn("mt-4 flex gap-3 md:mt-5 md:flex-wrap", phoneRow)}>
+          {item ? (
+            <EnquireButton item={item.slug} name={item.name} className={phoneRowButton} />
+          ) : (
+            <QuoteButton className={phoneRowButton} />
+          )}
+          <WhatsAppButton message={fill(whatsappMessage, { title })} className={phoneRowButton} />
+        </div>
       </div>
+      {item?.image && (
+        <CatalogPhoto
+          image={item.image}
+          decorative
+          stage
+          sizes="(min-width: 768px) 260px, 1px"
+          className="max-md:hidden"
+        />
+      )}
     </section>
   );
 }
