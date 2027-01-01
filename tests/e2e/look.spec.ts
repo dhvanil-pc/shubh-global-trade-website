@@ -84,3 +84,17 @@ test("look", async ({ page, browser }) => {
   await visitor.context().close();
   await emptyHands(page);
 });
+
+test("facts at 360", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const read = () =>
+    page
+      .getByRole("region", { name: "Key facts" })
+      .locator("li span")
+      .evaluateAll((all) => all.map((line) => `${line.textContent}:${line.getBoundingClientRect().height}`));
+  console.log("GAP 8", await read());
+  await page.addStyleTag({ content: "section[aria-label='Key facts'] li{gap:10px!important}" });
+  console.log("GAP 10", await read());
+});
