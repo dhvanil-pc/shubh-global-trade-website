@@ -12,8 +12,7 @@ const ICONS: Record<string, typeof Wrench> = {
  * Four reasons to trust the company: the base of the hero, on the same navy, with a thin line between them.
  * On phones it is one low block, two by two, with a small icon beside the words (the owner found it too large). Soft
  * lines make four clear fields, and the pale second lines let the eye go over the four values first. 18px from the
- * photo to the words, 14px above and below the words of each row, 10px between icon and words (8px below
- * 375, where the longest second line would break otherwise).
+ * photo to the words, 14px above and below the words of each row, 10px between icon and words.
  * Up to 78rem each column is as wide as its words, so the space before every line is the same.
  * Above that, points two to four give up some room to their line and the widths make up for it,
  * so the words start at even steps and the middle line stands at the page centre.
@@ -32,7 +31,7 @@ export function KeyFacts() {
           return (
             <li
               key={label}
-              className="flex items-center gap-2 border-sky/30 max-md:@min-[23.4375rem]:gap-2.5 max-md:border-sky/20 max-md:py-3.5 max-md:not-first:border-t md:flex-col md:items-start max-md:@min-[17rem]:nth-2:border-t-0 @min-[17rem]:even:border-l @min-[17rem]:even:pl-2.5 max-md:@min-[23.4375rem]:even:pl-4 max-md:@min-[27rem]:even:pl-5 @min-[46.5rem]:gap-2.5 @min-[46.5rem]:not-first:border-l @min-[46.5rem]:not-first:pl-4 @min-[62.5rem]:flex-row @min-[62.5rem]:items-center @min-[62.5rem]:gap-3 @min-[62.5rem]:not-first:pl-5 @min-[78rem]:gap-3.5"
+              className="flex items-center gap-2 border-sky/30 max-md:gap-2.5 max-md:border-sky/20 max-md:py-3.5 max-md:not-first:border-t md:flex-col md:items-start max-md:@min-[17rem]:nth-2:border-t-0 @min-[17rem]:even:border-l @min-[17rem]:even:pl-2.5 max-md:@min-[23.4375rem]:even:pl-4 max-md:@min-[27rem]:even:pl-5 @min-[46.5rem]:gap-2.5 @min-[46.5rem]:not-first:border-l @min-[46.5rem]:not-first:pl-4 @min-[62.5rem]:flex-row @min-[62.5rem]:items-center @min-[62.5rem]:gap-3 @min-[62.5rem]:not-first:pl-5 @min-[78rem]:gap-3.5"
             >
               {/* The drawing sits a little inside its box, so it is moved out to the text edge. */}
               <Icon

@@ -86,7 +86,10 @@ function Part({ block, inline, isPreview, isLead }: PartProps) {
           )}
         />
         <p
-          className={cn("min-w-0", hasName(block.lines[0]) && "[&>span:first-child>strong:first-child]:block")}
+          className={cn(
+            "min-w-0",
+            hasName(block.lines[0]) && "[&>span:first-child>strong:first-child]:block",
+          )}
         >
           <Lines lines={block.lines} inline={inline} />
         </p>
