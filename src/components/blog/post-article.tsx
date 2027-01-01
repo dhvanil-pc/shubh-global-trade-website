@@ -6,11 +6,12 @@ import { Takeaways } from "@/components/blog/takeaways";
 import { CatalogPhoto } from "@/components/shared/catalog-photo";
 import { Disclosure } from "@/components/shared/disclosure";
 import { FaqList } from "@/components/shared/faq-list";
+import { externalProps } from "@/components/shared/social-links";
 import { WhatsAppButton } from "@/components/shared/call-buttons";
 import { EnquireButton, phoneRow, phoneRowButton, QuoteButton } from "@/components/shared/contact-buttons";
 import { absoluteUrl, postPath } from "@/config/routes";
 import { pageContent } from "@/content/pages";
-import { contentsOf, readPost } from "@/lib/blog/text";
+import { contentsOf, readPost, sourcesOf } from "@/lib/blog/text";
 import { cn, fill } from "@/lib/utils";
 import type { BlogPost } from "@/types/blog";
 import type { CatalogImage } from "@/types/catalog";
@@ -31,22 +32,17 @@ interface PostArticleProps {
 }
 
 /**
- * One post from its photo to its questions. The photo and the contents start on the navy ground of the header, which
- * leaves the same room at its end. The text column is 760px at most, about 85 letters. The part at the side
- * belongs to the grid, so it ends with the article and never runs over what follows.
+ * One post from its photo to its questions. The photo and the contents start below the navy header, never on it (the
+ * owner did not want the navy ground behind the photo, 31 December 2026). The text column is 760px at most, about
+ * 85 letters. The part at the side belongs to the grid, so it ends with the article and never runs over what follows.
  */
 export function PostArticle({ post, isOpen, item, contact }: PostArticleProps) {
   const blocks = readPost(post.body);
   const contents = contentsOf(blocks);
+  const sources = sourcesOf(blocks);
   const words = pageContent.blog;
   return (
-    <div
-      className={cn(
-        "page-width relative grid pb-5 md:pb-8 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-x-12 xl:grid-cols-[minmax(0,47.5rem)_21.5rem] xl:justify-between xl:pb-10",
-        // Only a draft can be without a photo.
-        post.image ? "-mt-16 md:-mt-28" : "pt-5 md:pt-8 xl:pt-10",
-      )}
-    >
+    <div className="page-width grid py-5 md:py-8 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-x-12 xl:grid-cols-[minmax(0,47.5rem)_21.5rem] xl:justify-between xl:py-10">
       <article className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[47.5rem]">
         {post.image && (
           <CatalogPhoto
@@ -94,13 +90,10 @@ export function PostArticle({ post, isOpen, item, contact }: PostArticleProps) {
             />
           </section>
         )}
+        {sources.length > 0 && <Sources sources={sources} title={words.sources} />}
       </article>
 
-      {/* Without contents the navy box with the ways to ask comes first: it starts below the navy ground. */}
-      <aside
-        className={cn("max-lg:hidden", post.image && !contents.length && "pt-36")}
-        aria-label={words.contents}
-      >
+      <aside className="max-lg:hidden" aria-label={words.contents}>
         <div className="sticky top-28 flex max-h-[calc(100dvh-8.5rem)] flex-col gap-5">
           {contents.length > 0 && (
             <nav
@@ -121,6 +114,30 @@ export function PostArticle({ post, isOpen, item, contact }: PostArticleProps) {
         </div>
       </aside>
     </div>
+  );
+}
+
+/**
+ * The end of every article: the official and other websites it links to, so a reader sees where its figures come
+ * from. Made from the links in the text, so nobody has to keep a second list.
+ */
+function Sources({ sources, title }: { sources: ReturnType<typeof sourcesOf>; title: string }) {
+  return (
+    <section aria-labelledby="sources-heading" className="mt-9 border-t border-line pt-5 md:mt-12 md:pt-6">
+      <h2 id="sources-heading" className="text-h3">
+        {title}
+      </h2>
+      <ul className="mt-2.5 space-y-2 text-[0.9375rem] leading-snug md:text-base">
+        {sources.map(({ href, text, host }) => (
+          <li key={href}>
+            <a href={href} {...externalProps} className="text-link">
+              {text}
+            </a>
+            <span className="text-slate">, {host}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

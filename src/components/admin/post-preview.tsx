@@ -58,13 +58,7 @@ export function PostPreview({ isNew, categories }: PostPreviewProps) {
                   : "w-[60rem] [zoom:0.4]",
               )}
             >
-              <div
-                className={cn(
-                  "on-navy bg-navy text-white",
-                  isPhone ? "p-4" : "p-10",
-                  image && (isPhone ? "pb-20" : "pb-36"),
-                )}
-              >
+              <div className={cn("on-navy bg-navy text-white", isPhone ? "p-4" : "p-10")}>
                 <p className="text-article leading-[1.15] font-[650] [font-stretch:95%]">
                   {name || "Your title"}
                 </p>
@@ -78,14 +72,7 @@ export function PostPreview({ isNew, categories }: PostPreviewProps) {
                   categoryClassName="rounded-control bg-navy-line px-2.5 py-1 font-semibold text-white"
                 />
               </div>
-              <div
-                className={cn(
-                  "relative overflow-hidden",
-                  isPhone ? "max-h-[36rem] p-4" : "max-h-[87rem] p-10",
-                  // As on the website, the photo starts on the navy ground.
-                  image && (isPhone ? "-mt-16 pt-0" : "-mt-28 pt-0"),
-                )}
-              >
+              <div className={cn("overflow-hidden", isPhone ? "max-h-[32rem] p-4" : "max-h-[80rem] p-10")}>
                 {image && (
                   <CatalogPhoto
                     image={{ ...image, fit: "cover" }}

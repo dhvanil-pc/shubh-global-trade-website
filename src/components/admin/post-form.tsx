@@ -1,7 +1,7 @@
 "use client";
 
-import { CalendarClock } from "lucide-react";
-import { useState } from "react";
+import { CalendarClock, CircleAlert, CircleCheck } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useForm, useFormContext, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import type { Choice } from "@/components/admin/choice-list";
@@ -22,6 +22,7 @@ import { PublishField } from "@/components/admin/publish-field";
 import { useSaveItem } from "@/components/admin/use-save-item";
 import { ADMIN_ROUTES } from "@/config/admin";
 import { formatWhen } from "@/lib/admin/dates";
+import { postChecks } from "@/lib/blog/checks";
 import { savePost } from "@/lib/admin/item-actions";
 import { postState, STATE_WORDS } from "@/lib/blog/state";
 import { rulesFrom } from "@/lib/form-rules";
@@ -151,6 +152,7 @@ function PublishingSection({ state }: { state: PostState }) {
       startsOpen
     >
       <PublishField state={state} />
+      <WritingChecks />
       <label className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-3 transition-colors duration-150 hover:border-blue has-checked:border-blue has-checked:bg-blue-soft">
         <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-blue" {...register("isFeatured")} />
         <span>
@@ -162,5 +164,69 @@ function PublishingSection({ state }: { state: PostState }) {
         </span>
       </label>
     </FormSection>
+  );
+}
+
+/**
+ * The writing checks of the owner's brief, read again while typing. They never stop a save: they say what a reader
+ * would miss, and the owner decides. What is done is folded away, so the list stays short.
+ */
+function WritingChecks() {
+  const { control } = useFormContext<PostValues>();
+  const [body, takeaways, faqs, relatedProductIds, relatedServiceIds, image] = useWatch({
+    control,
+    name: ["body", "takeaways", "faqs", "relatedProductIds", "relatedServiceIds", "image"],
+  });
+  const checks = useMemo(
+    () =>
+      postChecks({
+        body: body ?? "",
+        takeaways: takeaways ?? [],
+        faqs: faqs ?? [],
+        relatedProductIds: relatedProductIds ?? [],
+        relatedServiceIds: relatedServiceIds ?? [],
+        image: image ?? null,
+      }),
+    [body, takeaways, faqs, relatedProductIds, relatedServiceIds, image],
+  );
+  const open = checks.filter(({ isMet }) => !isMet);
+  const done = checks.filter(({ isMet }) => isMet);
+  return (
+    <div className="rounded-control border border-line p-3 sm:p-4" data-writing-checks>
+      <p className="font-semibold text-navy">Writing checks</p>
+      <p className="mt-0.5 text-sm leading-snug text-slate">
+        {open.length === 0
+          ? "The article does everything a good one does. Read it once more before it goes live."
+          : `${done.length} of ${checks.length} done. These help readers and Google; they never stop a save.`}
+      </p>
+      {open.length > 0 && (
+        <ul className="mt-3 divide-y divide-line border-t border-line">
+          {open.map(({ id, text, advice }) => (
+            <li key={id} className="flex gap-2.5 py-2.5">
+              <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-orange" />
+              <span className="min-w-0">
+                <span className="block font-medium text-navy">{text}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-slate">{advice}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {done.length > 0 && (
+        <details className="group mt-2">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-blue transition-colors duration-150 hover:text-navy">
+            Done ({done.length})
+          </summary>
+          <ul className="space-y-1.5 pb-1">
+            {done.map(({ id, text }) => (
+              <li key={id} className="flex gap-2.5 text-sm leading-snug text-ink">
+                <CircleCheck aria-hidden className="size-4.5 shrink-0 text-green" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }

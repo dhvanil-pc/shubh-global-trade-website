@@ -10,6 +10,8 @@ import {
   ListOrdered,
   Quote,
   Table,
+  TriangleAlert,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import type { LinkGroup } from "@/components/admin/faq-form";
@@ -57,6 +59,16 @@ const TOOLS: { label: string; icon: LucideIcon; change: (words: string) => [stri
     label: "Info box",
     icon: Info,
     change: (words) => ["\n\n", eachLine(words || "Something important", () => "!! "), "\n\n"],
+  },
+  {
+    label: "Warning box",
+    icon: TriangleAlert,
+    change: (words) => ["\n\n!! Warning: ", words || "What to be careful about", "\n\n"],
+  },
+  {
+    label: "Steps",
+    icon: Workflow,
+    change: (words) => ["\n\n!! Flow: ", words || "First step | Second step | Third step", "\n\n"],
   },
   {
     label: "Quote",

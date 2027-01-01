@@ -97,6 +97,8 @@ export const pageContent = {
     /** Filled in when a reader writes from an article. */
     whatsappMessage: "Hello, I read your article “{title}” and have a question.",
     faqs: "Questions about this topic",
+    /** Under the article: every website it links to. */
+    sources: "Sources",
     itemsHeading: "Related products and services",
     moreHeading: "Related articles",
   },

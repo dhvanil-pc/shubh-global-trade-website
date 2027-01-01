@@ -39,12 +39,38 @@ test("every page works on phones: no sideways scroll, readable text, easy to pre
   }
 });
 
-test("the photo of the hero starts on the first screen", async ({ page }) => {
+test("the whole photo of the hero is on the first screen, uncut, under two equal buttons", async ({
+  page,
+}) => {
   for (const width of PHONES) {
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/");
-    const photo = (await page.locator(".hero-fill").boundingBox())!;
-    expect(photo.y, `at ${width}px`).toBeLessThan(400);
+    const frame = page.locator(".hero-fill");
+    const photo = (await frame.boundingBox())!;
+    expect(photo.y + photo.height, `at ${width}px`).toBeLessThanOrEqual(640);
+    // The frame has the shape of the photo, so nothing of it is cut.
+    await expect(frame.locator("img")).toHaveJSProperty("complete", true);
+    const shape = await frame
+      .locator("img")
+      .evaluate((image: HTMLImageElement) => image.naturalWidth / image.naturalHeight);
+    // The smaller copies the server makes round their height, so a little room is left; 16:9 would be 0.27 off.
+    expect(Math.abs(photo.width / photo.height - shape), `shape at ${width}px`).toBeLessThan(0.02);
+    // "Request a quote" and "Call us" fill the row in two equal parts, their words on one line.
+    const buttons = page.getByRole("main").locator("section").first().locator("a[data-slot=button]");
+    const [quote, call] = await buttons.evaluateAll((all) =>
+      all.map((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { x, y, width, height };
+      }),
+    );
+    expect(Math.abs(quote.width - call.width), `widths at ${width}px`).toBeLessThan(1);
+    expect(call.y, `one row at ${width}px`).toBe(quote.y);
+    expect(call.x + call.width, `right edge at ${width}px`).toBeCloseTo(photo.x + photo.width, 0);
+    for (const button of [quote, call]) {
+      expect(button.height, `height at ${width}px`).toBeGreaterThanOrEqual(44);
+      // A second line of words would make it higher.
+      expect(button.height, `words on one line at ${width}px`).toBeLessThan(50);
+    }
   }
 });
 
