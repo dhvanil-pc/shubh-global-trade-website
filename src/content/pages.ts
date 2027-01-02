@@ -35,6 +35,38 @@ export const pageContent = {
     helpHeading: "Not sure which capacity you need?",
     helpText:
       "Tell us where the system will be used and roughly how much water you need. We will help you choose a size.",
+    /* Start from what the visitor sees (the owner approved this idea on 2 January 2027). Each row shows only while its product is on the website. */
+    signs: {
+      heading: "Not sure which one you need?",
+      intro: "Start from what you see. Each line leads to the system that usually helps. A water test decides.",
+      items: [
+        {
+          title: "White marks on taps, tiles and the geyser",
+          text: "This is usually hard water. A water softener takes out the hardness that leaves the scale.",
+          slug: "water-softener",
+        },
+        {
+          title: "Drinking water tastes salty or odd",
+          text: "Too many dissolved salts (TDS) can cause this. A water test shows if an RO purifier is the answer.",
+          slug: "residential-ro",
+        },
+        {
+          title: "Weak flow in the shower or on the top floor",
+          text: "Often the pressure in the pipes is too low. A pressure pump raises it.",
+          slug: "pressure-pump",
+        },
+        {
+          title: "Many people need drinking water every day",
+          text: "For a school, hotel, hospital or office. A commercial RO system is sized in litres per hour.",
+          slug: "commercial-ro",
+        },
+        {
+          title: "A factory needs treated water for its process",
+          text: "For boilers, cooling towers and production lines. An industrial RO plant is planned after a site survey.",
+          slug: "industrial-ro",
+        },
+      ],
+    },
   },
   services: {
     h1: "Water treatment services in Ahmedabad and Gandhinagar",

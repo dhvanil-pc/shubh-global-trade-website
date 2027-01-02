@@ -823,6 +823,18 @@ test("related products are cards of one size, however many there are", async ({ 
   expect([...widths]).toEqual([408]);
 });
 
+test("the Products page ends with what visitors see, each leading to the product that usually helps", async ({
+  page,
+}) => {
+  await page.goto("/products");
+  const signs = page.getByRole("region", { name: "Not sure which one you need?" });
+  await expect(signs.getByRole("link")).toHaveCount(5);
+  await expect(signs.getByRole("link").first()).toHaveAttribute("href", "/products/water-softener");
+  await expect(signs).toContainText("A water test decides.");
+  await signs.getByRole("link", { name: /^Weak flow in the shower/ }).click();
+  await expect(page).toHaveURL(/\/products\/pressure-pump$/);
+});
+
 test("the Products page shows every product in the same way", async ({ page }) => {
   // Parts that still rise into place would be measured in the wrong place.
   await page.emulateMedia({ reducedMotion: "reduce" });

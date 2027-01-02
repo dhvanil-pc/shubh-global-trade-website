@@ -1,6 +1,7 @@
 import { EmptyCatalog } from "@/components/catalog/empty-catalog";
 import { SHEETS } from "@/components/catalog/item-sheet";
 import { ProductSheet } from "@/components/catalog/product-sheet";
+import { shownSigns, SignLinks } from "@/components/catalog/sign-links";
 import { CtaBand } from "@/components/shared/cta-band";
 import { JsonLd } from "@/components/shared/json-ld";
 import { JumpNav } from "@/components/shared/jump-nav";
@@ -31,6 +32,7 @@ export default async function ProductsPage() {
   const { categories, products: all } = await getCatalog();
   const { h1, intro } = pageContent.products;
   const products = inCategoryOrder(categories, all);
+  const signs = shownSigns(products);
 
   return (
     <>
@@ -58,7 +60,13 @@ export default async function ProductsPage() {
           />
         ))}
       </div>
-      <div className="section-space pb-0!">
+      {/* What a visitor sees, each with the product that usually helps; it meets the quote band. */}
+      {signs.length > 0 && (
+        <div className="section-space pb-0!">
+          <SignLinks signs={signs} />
+        </div>
+      )}
+      <div className={signs.length > 0 ? undefined : "section-space pb-0!"}>
         <CtaBand />
       </div>
     </>
