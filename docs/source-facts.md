@@ -63,6 +63,10 @@ Water softener 1500 ltr + media carbon filter 1500 ltr; Swimming pool filter; UT
 
 Kishor Classes, Gandhinagar Police, Gujarat Samachar, Papaya Care, JK Hospital, Dev Group, RWorld Cinemas, Bapu College (Bapu Gujarat Knowledge Village), Ananta Education.
 
+## Public figures used on the site (checked in the source)
+
+- Gandhinagar groundwater (`/gandhinagar`): CGWB, "Aquifer mapping and management of ground water resources, Gandhinagar district", table 13, unconfined (shallow) aquifer, samples of May 2017: TDS 1,072 (Gandhinagar) to 1,090 mg/L (Dahegam), total hardness 430 (Gandhinagar) to 550 mg/L (Dahegam). Checked on 2 January 2027 in the copy at nitiforstates.gov.in (the CGWB link did not load from here).
+
 ## Deliberately not carried over
 
 - `/testimonials`: hidden page whose names and companies look like template placeholders. Not used without proof.
