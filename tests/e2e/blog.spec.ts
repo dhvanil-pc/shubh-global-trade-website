@@ -114,6 +114,29 @@ test.describe("with posts of its own", () => {
     await expect(article.getByText("<b>not code</b>", { exact: false })).toBeVisible();
   });
 
+  test("a product page links the live posts about it beside its questions, and nothing else", async ({
+    page,
+    browser,
+  }) => {
+    const product = productRow(1, { faqs: [{ question: "Does it fit?", answer: "Yes, it does." }] });
+    await fillWebsite(page, {
+      products: [product, productRow(2, { faqs: [{ question: "Other?", answer: "No." }] })],
+      blog_posts: [
+        postRow(1, { related_product_ids: [product.id] }),
+        postRow(2, { related_product_ids: [product.id], publish_at: "2099-01-01T03:30:00.000Z" }),
+        postRow(3),
+      ],
+    });
+    const visitor = await newVisitor(browser);
+    await visitor.goto("/products/test-product-1");
+    const guides = visitor.getByRole("navigation", { name: "Read more in our guides" });
+    await expect(guides.getByRole("link")).toHaveText(["Test Post 1"]);
+    await expect(guides.getByRole("link")).toHaveAttribute("href", "/blog/test-post-1");
+    await visitor.goto("/products/test-product-2");
+    await expect(visitor.getByRole("heading", { name: "Questions about this product" })).toBeVisible();
+    await expect(visitor.getByRole("navigation", { name: "Read more in our guides" })).toHaveCount(0);
+  });
+
   test("a warning, the steps of a flow and the sources at the end are drawn from the text, also on a phone", async ({
     page,
     browser,

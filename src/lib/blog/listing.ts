@@ -107,6 +107,19 @@ export function relatedPosts<Post extends PostCard>(
   return [...new Set([...byHand, ...sameCategory, ...sameTopic])].slice(0, 3);
 }
 
+/**
+ * Up to three live posts about one product or service, newest first, for its page. A service also counts the posts
+ * about its own products, because they answer the questions of the same customers.
+ */
+export function guidesFor<Post extends PostCard>(posts: Post[], itemIds: string[], limit = 3): Post[] {
+  const ids = new Set(itemIds);
+  return posts
+    .filter(({ relatedProductIds, relatedServiceIds }) =>
+      [...relatedProductIds, ...relatedServiceIds].some((id) => ids.has(id)),
+    )
+    .slice(0, limit);
+}
+
 /** 1 2 3, or 1 ... 4 5 6 ... 12 when there are many. Null stands for the pages left out. */
 export function pageNumbers(page: number, pages: number): (number | null)[] {
   const near = Array.from({ length: pages }, (_, index) => index + 1).filter(

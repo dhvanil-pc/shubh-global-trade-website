@@ -31,6 +31,7 @@ const REQUIRED: Record<string, string[]> = {
   ],
   Offer: ["price", "priceCurrency", "url", "seller"],
   PropertyValue: ["name", "value"],
+  GeoCoordinates: ["latitude", "longitude"],
   BreadcrumbList: ["itemListElement"],
   ItemList: ["itemListElement"],
   ListItem: ["position", "name"],

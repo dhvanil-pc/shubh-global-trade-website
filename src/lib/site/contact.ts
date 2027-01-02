@@ -67,6 +67,17 @@ export function directionsHref(settings: SiteSettings): string {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress(settings))}`;
 }
 
+/** Where the pin of the map in Website Settings stands, for search engines. Null without a map or a pin. */
+export function mapPoint(settings: SiteSettings): { latitude: number; longitude: number } | null {
+  const found = /!2d(-?\d{1,3}\.\d+)!3d(-?\d{1,2}\.\d+)/.exec(settings.mapEmbedUrl ?? "");
+  if (!found) return null;
+  const [longitude, latitude] = [Number(found[1]), Number(found[2])];
+  const round = (value: number) => Math.round(value * 1e5) / 1e5;
+  return Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+    ? { latitude: round(latitude), longitude: round(longitude) }
+    : null;
+}
+
 /** "18:00" becomes "6:00 PM". */
 function formatTime(time: string): string {
   const [hours, minutes] = time.split(":").map(Number);

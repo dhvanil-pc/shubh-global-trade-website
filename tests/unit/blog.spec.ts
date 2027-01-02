@@ -3,7 +3,14 @@ import { postDateText, stateAfter } from "../../src/lib/admin/post-words";
 import { changedAt, formatPostDate } from "../../src/lib/blog/dates";
 import { cardFromRow, postFromRow, postToRow } from "../../src/lib/blog/rows";
 import { postState } from "../../src/lib/blog/state";
-import { arrangePosts, listHref, pageNumbers, readListQuery, relatedPosts } from "../../src/lib/blog/listing";
+import {
+  arrangePosts,
+  guidesFor,
+  listHref,
+  pageNumbers,
+  readListQuery,
+  relatedPosts,
+} from "../../src/lib/blog/listing";
 import { postChecks } from "../../src/lib/blog/checks";
 import { searchWords } from "../../src/lib/blog/search-words";
 import {
@@ -333,6 +340,21 @@ test("related posts: chosen by hand first, then the same category, then the same
   // The post itself, and one that is not live, are left out.
   expect(next([posts[3].id, posts[0].id, "gone"])).toEqual(["4", "3", "5"]);
   expect(relatedPosts({ ...live(9), relatedPostIds: [] }, posts)).toEqual([]);
+});
+
+test("the page of a product or service lists up to three posts about it, newest first", () => {
+  const posts = [
+    live(5, { related_product_ids: ["p1"] }),
+    live(4, { related_service_ids: ["s1"] }),
+    live(3),
+    live(2, { related_product_ids: ["p2", "p1"] }),
+    live(1, { related_product_ids: ["p1"] }),
+  ];
+  const names = (ids: string[]) => guidesFor(posts, ids).map(({ name }) => name.at(-1));
+  expect(names(["p1"])).toEqual(["5", "2", "1"]);
+  // A service also counts the posts about its products, and three are enough.
+  expect(names(["s1", "p1"])).toEqual(["5", "4", "2"]);
+  expect(names(["p3"])).toEqual([]);
 });
 
 test("the writing checks say what a reader would miss, and a complete article meets all of them", () => {

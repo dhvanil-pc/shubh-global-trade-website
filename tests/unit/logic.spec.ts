@@ -31,6 +31,7 @@ import { productFromRow, productToRow, searchWordsToRow } from "../../src/lib/ca
 import {
   formatPhone,
   isPhoneNumber,
+  mapPoint,
   openingRows,
   servingText,
   toInternational,
@@ -492,4 +493,10 @@ test("the places we serve read well, whatever their order in the panel", () => {
     "Ahmedabad • Gandhinagar • Across Gujarat",
   );
   expect(servingText(["Gujarat"])).toBe("Serving across Gujarat");
+});
+
+test("the pin of the map gives the place of the shop, and a map without a pin gives none", () => {
+  expect(mapPoint(savedSettings)).toEqual({ latitude: 23.19206, longitude: 72.60184 });
+  expect(mapPoint({ ...savedSettings, mapEmbedUrl: null })).toBeNull();
+  expect(mapPoint({ ...savedSettings, mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m2" })).toBeNull();
 });

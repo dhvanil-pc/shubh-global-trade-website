@@ -5,7 +5,7 @@ import { SITE_URL } from "@/config/site";
 import { pageContent } from "@/content/pages";
 import type { LivePost } from "@/lib/blog";
 import { changedAt } from "@/lib/blog/dates";
-import { directionsHref, openingRows } from "@/lib/site/contact";
+import { directionsHref, mapPoint, openingRows } from "@/lib/site/contact";
 import type { Product, ProductModel, Service } from "@/types/catalog";
 import type { Faq, SiteSettings } from "@/types/site";
 
@@ -31,6 +31,7 @@ const businessBasics = (settings: SiteSettings) => ({
 
 /** Only facts that are also visible on the page. No ratings, prices or certificates. */
 export function localBusinessData(settings: SiteSettings) {
+  const point = mapPoint(settings);
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness"],
@@ -40,6 +41,8 @@ export function localBusinessData(settings: SiteSettings) {
     email: settings.email,
     identifier: { "@type": "PropertyValue", name: pageContent.gem.idLabel, value: GEM_SELLER_ID },
     hasMap: directionsHref(settings),
+    /* The pin of the map on the contact page, so the shop is found where the map shows it. */
+    ...(point && { geo: { "@type": "GeoCoordinates", ...point } }),
     openingHoursSpecification: openingRows(settings.hours).map(({ days, times }) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: days,

@@ -11,6 +11,8 @@ export const productContent = {
   specifications: "Technical Specifications",
   support: "Installation and support",
   questions: "Questions about this product",
+  /** Beside the questions of a product or service page: live blog posts about it. */
+  guides: "Read more in our guides",
   related: "Related products",
   projects: "See our work",
   /** One plain line under a specification, by its name in small letters. Other names get none. */

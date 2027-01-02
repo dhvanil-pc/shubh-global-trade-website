@@ -255,7 +255,8 @@ export const homeContent = {
     text: "Send your location and what you need. Leave the size blank if you are not sure.",
     /** Heading on a product or service page. */
     itemHeading: "Ask us about {name}",
-    itemText: "Send your location and phone number. Leave the size blank if you are not sure.",
+    itemText:
+      "Send your location and phone number, and a water report if you have one. Leave the size blank if you are not sure.",
     whatsapp: "Or message us on WhatsApp",
     /** The first words of the WhatsApp message from a product or service page. */
     whatsappItem: "Hi, I would like details of {name}.",

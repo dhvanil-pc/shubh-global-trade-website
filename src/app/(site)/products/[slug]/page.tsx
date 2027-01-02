@@ -14,11 +14,14 @@ import { SupportList } from "@/components/catalog/support-list";
 import { SpecTable } from "@/components/catalog/spec-table";
 import { AreasText } from "@/components/shared/areas-text";
 import { CtaBand } from "@/components/shared/cta-band";
+import { ItemGuides } from "@/components/shared/item-guides";
 import { ItemQuestions } from "@/components/shared/item-questions";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ReasonsSection } from "@/components/shared/reasons";
 import { productPath, ROUTES, servicePath } from "@/config/routes";
 import { pageContent } from "@/content/pages";
+import { getBlog } from "@/lib/blog";
+import { guidesFor } from "@/lib/blog/listing";
 import { getCatalog, getProduct } from "@/lib/catalog";
 import { catalogMetadata } from "@/lib/seo/metadata";
 import { productData } from "@/lib/seo/structured-data";
@@ -44,11 +47,13 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
 
-  const [{ products, services, models }, settings, { projects }] = await Promise.all([
+  const [{ products, services, models }, settings, { projects }, { posts }] = await Promise.all([
     getCatalog(),
     getSettings(),
     getSiteContent(),
+    getBlog(),
   ]);
+  const guides = guidesFor(posts, [product.id]);
   const ownModels = models.filter((model) => model.productId === product.id);
   const structured = productData(product, ownModels, settings);
   const service = services.find((entry) => entry.id === product.serviceId);
@@ -142,7 +147,11 @@ export default async function ProductPage({ params }: PageProps) {
         <Support service={service} project={projects.find((entry) => entry.productId === product.id)} />
       )}
 
-      <ItemQuestions heading={TEXT.questions} questions={product.faqs} />
+      <ItemQuestions
+        heading={TEXT.questions}
+        questions={product.faqs}
+        aside={guides.length > 0 && <ItemGuides posts={guides} />}
+      />
 
       <ReasonsSection />
 

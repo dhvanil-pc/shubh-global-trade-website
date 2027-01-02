@@ -8,11 +8,14 @@ import { RelatedProducts } from "@/components/catalog/related-products";
 import { SupportList } from "@/components/catalog/support-list";
 import { AreasText } from "@/components/shared/areas-text";
 import { CtaBand } from "@/components/shared/cta-band";
+import { ItemGuides } from "@/components/shared/item-guides";
 import { ItemQuestions } from "@/components/shared/item-questions";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ReasonsSection } from "@/components/shared/reasons";
 import { productPath, ROUTES, servicePath } from "@/config/routes";
 import { pageContent } from "@/content/pages";
+import { getBlog } from "@/lib/blog";
+import { guidesFor } from "@/lib/blog/listing";
 import { getCatalog, getService } from "@/lib/catalog";
 import { byCapacity } from "@/lib/catalog/specs";
 import { catalogMetadata } from "@/lib/seo/metadata";
@@ -36,8 +39,13 @@ export default async function ServicePage({ params }: PageProps) {
   const service = await getService((await params).slug);
   if (!service) notFound();
 
-  const [{ products }, { settings, faqs }] = await Promise.all([getCatalog(), getSiteContent()]);
+  const [{ products }, { settings, faqs }, { posts }] = await Promise.all([
+    getCatalog(),
+    getSiteContent(),
+    getBlog(),
+  ]);
   const ownProducts = products.filter((product) => product.serviceId === service.id);
+  const guides = guidesFor(posts, [service.id, ...ownProducts.map(({ id }) => id)]);
   /* Three are enough, as on a product page. */
   const related = byCapacity(ownProducts).slice(0, 3);
   /* Questions from the FAQs page that link to this service or to one of its products. */
@@ -106,7 +114,11 @@ export default async function ServicePage({ params }: PageProps) {
         </section>
       )}
 
-      <ItemQuestions heading={TEXT.questions} questions={questions} />
+      <ItemQuestions
+        heading={TEXT.questions}
+        questions={questions}
+        aside={guides.length > 0 && <ItemGuides posts={guides} />}
+      />
 
       <ReasonsSection />
 
