@@ -129,7 +129,7 @@ export const catalogSeed: Catalog = {
             "Yes. We have installed RO systems with water coolers of 80 and 150 litres. You can see photos of them under Our Work.",
         },
       ],
-      seoTitle: "Commercial RO Plant 50-500 LPH, Gandhinagar & Ahmedabad",
+      seoTitle: "Commercial RO Plant Supplier in Ahmedabad & Gandhinagar",
       seoDescription:
         "Commercial RO plants from 50 to 500 LPH for restaurants, hotels, offices and schools in Gandhinagar and Ahmedabad. See pressure, recovery and power figures.",
       sortOrder: 10,
@@ -223,9 +223,9 @@ export const catalogSeed: Catalog = {
             "Sometimes. Hard water leaves scale on the RO membrane, so some sites need a softener or other treatment first. Your water report and our site survey show if yours does.",
         },
       ],
-      seoTitle: "Industrial RO Plant Manufacturer in Ahmedabad & Gandhinagar",
+      seoTitle: "Industrial RO Plant Supplier, 500 to 50,000 LPH, Gujarat",
       seoDescription:
-        "Manufacturer of industrial RO plants from 500 to 50,000 LPH in Gujarat, with PLC automation, for pharma, food, chemical and textile units. Installation and AMC.",
+        "Industrial RO plants from 500 to 50,000 LPH for Ahmedabad, Gandhinagar and Gujarat, with PLC automation, for pharma, food, chemical and textile units, plus AMC.",
       sortOrder: 20,
       isPublished: true,
     },
@@ -323,7 +323,7 @@ export const catalogSeed: Catalog = {
             "When the hardness comes back although there is salt in the tank and the cleaning cycle runs. We test the water after the softener and replace the resin if it no longer works.",
         },
       ],
-      seoTitle: "Water Softener for Home & Industry, Ahmedabad & Gandhinagar",
+      seoTitle: "Water Softener Plant Supplier in Ahmedabad & Gandhinagar",
       seoDescription:
         "Water softeners for homes, housing societies, hotels, boilers and industry in Ahmedabad and Gandhinagar. Ion exchange plants from 100 to 10,000 LPH.",
       sortOrder: 30,
@@ -483,7 +483,7 @@ export const catalogSeed: Catalog = {
           answer: "Yes. We repair pressure pumps, supply spare parts and provide maintenance support.",
         },
       ],
-      seoTitle: "Pressure Booster Pumps for Homes, Gandhinagar & Ahmedabad",
+      seoTitle: "Pressure Booster Pump Sales in Gandhinagar & Ahmedabad",
       seoDescription:
         "Pressure booster pumps for low water pressure in homes, apartments and commercial buildings in Gandhinagar and Ahmedabad. We help you choose, supply and install.",
       sortOrder: 50,
